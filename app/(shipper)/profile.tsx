@@ -1,16 +1,16 @@
 import React from 'react';
-import { View, ScrollView, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, ScrollView, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { Avatar } from '@/components/atoms/Avatar';
 import { AppText } from '@/components/atoms/AppText';
 import { AppButton } from '@/components/atoms/AppButton';
-import { SectionHeader } from '@/components/molecules/SectionHeader';
+import { SectionHeader, PageHeader } from '@/components/molecules';
 import { useAuthStore } from '@/src/store/useAuthStore';
-import { COLORS, RADIUS, SHADOW } from '@/constants/theme';
+import { COLORS, SHADOW } from '@/constants/theme';
 
-// Màn hình hồ sơ Shipper và quản lý thông tin đơn vị giao vận với typography tinh chỉnh
+// Màn hình hồ sơ Shipper và quản lý thông tin đơn vị giao vận sử dụng Tailwind CSS
 export default function ShipperProfileScreen() {
   const router = useRouter();
   const { setRole } = useAuthStore();
@@ -22,21 +22,31 @@ export default function ShipperProfileScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView className="flex-1 bg-background">
+      {/* Top Header cố định chuyên nghiệp */}
+      <PageHeader
+        showBack={false}
+        title="Tài Khoản Shipper"
+        subtitle="Quản lý đơn vị giao vận & hiệu suất"
+        icon={<Ionicons name="person" size={20} color={COLORS.primary} />}
+      />
+
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.scrollContent}>
+        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 14, paddingBottom: 100 }}>
         {/* Header thông tin Shipper */}
-        <View style={[styles.profileCard, SHADOW.level1]}>
-          <Avatar name="Nguyễn Văn Giao" size={68} />
-          <View style={styles.nameBlock}>
+        <View
+          className="bg-white rounded-xl p-5 items-center border border-surface-container my-1"
+          style={SHADOW.level1}>
+          <Avatar name="Nguyễn Văn Giao" size={72} />
+          <View className="items-center mt-3">
             <AppText variant="headline-md" color={COLORS.onSurface} className="text-[19px] font-bold">
               Nguyễn Văn Giao
             </AppText>
             <AppText variant="body-md" color={COLORS.onSurfaceVariant} className="text-[13px] mt-0.5">
               +84 912 345 678
             </AppText>
-            <View style={styles.rolePill}>
+            <View className="bg-primary-fixed px-3 py-1 rounded-full mt-2">
               <AppText variant="label-sm" color={COLORS.primary} uppercase className="text-[11px] font-bold">
                 ĐƠN VỊ: GHTK EXPRESS (#GH-8829)
               </AppText>
@@ -47,35 +57,37 @@ export default function ShipperProfileScreen() {
         {/* Thẻ thống kê hiệu suất giao hàng tháng */}
         <SectionHeader title="Hiệu suất giao hàng tháng này" />
 
-        <View style={[styles.statsCard, SHADOW.level1]}>
-          <View style={styles.statItem}>
-            <AppText variant="headline-lg" color={COLORS.primary} className="text-[26px] font-extrabold mb-0.5">
+        <View
+          className="flex-row items-center justify-around bg-white rounded-xl p-3.5 border border-surface-container my-1"
+          style={SHADOW.level1}>
+          <View className="flex-1 items-center">
+            <AppText variant="headline-md" color={COLORS.primary} className="text-[20px] font-bold">
               284
             </AppText>
-            <AppText variant="label-sm" color={COLORS.onSurfaceVariant} className="text-[10px]">
-              ĐƠN ĐÃ GIAO
+            <AppText variant="label-sm" color={COLORS.onSurfaceVariant} className="text-[11px] text-center mt-0.5 font-medium">
+              Đã giao
             </AppText>
           </View>
 
-          <View style={styles.statDivider} />
+          <View className="w-[1px] h-7 bg-surface-container" />
 
-          <View style={styles.statItem}>
-            <AppText variant="headline-lg" color={COLORS.success} className="text-[26px] font-extrabold mb-0.5">
+          <View className="flex-1 items-center">
+            <AppText variant="headline-md" color={COLORS.success} className="text-[20px] font-bold">
               99.2%
             </AppText>
-            <AppText variant="label-sm" color={COLORS.onSurfaceVariant} className="text-[10px]">
-              TỈ LỆ THÀNH CÔNG
+            <AppText variant="label-sm" color={COLORS.onSurfaceVariant} className="text-[11px] text-center mt-0.5 font-medium">
+              Tỉ lệ thành công
             </AppText>
           </View>
 
-          <View style={styles.statDivider} />
+          <View className="w-[1px] h-7 bg-surface-container" />
 
-          <View style={styles.statItem}>
-            <AppText variant="headline-lg" color={COLORS.onSurface} className="text-[26px] font-extrabold mb-0.5">
+          <View className="flex-1 items-center">
+            <AppText variant="headline-md" color={COLORS.onSurface} className="text-[20px] font-bold">
               4.9★
             </AppText>
-            <AppText variant="label-sm" color={COLORS.onSurfaceVariant} className="text-[10px]">
-              ĐÁNH GIÁ
+            <AppText variant="label-sm" color={COLORS.onSurfaceVariant} className="text-[11px] text-center mt-0.5 font-medium">
+              Đánh giá
             </AppText>
           </View>
         </View>
@@ -83,16 +95,18 @@ export default function ShipperProfileScreen() {
         {/* Chuyển đổi vai trò về Cư Dân */}
         <SectionHeader title="Chuyển đổi vai trò" />
 
-        <View style={[styles.modeCard, SHADOW.level1]}>
-          <View style={styles.modeIconBox}>
+        <View
+          className="flex-row items-center bg-white rounded-xl p-4 border border-surface-container my-1"
+          style={SHADOW.level1}>
+          <View className="w-12 h-12 rounded-xl bg-primary-fixed items-center justify-center mr-3">
             <MaterialCommunityIcons name="home-account" size={26} color={COLORS.primary} />
           </View>
 
-          <View style={styles.modeTextCol}>
-            <AppText variant="label-md" color={COLORS.onSurface} className="text-[14px] font-bold">
+          <View className="flex-1">
+            <AppText variant="label-md" color={COLORS.onSurface} className="font-bold mb-0.5">
               Chuyển sang Chế Độ Cư Dân
             </AppText>
-            <AppText variant="label-sm" color={COLORS.onSurfaceVariant} className="text-[12px] mt-0.5">
+            <AppText variant="label-sm" color={COLORS.onSurfaceVariant} className="text-[12px] leading-[18px]">
               Mở giao diện Cư Dân để nhận thông báo OTP và mở tủ nhận bưu phẩm của bạn
             </AppText>
           </View>
@@ -100,8 +114,8 @@ export default function ShipperProfileScreen() {
           <TouchableOpacity
             activeOpacity={0.7}
             onPress={handleSwitchToResident}
-            style={styles.switchButton}>
-            <AppText variant="label-sm" color={COLORS.primary} className="text-[12px] font-bold">
+            className="px-3 py-1.5 rounded-md bg-surface-container-low ml-2">
+            <AppText variant="label-sm" color={COLORS.primary} className="font-bold">
               Đổi
             </AppText>
           </TouchableOpacity>
@@ -110,27 +124,29 @@ export default function ShipperProfileScreen() {
         {/* Cài đặt & Trợ giúp */}
         <SectionHeader title="Hỗ trợ & Cài đặt" />
 
-        <View style={[styles.cardContainer, SHADOW.level1]}>
-          <TouchableOpacity activeOpacity={0.7} style={styles.settingRow}>
+        <View
+          className="bg-white rounded-xl p-4 border border-surface-container my-1"
+          style={SHADOW.level1}>
+          <TouchableOpacity activeOpacity={0.7} className="flex-row items-center py-1">
             <MaterialCommunityIcons name="face-agent" size={20} color={COLORS.outline} />
-            <AppText variant="body-md" color={COLORS.onSurface} className="text-[13px] ml-3 flex-1">
+            <AppText variant="body-md" color={COLORS.onSurface} className="text-[14px] ml-3 flex-1">
               Báo cáo sự cố kẹt khóa Solenoid / Tủ hỏng
             </AppText>
             <Ionicons name="chevron-forward" size={16} color={COLORS.outline} />
           </TouchableOpacity>
 
-          <View style={styles.divider} />
+          <View className="h-[1px] bg-surface-container my-3" />
 
-          <TouchableOpacity activeOpacity={0.7} style={styles.settingRow}>
+          <TouchableOpacity activeOpacity={0.7} className="flex-row items-center py-1">
             <Ionicons name="document-text-outline" size={20} color={COLORS.outline} />
-            <AppText variant="body-md" color={COLORS.onSurface} className="text-[13px] ml-3 flex-1">
+            <AppText variant="body-md" color={COLORS.onSurface} className="text-[14px] ml-3 flex-1">
               Quy chế giao nhận bưu phẩm tại Smart Locker
             </AppText>
             <Ionicons name="chevron-forward" size={16} color={COLORS.outline} />
           </TouchableOpacity>
         </View>
 
-        <View style={styles.logoutContainer}>
+        <View className="mt-6">
           <AppButton
             variant="tertiary"
             label="Đăng Xuất Tài Khoản"
@@ -141,101 +157,3 @@ export default function ShipperProfileScreen() {
     </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: COLORS.background,
-  },
-  scrollContent: {
-    paddingHorizontal: 20,
-    paddingTop: 12,
-    paddingBottom: 100,
-  },
-  profileCard: {
-    backgroundColor: COLORS.surface,
-    borderRadius: RADIUS.xl,
-    padding: 18,
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: COLORS.surfaceContainer,
-  },
-  nameBlock: {
-    alignItems: 'center',
-    marginTop: 10,
-  },
-  rolePill: {
-    backgroundColor: COLORS.primaryFixed,
-    paddingHorizontal: 12,
-    paddingVertical: 4,
-    borderRadius: RADIUS.full,
-    marginTop: 8,
-  },
-  statsCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-around',
-    backgroundColor: COLORS.surface,
-    borderRadius: RADIUS.xl,
-    padding: 14,
-    borderWidth: 1,
-    borderColor: COLORS.surfaceContainer,
-  },
-  statItem: {
-    flex: 1,
-    alignItems: 'center',
-  },
-  statDivider: {
-    width: 1,
-    height: 32,
-    backgroundColor: COLORS.surfaceContainer,
-  },
-  modeCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: COLORS.surface,
-    borderRadius: RADIUS.xl,
-    padding: 14,
-    borderWidth: 1,
-    borderColor: COLORS.surfaceContainer,
-  },
-  modeIconBox: {
-    width: 44,
-    height: 44,
-    borderRadius: 12,
-    backgroundColor: COLORS.primaryFixed,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 12,
-  },
-  modeTextCol: {
-    flex: 1,
-  },
-  switchButton: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: RADIUS.md,
-    backgroundColor: COLORS.surfaceContainerLow,
-    marginLeft: 8,
-  },
-  cardContainer: {
-    backgroundColor: COLORS.surface,
-    borderRadius: RADIUS.xl,
-    padding: 14,
-    borderWidth: 1,
-    borderColor: COLORS.surfaceContainer,
-  },
-  divider: {
-    height: 1,
-    backgroundColor: COLORS.surfaceContainer,
-    marginVertical: 10,
-  },
-  settingRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 4,
-  },
-  logoutContainer: {
-    marginTop: 20,
-  },
-});

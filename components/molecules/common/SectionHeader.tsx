@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, TouchableOpacity, ViewStyle } from 'react-native';
-import { AppText } from '../atoms/AppText';
+import { AppText } from '@/components/atoms/AppText';
 import { COLORS } from '@/constants/theme';
 
 export interface SectionHeaderProps {

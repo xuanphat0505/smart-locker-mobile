@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { View, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { ScanViewfinder } from '@/components/organisms/ScanViewfinder';
@@ -10,7 +9,7 @@ export default function ScanScreen() {
   const [isTorchOn, setIsTorchOn] = useState(false);
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView className="flex-1 bg-black">
       <ScanViewfinder
         title="Quét Mã Vận Đơn & QR Tủ"
         instruction="Căn chỉnh mã vạch bưu phẩm hoặc mã QR dán trên tủ vào khung hình để nhận diện"
@@ -21,10 +20,3 @@ export default function ScanScreen() {
     </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#000',
-  },
-});

@@ -1,10 +1,9 @@
 import React, { useState } from 'react';
-import { View, ScrollView, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, ScrollView, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { SearchBar } from '@/components/molecules/SearchBar';
-import { PackageListItem } from '@/components/molecules/PackageListItem';
+import { SearchBar, PackageListItem } from '@/components/molecules';
 import { AppText } from '@/components/atoms/AppText';
-import { COLORS, RADIUS, PackageStatus } from '@/constants/theme';
+import { COLORS, PackageStatus } from '@/constants/theme';
 
 type FilterTab = 'all' | 'ready' | 'delivered';
 
@@ -60,7 +59,7 @@ const SHIPPER_ORDERS: ShipperOrderData[] = [
   },
 ];
 
-// Màn hình quản lý toàn bộ các đơn hàng Shipper đã gửi vào tủ với typography tối ưu
+// Màn hình quản lý toàn bộ các đơn hàng Shipper đã gửi vào tủ sử dụng Tailwind CSS
 export default function ShipperOrdersScreen() {
   const [activeTab, setActiveTab] = useState<FilterTab>('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -74,10 +73,13 @@ export default function ShipperOrdersScreen() {
     return matchTab && matchSearch;
   });
 
+  const readyCount = SHIPPER_ORDERS.filter((item) => item.status === 'ready').length;
+  const deliveredCount = SHIPPER_ORDERS.filter((item) => item.status === 'delivered').length;
+
   return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.headerContainer}>
-        <AppText variant="headline-lg" color={COLORS.onSurface} className="text-[24px] font-bold">
+    <SafeAreaView className="flex-1 bg-background">
+      <View className="px-5 pt-2.5 bg-white border-b border-surface-container">
+        <AppText variant="headline-md" color={COLORS.onSurface} className="text-[20px] font-bold">
           Quản Lý Đơn Gửi 📦
         </AppText>
         <AppText variant="body-md" color={COLORS.onSurfaceVariant} className="text-[13px] mt-0.5">
@@ -90,38 +92,47 @@ export default function ShipperOrdersScreen() {
           onChangeText={setSearchQuery}
         />
 
-        {/* Thanh chuyển đổi bộ lọc */}
-        <View style={styles.filterRow}>
+        {/* Thanh chuyển đổi bộ lọc trạng thái */}
+        <View className="flex-row gap-2 py-2.5">
           <TouchableOpacity
+            activeOpacity={0.8}
             onPress={() => setActiveTab('all')}
-            style={[styles.filterChip, activeTab === 'all' && styles.filterChipActive]}>
+            className={`px-3.5 py-1.5 rounded-full ${
+              activeTab === 'all' ? 'bg-primary' : 'bg-surface-container-low'
+            }`}>
             <AppText
               variant="label-sm"
               color={activeTab === 'all' ? COLORS.onPrimary : COLORS.onSurfaceVariant}
               className="text-[11px] font-semibold">
-              TẤT CẢ ({SHIPPER_ORDERS.length})
+              Tất cả ({SHIPPER_ORDERS.length})
             </AppText>
           </TouchableOpacity>
 
           <TouchableOpacity
+            activeOpacity={0.8}
             onPress={() => setActiveTab('ready')}
-            style={[styles.filterChip, activeTab === 'ready' && styles.filterChipActive]}>
+            className={`px-3.5 py-1.5 rounded-full ${
+              activeTab === 'ready' ? 'bg-primary' : 'bg-surface-container-low'
+            }`}>
             <AppText
               variant="label-sm"
               color={activeTab === 'ready' ? COLORS.onPrimary : COLORS.onSurfaceVariant}
               className="text-[11px] font-semibold">
-              ĐANG LƯU TỦ (1)
+              Đang lưu tủ ({readyCount})
             </AppText>
           </TouchableOpacity>
 
           <TouchableOpacity
+            activeOpacity={0.8}
             onPress={() => setActiveTab('delivered')}
-            style={[styles.filterChip, activeTab === 'delivered' && styles.filterChipActive]}>
+            className={`px-3.5 py-1.5 rounded-full ${
+              activeTab === 'delivered' ? 'bg-primary' : 'bg-surface-container-low'
+            }`}>
             <AppText
               variant="label-sm"
               color={activeTab === 'delivered' ? COLORS.onPrimary : COLORS.onSurfaceVariant}
               className="text-[11px] font-semibold">
-              CƯ DÂN ĐÃ LẤY (3)
+              Cư dân đã lấy ({deliveredCount})
             </AppText>
           </TouchableOpacity>
         </View>
@@ -130,7 +141,7 @@ export default function ShipperOrdersScreen() {
       {/* Danh sách đơn hàng dạng cuộn */}
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.listContent}>
+        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 10, paddingBottom: 100 }}>
         {filteredOrders.map((item) => (
           <PackageListItem
             key={item.id}
@@ -144,36 +155,3 @@ export default function ShipperOrdersScreen() {
     </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: COLORS.background,
-  },
-  headerContainer: {
-    paddingHorizontal: 20,
-    paddingTop: 10,
-    backgroundColor: COLORS.surface,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.surfaceContainer,
-  },
-  filterRow: {
-    flexDirection: 'row',
-    gap: 8,
-    paddingVertical: 10,
-  },
-  filterChip: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: RADIUS.full,
-    backgroundColor: COLORS.surfaceContainerLow,
-  },
-  filterChipActive: {
-    backgroundColor: COLORS.primary,
-  },
-  listContent: {
-    paddingHorizontal: 20,
-    paddingTop: 10,
-    paddingBottom: 100,
-  },
-});

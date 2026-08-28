@@ -1,25 +1,23 @@
 import React from 'react';
-import { View, ScrollView, StyleSheet } from 'react-native';
+import { View, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { MaterialCommunityIcons, Ionicons } from '@expo/vector-icons';
 import { AppHeader } from '@/components/organisms/AppHeader';
-import { ShipperKpiCard } from '@/components/molecules/ShipperKpiCard';
-import { SectionHeader } from '@/components/molecules/SectionHeader';
-import { PackageListItem } from '@/components/molecules/PackageListItem';
+import { ShipperKpiCard, SectionHeader, PackageListItem } from '@/components/molecules';
 import { AppButton } from '@/components/atoms/AppButton';
 import { AppText } from '@/components/atoms/AppText';
-import { COLORS, RADIUS, SHADOW } from '@/constants/theme';
+import { COLORS, SHADOW } from '@/constants/theme';
 
-// Màn hình trang chủ phân hệ Shipper (Shipper Dashboard) với typography tinh chỉnh
+// Màn hình trang chủ phân hệ Shipper (Shipper Dashboard) sử dụng Tailwind CSS
 export default function ShipperHomeScreen() {
   const router = useRouter();
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView className="flex-1 bg-background">
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.scrollContent}>
+        contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 100 }}>
         {/* Header Shipper */}
         <AppHeader
           title="DiyeAsi Shipper"
@@ -39,12 +37,12 @@ export default function ShipperHomeScreen() {
           shipperCode="#GH-8829"
         />
 
-        {/* Nút Hero Action gửi hàng lớn nổi bật nhất */}
-        <View style={styles.heroButtonBox}>
+        {/* Nút Hero Action gửi hàng vào tủ */}
+        <View className="my-2">
           <AppButton
             variant="primary"
-            label="📷 QUÉT MÃ GỬI HÀNG VÀO TỦ"
-            icon={<MaterialCommunityIcons name="cube-send" size={22} color={COLORS.onPrimary} />}
+            label="Quét mã gửi hàng vào tủ"
+            icon={<MaterialCommunityIcons name="cube-send" size={20} color={COLORS.onPrimary} />}
             onPress={() => router.push('/deposit' as any)}
           />
         </View>
@@ -56,73 +54,77 @@ export default function ShipperHomeScreen() {
           onSeeAll={() => router.push('/(shipper)/stations' as any)}
         />
 
-        <View style={[styles.stationCard, SHADOW.level1]}>
-          <View style={styles.stationHeader}>
-            <View style={styles.stationTitleRow}>
-              <Ionicons name="location" size={18} color={COLORS.primary} />
-              <AppText variant="label-md" color={COLORS.onSurface} className="text-[14px] font-bold">
+        <View
+          className="bg-white rounded-xl p-3 my-1 border border-surface-container"
+          style={SHADOW.level1}>
+          <View className="flex-row items-center justify-between">
+            <View className="flex-row items-center gap-1.5">
+              <Ionicons name="location" size={16} color={COLORS.primary} />
+              <AppText variant="label-md" color={COLORS.onSurface} className="text-[13px] font-bold">
                 Chung cư Green Park (Sảnh A)
               </AppText>
             </View>
-            <View style={styles.distancePill}>
+            <View className="bg-primary-fixed px-2 py-0.5 rounded-full">
               <AppText variant="label-sm" color={COLORS.primary} className="text-[11px] font-semibold">
                 Cách 150m
               </AppText>
             </View>
           </View>
 
-          <View style={styles.divider} />
+          <View className="h-[1px] bg-surface-container my-2" />
 
-          <View style={styles.slotsBreakdown}>
-            <View style={styles.slotBadge}>
-              <AppText variant="label-sm" color={COLORS.onSurfaceVariant} className="text-[12px]">
-                Size S: <AppText variant="label-sm" color={COLORS.success} className="text-[12px] font-bold">2 trống</AppText>
+          <View className="flex-row gap-2">
+            <View className="flex-1 bg-surface-container-low py-1.5 px-2 rounded-md items-center">
+              <AppText variant="label-sm" color={COLORS.onSurfaceVariant} className="text-[11px]">
+                Size S: <AppText variant="label-sm" color={COLORS.success} className="text-[11px] font-bold">2 trống</AppText>
               </AppText>
             </View>
-            <View style={styles.slotBadge}>
-              <AppText variant="label-sm" color={COLORS.onSurfaceVariant} className="text-[12px]">
-                Size M: <AppText variant="label-sm" color={COLORS.success} className="text-[12px] font-bold">1 trống</AppText>
+            <View className="flex-1 bg-surface-container-low py-1.5 px-2 rounded-md items-center">
+              <AppText variant="label-sm" color={COLORS.onSurfaceVariant} className="text-[11px]">
+                Size M: <AppText variant="label-sm" color={COLORS.success} className="text-[11px] font-bold">1 trống</AppText>
               </AppText>
             </View>
-            <View style={styles.slotBadge}>
-              <AppText variant="label-sm" color={COLORS.onSurfaceVariant} className="text-[12px]">
-                Size L: <AppText variant="label-sm" color={COLORS.success} className="text-[12px] font-bold">1 trống</AppText>
+            <View className="flex-1 bg-surface-container-low py-1.5 px-2 rounded-md items-center">
+              <AppText variant="label-sm" color={COLORS.onSurfaceVariant} className="text-[11px]">
+                Size L: <AppText variant="label-sm" color={COLORS.success} className="text-[11px] font-bold">1 trống</AppText>
               </AppText>
             </View>
           </View>
         </View>
 
-        <View style={[styles.stationCard, SHADOW.level1]}>
-          <View style={styles.stationHeader}>
-            <View style={styles.stationTitleRow}>
-              <Ionicons name="location" size={18} color={COLORS.primary} />
-              <AppText variant="label-md" color={COLORS.onSurface} className="text-[14px] font-bold">
+        <View
+          className="bg-white rounded-xl p-3 my-1 border border-surface-container"
+          style={SHADOW.level1}>
+          <View className="flex-row items-center justify-between">
+            <View className="flex-row items-center gap-1.5">
+              <Ionicons name="location" size={16} color={COLORS.primary} />
+              <AppText variant="label-md" color={COLORS.onSurface} className="text-[13px] font-bold">
                 Chung cư Green Park (Sảnh B)
               </AppText>
             </View>
-            <View style={styles.distancePill}>
+            <View className="bg-primary-fixed px-2 py-0.5 rounded-full">
               <AppText variant="label-sm" color={COLORS.primary} className="text-[11px] font-semibold">
                 Cách 300m
               </AppText>
             </View>
           </View>
 
-          <View style={styles.divider} />
+          <View className="h-[1px] bg-surface-container my-2" />
 
-          <View style={styles.slotsBreakdown}>
-            <View style={styles.slotBadge}>
-              <AppText variant="label-sm" color={COLORS.onSurfaceVariant} className="text-[12px]">
-                Size S: <AppText variant="label-sm" color={COLORS.success} className="text-[12px] font-bold">1 trống</AppText>
+          <View className="flex-row gap-2">
+            <View className="flex-1 bg-surface-container-low py-1.5 px-2 rounded-md items-center">
+              <AppText variant="label-sm" color={COLORS.onSurfaceVariant} className="text-[11px]">
+                Size S: <AppText variant="label-sm" color={COLORS.success} className="text-[11px] font-bold">1 trống</AppText>
               </AppText>
             </View>
-            <View style={styles.slotBadge}>
-              <AppText variant="label-sm" color={COLORS.onSurfaceVariant} className="text-[12px]">
-                Size M: <AppText variant="label-sm" color={COLORS.success} className="text-[12px] font-bold">1 trống</AppText>
+            <View className="flex-1 bg-surface-container-low py-1.5 px-2 rounded-md items-center">
+              <AppText variant="label-sm" color={COLORS.onSurfaceVariant} className="text-[11px]">
+                Size M: <AppText variant="label-sm" color={COLORS.success} className="text-[11px] font-bold">1 trống</AppText>
               </AppText>
             </View>
-            <View style={styles.slotBadge}>
-              <AppText variant="label-sm" color={COLORS.onSurfaceVariant} className="text-[12px]">
-                Size L: <AppText variant="label-sm" color={COLORS.error} className="text-[12px] font-bold">0 trống</AppText>
+            <View className="flex-1 bg-surface-container-low py-1.5 px-2 rounded-md items-center">
+              <AppText variant="label-sm" color={COLORS.onSurfaceVariant} className="text-[11px]">
+                Size L: <AppText variant="label-sm" color={COLORS.error} className="text-[11px] font-bold">0 trống</AppText>
               </AppText>
             </View>
           </View>
@@ -135,7 +137,7 @@ export default function ShipperHomeScreen() {
           onSeeAll={() => router.push('/(shipper)/orders' as any)}
         />
 
-        <View style={styles.listContainer}>
+        <View className="bg-white rounded-xl px-4 border border-surface-container mb-4">
           <PackageListItem
             trackingNumber="#VN-99204"
             route="SĐT: 0987***321 → Sảnh A (Ngăn 04)"
@@ -153,66 +155,3 @@ export default function ShipperHomeScreen() {
     </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: COLORS.background,
-  },
-  scrollContent: {
-    paddingHorizontal: 20,
-    paddingBottom: 100,
-  },
-  heroButtonBox: {
-    marginVertical: 10,
-  },
-  stationCard: {
-    backgroundColor: COLORS.surface,
-    borderRadius: RADIUS.xl,
-    padding: 14,
-    marginVertical: 5,
-    borderWidth: 1,
-    borderColor: COLORS.surfaceContainer,
-  },
-  stationHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  stationTitleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  distancePill: {
-    backgroundColor: COLORS.primaryFixed,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: RADIUS.full,
-  },
-  divider: {
-    height: 1,
-    backgroundColor: COLORS.surfaceContainer,
-    marginVertical: 10,
-  },
-  slotsBreakdown: {
-    flexDirection: 'row',
-    gap: 8,
-  },
-  slotBadge: {
-    flex: 1,
-    backgroundColor: COLORS.surfaceContainerLow,
-    paddingVertical: 5,
-    paddingHorizontal: 8,
-    borderRadius: RADIUS.md,
-    alignItems: 'center',
-  },
-  listContainer: {
-    backgroundColor: COLORS.surface,
-    borderRadius: 20,
-    paddingHorizontal: 16,
-    borderWidth: 1,
-    borderColor: COLORS.surfaceContainer,
-    marginBottom: 16,
-  },
-});

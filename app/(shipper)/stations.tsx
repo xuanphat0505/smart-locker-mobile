@@ -1,10 +1,10 @@
 import React from 'react';
-import { View, ScrollView, StyleSheet } from 'react-native';
+import { View, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
 import { LockerGrid, LockerGridSlot } from '@/components/organisms/LockerGrid';
-import { AppButton } from '@/components/atoms/AppButton';
-import { AppText } from '@/components/atoms/AppText';
+import { PageHeader } from '@/components/molecules';
 import { COLORS } from '@/constants/theme';
 
 const STATION_A_SLOTS: LockerGridSlot[] = [
@@ -27,68 +27,42 @@ const STATION_B_SLOTS: LockerGridSlot[] = [
   { id: 'b-6', slotNumber: 'B06', size: 'L', status: 'occupied' },
 ];
 
-// Màn hình tra cứu mạng lưới các trạm tủ còn ngăn trống dành cho Shipper với typography tinh chỉnh
+// Màn hình tra cứu mạng lưới các trạm tủ còn ngăn trống dành cho Shipper sử dụng Tailwind CSS
 export default function ShipperStationsScreen() {
   const router = useRouter();
 
+  // Xử lý khi chọn một ngăn tủ trống để bắt đầu quy trình gửi hàng
+  const handleSelectSlot = () => {
+    router.push('/deposit' as any);
+  };
+
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView className="flex-1 bg-background">
+      {/* Top Header cố định chuyên nghiệp */}
+      <PageHeader
+        showBack={false}
+        title="Trạm Tủ Khả Dụng"
+        subtitle="Chọn trạm hoặc ngăn tủ trống để tiến hành gửi bưu phẩm"
+        icon={<Ionicons name="location" size={20} color={COLORS.primary} />}
+      />
+
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.scrollContent}>
-        <View style={styles.titleBox}>
-          <AppText variant="headline-lg" color={COLORS.onSurface} className="text-[24px] font-bold">
-            Trạm Tủ Khả Dụng 📍
-          </AppText>
-          <AppText variant="body-md" color={COLORS.onSurfaceVariant} className="text-[13px] mt-0.5">
-            Tìm trạm tủ còn ngăn trống gần tuyến đường giao hàng của bạn
-          </AppText>
-        </View>
-
+        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 14, paddingBottom: 100 }}>
         {/* Trạm Sảnh A */}
-        <View style={styles.stationBlock}>
-          <LockerGrid
-            stationName="Trạm Tủ Sảnh A - Green Park"
-            slots={STATION_A_SLOTS}
-          />
-          <AppButton
-            variant="secondary"
-            label="Chọn Trạm Sảnh A Để Gửi Hàng"
-            onPress={() => router.push('/deposit' as any)}
-          />
-        </View>
+        <LockerGrid
+          stationName="Trạm Tủ Sảnh A - Chung Cư Green Park"
+          slots={STATION_A_SLOTS}
+          onSelectSlot={handleSelectSlot}
+        />
 
         {/* Trạm Sảnh B */}
-        <View style={styles.stationBlock}>
-          <LockerGrid
-            stationName="Trạm Tủ Sảnh B - Green Park"
-            slots={STATION_B_SLOTS}
-          />
-          <AppButton
-            variant="secondary"
-            label="Chọn Trạm Sảnh B Để Gửi Hàng"
-            onPress={() => router.push('/deposit' as any)}
-          />
-        </View>
+        <LockerGrid
+          stationName="Trạm Tủ Sảnh B - Chung Cư Green Park"
+          slots={STATION_B_SLOTS}
+          onSelectSlot={handleSelectSlot}
+        />
       </ScrollView>
     </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: COLORS.background,
-  },
-  scrollContent: {
-    paddingHorizontal: 20,
-    paddingTop: 12,
-    paddingBottom: 100,
-  },
-  titleBox: {
-    marginBottom: 6,
-  },
-  stationBlock: {
-    marginBottom: 16,
-  },
-});

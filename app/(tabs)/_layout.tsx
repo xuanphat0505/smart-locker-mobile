@@ -1,10 +1,10 @@
-import React from 'react';
-import { TouchableOpacity, StyleSheet } from 'react-native';
-import { Tabs, useRouter } from 'expo-router';
-import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { COLORS, SHADOW } from '@/constants/theme';
+import React from "react";
+import { TouchableOpacity } from "react-native";
+import { Tabs, useRouter } from "expo-router";
+import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { COLORS, SHADOW } from "@/constants/theme";
 
 // Component nút tròn trung tâm nổi bật dạng Floating Action Button mở camera quét mã
 function CenterScanButton({ onPress }: { onPress: () => void }) {
@@ -12,13 +12,28 @@ function CenterScanButton({ onPress }: { onPress: () => void }) {
     <TouchableOpacity
       activeOpacity={0.85}
       onPress={onPress}
-      style={[styles.centerButtonWrapper, SHADOW.level2]}>
+      className="-top-[22px] items-center justify-center rounded-full"
+    >
       <LinearGradient
         colors={[COLORS.primary, COLORS.primaryContainer]}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
-        style={styles.centerButtonGradient}>
-        <MaterialCommunityIcons name="qrcode-scan" size={26} color={COLORS.onPrimary} />
+        style={{
+          width: 56,
+          height: 56,
+          borderRadius: 28,
+          alignItems: "center",
+          justifyContent: "center",
+          borderWidth: 3,
+          borderColor: COLORS.surface,
+          overflow: "hidden",
+        }}
+      >
+        <MaterialCommunityIcons
+          name="qrcode-scan"
+          size={26}
+          color={COLORS.onPrimary}
+        />
       </LinearGradient>
     </TouchableOpacity>
   );
@@ -37,26 +52,40 @@ export default function TabLayout() {
         headerShown: false,
         tabBarActiveTintColor: COLORS.primary,
         tabBarInactiveTintColor: COLORS.outline,
-        tabBarLabelStyle: styles.tabLabel,
-        tabBarItemStyle: styles.tabBarItem,
+        tabBarLabelStyle: {
+          fontFamily: "Geist_500Medium",
+          fontSize: 11,
+          marginTop: 2,
+          marginBottom: 2,
+        },
+        tabBarItemStyle: {
+          paddingVertical: 2,
+        },
         tabBarStyle: [
-          styles.tabBar,
           SHADOW.level1,
           {
+            backgroundColor: COLORS.surface,
+            borderTopWidth: 1,
+            borderTopColor: COLORS.surfaceContainer,
+            position: "absolute",
+            left: 0,
+            right: 0,
+            bottom: 0,
             height: tabHeight,
             paddingBottom: bottomInset,
             paddingTop: 6,
           },
         ],
-      }}>
+      }}
+    >
       {/* Tab 1: Trang chủ Resident */}
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Trang chủ',
+          title: "Trang chủ",
           tabBarIcon: ({ color, focused }) => (
             <Ionicons
-              name={focused ? 'home' : 'home-outline'}
+              name={focused ? "home" : "home-outline"}
               size={24}
               color={color}
             />
@@ -68,10 +97,10 @@ export default function TabLayout() {
       <Tabs.Screen
         name="shipments"
         options={{
-          title: 'Bưu phẩm',
+          title: "Bưu phẩm",
           tabBarIcon: ({ color, focused }) => (
             <MaterialCommunityIcons
-              name={focused ? 'package-variant' : 'package-variant-closed'}
+              name={focused ? "package-variant" : "package-variant-closed"}
               size={24}
               color={color}
             />
@@ -83,15 +112,15 @@ export default function TabLayout() {
       <Tabs.Screen
         name="scan-button"
         options={{
-          title: '',
+          title: "",
           tabBarButton: () => (
-            <CenterScanButton onPress={() => router.push('/scan')} />
+            <CenterScanButton onPress={() => router.push("/scan")} />
           ),
         }}
         listeners={{
           tabPress: (e) => {
             e.preventDefault();
-            router.push('/scan');
+            router.push("/scan");
           },
         }}
       />
@@ -100,10 +129,10 @@ export default function TabLayout() {
       <Tabs.Screen
         name="lockers"
         options={{
-          title: 'Trạm tủ',
+          title: "Trạm tủ",
           tabBarIcon: ({ color, focused }) => (
             <Ionicons
-              name={focused ? 'location' : 'location-outline'}
+              name={focused ? "location" : "location-outline"}
               size={24}
               color={color}
             />
@@ -115,10 +144,10 @@ export default function TabLayout() {
       <Tabs.Screen
         name="profile"
         options={{
-          title: 'Cá nhân',
+          title: "Cá nhân",
           tabBarIcon: ({ color, focused }) => (
             <Ionicons
-              name={focused ? 'person' : 'person-outline'}
+              name={focused ? "person" : "person-outline"}
               size={24}
               color={color}
             />
@@ -128,38 +157,3 @@ export default function TabLayout() {
     </Tabs>
   );
 }
-
-const styles = StyleSheet.create({
-  tabBar: {
-    backgroundColor: COLORS.surface,
-    borderTopWidth: 1,
-    borderTopColor: COLORS.surfaceContainer,
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-  },
-  tabBarItem: {
-    paddingVertical: 2,
-  },
-  tabLabel: {
-    fontFamily: 'Geist_500Medium',
-    fontSize: 11,
-    marginTop: 2,
-    marginBottom: 2,
-  },
-  centerButtonWrapper: {
-    top: -22,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  centerButtonGradient: {
-    width: 54,
-    height: 54,
-    borderRadius: 27,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 3,
-    borderColor: COLORS.surface,
-  },
-});

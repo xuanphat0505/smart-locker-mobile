@@ -13,7 +13,7 @@ export interface SearchBarProps {
   style?: ViewStyle;
 }
 
-// Component thanh tìm kiếm bưu phẩm tích hợp nút quét nhanh mã QR sử dụng Tailwind CSS
+// Component thanh tìm kiếm bưu phẩm có viền sắc nét tích hợp nút quét mã QR sử dụng Tailwind CSS
 export function SearchBar({
   placeholder = 'Tìm kiếm bưu phẩm, mã vận đơn...',
   value,
@@ -24,7 +24,9 @@ export function SearchBar({
   style,
 }: SearchBarProps) {
   return (
-    <View className={`flex-row items-center h-[52px] bg-surface-container-low rounded-md px-3.5 my-2 ${className}`} style={style}>
+    <View
+      className={`flex-row items-center h-[50px] bg-white border border-surface-container-high rounded-md px-3.5 my-2 ${className}`}
+      style={style}>
       <Ionicons
         name="search-outline"
         size={20}

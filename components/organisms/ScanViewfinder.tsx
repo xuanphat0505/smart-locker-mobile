@@ -1,8 +1,8 @@
 import React from 'react';
-import { View, TouchableOpacity, StyleSheet, ViewStyle } from 'react-native';
+import { View, TouchableOpacity, ViewStyle } from 'react-native';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
-import { AppText } from '../atoms/AppText';
-import { COLORS, RADIUS } from '@/constants/theme';
+import { AppText } from '@/components/atoms/AppText';
+import { COLORS } from '@/constants/theme';
 
 export interface ScanViewfinderProps {
   title?: string;
@@ -14,7 +14,7 @@ export interface ScanViewfinderProps {
   style?: ViewStyle;
 }
 
-// Component khung ngắm Camera quét mã vạch Barcode và QR sử dụng Tailwind CSS
+// Component khung ngắm Camera quét mã vạch Barcode và QR
 export function ScanViewfinder({
   title = 'Quét Mã Vận Đơn & QR Tủ',
   instruction = 'Căn chỉnh mã vạch hoặc mã QR vào giữa khung ngắm để tự động nhận diện',
@@ -34,7 +34,7 @@ export function ScanViewfinder({
           </TouchableOpacity>
         ) : <View className="w-11" />}
 
-        <AppText variant="headline-md" color={COLORS.onPrimary} className="text-[18px] text-center">
+        <AppText variant="headline-md" color={COLORS.onPrimary} className="text-[18px] text-center font-bold">
           {title}
         </AppText>
 
@@ -53,13 +53,13 @@ export function ScanViewfinder({
       <View className="items-center justify-center">
         <View className="w-[270px] h-[270px] rounded-lg relative items-center justify-center">
           {/* 4 Góc bo sáng */}
-          <View style={[styles.corner, styles.topLeft]} />
-          <View style={[styles.corner, styles.topRight]} />
-          <View style={[styles.corner, styles.bottomLeft]} />
-          <View style={[styles.corner, styles.bottomRight]} />
+          <View className="absolute top-0 left-0 w-8 h-8 border-t-4 border-l-4 border-primary rounded-tl-md" />
+          <View className="absolute top-0 right-0 w-8 h-8 border-t-4 border-r-4 border-primary rounded-tr-md" />
+          <View className="absolute bottom-0 left-0 w-8 h-8 border-b-4 border-l-4 border-primary rounded-bl-md" />
+          <View className="absolute bottom-0 right-0 w-8 h-8 border-b-4 border-r-4 border-primary rounded-br-md" />
 
           {/* Tia laser đỏ ở giữa */}
-          <View style={styles.laserLine} />
+          <View className="w-[90%] h-[2px] bg-primary" />
         </View>
 
         <AppText variant="body-md" color={COLORS.onPrimary} className="text-center mt-6 max-w-[280px] leading-[22px]">
@@ -79,50 +79,3 @@ export function ScanViewfinder({
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  corner: {
-    position: 'absolute',
-    width: 32,
-    height: 32,
-    borderColor: COLORS.primary,
-  },
-  topLeft: {
-    top: 0,
-    left: 0,
-    borderTopWidth: 4,
-    borderLeftWidth: 4,
-    borderTopLeftRadius: RADIUS.md,
-  },
-  topRight: {
-    top: 0,
-    right: 0,
-    borderTopWidth: 4,
-    borderRightWidth: 4,
-    borderTopRightRadius: RADIUS.md,
-  },
-  bottomLeft: {
-    bottom: 0,
-    left: 0,
-    borderBottomWidth: 4,
-    borderLeftWidth: 4,
-    borderBottomLeftRadius: RADIUS.md,
-  },
-  bottomRight: {
-    bottom: 0,
-    right: 0,
-    borderBottomWidth: 4,
-    borderRightWidth: 4,
-    borderBottomRightRadius: RADIUS.md,
-  },
-  laserLine: {
-    width: '90%',
-    height: 2,
-    backgroundColor: COLORS.primary,
-    shadowColor: COLORS.primary,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.8,
-    shadowRadius: 6,
-    elevation: 4,
-  },
-});

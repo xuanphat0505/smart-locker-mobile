@@ -1,84 +1,122 @@
-import React, { useState } from 'react';
-import { View, ScrollView, TouchableOpacity, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
-import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
-import { AppText } from '@/components/atoms/AppText';
-import { AppInput } from '@/components/atoms/AppInput';
-import { AppButton } from '@/components/atoms/AppButton';
-import { SlotSizeSelector, SlotSize } from '@/components/molecules/SlotSizeSelector';
-import { COLORS, RADIUS, SHADOW } from '@/constants/theme';
+import React, { useState } from "react";
+import { View, ScrollView, TouchableOpacity } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useRouter } from "expo-router";
+import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
+import { AppText } from "@/components/atoms/AppText";
+import { AppInput } from "@/components/atoms/AppInput";
+import { AppButton } from "@/components/atoms/AppButton";
+import { SlotSizeSelector, SlotSize, PageHeader } from "@/components/molecules";
+import { COLORS, SHADOW } from "@/constants/theme";
 
-type DepositStep = 'step-barcode' | 'step-station' | 'step-size' | 'step-unlock' | 'step-success';
+type DepositStep =
+  | "step-barcode"
+  | "step-station"
+  | "step-size"
+  | "step-unlock"
+  | "step-success";
 
-// Màn hình quy trình gửi hàng từng bước (Deposit Wizard) dành cho Shipper với typography tối ưu
+// Màn hình quy trình gửi hàng từng bước (Deposit Wizard) dành cho Shipper
 export default function DepositWizardScreen() {
   const router = useRouter();
-  const [currentStep, setCurrentStep] = useState<DepositStep>('step-barcode');
+  const [currentStep, setCurrentStep] = useState<DepositStep>("step-barcode");
 
   // Dữ liệu đơn gửi hàng
-  const [trackingNumber, setTrackingNumber] = useState('#VN-99823');
-  const [receiverPhone, setReceiverPhone] = useState('0987 654 321');
-  const [selectedStation, setSelectedStation] = useState('Trạm Sảnh A (Green Park)');
-  const [selectedSize, setSelectedSize] = useState<SlotSize>('M');
-  const [assignedSlot, setAssignedSlot] = useState('04');
+  const [trackingNumber, setTrackingNumber] = useState("#VN-99823");
+  const [receiverPhone, setReceiverPhone] = useState("0987 654 321");
+  const [selectedStation, setSelectedStation] = useState(
+    "Trạm Sảnh A (Green Park)",
+  );
+  const [selectedSize, setSelectedSize] = useState<SlotSize>("M");
+  const [assignedSlot, setAssignedSlot] = useState("04");
 
   // Xử lý chuyển sang bước cấp ngăn và mở khóa
   const handleAssignSlot = () => {
-    setAssignedSlot(selectedSize === 'S' ? '02' : selectedSize === 'M' ? '04' : '06');
-    setCurrentStep('step-unlock');
+    setAssignedSlot(
+      selectedSize === "S" ? "02" : selectedSize === "M" ? "04" : "06",
+    );
+    setCurrentStep("step-unlock");
   };
 
   // Xử lý hoàn tất quy trình gửi sau khi cảm biến xác nhận
   const handleCompleteDeposit = () => {
-    setCurrentStep('step-success');
+    setCurrentStep("step-success");
   };
 
   return (
-    <SafeAreaView style={styles.container}>
-      {/* Header điều hướng */}
-      <View style={styles.header}>
-        <TouchableOpacity
-          activeOpacity={0.7}
-          onPress={() => router.back()}
-          style={styles.backButton}>
-          <Ionicons name="arrow-back" size={22} color={COLORS.onSurface} />
-        </TouchableOpacity>
-
-        <AppText variant="headline-md" color={COLORS.onSurface} className="text-[18px] font-bold">
-          {currentStep === 'step-success' ? 'Gửi Thành Công' : 'Quy Trình Gửi Hàng'}
-        </AppText>
-
-        <View style={styles.placeholder} />
-      </View>
+    <SafeAreaView className="flex-1 bg-background">
+      {/* Header điều hướng dùng chung */}
+      <PageHeader
+        title={
+          currentStep === "step-success"
+            ? "Gửi Thành Công"
+            : "Quy Trình Gửi Hàng"
+        }
+        subtitle={
+          currentStep === "step-barcode"
+            ? "Bước 1 / 3"
+            : currentStep === "step-station"
+              ? "Bước 2 / 3"
+              : currentStep === "step-size"
+                ? "Bước 3 / 3"
+                : undefined
+        }
+      />
 
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.scrollContent}>
+        contentContainerStyle={{
+          paddingHorizontal: 20,
+          paddingTop: 14,
+          paddingBottom: 40,
+        }}
+      >
         {/* BƯỚC 1: Quét hoặc nhập mã vận đơn & SĐT cư dân */}
-        {currentStep === 'step-barcode' && (
+        {currentStep === "step-barcode" && (
           <View>
-            <View style={styles.stepHeader}>
-              <View style={styles.stepBadge}>
-                <AppText variant="label-sm" color={COLORS.onPrimary} className="text-[10px] font-bold">
+            <View className="mb-3.5">
+              <View className="self-start bg-primary px-2 py-0.5 rounded-full mb-1.5">
+                <AppText
+                  variant="label-sm"
+                  color={COLORS.onPrimary}
+                  className="text-[10px] font-bold"
+                >
                   BƯỚC 1 / 3
                 </AppText>
               </View>
-              <AppText variant="headline-md" color={COLORS.onSurface} className="text-[19px] font-bold mb-1">
+              <AppText
+                variant="headline-md"
+                color={COLORS.onSurface}
+                className="text-[19px] font-bold mb-1"
+              >
                 Thông Tin Bưu Phẩm
               </AppText>
-              <AppText variant="body-md" color={COLORS.onSurfaceVariant} className="text-[13px] leading-5">
-                Quét mã vạch trên bưu phẩm để tự động trích xuất thông tin người nhận
+              <AppText
+                variant="body-md"
+                color={COLORS.onSurfaceVariant}
+                className="text-[13px] leading-5"
+              >
+                Quét mã vạch trên bưu phẩm để tự động trích xuất thông tin người
+                nhận
               </AppText>
             </View>
 
-            <View style={[styles.card, SHADOW.level1]}>
+            <View
+              className="bg-white rounded-xl p-4 border border-surface-container"
+              style={SHADOW.level1}
+            >
               <AppInput
                 label="MÃ VẬN ĐƠN (BARCODE)"
                 placeholder="VD: #VN-99823"
                 value={trackingNumber}
                 onChangeText={setTrackingNumber}
-                prefixIcon={<MaterialCommunityIcons name="barcode-scan" size={20} color={COLORS.primary} />}
+                prefixIcon={
+                  <MaterialCommunityIcons
+                    name="barcode-scan"
+                    size={20}
+                    color={COLORS.primary}
+                  />
+                }
               />
 
               <AppInput
@@ -87,52 +125,84 @@ export default function DepositWizardScreen() {
                 value={receiverPhone}
                 onChangeText={setReceiverPhone}
                 keyboardType="phone-pad"
-                prefixIcon={<Ionicons name="call-outline" size={20} color={COLORS.primary} />}
+                prefixIcon={
+                  <Ionicons
+                    name="call-outline"
+                    size={20}
+                    color={COLORS.primary}
+                  />
+                }
               />
             </View>
 
-            <View style={styles.buttonSpacing}>
+            <View className="mt-4.5">
               <AppButton
                 variant="primary"
                 label="Tiếp Tục: Chọn Trạm Tủ →"
-                onPress={() => setCurrentStep('step-station')}
+                onPress={() => setCurrentStep("step-station")}
               />
             </View>
           </View>
         )}
 
         {/* BƯỚC 2: Quét mã QR hoặc chọn trạm tủ */}
-        {currentStep === 'step-station' && (
+        {currentStep === "step-station" && (
           <View>
-            <View style={styles.stepHeader}>
-              <View style={styles.stepBadge}>
-                <AppText variant="label-sm" color={COLORS.onPrimary} className="text-[10px] font-bold">
+            <View className="mb-3.5">
+              <View className="self-start bg-primary px-2 py-0.5 rounded-full mb-1.5">
+                <AppText
+                  variant="label-sm"
+                  color={COLORS.onPrimary}
+                  className="text-[10px] font-bold"
+                >
                   BƯỚC 2 / 3
                 </AppText>
               </View>
-              <AppText variant="headline-md" color={COLORS.onSurface} className="text-[19px] font-bold mb-1">
+              <AppText
+                variant="headline-md"
+                color={COLORS.onSurface}
+                className="text-[19px] font-bold mb-1"
+              >
                 Xác Nhận Trạm Tủ
               </AppText>
-              <AppText variant="body-md" color={COLORS.onSurfaceVariant} className="text-[13px] leading-5">
+              <AppText
+                variant="body-md"
+                color={COLORS.onSurfaceVariant}
+                className="text-[13px] leading-5"
+              >
                 Quét mã QR dán trên mặt tủ để hệ thống xác định trạm gửi
               </AppText>
             </View>
 
             <TouchableOpacity
               activeOpacity={0.8}
-              onPress={() => setSelectedStation('Trạm Sảnh A (Green Park)')}
-              style={[
-                styles.stationSelectCard,
-                selectedStation.includes('Sảnh A') && styles.stationSelected,
-              ]}>
-              <View style={styles.stationIconBox}>
-                <MaterialCommunityIcons name="locker" size={26} color={COLORS.primary} />
+              onPress={() => setSelectedStation("Trạm Sảnh A (Green Park)")}
+              className={`flex-row items-center bg-white rounded-lg p-3.5 my-1.5 border-[1.5px] ${
+                selectedStation.includes("Sảnh A")
+                  ? "border-primary bg-primary-fixed"
+                  : "border-surface-container"
+              }`}
+            >
+              <View className="w-11 h-11 rounded-xl bg-surface-container-low items-center justify-center mr-3">
+                <MaterialCommunityIcons
+                  name="locker"
+                  size={26}
+                  color={COLORS.primary}
+                />
               </View>
-              <View style={styles.stationInfo}>
-                <AppText variant="label-md" color={COLORS.onSurface} className="text-[14px] font-bold">
+              <View className="flex-1">
+                <AppText
+                  variant="label-md"
+                  color={COLORS.onSurface}
+                  className="text-[14px] font-bold"
+                >
                   Trạm Sảnh A (Chung Cư Green Park)
                 </AppText>
-                <AppText variant="label-sm" color={COLORS.success} className="text-[12px] mt-0.5">
+                <AppText
+                  variant="label-sm"
+                  color={COLORS.success}
+                  className="text-[12px] mt-0.5"
+                >
                   🟢 Đang kết nối IoT MQTT • 4 ngăn trống
                 </AppText>
               </View>
@@ -140,47 +210,73 @@ export default function DepositWizardScreen() {
 
             <TouchableOpacity
               activeOpacity={0.8}
-              onPress={() => setSelectedStation('Trạm Sảnh B (Green Park)')}
-              style={[
-                styles.stationSelectCard,
-                selectedStation.includes('Sảnh B') && styles.stationSelected,
-              ]}>
-              <View style={styles.stationIconBox}>
-                <MaterialCommunityIcons name="locker" size={26} color={COLORS.primary} />
+              onPress={() => setSelectedStation("Trạm Sảnh B (Green Park)")}
+              className={`flex-row items-center bg-white rounded-lg p-3.5 my-1.5 border-[1.5px] ${
+                selectedStation.includes("Sảnh B")
+                  ? "border-primary bg-primary-fixed"
+                  : "border-surface-container"
+              }`}
+            >
+              <View className="w-11 h-11 rounded-xl bg-surface-container-low items-center justify-center mr-3">
+                <MaterialCommunityIcons
+                  name="locker"
+                  size={26}
+                  color={COLORS.primary}
+                />
               </View>
-              <View style={styles.stationInfo}>
-                <AppText variant="label-md" color={COLORS.onSurface} className="text-[14px] font-bold">
+              <View className="flex-1">
+                <AppText
+                  variant="label-md"
+                  color={COLORS.onSurface}
+                  className="text-[14px] font-bold"
+                >
                   Trạm Sảnh B (Chung Cư Green Park)
                 </AppText>
-                <AppText variant="label-sm" color={COLORS.success} className="text-[12px] mt-0.5">
+                <AppText
+                  variant="label-sm"
+                  color={COLORS.success}
+                  className="text-[12px] mt-0.5"
+                >
                   🟢 Đang kết nối IoT MQTT • 2 ngăn trống
                 </AppText>
               </View>
             </TouchableOpacity>
 
-            <View style={styles.buttonSpacing}>
+            <View className="mt-4.5">
               <AppButton
                 variant="primary"
                 label="Tiếp Tục: Chọn Kích Thước Ngăn →"
-                onPress={() => setCurrentStep('step-size')}
+                onPress={() => setCurrentStep("step-size")}
               />
             </View>
           </View>
         )}
 
         {/* BƯỚC 3: Chọn kích thước ngăn tủ */}
-        {currentStep === 'step-size' && (
+        {currentStep === "step-size" && (
           <View>
-            <View style={styles.stepHeader}>
-              <View style={styles.stepBadge}>
-                <AppText variant="label-sm" color={COLORS.onPrimary} className="text-[10px] font-bold">
+            <View className="mb-3.5">
+              <View className="self-start bg-primary px-2 py-0.5 rounded-full mb-1.5">
+                <AppText
+                  variant="label-sm"
+                  color={COLORS.onPrimary}
+                  className="text-[10px] font-bold"
+                >
                   BƯỚC 3 / 3
                 </AppText>
               </View>
-              <AppText variant="headline-md" color={COLORS.onSurface} className="text-[19px] font-bold mb-1">
+              <AppText
+                variant="headline-md"
+                color={COLORS.onSurface}
+                className="text-[19px] font-bold mb-1"
+              >
                 Chọn Cỡ Ngăn Tủ Phù Hợp
               </AppText>
-              <AppText variant="body-md" color={COLORS.onSurfaceVariant} className="text-[13px] leading-5">
+              <AppText
+                variant="body-md"
+                color={COLORS.onSurfaceVariant}
+                className="text-[13px] leading-5"
+              >
                 Chọn ngăn phù hợp với thể tích bưu phẩm cần gửi
               </AppText>
             </View>
@@ -190,7 +286,7 @@ export default function DepositWizardScreen() {
               onSelectSize={setSelectedSize}
             />
 
-            <View style={styles.buttonSpacing}>
+            <View className="mt-4.5">
               <AppButton
                 variant="primary"
                 label={`🔓 Mở Ngăn Tủ (Size ${selectedSize}) Ngay`}
@@ -201,39 +297,67 @@ export default function DepositWizardScreen() {
         )}
 
         {/* BƯỚC 4: Hướng dẫn sau khi chốt Solenoid đã mở */}
-        {currentStep === 'step-unlock' && (
-          <View style={styles.unlockContainer}>
-            <View style={styles.unlockedBox}>
-              <View style={styles.unlockIconCircle}>
-                <MaterialCommunityIcons name="lock-open-variant" size={42} color={COLORS.onPrimary} />
+        {currentStep === "step-unlock" && (
+          <View className="items-center">
+            <View className="items-center py-3">
+              <View className="w-20 h-20 rounded-full bg-primary items-center justify-center mb-3">
+                <MaterialCommunityIcons
+                  name="lock-open-variant"
+                  size={42}
+                  color={COLORS.onPrimary}
+                />
               </View>
-              <AppText variant="display-lg" color={COLORS.primary} className="text-[36px] font-black mb-1">
+              <AppText
+                variant="display-lg"
+                color={COLORS.primary}
+                className="text-[36px] font-black mb-1"
+              >
                 NGĂN SỐ {assignedSlot}
               </AppText>
-              <AppText variant="headline-md" color={COLORS.onSurface} className="text-[18px] font-bold text-center mb-2">
+              <AppText
+                variant="headline-md"
+                color={COLORS.onSurface}
+                className="text-[18px] font-bold text-center mb-2"
+              >
                 Chốt Khóa Đã Tự Động Bật Mở!
               </AppText>
-              <AppText variant="body-md" color={COLORS.onSurfaceVariant} className="text-[13px] text-center leading-5 max-w-[300px]">
-                Đèn LED chỉ dẫn tại ngăn số {assignedSlot} đang sáng. Vui lòng đặt kiện hàng vào và đóng chặt cửa tủ lại.
+              <AppText
+                variant="body-md"
+                color={COLORS.onSurfaceVariant}
+                className="text-[13px] text-center leading-5 max-w-[300px]"
+              >
+                Đèn LED chỉ dẫn tại ngăn số {assignedSlot} đang sáng. Vui lòng
+                đặt kiện hàng vào và đóng chặt cửa tủ lại.
               </AppText>
             </View>
 
-            <View style={[styles.sensorStatusCard, SHADOW.level1]}>
-              <View style={styles.sensorRow}>
-                <View style={styles.greenDot} />
-                <AppText variant="label-md" color={COLORS.onSurface} className="text-[13px]">
+            <View
+              className="w-full bg-white rounded-lg p-3.5 my-3.5 gap-2 border border-surface-container"
+              style={SHADOW.level1}
+            >
+              <View className="flex-row items-center">
+                <View className="w-2 h-2 rounded-full bg-success mr-2" />
+                <AppText
+                  variant="label-md"
+                  color={COLORS.onSurface}
+                  className="text-[13px]"
+                >
                   Cảm biến IR hồng ngoại: Đang chờ nhận hàng
                 </AppText>
               </View>
-              <View style={styles.sensorRow}>
-                <View style={styles.greenDot} />
-                <AppText variant="label-md" color={COLORS.onSurface} className="text-[13px]">
+              <View className="flex-row items-center">
+                <View className="w-2 h-2 rounded-full bg-success mr-2" />
+                <AppText
+                  variant="label-md"
+                  color={COLORS.onSurface}
+                  className="text-[13px]"
+                >
                   Cảm biến Reed cửa: Đang mở
                 </AppText>
               </View>
             </View>
 
-            <View style={styles.buttonSpacing}>
+            <View className="w-full mt-4.5">
               <AppButton
                 variant="primary"
                 label="✓ Tôi Đã Bỏ Hàng & Đóng Cửa Tủ"
@@ -244,51 +368,104 @@ export default function DepositWizardScreen() {
         )}
 
         {/* BƯỚC 5: Xác nhận gửi hàng thành công & tự sinh mã OTP */}
-        {currentStep === 'step-success' && (
-          <View style={styles.successContainer}>
-            <View style={styles.successIconCircle}>
-              <Ionicons name="checkmark-circle" size={72} color={COLORS.success} />
+        {currentStep === "step-success" && (
+          <View className="items-center pt-3">
+            <View className="mb-2">
+              <Ionicons
+                name="checkmark-circle"
+                size={72}
+                color={COLORS.success}
+              />
             </View>
 
-            <AppText variant="headline-lg" color={COLORS.onSurface} className="text-[22px] font-bold text-center mb-1">
+            <AppText
+              variant="headline-lg"
+              color={COLORS.onSurface}
+              className="text-[22px] font-bold text-center mb-1"
+            >
               Gửi Hàng Hoàn Tất! 🎉
             </AppText>
 
-            <AppText variant="body-md" color={COLORS.onSurfaceVariant} className="text-[13px] text-center leading-5 mb-4 max-w-[320px]">
-              Cảm biến kép đã xác nhận bưu phẩm nằm an toàn trong ngăn số {assignedSlot}. Mã OTP 6 số đã được tự động phát đến số điện thoại {receiverPhone}.
+            <AppText
+              variant="body-md"
+              color={COLORS.onSurfaceVariant}
+              className="text-[13px] text-center leading-5 mb-4 max-w-[320px]"
+            >
+              Cảm biến kép đã xác nhận bưu phẩm nằm an toàn trong ngăn số{" "}
+              {assignedSlot}. Mã OTP 6 số đã được tự động phát đến số điện thoại{" "}
+              {receiverPhone}.
             </AppText>
 
-            <View style={[styles.receiptCard, SHADOW.level1]}>
-              <View style={styles.receiptRow}>
-                <AppText variant="label-sm" color={COLORS.outline} className="text-[11px]">MÃ VẬN ĐƠN:</AppText>
-                <AppText variant="label-md" color={COLORS.onSurface} className="text-[13px] font-bold">{trackingNumber}</AppText>
+            <View
+              className="w-full bg-white rounded-lg p-3.5 border border-surface-container"
+              style={SHADOW.level1}
+            >
+              <View className="flex-row justify-between items-center">
+                <AppText
+                  variant="label-sm"
+                  color={COLORS.outline}
+                  className="text-[11px]"
+                >
+                  MÃ VẬN ĐƠN:
+                </AppText>
+                <AppText
+                  variant="label-md"
+                  color={COLORS.onSurface}
+                  className="text-[13px] font-bold"
+                >
+                  {trackingNumber}
+                </AppText>
               </View>
-              <View style={styles.divider} />
-              <View style={styles.receiptRow}>
-                <AppText variant="label-sm" color={COLORS.outline} className="text-[11px]">NGĂN TỦ:</AppText>
-                <AppText variant="label-md" color={COLORS.primary} className="text-[13px] font-bold">Ngăn {assignedSlot} ({selectedStation})</AppText>
+              <View className="h-[1px] bg-surface-container my-2.5" />
+              <View className="flex-row justify-between items-center">
+                <AppText
+                  variant="label-sm"
+                  color={COLORS.outline}
+                  className="text-[11px]"
+                >
+                  NGĂN TỦ:
+                </AppText>
+                <AppText
+                  variant="label-md"
+                  color={COLORS.primary}
+                  className="text-[13px] font-bold"
+                >
+                  Ngăn {assignedSlot} ({selectedStation})
+                </AppText>
               </View>
-              <View style={styles.divider} />
-              <View style={styles.receiptRow}>
-                <AppText variant="label-sm" color={COLORS.outline} className="text-[11px]">THỜI GIAN GỬI:</AppText>
-                <AppText variant="label-md" color={COLORS.onSurface} className="text-[13px]">Vừa xong</AppText>
+              <View className="h-[1px] bg-surface-container my-2.5" />
+              <View className="flex-row justify-between items-center">
+                <AppText
+                  variant="label-sm"
+                  color={COLORS.outline}
+                  className="text-[11px]"
+                >
+                  THỜI GIAN GỬI:
+                </AppText>
+                <AppText
+                  variant="label-md"
+                  color={COLORS.onSurface}
+                  className="text-[13px]"
+                >
+                  Vừa xong
+                </AppText>
               </View>
             </View>
 
-            <View style={styles.buttonSpacing}>
+            <View className="w-full mt-4.5">
               <AppButton
                 variant="primary"
                 label="Tiếp Tục Giao Đơn Tiếp Theo"
                 onPress={() => {
-                  setTrackingNumber('#VN-99824');
-                  setCurrentStep('step-barcode');
+                  setTrackingNumber("#VN-99824");
+                  setCurrentStep("step-barcode");
                 }}
               />
               <View style={{ height: 10 }} />
               <AppButton
                 variant="tertiary"
                 label="Quay Về Trang Chủ Shipper"
-                onPress={() => router.replace('/(shipper)' as any)}
+                onPress={() => router.replace("/(shipper)" as any)}
               />
             </View>
           </View>
@@ -297,145 +474,3 @@ export default function DepositWizardScreen() {
     </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: COLORS.background,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 20,
-    paddingVertical: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.surfaceContainer,
-    backgroundColor: COLORS.surface,
-  },
-  backButton: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: COLORS.surfaceContainerLow,
-  },
-  placeholder: {
-    width: 38,
-  },
-  scrollContent: {
-    paddingHorizontal: 20,
-    paddingTop: 14,
-    paddingBottom: 40,
-  },
-  stepHeader: {
-    marginBottom: 14,
-  },
-  stepBadge: {
-    alignSelf: 'flex-start',
-    backgroundColor: COLORS.primary,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: RADIUS.full,
-    marginBottom: 6,
-  },
-  card: {
-    backgroundColor: COLORS.surface,
-    borderRadius: RADIUS.xl,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: COLORS.surfaceContainer,
-  },
-  stationSelectCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: COLORS.surface,
-    borderRadius: RADIUS.lg,
-    padding: 14,
-    marginVertical: 5,
-    borderWidth: 1.5,
-    borderColor: COLORS.surfaceContainer,
-  },
-  stationSelected: {
-    borderColor: COLORS.primary,
-    backgroundColor: COLORS.primaryFixed,
-  },
-  stationIconBox: {
-    width: 44,
-    height: 44,
-    borderRadius: 12,
-    backgroundColor: COLORS.surfaceContainerLow,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 12,
-  },
-  stationInfo: {
-    flex: 1,
-  },
-  buttonSpacing: {
-    marginTop: 18,
-  },
-  unlockContainer: {
-    alignItems: 'center',
-  },
-  unlockedBox: {
-    alignItems: 'center',
-    paddingVertical: 12,
-  },
-  unlockIconCircle: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    backgroundColor: COLORS.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 12,
-  },
-  sensorStatusCard: {
-    width: '100%',
-    backgroundColor: COLORS.surface,
-    borderRadius: RADIUS.lg,
-    padding: 14,
-    marginVertical: 14,
-    gap: 8,
-    borderWidth: 1,
-    borderColor: COLORS.surfaceContainer,
-  },
-  sensorRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  greenDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: COLORS.success,
-    marginRight: 8,
-  },
-  successContainer: {
-    alignItems: 'center',
-    paddingTop: 12,
-  },
-  successIconCircle: {
-    marginBottom: 8,
-  },
-  receiptCard: {
-    width: '100%',
-    backgroundColor: COLORS.surface,
-    borderRadius: RADIUS.lg,
-    padding: 14,
-    borderWidth: 1,
-    borderColor: COLORS.surfaceContainer,
-  },
-  receiptRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  divider: {
-    height: 1,
-    backgroundColor: COLORS.surfaceContainer,
-    marginVertical: 10,
-  },
-});
