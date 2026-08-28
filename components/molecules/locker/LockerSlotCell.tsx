@@ -2,7 +2,7 @@ import React from 'react';
 import { TouchableOpacity, View, ViewStyle } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import { AppText } from '../atoms/AppText';
+import { AppText } from '@/components/atoms/AppText';
 import { COLORS } from '@/constants/theme';
 
 export type SlotStatus = 'empty' | 'occupied' | 'yours' | 'maintenance';

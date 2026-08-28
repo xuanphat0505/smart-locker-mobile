@@ -1,16 +1,16 @@
 import React from 'react';
-import { View, ScrollView, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, ScrollView, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { Avatar } from '@/components/atoms/Avatar';
 import { AppText } from '@/components/atoms/AppText';
 import { AppButton } from '@/components/atoms/AppButton';
-import { SectionHeader } from '@/components/molecules/SectionHeader';
+import { SectionHeader, PageHeader } from '@/components/molecules';
 import { useAuthStore } from '@/src/store/useAuthStore';
-import { COLORS, RADIUS, SHADOW } from '@/constants/theme';
+import { COLORS, SHADOW } from '@/constants/theme';
 
-// Màn hình thông tin tài khoản cá nhân và quản lý ủy quyền nhận hộ của Cư Dân
+// Màn hình thông tin tài khoản cá nhân và quản lý ủy quyền nhận hộ của Cư Dân sử dụng Tailwind CSS
 export default function ResidentProfileScreen() {
   const router = useRouter();
   const { setRole } = useAuthStore();
@@ -22,22 +22,32 @@ export default function ResidentProfileScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView className="flex-1 bg-background">
+      {/* Top Header cố định chuyên nghiệp */}
+      <PageHeader
+        showBack={false}
+        title="Tài Khoản Cá Nhân"
+        subtitle="Quản lý căn hộ & ủy quyền nhận hộ"
+        icon={<Ionicons name="person" size={20} color={COLORS.primary} />}
+      />
+
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.scrollContent}>
+        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 14, paddingBottom: 100 }}>
         {/* Header thông tin cá nhân */}
-        <View style={[styles.profileCard, SHADOW.level1]}>
+        <View
+          className="bg-white rounded-xl p-5 items-center border border-surface-container my-1"
+          style={SHADOW.level1}>
           <Avatar name="Nguyễn Văn A" size={72} />
-          <View style={styles.nameBlock}>
-            <AppText variant="headline-md" color={COLORS.onSurface}>
+          <View className="items-center mt-3">
+            <AppText variant="headline-md" color={COLORS.onSurface} className="font-bold">
               Nguyễn Văn A
             </AppText>
-            <AppText variant="body-md" color={COLORS.onSurfaceVariant}>
+            <AppText variant="body-md" color={COLORS.onSurfaceVariant} className="mt-0.5">
               +84 987 654 321
             </AppText>
-            <View style={styles.rolePill}>
-              <AppText variant="label-sm" color={COLORS.primary} uppercase>
+            <View className="bg-primary-fixed px-3 py-1 rounded-full mt-2">
+              <AppText variant="label-sm" color={COLORS.primary} uppercase className="font-bold text-[11px]">
                 CƯ DÂN CĂN HỘ 12B - TÒA A
               </AppText>
             </View>
@@ -47,8 +57,10 @@ export default function ResidentProfileScreen() {
         {/* Thẻ chuyển đổi vai trò sang Shipper */}
         <SectionHeader title="Chế độ hoạt động" />
 
-        <View style={[styles.modeCard, SHADOW.level1]}>
-          <View style={styles.modeIconBox}>
+        <View
+          className="flex-row items-center bg-white rounded-xl p-4 border border-surface-container my-1"
+          style={SHADOW.level1}>
+          <View className="w-12 h-12 rounded-xl bg-primary-fixed items-center justify-center mr-3">
             <MaterialCommunityIcons
               name="truck-delivery"
               size={28}
@@ -56,11 +68,11 @@ export default function ResidentProfileScreen() {
             />
           </View>
 
-          <View style={styles.modeTextCol}>
-            <AppText variant="label-md" color={COLORS.onSurface} style={styles.modeTitle}>
+          <View className="flex-1">
+            <AppText variant="label-md" color={COLORS.onSurface} className="font-bold mb-0.5">
               Chuyển sang Chế Độ Shipper
             </AppText>
-            <AppText variant="label-sm" color={COLORS.onSurfaceVariant}>
+            <AppText variant="label-sm" color={COLORS.onSurfaceVariant} className="text-[12px] leading-[18px]">
               Mở giao diện Shipper để quét mã vận đơn và mở tủ gửi bưu phẩm vào trạm
             </AppText>
           </View>
@@ -68,8 +80,8 @@ export default function ResidentProfileScreen() {
           <TouchableOpacity
             activeOpacity={0.7}
             onPress={handleSwitchToShipper}
-            style={styles.switchButton}>
-            <AppText variant="label-sm" color={COLORS.primary}>
+            className="px-3 py-1.5 rounded-md bg-surface-container-low ml-2">
+            <AppText variant="label-sm" color={COLORS.primary} className="font-bold">
               Đổi
             </AppText>
           </TouchableOpacity>
@@ -82,38 +94,40 @@ export default function ResidentProfileScreen() {
           onSeeAll={() => {}}
         />
 
-        <View style={[styles.cardContainer, SHADOW.level1]}>
-          <View style={styles.delegateRow}>
+        <View
+          className="bg-white rounded-xl p-4 border border-surface-container my-1"
+          style={SHADOW.level1}>
+          <View className="flex-row items-center">
             <Avatar name="Trần Thị B" size={40} />
-            <View style={styles.delegateInfo}>
-              <AppText variant="label-md" color={COLORS.onSurface} style={styles.boldText}>
+            <View className="flex-1 ml-3">
+              <AppText variant="label-md" color={COLORS.onSurface} className="font-bold">
                 Trần Thị B (Vợ)
               </AppText>
               <AppText variant="label-sm" color={COLORS.onSurfaceVariant}>
                 +84 912 345 678
               </AppText>
             </View>
-            <View style={styles.activeTag}>
-              <AppText variant="label-sm" color={COLORS.success}>
+            <View className="bg-success-container px-2 py-1 rounded-full">
+              <AppText variant="label-sm" color={COLORS.success} className="font-semibold text-[11px]">
                 Hoạt động
               </AppText>
             </View>
           </View>
 
-          <View style={styles.divider} />
+          <View className="h-[1px] bg-surface-container my-3" />
 
-          <View style={styles.delegateRow}>
+          <View className="flex-row items-center">
             <Avatar name="Nguyễn Văn C" size={40} />
-            <View style={styles.delegateInfo}>
-              <AppText variant="label-md" color={COLORS.onSurface} style={styles.boldText}>
+            <View className="flex-1 ml-3">
+              <AppText variant="label-md" color={COLORS.onSurface} className="font-bold">
                 Nguyễn Văn C (Con)
               </AppText>
               <AppText variant="label-sm" color={COLORS.onSurfaceVariant}>
                 +84 933 888 999
               </AppText>
             </View>
-            <View style={styles.activeTag}>
-              <AppText variant="label-sm" color={COLORS.success}>
+            <View className="bg-success-container px-2 py-1 rounded-full">
+              <AppText variant="label-sm" color={COLORS.success} className="font-semibold text-[11px]">
                 Hoạt động
               </AppText>
             </View>
@@ -123,27 +137,29 @@ export default function ResidentProfileScreen() {
         {/* Cài đặt & Đăng xuất */}
         <SectionHeader title="Cài đặt hệ thống" />
 
-        <View style={[styles.cardContainer, SHADOW.level1]}>
-          <TouchableOpacity activeOpacity={0.7} style={styles.settingRow}>
+        <View
+          className="bg-white rounded-xl p-4 border border-surface-container my-1"
+          style={SHADOW.level1}>
+          <TouchableOpacity activeOpacity={0.7} className="flex-row items-center py-1">
             <Ionicons name="notifications-outline" size={22} color={COLORS.outline} />
-            <AppText variant="body-md" color={COLORS.onSurface} style={styles.settingText}>
+            <AppText variant="body-md" color={COLORS.onSurface} className="flex-1 ml-3 text-[14px]">
               Cài đặt thông báo Push Notification
             </AppText>
             <Ionicons name="chevron-forward" size={18} color={COLORS.outline} />
           </TouchableOpacity>
 
-          <View style={styles.divider} />
+          <View className="h-[1px] bg-surface-container my-3" />
 
-          <TouchableOpacity activeOpacity={0.7} style={styles.settingRow}>
+          <TouchableOpacity activeOpacity={0.7} className="flex-row items-center py-1">
             <Ionicons name="shield-checkmark-outline" size={22} color={COLORS.outline} />
-            <AppText variant="body-md" color={COLORS.onSurface} style={styles.settingText}>
+            <AppText variant="body-md" color={COLORS.onSurface} className="flex-1 ml-3 text-[14px]">
               Bảo mật mã OTP & Xác thực 2 bước
             </AppText>
             <Ionicons name="chevron-forward" size={18} color={COLORS.outline} />
           </TouchableOpacity>
         </View>
 
-        <View style={styles.logoutContainer}>
+        <View className="mt-6">
           <AppButton
             variant="tertiary"
             label="Đăng Xuất Tài Khoản"
@@ -154,107 +170,3 @@ export default function ResidentProfileScreen() {
     </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: COLORS.background,
-  },
-  scrollContent: {
-    paddingHorizontal: 20,
-    paddingTop: 12,
-    paddingBottom: 100,
-  },
-  profileCard: {
-    backgroundColor: COLORS.surface,
-    borderRadius: RADIUS.xl,
-    padding: 20,
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: COLORS.surfaceContainer,
-  },
-  nameBlock: {
-    alignItems: 'center',
-    marginTop: 12,
-  },
-  rolePill: {
-    backgroundColor: COLORS.primaryFixed,
-    paddingHorizontal: 12,
-    paddingVertical: 4,
-    borderRadius: RADIUS.full,
-    marginTop: 8,
-  },
-  modeCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: COLORS.surface,
-    borderRadius: RADIUS.xl,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: COLORS.surfaceContainer,
-  },
-  modeIconBox: {
-    width: 48,
-    height: 48,
-    borderRadius: 14,
-    backgroundColor: COLORS.primaryFixed,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 12,
-  },
-  modeTextCol: {
-    flex: 1,
-  },
-  modeTitle: {
-    fontWeight: '700',
-    marginBottom: 2,
-  },
-  switchButton: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: RADIUS.md,
-    backgroundColor: COLORS.surfaceContainerLow,
-    marginLeft: 8,
-  },
-  cardContainer: {
-    backgroundColor: COLORS.surface,
-    borderRadius: RADIUS.xl,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: COLORS.surfaceContainer,
-  },
-  delegateRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  delegateInfo: {
-    flex: 1,
-    marginLeft: 12,
-  },
-  boldText: {
-    fontWeight: '700',
-  },
-  activeTag: {
-    backgroundColor: COLORS.successContainer,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: RADIUS.full,
-  },
-  divider: {
-    height: 1,
-    backgroundColor: COLORS.surfaceContainer,
-    marginVertical: 12,
-  },
-  settingRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 4,
-  },
-  settingText: {
-    flex: 1,
-    marginLeft: 12,
-  },
-  logoutContainer: {
-    marginTop: 24,
-  },
-});

@@ -1,10 +1,11 @@
 import React from 'react';
 import { View, TouchableOpacity, ViewStyle } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { AppText } from '../atoms/AppText';
+import { AppText } from '@/components/atoms/AppText';
+import { SlotSize } from './LockerSlotCell';
 import { COLORS } from '@/constants/theme';
 
-export type SlotSize = 'S' | 'M' | 'L';
+export type { SlotSize };
 
 export interface SizeOption {
   size: SlotSize;

@@ -22,7 +22,7 @@ export interface AppInputProps {
   style?: ViewStyle;
 }
 
-// Component ô nhập liệu kiểu Filled sử dụng Tailwind CSS
+// Component ô nhập liệu kiểu Filled có viền rõ ràng chống chìm vào nền sử dụng Tailwind CSS
 export function AppInput({
   placeholder,
   value,
@@ -39,21 +39,21 @@ export function AppInput({
   const [isFocused, setIsFocused] = useState(false);
 
   const borderClass = error
-    ? 'border-error'
+    ? 'border-error bg-surface'
     : isFocused
-    ? 'border-primary bg-surface'
-    : 'border-transparent bg-surface-container-low';
+    ? 'border-primary bg-surface shadow-sm'
+    : 'border-surface-container-high bg-white';
 
   return (
     <View className={`w-full my-1.5 ${className}`} style={style}>
       {label ? (
-        <AppText variant="label-sm" className="text-on-surface-variant mb-1.5">
+        <AppText variant="label-sm" className="text-on-surface-variant mb-1.5 font-semibold">
           {label}
         </AppText>
       ) : null}
 
       <View
-        className={`flex-row items-center h-14 rounded-md px-4 border-[1.5px] ${borderClass}`}>
+        className={`flex-row items-center h-14 rounded-md px-4 border ${borderClass}`}>
         {prefixIcon ? <View className="mr-2.5">{prefixIcon}</View> : null}
 
         <TextInput
@@ -72,7 +72,7 @@ export function AppInput({
       </View>
 
       {error ? (
-        <AppText variant="label-sm" className="text-error mt-1 ml-1">
+        <AppText variant="label-sm" className="text-error mt-1 ml-1 font-semibold">
           {error}
         </AppText>
       ) : null}

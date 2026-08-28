@@ -1,17 +1,19 @@
 import React, { useState } from 'react';
-import { View, ScrollView, StyleSheet } from 'react-native';
+import { View, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { AppHeader } from '@/components/organisms/AppHeader';
-import { SearchBar } from '@/components/molecules/SearchBar';
-import { SectionHeader } from '@/components/molecules/SectionHeader';
-import { PackageCard } from '@/components/molecules/PackageCard';
-import { PackageListItem } from '@/components/molecules/PackageListItem';
+import {
+  SearchBar,
+  SectionHeader,
+  PackageCard,
+  PackageListItem,
+} from '@/components/molecules';
 import { LockerGrid, LockerGridSlot } from '@/components/organisms/LockerGrid';
 import { ConfirmBottomSheet } from '@/components/organisms/ConfirmBottomSheet';
 import { OtpDisplay } from '@/components/atoms/OtpDisplay';
 import { AppText } from '@/components/atoms/AppText';
-import { COLORS, RADIUS, SHADOW } from '@/constants/theme';
+import { COLORS, SHADOW } from '@/constants/theme';
 
 // Dữ liệu mô phỏng trạng thái 8 ngăn của trạm tủ Sảnh A
 const RESIDENT_LOCKER_SLOTS: LockerGridSlot[] = [
@@ -37,10 +39,10 @@ export default function ResidentHomeScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView className="flex-1 bg-background">
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.scrollContent}>
+        contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 100 }}>
         {/* Header ứng dụng cư dân */}
         <AppHeader
           title="Smart Locker"
@@ -48,7 +50,7 @@ export default function ResidentHomeScreen() {
           unreadCount={1}
           userName="Nguyễn Văn A"
           onNotificationPress={() => {}}
-          onAvatarPress={() => router.push('/profile' as any)}
+          onAvatarPress={() => router.push("/(tabs)/profile" as any)}
         />
 
         {/* Thanh tìm kiếm bưu phẩm nhanh */}
@@ -78,12 +80,21 @@ export default function ResidentHomeScreen() {
         />
 
         {/* Khu vực mã OTP to rõ phục vụ mở tủ tại trạm */}
-        <View style={[styles.otpCard, SHADOW.level1]}>
-          <AppText variant="label-sm" color={COLORS.outline} uppercase className="text-[10px] tracking-wider font-semibold text-center">
+        <View
+          className="bg-white rounded-xl p-4 items-center my-2 border border-surface-container-high"
+          style={SHADOW.level1}>
+          <AppText
+            variant="label-sm"
+            color={COLORS.outline}
+            uppercase
+            className="text-[10px] tracking-wider font-semibold text-center">
             MÃ OTP MỞ KHÓA TỦ CỦA BẠN
           </AppText>
           <OtpDisplay otp="849201" />
-          <AppText variant="label-sm" color={COLORS.onSurfaceVariant} className="text-[12px] text-center leading-[18px] max-w-[280px]">
+          <AppText
+            variant="label-sm"
+            color={COLORS.onSurfaceVariant}
+            className="text-[12px] text-center leading-[18px] max-w-[280px]">
             Nhập mã này trên màn hình trạm tủ hoặc nhấn nút mở tủ từ xa khi đứng gần
           </AppText>
         </View>
@@ -112,7 +123,7 @@ export default function ResidentHomeScreen() {
           onSeeAll={() => router.push('/shipments' as any)}
         />
 
-        <View style={styles.listContainer}>
+        <View className="bg-white rounded-xl px-4 border border-surface-container-high mb-4">
           <PackageListItem
             trackingNumber="#VN-88710"
             route="Sảnh A → Ngăn 02 (Size S)"
@@ -141,31 +152,3 @@ export default function ResidentHomeScreen() {
     </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: COLORS.background,
-  },
-  scrollContent: {
-    paddingHorizontal: 20,
-    paddingBottom: 100,
-  },
-  otpCard: {
-    backgroundColor: COLORS.surface,
-    borderRadius: RADIUS.xl,
-    padding: 16,
-    alignItems: 'center',
-    marginVertical: 8,
-    borderWidth: 1,
-    borderColor: COLORS.surfaceContainerHigh,
-  },
-  listContainer: {
-    backgroundColor: COLORS.surface,
-    borderRadius: RADIUS.xl,
-    paddingHorizontal: 16,
-    borderWidth: 1,
-    borderColor: COLORS.surfaceContainerHigh,
-    marginBottom: 16,
-  },
-});

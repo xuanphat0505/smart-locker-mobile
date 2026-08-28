@@ -1,8 +1,8 @@
 import React from 'react';
 import { View, TouchableOpacity, ViewStyle } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { AppText } from '../atoms/AppText';
-import { StatusChip } from '../atoms/StatusChip';
+import { AppText } from '@/components/atoms/AppText';
+import { StatusChip } from '@/components/atoms/StatusChip';
 import { COLORS, PackageStatus } from '@/constants/theme';
 
 export interface PackageListItemProps {
@@ -41,18 +41,18 @@ export function PackageListItem({
 
       <View className="flex-1">
         <View className="flex-row items-center justify-between mb-1">
-          <AppText variant="label-md" className="font-bold text-on-surface">
+          <AppText variant="label-md" color={COLORS.onSurface} className="font-bold">
             {trackingNumber}
           </AppText>
           <StatusChip status={status} size="sm" />
         </View>
 
         <View className="flex-row items-center justify-between">
-          <AppText variant="label-sm" numberOfLines={1} className="flex-1 mr-2 text-on-surface-variant">
+          <AppText variant="label-sm" color={COLORS.onSurfaceVariant} numberOfLines={1} className="flex-1 mr-2">
             {route}
           </AppText>
           {date ? (
-            <AppText variant="label-sm" className="text-outline">
+            <AppText variant="label-sm" color={COLORS.outline}>
               {date}
             </AppText>
           ) : null}

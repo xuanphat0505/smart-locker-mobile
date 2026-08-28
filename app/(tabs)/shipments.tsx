@@ -1,11 +1,9 @@
 import React, { useState } from 'react';
-import { View, ScrollView, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, ScrollView, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { SearchBar } from '@/components/molecules/SearchBar';
-import { PackageCard } from '@/components/molecules/PackageCard';
-import { PackageListItem } from '@/components/molecules/PackageListItem';
+import { SearchBar, PackageCard, PackageListItem } from '@/components/molecules';
 import { AppText } from '@/components/atoms/AppText';
-import { COLORS, RADIUS, PackageStatus } from '@/constants/theme';
+import { COLORS, PackageStatus } from '@/constants/theme';
 
 type FilterTab = 'all' | 'ready' | 'in-transit' | 'delivered';
 
@@ -20,7 +18,7 @@ interface PackageItemData {
   otp?: string;
 }
 
-const SAMPLE_PACKAGES: PackageItemData[] = [
+const MOCK_PACKAGES: PackageItemData[] = [
   {
     id: '1',
     trackingNumber: '#VN-99204',
@@ -33,30 +31,30 @@ const SAMPLE_PACKAGES: PackageItemData[] = [
   },
   {
     id: '2',
-    trackingNumber: '#VN-87592',
-    route: 'Trạm Sảnh B → Ngăn 01 (Size M)',
-    origin: 'Kho trung chuyển Q1',
-    destination: 'Trạm Sảnh B (Green Park)',
+    trackingNumber: '#VN-88710',
+    route: 'Trạm Sảnh A → Ngăn 02 (Size S)',
+    origin: 'Kho Phân Loại Long Biên',
+    destination: 'Trạm Tủ Sảnh A',
     status: 'in-transit',
     sentAt: 'Hôm nay, 08:30',
   },
   {
     id: '3',
-    trackingNumber: '#VN-88710',
-    route: 'Trạm Sảnh A → Ngăn 02 (Size S)',
-    origin: 'Trạm Tủ Sảnh A (Green Park)',
-    destination: 'Ngăn số 02 (Size S)',
+    trackingNumber: '#VN-77192',
+    route: 'Trạm Sảnh B → Ngăn 05 (Size L)',
+    origin: 'Trạm Tủ Sảnh B (Green Park)',
+    destination: 'Ngăn số 05 (Size L)',
     status: 'delivered',
-    sentAt: '27/08/2026 - 18:30',
+    sentAt: '24/08/2026',
   },
   {
     id: '4',
-    trackingNumber: '#VN-23487',
-    route: 'Trạm Sảnh A → Ngăn 06 (Size L)',
+    trackingNumber: '#VN-66231',
+    route: 'Trạm Sảnh A → Ngăn 01 (Size S)',
     origin: 'Trạm Tủ Sảnh A (Green Park)',
-    destination: 'Ngăn số 06 (Size L)',
+    destination: 'Ngăn số 01 (Size S)',
     status: 'delivered',
-    sentAt: '24/08/2026 - 14:10',
+    sentAt: '20/08/2026',
   },
 ];
 
@@ -65,10 +63,9 @@ export default function ShipmentsScreen() {
   const [activeTab, setActiveTab] = useState<FilterTab>('all');
   const [searchQuery, setSearchQuery] = useState('');
 
-  // Lọc bưu phẩm theo tab trạng thái và từ khóa tìm kiếm
-  const filteredPackages = SAMPLE_PACKAGES.filter((item) => {
-    const matchTab =
-      activeTab === 'all' ? true : item.status === activeTab;
+  // Lọc bưu phẩm theo trạng thái tab và từ khóa tìm kiếm
+  const filteredPackages = MOCK_PACKAGES.filter((item) => {
+    const matchTab = activeTab === 'all' ? true : item.status === activeTab;
     const matchSearch =
       item.trackingNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
       item.route.toLowerCase().includes(searchQuery.toLowerCase());
@@ -76,84 +73,101 @@ export default function ShipmentsScreen() {
   });
 
   return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.headerContainer}>
-        <AppText variant="headline-lg" color={COLORS.onSurface}>
-          Danh Sách Bưu Phẩm 📦
-        </AppText>
-        <AppText variant="body-md" color={COLORS.onSurfaceVariant}>
-          Theo dõi hành trình và lịch sử nhận hàng
+    <SafeAreaView className="flex-1 bg-background">
+      {/* Header & Thanh tìm kiếm */}
+      <View className="px-5 pt-3 bg-white border-b border-surface-container">
+        <AppText variant="headline-lg" color={COLORS.onSurface} className="font-bold">
+          Tra Cứu Bưu Phẩm
         </AppText>
 
         <SearchBar
-          placeholder="Tìm theo mã vận đơn #VN..."
+          placeholder="Tìm theo mã vận đơn..."
           value={searchQuery}
           onChangeText={setSearchQuery}
         />
 
-        {/* Thanh chuyển đổi bộ lọc */}
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.filterScroll}>
+        {/* Thanh chuyển đổi bộ lọc trạng thái */}
+        <View className="flex-row gap-2 py-3">
           <TouchableOpacity
+            activeOpacity={0.8}
             onPress={() => setActiveTab('all')}
-            style={[styles.filterChip, activeTab === 'all' && styles.filterChipActive]}>
+            className={`px-3.5 py-2 rounded-full ${
+              activeTab === 'all' ? 'bg-primary' : 'bg-surface-container-low'
+            }`}>
             <AppText
               variant="label-sm"
-              color={activeTab === 'all' ? COLORS.onPrimary : COLORS.onSurfaceVariant}>
-              TẤT CẢ ({SAMPLE_PACKAGES.length})
+              color={activeTab === 'all' ? COLORS.onPrimary : COLORS.onSurfaceVariant}
+              className="font-semibold text-[11px]">
+              TẤT CẢ ({MOCK_PACKAGES.length})
             </AppText>
           </TouchableOpacity>
 
           <TouchableOpacity
+            activeOpacity={0.8}
             onPress={() => setActiveTab('ready')}
-            style={[styles.filterChip, activeTab === 'ready' && styles.filterChipActive]}>
+            className={`px-3.5 py-2 rounded-full ${
+              activeTab === 'ready' ? 'bg-primary' : 'bg-surface-container-low'
+            }`}>
             <AppText
               variant="label-sm"
-              color={activeTab === 'ready' ? COLORS.onPrimary : COLORS.onSurfaceVariant}>
-              CHỜ LẤY
+              color={activeTab === 'ready' ? COLORS.onPrimary : COLORS.onSurfaceVariant}
+              className="font-semibold text-[11px]">
+              SẴN SÀNG (1)
             </AppText>
           </TouchableOpacity>
 
           <TouchableOpacity
+            activeOpacity={0.8}
             onPress={() => setActiveTab('in-transit')}
-            style={[styles.filterChip, activeTab === 'in-transit' && styles.filterChipActive]}>
+            className={`px-3.5 py-2 rounded-full ${
+              activeTab === 'in-transit' ? 'bg-primary' : 'bg-surface-container-low'
+            }`}>
             <AppText
               variant="label-sm"
-              color={activeTab === 'in-transit' ? COLORS.onPrimary : COLORS.onSurfaceVariant}>
-              ĐANG GIAO
+              color={activeTab === 'in-transit' ? COLORS.onPrimary : COLORS.onSurfaceVariant}
+              className="font-semibold text-[11px]">
+              ĐANG GIAO (1)
             </AppText>
           </TouchableOpacity>
 
           <TouchableOpacity
+            activeOpacity={0.8}
             onPress={() => setActiveTab('delivered')}
-            style={[styles.filterChip, activeTab === 'delivered' && styles.filterChipActive]}>
+            className={`px-3.5 py-2 rounded-full ${
+              activeTab === 'delivered' ? 'bg-primary' : 'bg-surface-container-low'
+            }`}>
             <AppText
               variant="label-sm"
-              color={activeTab === 'delivered' ? COLORS.onPrimary : COLORS.onSurfaceVariant}>
-              ĐÃ NHẬN
+              color={activeTab === 'delivered' ? COLORS.onPrimary : COLORS.onSurfaceVariant}
+              className="font-semibold text-[11px]">
+              ĐÃ LẤY (2)
             </AppText>
           </TouchableOpacity>
-        </ScrollView>
+        </View>
       </View>
 
       {/* Danh sách bưu phẩm dạng cuộn */}
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.listContent}>
-        {filteredPackages.map((item) =>
-          item.status === 'ready' ? (
-            <PackageCard
-              key={item.id}
-              trackingNumber={item.trackingNumber}
-              status={item.status}
-              origin={item.origin}
-              destination={item.destination}
-              sentAt={item.sentAt}
-              otp={item.otp}
-            />
-          ) : (
+        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 12, paddingBottom: 100 }}>
+        {filteredPackages.map((item) => {
+          if (item.status === 'ready') {
+            return (
+              <PackageCard
+                key={item.id}
+                trackingNumber={item.trackingNumber}
+                status={item.status}
+                origin={item.origin}
+                destination={item.destination}
+                sentAt={item.sentAt}
+                otp={item.otp}
+                actionLabel="Bấm Mở Tủ Từ Xa"
+                onActionPress={() => {}}
+              />
+            );
+          }
+
+          return (
             <PackageListItem
               key={item.id}
               trackingNumber={item.trackingNumber}
@@ -161,42 +175,9 @@ export default function ShipmentsScreen() {
               status={item.status}
               date={item.sentAt}
             />
-          )
-        )}
+          );
+        })}
       </ScrollView>
     </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: COLORS.background,
-  },
-  headerContainer: {
-    paddingHorizontal: 20,
-    paddingTop: 12,
-    backgroundColor: COLORS.surface,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.surfaceContainer,
-  },
-  filterScroll: {
-    flexDirection: 'row',
-    gap: 8,
-    paddingVertical: 12,
-  },
-  filterChip: {
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: RADIUS.full,
-    backgroundColor: COLORS.surfaceContainerLow,
-  },
-  filterChipActive: {
-    backgroundColor: COLORS.primary,
-  },
-  listContent: {
-    paddingHorizontal: 20,
-    paddingTop: 12,
-    paddingBottom: 100,
-  },
-});

@@ -1,10 +1,10 @@
-import React from 'react';
-import { TouchableOpacity, StyleSheet } from 'react-native';
-import { Tabs, useRouter } from 'expo-router';
-import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { COLORS, SHADOW } from '@/constants/theme';
+import React from "react";
+import { TouchableOpacity, View } from "react-native";
+import { Tabs, useRouter } from "expo-router";
+import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { COLORS, SHADOW } from "@/constants/theme";
 
 // Nút tròn trung tâm mở quy trình gửi hàng bưu phẩm của Shipper
 function CenterDepositButton({ onPress }: { onPress: () => void }) {
@@ -12,13 +12,28 @@ function CenterDepositButton({ onPress }: { onPress: () => void }) {
     <TouchableOpacity
       activeOpacity={0.85}
       onPress={onPress}
-      style={[styles.centerButtonWrapper, SHADOW.level2]}>
+      className="-top-[22px] items-center justify-center rounded-full"
+    >
       <LinearGradient
         colors={[COLORS.primary, COLORS.primaryContainer]}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
-        style={styles.centerButtonGradient}>
-        <MaterialCommunityIcons name="cube-send" size={26} color={COLORS.onPrimary} />
+        style={{
+          width: 56,
+          height: 56,
+          borderRadius: 28,
+          alignItems: "center",
+          justifyContent: "center",
+          borderWidth: 3,
+          borderColor: COLORS.surface,
+          overflow: "hidden",
+        }}
+      >
+        <MaterialCommunityIcons
+          name="cube-send"
+          size={26}
+          color={COLORS.onPrimary}
+        />
       </LinearGradient>
     </TouchableOpacity>
   );
@@ -37,26 +52,40 @@ export default function ShipperTabLayout() {
         headerShown: false,
         tabBarActiveTintColor: COLORS.primary,
         tabBarInactiveTintColor: COLORS.outline,
-        tabBarLabelStyle: styles.tabLabel,
-        tabBarItemStyle: styles.tabBarItem,
+        tabBarLabelStyle: {
+          fontFamily: "Geist_500Medium",
+          fontSize: 11,
+          marginTop: 2,
+          marginBottom: 2,
+        },
+        tabBarItemStyle: {
+          paddingVertical: 2,
+        },
         tabBarStyle: [
-          styles.tabBar,
           SHADOW.level1,
           {
+            backgroundColor: COLORS.surface,
+            borderTopWidth: 1,
+            borderTopColor: COLORS.surfaceContainer,
+            position: "absolute",
+            left: 0,
+            right: 0,
+            bottom: 0,
             height: tabHeight,
             paddingBottom: bottomInset,
             paddingTop: 6,
           },
         ],
-      }}>
+      }}
+    >
       {/* Tab 1: Trang chủ Shipper Dashboard */}
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Trang chủ',
+          title: "Trang chủ",
           tabBarIcon: ({ color, focused }) => (
             <Ionicons
-              name={focused ? 'home' : 'home-outline'}
+              name={focused ? "home" : "home-outline"}
               size={24}
               color={color}
             />
@@ -68,10 +97,10 @@ export default function ShipperTabLayout() {
       <Tabs.Screen
         name="orders"
         options={{
-          title: 'Đơn đã gửi',
+          title: "Đơn đã gửi",
           tabBarIcon: ({ color, focused }) => (
             <MaterialCommunityIcons
-              name={focused ? 'clipboard-list' : 'clipboard-list-outline'}
+              name={focused ? "clipboard-list" : "clipboard-list-outline"}
               size={24}
               color={color}
             />
@@ -83,15 +112,17 @@ export default function ShipperTabLayout() {
       <Tabs.Screen
         name="deposit-button"
         options={{
-          title: '',
+          title: "",
           tabBarButton: () => (
-            <CenterDepositButton onPress={() => router.push('/deposit' as any)} />
+            <CenterDepositButton
+              onPress={() => router.push("/deposit" as any)}
+            />
           ),
         }}
         listeners={{
           tabPress: (e) => {
             e.preventDefault();
-            router.push('/deposit' as any);
+            router.push("/deposit" as any);
           },
         }}
       />
@@ -100,10 +131,10 @@ export default function ShipperTabLayout() {
       <Tabs.Screen
         name="stations"
         options={{
-          title: 'Trạm tủ',
+          title: "Trạm tủ",
           tabBarIcon: ({ color, focused }) => (
             <Ionicons
-              name={focused ? 'location' : 'location-outline'}
+              name={focused ? "location" : "location-outline"}
               size={24}
               color={color}
             />
@@ -115,10 +146,10 @@ export default function ShipperTabLayout() {
       <Tabs.Screen
         name="profile"
         options={{
-          title: 'Tài khoản',
+          title: "Tài khoản",
           tabBarIcon: ({ color, focused }) => (
             <Ionicons
-              name={focused ? 'person' : 'person-outline'}
+              name={focused ? "person" : "person-outline"}
               size={24}
               color={color}
             />
@@ -128,38 +159,3 @@ export default function ShipperTabLayout() {
     </Tabs>
   );
 }
-
-const styles = StyleSheet.create({
-  tabBar: {
-    backgroundColor: COLORS.surface,
-    borderTopWidth: 1,
-    borderTopColor: COLORS.surfaceContainer,
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-  },
-  tabBarItem: {
-    paddingVertical: 2,
-  },
-  tabLabel: {
-    fontFamily: 'Geist_500Medium',
-    fontSize: 11,
-    marginTop: 2,
-    marginBottom: 2,
-  },
-  centerButtonWrapper: {
-    top: -22,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  centerButtonGradient: {
-    width: 54,
-    height: 54,
-    borderRadius: 27,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 3,
-    borderColor: COLORS.surface,
-  },
-});
