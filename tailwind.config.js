@@ -1,65 +1,69 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   content: [
-    "./app/**/*.{js,jsx,ts,tsx}",
-    "./components/**/*.{js,jsx,ts,tsx}",
+    "./src/**/*.{js,jsx,ts,tsx}",
   ],
   presets: [require("nativewind/preset")],
   theme: {
     extend: {
       colors: {
-        // Nhóm màu thương hiệu và hành động chính (Terracotta Crimson)
+        // Nhóm màu thương hiệu và hành động chính (Neon Tangerine & Orange)
         primary: {
-          DEFAULT: '#b41f00',
-          container: '#da3717',
-          fixed: '#ffdad3',
-          'on-fixed': '#3e0500',
+          DEFAULT: '#FF6B00',
+          hover: '#FF8533',
+          container: 'rgba(255, 107, 0, 0.15)',
         },
-        'on-primary': '#ffffff',
+        'on-primary': '#FFFFFF',
 
-        // Nhóm màu nền và bề mặt Slate tinh tế
-        background: '#f8fafc',
-        'on-background': '#0f172a',
+        // Nhóm màu nền tối chuyên sâu OLED
+        background: {
+          DEFAULT: '#0B0C0E',
+          elevated: '#101216',
+        },
+        'on-background': '#FFFFFF',
+        'on-background-muted': '#94A3B8',
+
+        // Nhóm màu bề mặt Obsidian và Card đa tầng
         surface: {
-          DEFAULT: '#ffffff',
-          dim: '#f1f5f9',
-          bright: '#ffffff',
-          'container-lowest': '#ffffff',
-          'container-low': '#f8fafc',
-          container: '#f1f5f9',
-          'container-high': '#e2e8f0',
-          'container-highest': '#cbd5e1',
+          DEFAULT: '#14161B',
+          elevated: '#1C1F26',
+          highlight: '#252A34',
         },
-        'on-surface': '#0f172a',
-        'on-surface-variant': '#64748b',
+        'on-surface': '#FFFFFF',
+        'on-surface-variant': '#94A3B8',
+        'on-surface-subtle': '#64748B',
 
-        // Nhóm màu đường viền Slate
+        // Nhóm màu đường viền tinh tế
         outline: {
-          DEFAULT: '#94a3b8',
-          variant: '#e2e8f0',
+          DEFAULT: '#262B35',
+          variant: '#1A1D24',
+          glow: 'rgba(255, 107, 0, 0.4)',
         },
 
-        // Nhóm màu trạng thái ngữ cảnh chuẩn hóa
-        error: {
-          DEFAULT: '#dc2626',
-          container: '#fef2f2',
-        },
-        'on-error': '#ffffff',
+        // Nhóm màu trạng thái chuẩn hóa
         success: {
-          DEFAULT: '#16a34a',
-          container: '#f0fdf4',
+          DEFAULT: '#10B981',
+          container: 'rgba(16, 185, 129, 0.15)',
         },
         warning: {
-          DEFAULT: '#d97706',
-          container: '#fffbeb',
+          DEFAULT: '#F59E0B',
+          container: 'rgba(245, 158, 11, 0.15)',
+        },
+        error: {
+          DEFAULT: '#EF4444',
+          container: 'rgba(239, 68, 68, 0.15)',
+        },
+        info: {
+          DEFAULT: '#3B82F6',
+          container: 'rgba(59, 130, 246, 0.15)',
         },
       },
       borderRadius: {
-        sm: '4px',
-        md: '12px',
-        lg: '16px',
-        xl: '20px',
-        '2xl': '24px',
+        sm: '6px',
+        DEFAULT: '10px',
+        md: '14px',
+        lg: '18px',
+        xl: '24px',
         'action-sheet': '28px',
         full: '9999px',
       },

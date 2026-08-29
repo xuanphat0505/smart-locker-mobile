@@ -1,0 +1,60 @@
+import React, { useEffect } from 'react';
+import { Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import * as SplashScreen from 'expo-splash-screen';
+import {
+  useFonts,
+  HankenGrotesk_400Regular,
+  HankenGrotesk_700Bold,
+  HankenGrotesk_800ExtraBold,
+} from '@expo-google-fonts/hanken-grotesk';
+import {
+  Geist_500Medium,
+  Geist_600SemiBold,
+} from '@expo-google-fonts/geist';
+import { COLORS } from '../constants/theme';
+import '../global.css';
+
+SplashScreen.preventAutoHideAsync().catch(() => {});
+
+// Layout gốc của ứng dụng di động khởi tạo phông chữ và định tuyến Stack
+export default function RootLayout() {
+  const [fontsLoaded] = useFonts({
+    HankenGrotesk_400Regular,
+    HankenGrotesk_700Bold,
+    HankenGrotesk_800ExtraBold,
+    Geist_500Medium,
+    Geist_600SemiBold,
+  });
+
+  useEffect(() => {
+    if (fontsLoaded) {
+      SplashScreen.hideAsync().catch(() => {});
+    }
+  }, [fontsLoaded]);
+
+  if (!fontsLoaded) {
+    return null;
+  }
+
+  return (
+    <SafeAreaProvider>
+      <StatusBar style="light" backgroundColor={COLORS.background} />
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: COLORS.background },
+          animation: 'fade_from_bottom',
+        }}
+      >
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="locker/select" options={{ headerShown: false }} />
+        <Stack.Screen name="locker/interaction" options={{ headerShown: false }} />
+        <Stack.Screen name="locker/pickup" options={{ headerShown: false }} />
+        <Stack.Screen name="locker/success" options={{ headerShown: false }} />
+        <Stack.Screen name="shipment/[id]" options={{ headerShown: false }} />
+      </Stack>
+    </SafeAreaProvider>
+  );
+}
