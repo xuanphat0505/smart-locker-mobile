@@ -52,6 +52,10 @@ export default function RootLayout() {
           name="deposit"
           options={{ presentation: 'card', headerShown: false }}
         />
+        <Stack.Screen
+          name="package-details"
+          options={{ presentation: 'card', headerShown: false }}
+        />
       </Stack>
     </SafeAreaProvider>
   );

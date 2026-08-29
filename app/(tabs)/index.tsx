@@ -11,20 +11,22 @@ import {
 } from '@/components/molecules';
 import { LockerGrid, LockerGridSlot } from '@/components/organisms/LockerGrid';
 import { ConfirmBottomSheet } from '@/components/organisms/ConfirmBottomSheet';
-import { OtpDisplay } from '@/components/atoms/OtpDisplay';
 import { AppText } from '@/components/atoms/AppText';
 import { COLORS, SHADOW } from '@/constants/theme';
 
-// Dữ liệu mô phỏng trạng thái 8 ngăn của trạm tủ Sảnh A
+// Dữ liệu mô phỏng trạng thái 11 ngăn của trạm tủ Sảnh A
 const RESIDENT_LOCKER_SLOTS: LockerGridSlot[] = [
-  { id: 'slot-1', slotNumber: '01', size: 'S', status: 'empty' },
-  { id: 'slot-2', slotNumber: '02', size: 'S', status: 'occupied' },
-  { id: 'slot-3', slotNumber: '03', size: 'M', status: 'empty' },
-  { id: 'slot-4', slotNumber: '04', size: 'M', status: 'yours' },
-  { id: 'slot-5', slotNumber: '05', size: 'M', status: 'empty' },
-  { id: 'slot-6', slotNumber: '06', size: 'L', status: 'occupied' },
-  { id: 'slot-7', slotNumber: '07', size: 'L', status: 'maintenance' },
-  { id: 'slot-8', slotNumber: '08', size: 'S', status: 'empty' },
+  { id: 'slot-01', slotNumber: '01', size: 'S', status: 'occupied', colSpan: 1 },
+  { id: 'slot-02', slotNumber: '02', size: 'S', status: 'empty', colSpan: 1 },
+  { id: 'slot-03', slotNumber: '03', size: 'S', status: 'occupied', colSpan: 1 },
+  { id: 'slot-04', slotNumber: '04', size: 'M', status: 'yours', colSpan: 2 },
+  { id: 'slot-05', slotNumber: '05', size: 'S', status: 'occupied', colSpan: 1 },
+  { id: 'slot-06', slotNumber: '06', size: 'S', status: 'occupied', colSpan: 1 },
+  { id: 'slot-07', slotNumber: '07', size: 'S', status: 'maintenance', colSpan: 1 },
+  { id: 'slot-08', slotNumber: '08', size: 'S', status: 'empty', colSpan: 1 },
+  { id: 'slot-09', slotNumber: '09', size: 'L', status: 'empty', colSpan: 3 },
+  { id: 'slot-10', slotNumber: '10', size: 'S', status: 'occupied', colSpan: 1 },
+  { id: 'slot-11', slotNumber: '11', size: 'M', status: 'empty', colSpan: 2 },
 ];
 
 // Màn hình trang chủ phân hệ Cư Dân (Resident Home Dashboard)
@@ -75,29 +77,30 @@ export default function ResidentHomeScreen() {
           destination="Ngăn số 04 (Size M)"
           sentAt="Hôm nay, 10:15"
           otp="849201"
-          actionLabel="🔓 Bấm Mở Tủ Từ Xa"
-          onActionPress={() => setIsUnlockModalOpen(true)}
+          actionLabel="Xem Chi Tiết & Mã OTP"
+          onPress={() =>
+            router.push({
+              pathname: '/package-details' as any,
+              params: {
+                trackingNumber: '#VN-99204',
+                lockerSlot: '04',
+                stationName: 'Trạm Sảnh A (Green Park)',
+                otp: '849201',
+              },
+            })
+          }
+          onActionPress={() =>
+            router.push({
+              pathname: '/package-details' as any,
+              params: {
+                trackingNumber: '#VN-99204',
+                lockerSlot: '04',
+                stationName: 'Trạm Sảnh A (Green Park)',
+                otp: '849201',
+              },
+            })
+          }
         />
-
-        {/* Khu vực mã OTP to rõ phục vụ mở tủ tại trạm */}
-        <View
-          className="bg-white rounded-xl p-4 items-center my-2 border border-surface-container-high"
-          style={SHADOW.level1}>
-          <AppText
-            variant="label-sm"
-            color={COLORS.outline}
-            uppercase
-            className="text-[10px] tracking-wider font-semibold text-center">
-            MÃ OTP MỞ KHÓA TỦ CỦA BẠN
-          </AppText>
-          <OtpDisplay otp="849201" />
-          <AppText
-            variant="label-sm"
-            color={COLORS.onSurfaceVariant}
-            className="text-[12px] text-center leading-[18px] max-w-[280px]">
-            Nhập mã này trên màn hình trạm tủ hoặc nhấn nút mở tủ từ xa khi đứng gần
-          </AppText>
-        </View>
 
         {/* Sơ đồ trực quan trạm tủ 2D Realtime */}
         <SectionHeader
@@ -107,8 +110,23 @@ export default function ResidentHomeScreen() {
         />
 
         <LockerGrid
-          stationName="Trạm Tủ Sảnh A - Green Park"
+          stationName="Green Park Residence - Tower A"
+          locationLabel="LOCATION • SẢNH A"
           slots={RESIDENT_LOCKER_SLOTS}
+          actionLabel="Mở Khóa Ngăn Này"
+          onActionPress={(slot) => {
+            if (slot.status === 'yours') {
+              router.push({
+                pathname: '/package-details' as any,
+                params: {
+                  trackingNumber: '#VN-99204',
+                  lockerSlot: slot.slotNumber,
+                  stationName: 'Green Park Residence - Tower A',
+                  otp: '849201',
+                },
+              });
+            }
+          }}
           onSelectSlot={(slot) => {
             if (slot.status === 'yours') {
               setIsUnlockModalOpen(true);
