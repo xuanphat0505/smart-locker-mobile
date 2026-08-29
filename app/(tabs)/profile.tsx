@@ -13,12 +13,18 @@ import { COLORS, SHADOW } from '@/constants/theme';
 // Màn hình thông tin tài khoản cá nhân và quản lý ủy quyền nhận hộ của Cư Dân sử dụng Tailwind CSS
 export default function ResidentProfileScreen() {
   const router = useRouter();
-  const { setRole } = useAuthStore();
+  const { setRole, logout } = useAuthStore();
 
   // Xử lý chuyển đổi vai trò sang Shipper
   const handleSwitchToShipper = () => {
     setRole('SHIPPER');
     router.replace('/(shipper)' as any);
+  };
+
+  // Xử lý đăng xuất tài khoản về màn hình đăng nhập
+  const handleLogout = () => {
+    logout();
+    router.replace('/(auth)/login' as any);
   };
 
   return (
@@ -163,7 +169,7 @@ export default function ResidentProfileScreen() {
           <AppButton
             variant="tertiary"
             label="Đăng Xuất Tài Khoản"
-            onPress={() => {}}
+            onPress={handleLogout}
           />
         </View>
       </ScrollView>

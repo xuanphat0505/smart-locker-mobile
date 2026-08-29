@@ -13,12 +13,18 @@ import { COLORS, SHADOW } from '@/constants/theme';
 // Màn hình hồ sơ Shipper và quản lý thông tin đơn vị giao vận sử dụng Tailwind CSS
 export default function ShipperProfileScreen() {
   const router = useRouter();
-  const { setRole } = useAuthStore();
+  const { setRole, logout } = useAuthStore();
 
   // Xử lý chuyển đổi vai trò về Cư Dân
   const handleSwitchToResident = () => {
     setRole('RESIDENT');
     router.replace('/(tabs)' as any);
+  };
+
+  // Xử lý đăng xuất tài khoản về màn hình đăng nhập
+  const handleLogout = () => {
+    logout();
+    router.replace('/(auth)/login' as any);
   };
 
   return (
@@ -150,7 +156,7 @@ export default function ShipperProfileScreen() {
           <AppButton
             variant="tertiary"
             label="Đăng Xuất Tài Khoản"
-            onPress={() => {}}
+            onPress={handleLogout}
           />
         </View>
       </ScrollView>

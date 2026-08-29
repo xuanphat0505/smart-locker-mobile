@@ -14,10 +14,13 @@ export interface UserProfile {
 }
 
 interface AuthState {
+  isLoggedIn: boolean;
   currentRole: UserRole;
   user: UserProfile;
   setRole: (role: UserRole) => void;
   switchRole: () => void;
+  login: (role: UserRole, phone?: string) => void;
+  logout: () => void;
 }
 
 const DEFAULT_RESIDENT: UserProfile = {
@@ -40,6 +43,7 @@ const DEFAULT_SHIPPER: UserProfile = {
 
 // Store quản lý trạng thái xác thực và phân quyền linh hoạt giữa Cư Dân và Shipper
 export const useAuthStore = create<AuthState>((set) => ({
+  isLoggedIn: true,
   currentRole: 'RESIDENT',
   user: DEFAULT_RESIDENT,
 
@@ -58,5 +62,22 @@ export const useAuthStore = create<AuthState>((set) => ({
         currentRole: nextRole,
         user: nextRole === 'SHIPPER' ? DEFAULT_SHIPPER : DEFAULT_RESIDENT,
       };
+    }),
+
+  // Đăng nhập tài khoản theo vai trò
+  login: (role: UserRole, phone?: string) =>
+    set({
+      isLoggedIn: true,
+      currentRole: role,
+      user:
+        role === 'SHIPPER'
+          ? { ...DEFAULT_SHIPPER, phone: phone || DEFAULT_SHIPPER.phone }
+          : { ...DEFAULT_RESIDENT, phone: phone || DEFAULT_RESIDENT.phone },
+    }),
+
+  // Đăng xuất khỏi hệ thống
+  logout: () =>
+    set({
+      isLoggedIn: false,
     }),
 }));
