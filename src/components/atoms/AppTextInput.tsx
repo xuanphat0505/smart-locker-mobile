@@ -64,8 +64,14 @@ export const AppTextInput = forwardRef<TextInput, AppTextInputProps>(
             className={`flex-1 font-hanken text-[15px] text-white h-full ${className}`}
             placeholderTextColor={COLORS.onSurfaceSubtle}
             secureTextEntry={isPassword && !showPassword}
-            onFocus={() => setIsFocused(true)}
-            onBlur={() => setIsFocused(false)}
+            onFocus={(e) => {
+              setIsFocused(true);
+              props.onFocus?.(e);
+            }}
+            onBlur={(e) => {
+              setIsFocused(false);
+              props.onBlur?.(e);
+            }}
             selectionColor={COLORS.primary}
             {...props}
           />
