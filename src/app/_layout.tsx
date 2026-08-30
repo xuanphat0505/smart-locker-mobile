@@ -48,6 +48,7 @@ export default function RootLayout() {
           animation: 'fade_from_bottom',
         }}
       >
+        <Stack.Screen name="(auth)" options={{ headerShown: false }} />
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="locker/select" options={{ headerShown: false }} />
         <Stack.Screen name="locker/interaction" options={{ headerShown: false }} />
