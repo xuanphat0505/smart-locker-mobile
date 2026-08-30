@@ -14,6 +14,7 @@ import {
   Geist_600SemiBold,
 } from '@expo-google-fonts/geist';
 import { COLORS } from '../constants/theme';
+import { useAuthStore } from '../store/useAuthStore';
 import '../global.css';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -30,7 +31,9 @@ export default function RootLayout() {
 
   useEffect(() => {
     if (fontsLoaded) {
-      SplashScreen.hideAsync().catch(() => {});
+      useAuthStore.getState().restoreSession().finally(() => {
+        SplashScreen.hideAsync().catch(() => {});
+      });
     }
   }, [fontsLoaded]);
 

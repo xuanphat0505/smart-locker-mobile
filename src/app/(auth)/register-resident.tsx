@@ -21,6 +21,7 @@ import {
   SelectOption,
 } from '@/components/molecules/auth';
 import { COLORS } from '@/constants/theme';
+import { useAuth } from '@/hooks/useAuth';
 
 // Danh sách tòa nhà mẫu
 const SAMPLE_BUILDINGS: SelectOption[] = [
@@ -34,6 +35,7 @@ const SAMPLE_BUILDINGS: SelectOption[] = [
 // Màn hình Đăng Ký Cư Dân dạng Wizard tái sử dụng các component auth chuyên biệt
 export default function RegisterResidentScreen() {
   const router = useRouter();
+  const { registerResident, isLoading } = useAuth();
   const apartmentInputRef = useRef<TextInput>(null);
 
   // Quản lý bước hiện tại (1: Tài khoản, 2: Căn hộ)
@@ -82,16 +84,32 @@ export default function RegisterResidentScreen() {
   };
 
   // Xử lý hoàn tất đăng ký ở Bước 2
-  const handleCompleteRegister = () => {
+  const handleCompleteRegister = async () => {
     if (!apartment.trim()) {
       setErrorMessage('Vui lòng nhập số căn hộ của bạn');
       return;
     }
     setErrorMessage('');
     try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    } catch {}
-    setShowSuccessModal(true);
+      await registerResident({
+        name: name.trim(),
+        email: email.trim(),
+        password: password.trim(),
+        phone: phone.trim(),
+        buildingId: selectedBuilding.id,
+        apartment: apartment.trim(),
+      });
+      try {
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      } catch {}
+      setShowSuccessModal(true);
+    } catch (err) {
+      if (err instanceof Error) {
+        setErrorMessage(err.message);
+      } else {
+        setErrorMessage('Đăng ký không thành công, vui lòng thử lại.');
+      }
+    }
   };
 
   // Điều hướng về trang đăng nhập sau khi hoàn tất
@@ -103,7 +121,7 @@ export default function RegisterResidentScreen() {
   return (
     <SafeAreaView className="flex-1 bg-background">
       <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         className="flex-1"
       >
         <ScrollView
@@ -190,9 +208,10 @@ export default function RegisterResidentScreen() {
 
               {/* Nút Hoàn Tất */}
               <GlowButton
-                title="HOÀN TẤT ĐĂNG KÝ"
+                title={isLoading ? 'ĐANG ĐĂNG KÝ...' : 'HOÀN TẤT ĐĂNG KÝ'}
                 rightIcon={<Ionicons name="checkmark-circle" size={18} color="#FFF" />}
                 onPress={handleCompleteRegister}
+                disabled={isLoading}
               />
             </Animated.View>
           )}

@@ -7,16 +7,19 @@ import {
   KeyboardAvoidingView,
   Platform,
   TextInput,
+  ActivityIndicator,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { AppTextInput, GlowButton } from '@/components/atoms';
 import { COLORS } from '@/constants/theme';
+import { useAuth } from '@/hooks/useAuth';
 
 // Màn hình Đăng Nhập tinh gọn chuẩn thực tế cho ứng dụng Smart Locker
 export default function LoginScreen() {
   const router = useRouter();
+  const { login, isLoading } = useAuth();
   const passwordInputRef = useRef<TextInput>(null);
 
   const [email, setEmail] = useState('');
@@ -25,13 +28,24 @@ export default function LoginScreen() {
   const [errorMessage, setErrorMessage] = useState('');
 
   // Xử lý sự kiện đăng nhập và chuyển hướng vào ứng dụng
-  const handleLogin = () => {
+  const handleLogin = async () => {
     if (!email.trim() || !password.trim()) {
-      setErrorMessage('Vui lòng nhập Email/SĐT và Mật khẩu');
+      setErrorMessage('Vui lòng nhập Email và Mật khẩu');
       return;
     }
     setErrorMessage('');
-    router.replace('/(tabs)');
+    try {
+      await login({
+        email: email.trim(),
+        password: password.trim(),
+      });
+    } catch (err) {
+      if (err instanceof Error) {
+        setErrorMessage(err.message);
+      } else {
+        setErrorMessage('Đăng nhập thất bại. Vui lòng kiểm tra lại tài khoản.');
+      }
+    }
   };
 
   // Chuyển hướng đến màn hình lựa chọn loại tài khoản đăng ký
@@ -78,9 +92,9 @@ export default function LoginScreen() {
           {/* Form Nhập Liệu */}
           <View className="mb-6">
             <AppTextInput
-              label="Email hoặc Số điện thoại"
+              label="Email"
               leftIcon="person-outline"
-              placeholder="Nhập email hoặc số điện thoại..."
+              placeholder="Nhập địa chỉ email..."
               value={email}
               onChangeText={setEmail}
               keyboardType="email-address"
@@ -140,9 +154,16 @@ export default function LoginScreen() {
 
             {/* Nút Đăng Nhập */}
             <GlowButton
-              title="ĐĂNG NHẬP"
-              rightIcon={<Ionicons name="arrow-forward" size={18} color="#FFF" />}
+              title={isLoading ? 'ĐANG ĐĂNG NHẬP...' : 'ĐĂNG NHẬP'}
+              rightIcon={
+                isLoading ? (
+                  <ActivityIndicator size="small" color="#FFF" />
+                ) : (
+                  <Ionicons name="arrow-forward" size={18} color="#FFF" />
+                )
+              }
               onPress={handleLogin}
+              disabled={isLoading}
             />
           </View>
 

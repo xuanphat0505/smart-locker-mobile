@@ -1,83 +1,165 @@
-import { create } from 'zustand';
-
-export type UserRole = 'RESIDENT' | 'SHIPPER';
-
-export interface UserProfile {
-  id: string;
-  name: string;
-  phone: string;
-  role: UserRole;
-  apartment?: string;
-  buildingName?: string;
-  carrierName?: string;
-  shipperCode?: string;
-}
+import { create } from "zustand";
+import * as SecureStore from "expo-secure-store";
+import { UserProfile, UserRole } from "@/types";
+import {
+  saveStoredTokens,
+  clearStoredTokens,
+  getStoredAccessToken,
+  TOKEN_STORAGE_KEYS,
+} from "@/services/storage";
+import { normalizeRole } from "@/utils/normalize";
 
 interface AuthState {
   isLoggedIn: boolean;
+  isRestoring: boolean;
   currentRole: UserRole;
   user: UserProfile;
   setRole: (role: UserRole) => void;
   switchRole: () => void;
-  login: (role: UserRole, phone?: string) => void;
-  logout: () => void;
+  setAuthSession: (
+    user: UserProfile,
+    accessToken: string,
+    refreshToken: string,
+  ) => Promise<void>;
+  restoreSession: () => Promise<boolean>;
+  logout: () => Promise<void>;
 }
 
+// Dữ liệu mẫu khởi tạo mặc định cho Cư Dân
 const DEFAULT_RESIDENT: UserProfile = {
-  id: 'user-01',
-  name: 'Nguyễn Văn A',
-  phone: '+84 987 654 321',
-  role: 'RESIDENT',
-  apartment: 'Căn hộ 12B',
-  buildingName: 'Chung cư Green Park (Tòa A)',
+  id: "user-01",
+  name: "Nguyễn Văn A",
+  email: "cudan@vinhomes.vn",
+  phone: "+84 987 654 321",
+  role: "RESIDENT",
+  apartment: "Căn hộ 12B",
+  buildingName: "Chung cư Green Park (Tòa A)",
+  approvalStatus: "APPROVED",
 };
 
+// Dữ liệu mẫu khởi tạo mặc định cho Shipper
 const DEFAULT_SHIPPER: UserProfile = {
-  id: 'shipper-01',
-  name: 'Nguyễn Văn Giao',
-  phone: '+84 912 345 678',
-  role: 'SHIPPER',
-  carrierName: 'GHTK - Giao Hàng Tiết Kiệm',
-  shipperCode: '#GH-8829',
+  id: "shipper-01",
+  name: "Nguyễn Văn Giao",
+  email: "shipper@ghtk.vn",
+  phone: "+84 912 345 678",
+  role: "SHIPPER",
+  carrierName: "GHTK - Giao Hàng Tiết Kiệm",
+  shipperCode: "#GH-8829",
+  approvalStatus: "APPROVED",
 };
 
-// Store quản lý trạng thái xác thực và phân quyền linh hoạt giữa Cư Dân và Shipper
+// Chuyển đổi UserProfile từ server sang UserProfile hiển thị trên Mobile
+const mapUserDataToProfile = (
+  data: Partial<UserProfile> & { _id?: string },
+): UserProfile => {
+  const normalizedRole = normalizeRole(data.role || "RESIDENT");
+  return {
+    id: data.id || data._id || "user-unknown",
+    name: data.name || "Người dùng",
+    email: data.email || "",
+    phone: data.phone || "",
+    role: normalizedRole,
+    apartment: data.apartment,
+    buildingId: data.buildingId,
+    buildingName: data.buildingId
+      ? `Tòa nhà #${data.buildingId.slice(-4)}`
+      : undefined,
+    carrierName: data.carrierName,
+    approvalStatus: data.approvalStatus,
+    shipperCode:
+      normalizedRole === "SHIPPER"
+        ? `#SH-${(data.id || data._id || "0000").slice(-4).toUpperCase()}`
+        : undefined,
+  };
+};
+
+// Store quản lý trạng thái xác thực và phiên làm việc của người dùng
 export const useAuthStore = create<AuthState>((set) => ({
-  isLoggedIn: true,
-  currentRole: 'RESIDENT',
+  isLoggedIn: false,
+  isRestoring: true,
+  currentRole: "RESIDENT",
   user: DEFAULT_RESIDENT,
 
-  // Cập nhật vai trò người dùng
+  // Cập nhật vai trò người dùng thủ công
   setRole: (role: UserRole) =>
     set({
       currentRole: role,
-      user: role === 'SHIPPER' ? DEFAULT_SHIPPER : DEFAULT_RESIDENT,
+      user: role === "SHIPPER" ? DEFAULT_SHIPPER : DEFAULT_RESIDENT,
     }),
 
   // Chuyển đổi qua lại giữa vai trò Cư Dân và Shipper
   switchRole: () =>
     set((state) => {
-      const nextRole: UserRole = state.currentRole === 'RESIDENT' ? 'SHIPPER' : 'RESIDENT';
+      const nextRole: UserRole =
+        state.currentRole === "RESIDENT" ? "SHIPPER" : "RESIDENT";
       return {
         currentRole: nextRole,
-        user: nextRole === 'SHIPPER' ? DEFAULT_SHIPPER : DEFAULT_RESIDENT,
+        user: nextRole === "SHIPPER" ? DEFAULT_SHIPPER : DEFAULT_RESIDENT,
       };
     }),
 
-  // Đăng nhập tài khoản theo vai trò
-  login: (role: UserRole, phone?: string) =>
+  // Lưu phiên đăng nhập thành công gồm token và thông tin người dùng
+  setAuthSession: async (
+    userData: UserProfile,
+    accessToken: string,
+    refreshToken: string,
+  ) => {
+    const profile = mapUserDataToProfile(userData);
+    await saveStoredTokens(accessToken, refreshToken);
+    try {
+      await SecureStore.setItemAsync(
+        TOKEN_STORAGE_KEYS.USER_DATA,
+        JSON.stringify(profile),
+      );
+    } catch {}
+
     set({
       isLoggedIn: true,
-      currentRole: role,
-      user:
-        role === 'SHIPPER'
-          ? { ...DEFAULT_SHIPPER, phone: phone || DEFAULT_SHIPPER.phone }
-          : { ...DEFAULT_RESIDENT, phone: phone || DEFAULT_RESIDENT.phone },
-    }),
+      currentRole: profile.role,
+      user: profile,
+      isRestoring: false,
+    });
+  },
 
-  // Đăng xuất khỏi hệ thống
-  logout: () =>
+  // Khôi phục phiên làm việc từ SecureStore khi mở lại ứng dụng
+  restoreSession: async (): Promise<boolean> => {
+    try {
+      const token = await getStoredAccessToken();
+      if (!token) {
+        set({ isLoggedIn: false, isRestoring: false });
+        return false;
+      }
+
+      const storedUserStr = await SecureStore.getItemAsync(
+        TOKEN_STORAGE_KEYS.USER_DATA,
+      );
+      if (storedUserStr) {
+        const storedUser = JSON.parse(storedUserStr) as UserProfile;
+        set({
+          isLoggedIn: true,
+          currentRole: storedUser.role,
+          user: storedUser,
+          isRestoring: false,
+        });
+        return true;
+      }
+
+      set({ isLoggedIn: true, isRestoring: false });
+      return true;
+    } catch {
+      set({ isLoggedIn: false, isRestoring: false });
+      return false;
+    }
+  },
+
+  // Đăng xuất và xóa sạch phiên làm việc trên thiết bị
+  logout: async () => {
+    await clearStoredTokens();
     set({
       isLoggedIn: false,
-    }),
+      user: DEFAULT_RESIDENT,
+      currentRole: "RESIDENT",
+    });
+  },
 }));
