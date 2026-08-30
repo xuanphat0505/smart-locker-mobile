@@ -4,3 +4,5 @@ export { StatusChip } from "./StatusChip";
 export { OTPInputField } from "./OTPInputField";
 export { MetricBadge } from "./MetricBadge";
 export { IconButton } from "./IconButton";
+export { AppTextInput } from "./AppTextInput";
+
