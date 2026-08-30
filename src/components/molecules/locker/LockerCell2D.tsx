@@ -24,7 +24,6 @@ export const LockerCell2D: React.FC<LockerCell2DProps> = ({
   const isMaintenance = item.status === "MAINTENANCE";
   const isEmpty = item.status === "EMPTY";
 
-  const isSizeS = item.size === "S";
   const isSizeM = item.size === "M";
   const isSizeL = item.size === "L";
 

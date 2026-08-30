@@ -2,17 +2,18 @@ import React from "react";
 import { View, Text, ScrollView, TouchableOpacity } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useRouter } from "expo-router";
 import * as Haptics from "expo-haptics";
-import { useAuthStore, UserRole } from "@/store/useAuthStore";
+import { useAuthStore } from "@/store/useAuthStore";
+import { UserRole } from "@/types";
+import { useAuth } from "@/hooks/useAuth";
 import { GlowButton } from "@/components/atoms";
 import { COLORS, SHADOW } from "@/constants/theme";
 
 // Màn hình tài khoản cá nhân, thông tin trạm tủ và chuyển đổi vai trò linh hoạt
 export default function ProfileScreen() {
-  const router = useRouter();
   const insets = useSafeAreaInsets();
   const { currentRole, user, setRole } = useAuthStore();
+  const { logout, isLoading: isLoggingOut } = useAuth();
 
   const isResident = currentRole === "RESIDENT";
 
@@ -200,8 +201,9 @@ export default function ProfileScreen() {
         {/* Nút đăng xuất */}
         <View className="mt-2 mb-8">
           <GlowButton
-            title="ĐĂNG XUẤT TÀI KHOẢN"
-            onPress={() => router.replace('/(auth)/login' as any)}
+            title={isLoggingOut ? "ĐANG ĐĂNG XUẤT..." : "ĐĂNG XUẤT TÀI KHOẢN"}
+            onPress={logout}
+            disabled={isLoggingOut}
             icon={<Ionicons name="log-out-outline" size={18} color="#FFF" />}
           />
         </View>

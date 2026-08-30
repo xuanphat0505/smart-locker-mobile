@@ -20,6 +20,7 @@ import {
   SelectOption,
 } from '@/components/molecules/auth';
 import { COLORS } from '@/constants/theme';
+import { useAuth } from '@/hooks/useAuth';
 
 // Danh sách các hãng vận chuyển phổ biến
 const SAMPLE_CARRIERS: SelectOption[] = [
@@ -36,6 +37,7 @@ const SAMPLE_CARRIERS: SelectOption[] = [
 // Màn hình Đăng Ký Shipper dạng Wizard tái sử dụng các component auth chuyên biệt
 export default function RegisterShipperScreen() {
   const router = useRouter();
+  const { registerShipper, isLoading } = useAuth();
 
   // Quản lý bước hiện tại (1: Tài khoản, 2: Giao vận)
   const [currentStep, setCurrentStep] = useState<1 | 2>(1);
@@ -82,16 +84,31 @@ export default function RegisterShipperScreen() {
   };
 
   // Xử lý hoàn tất đăng ký ở Bước 2
-  const handleCompleteRegister = () => {
+  const handleCompleteRegister = async () => {
     if (!selectedCarrier) {
       setErrorMessage('Vui lòng chọn đơn vị vận chuyển');
       return;
     }
     setErrorMessage('');
     try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    } catch {}
-    setShowSuccessModal(true);
+      await registerShipper({
+        name: name.trim(),
+        email: email.trim(),
+        password: password.trim(),
+        phone: phone.trim(),
+        carrierName: selectedCarrier.name,
+      });
+      try {
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      } catch {}
+      setShowSuccessModal(true);
+    } catch (err) {
+      if (err instanceof Error) {
+        setErrorMessage(err.message);
+      } else {
+        setErrorMessage('Đăng ký không thành công, vui lòng thử lại.');
+      }
+    }
   };
 
   // Điều hướng về trang đăng nhập sau khi hoàn tất
@@ -103,11 +120,11 @@ export default function RegisterShipperScreen() {
   return (
     <SafeAreaView className="flex-1 bg-background">
       <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         className="flex-1"
       >
         <ScrollView
-          contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 16, paddingBottom: 40 }}
+          contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 16, paddingBottom: 24 }}
           automaticallyAdjustKeyboardInsets={true}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
@@ -178,9 +195,10 @@ export default function RegisterShipperScreen() {
 
               {/* Nút Hoàn Tất */}
               <GlowButton
-                title="HOÀN TẤT ĐĂNG KÝ SHIPPER"
+                title={isLoading ? 'ĐANG ĐĂNG KÝ...' : 'HOÀN TẤT ĐĂNG KÝ SHIPPER'}
                 rightIcon={<Ionicons name="checkmark-circle" size={18} color="#FFF" />}
                 onPress={handleCompleteRegister}
+                disabled={isLoading}
               />
             </Animated.View>
           )}
