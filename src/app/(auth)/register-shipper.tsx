@@ -23,18 +23,7 @@ import {
 import { evaluatePassword } from "@/utils/password";
 import { COLORS } from "@/constants/theme";
 import { useAuth } from "@/hooks/useAuth";
-
-// Danh sách các hãng vận chuyển phổ biến
-const SAMPLE_CARRIERS: SelectOption[] = [
-  { id: "spx", name: "Shopee Xpress (SPX)" },
-  { id: "ghtk", name: "Giao Hàng Tiết Kiệm (GHTK)" },
-  { id: "viettel_post", name: "Viettel Post" },
-  { id: "ghn", name: "Giao Hàng Nhanh (GHN)" },
-  { id: "jt_express", name: "J&T Express" },
-  { id: "ninja_van", name: "Ninja Van" },
-  { id: "lazada", name: "Lazada Logistics" },
-  { id: "other", name: "Đơn vị vận chuyển khác" },
-];
+import { CARRIER_OPTIONS } from "@/constants/carriers";
 
 // Màn hình Đăng Ký Shipper dạng Wizard 2 bước tối ưu: Bước 1 Giao vận -> Bước 2 Mật khẩu bảo mật
 export default function RegisterShipperScreen() {
@@ -54,7 +43,7 @@ export default function RegisterShipperScreen() {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [selectedCarrier, setSelectedCarrier] = useState<SelectOption>(
-    SAMPLE_CARRIERS[0],
+    CARRIER_OPTIONS[0],
   );
 
   // Form states Bước 2 (Bảo mật & Đăng nhập)
@@ -225,7 +214,7 @@ export default function RegisterShipperScreen() {
                 label="Hãng vận chuyển"
                 leftIcon="cube-outline"
                 modalTitle="Chọn Đơn Vị Vận Chuyển"
-                options={SAMPLE_CARRIERS}
+                options={CARRIER_OPTIONS}
                 selectedValue={selectedCarrier}
                 onSelect={setSelectedCarrier}
                 accentColor="success"

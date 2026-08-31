@@ -47,9 +47,11 @@ export const SelectPickerField: React.FC<SelectPickerFieldProps> = ({
 
   return (
     <View className="mb-4">
-      <Text className="text-[13px] font-geist text-on-surface-variant mb-1.5">
-        {label}
-      </Text>
+      {!!label && (
+        <Text className="text-[13px] font-geist text-on-surface-variant mb-1.5">
+          {label}
+        </Text>
+      )}
 
       <TouchableOpacity
         className="flex-row items-center bg-surface rounded-md border-[1.5px] border-outline px-4 h-[52px]"

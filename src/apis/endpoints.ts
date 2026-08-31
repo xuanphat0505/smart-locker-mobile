@@ -16,6 +16,7 @@ export const ENDPOINTS = {
   // building endpoints
   BUILDINGS: {
     LIST: '/buildings',
+    NEARBY: '/buildings/nearby',
     DETAIL: (id: string) => `/buildings/${id}`,
   },
   // locker endpoints
