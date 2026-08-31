@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   View,
   Text,
@@ -6,12 +6,15 @@ import {
   KeyboardAvoidingView,
   Platform,
   TextInput,
+  ActivityIndicator,
+  TouchableOpacity,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import Animated, { FadeInLeft } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
+import * as Location from 'expo-location';
 import { AppTextInput, GlowButton } from '@/components/atoms';
 import {
   StepProgressBar,
@@ -23,17 +26,18 @@ import {
 import { evaluatePassword } from '@/utils/password';
 import { COLORS } from '@/constants/theme';
 import { useAuth } from '@/hooks/useAuth';
+import { buildingApi } from '@/apis/buildingApi';
 
-// Danh sách tòa nhà mẫu
-const SAMPLE_BUILDINGS: SelectOption[] = [
-  { id: '6543210fedcba98765432101', name: 'Vinhomes Grand Park — Tòa S1.01' },
-  { id: '6543210fedcba98765432102', name: 'Masteri Thảo Điền — Tháp A' },
-  { id: '6543210fedcba98765432103', name: 'Sunwah Pearl — Golden House' },
-  { id: '6543210fedcba98765432104', name: 'The Manor — Tháp Sapphire' },
-  { id: '6543210fedcba98765432105', name: 'Saigon Pearl — Tòa Topaz 1' },
-];
+// Định dạng khoảng cách hiển thị thân thiện (mét hoặc kilômét)
+const formatDistance = (meters?: number): string => {
+  if (meters === undefined || meters === null) return '';
+  if (meters < 1000) {
+    return ` (~${Math.round(meters)}m)`;
+  }
+  return ` (~${(meters / 1000).toFixed(1)}km)`;
+};
 
-// Màn hình Đăng Ký Cư Dân dạng Wizard 2 bước tối ưu: Bước 1 Căn hộ -> Bước 2 Mật khẩu bảo mật
+// Màn hình Đăng Ký Cư Dân dạng Wizard 2 bước: Bước 1 Căn hộ & Tòa nhà -> Bước 2 Mật khẩu bảo mật
 export default function RegisterResidentScreen() {
   const router = useRouter();
   const { registerResident, isLoading } = useAuth();
@@ -51,7 +55,11 @@ export default function RegisterResidentScreen() {
   // Form states Bước 1 (Thông tin Cư dân & Căn hộ)
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
-  const [selectedBuilding, setSelectedBuilding] = useState<SelectOption>(SAMPLE_BUILDINGS[0]);
+  const [buildingOptions, setBuildingOptions] = useState<SelectOption[]>([]);
+  const [selectedBuilding, setSelectedBuilding] = useState<SelectOption | null>(null);
+  const [isFetchingBuildings, setIsFetchingBuildings] = useState(true);
+  const [isLocating, setIsLocating] = useState(false);
+  const [isGpsDetected, setIsGpsDetected] = useState(false);
   const [apartment, setApartment] = useState('');
 
   // Form states Bước 2 (Bảo mật & Đăng nhập)
@@ -61,6 +69,83 @@ export default function RegisterResidentScreen() {
 
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+
+  // Tải danh sách tòa nhà thực tế từ API Backend ngay khi mở màn hình (không cần xin quyền GPS)
+  useEffect(() => {
+    let isMounted = true;
+
+    const loadInitialBuildings = async () => {
+      try {
+        setIsFetchingBuildings(true);
+        const buildings = await buildingApi.getBuildings();
+        if (isMounted && Array.isArray(buildings) && buildings.length > 0) {
+          const options: SelectOption[] = buildings.map((b) => ({
+            id: b._id,
+            name: `${b.name} (${b.code})`,
+          }));
+          setBuildingOptions(options);
+          setSelectedBuilding(options[0]);
+        }
+      } catch {
+        if (isMounted) {
+          setErrorMessage('Không thể tải danh sách tòa nhà từ máy chủ. Vui lòng thử lại.');
+        }
+      } finally {
+        if (isMounted) {
+          setIsFetchingBuildings(false);
+        }
+      }
+    };
+
+    loadInitialBuildings();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  // Xử lý định vị GPS khi người dùng chủ động bấm nút "Tìm gần tôi"
+  const handleLocateNearby = async () => {
+    try {
+      setIsLocating(true);
+      setErrorMessage('');
+
+      const { status } = await Location.requestForegroundPermissionsAsync();
+      if (status !== 'granted') {
+        setErrorMessage('Vui lòng cấp quyền vị trí trong Cài đặt để tìm tòa nhà gần bạn');
+        return;
+      }
+
+      const location = await Location.getCurrentPositionAsync({
+        accuracy: Location.Accuracy.Balanced,
+      });
+
+      const nearbyBuildings = await buildingApi.getNearbyBuildings(
+        location.coords.latitude,
+        location.coords.longitude,
+        15000, // Bán kính tìm kiếm 15km
+      );
+
+      if (nearbyBuildings && nearbyBuildings.length > 0) {
+        const options: SelectOption[] = nearbyBuildings.map((b) => ({
+          id: b._id,
+          name: `${b.name} (${b.code})${formatDistance(b.distance)}`,
+        }));
+        setBuildingOptions(options);
+        setSelectedBuilding(options[0]);
+        setIsGpsDetected(true);
+        try {
+          Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+        } catch {}
+      } else {
+        setErrorMessage('Không tìm thấy tòa nhà nào trong bán kính 15km quanh bạn');
+      }
+    } catch {
+      setErrorMessage('Không thể xác định vị trí hiện tại, vui lòng chọn thủ công trong danh sách');
+    } finally {
+      setIsLocating(false);
+    }
+  };
 
   // Cuộn màn hình mượt mà xuống phía dưới khi bàn phím mở
   const scrollToBottom = () => {
@@ -73,6 +158,10 @@ export default function RegisterResidentScreen() {
   const handleNextStep = () => {
     if (!name.trim() || !phone.trim() || !apartment.trim()) {
       setErrorMessage('Vui lòng nhập đầy đủ họ tên, số điện thoại và số căn hộ');
+      return;
+    }
+    if (!selectedBuilding) {
+      setErrorMessage('Vui lòng chọn tòa nhà / chung cư sinh sống');
       return;
     }
     setErrorMessage('');
@@ -105,6 +194,10 @@ export default function RegisterResidentScreen() {
   const handleCompleteRegister = async () => {
     if (!email.trim()) {
       setErrorMessage('Vui lòng nhập địa chỉ email');
+      return;
+    }
+    if (!selectedBuilding) {
+      setErrorMessage('Thông tin tòa nhà không hợp lệ');
       return;
     }
     const evaluation = evaluatePassword(password, confirmPassword);
@@ -220,16 +313,61 @@ export default function RegisterResidentScreen() {
                 blurOnSubmit={false}
               />
 
+              {/* Thanh Tiêu Đề Chọn Tòa Nhà Kèm Nút Định Vị GPS Chủ Động */}
+              <View className="flex-row items-center justify-between mb-1.5 ml-1">
+                <Text className="text-[13px] font-hanken-bold text-on-surface">
+                  Tòa nhà / Chung cư sinh sống
+                </Text>
+                <TouchableOpacity
+                  onPress={handleLocateNearby}
+                  disabled={isLocating || isFetchingBuildings}
+                  className="flex-row items-center bg-primary/10 px-2.5 py-1 rounded-full border border-primary/30"
+                  activeOpacity={0.7}
+                >
+                  {isLocating ? (
+                    <>
+                      <ActivityIndicator size="small" color={COLORS.primary} />
+                      <Text className="text-[12px] font-hanken-bold text-primary ml-1.5">
+                        Đang định vị...
+                      </Text>
+                    </>
+                  ) : (
+                    <>
+                      <Ionicons
+                        name={isGpsDetected ? 'navigate' : 'locate-outline'}
+                        size={14}
+                        color={COLORS.primary}
+                      />
+                      <Text className="text-[12px] font-hanken-bold text-primary ml-1">
+                        {isGpsDetected ? 'Đã định vị' : 'Tìm gần tôi'}
+                      </Text>
+                    </>
+                  )}
+                </TouchableOpacity>
+              </View>
+
               {/* Chọn Tòa Nhà Dropdown Picker */}
-              <SelectPickerField
-                label="Tòa nhà / Chung cư sinh sống"
-                leftIcon="business-outline"
-                modalTitle="Chọn Tòa Nhà"
-                options={SAMPLE_BUILDINGS}
-                selectedValue={selectedBuilding}
-                onSelect={setSelectedBuilding}
-                accentColor="primary"
-              />
+              {isFetchingBuildings ? (
+                <View className="mb-4 bg-surface-container/60 border border-outline/30 rounded-md p-4 flex-row items-center justify-between h-[52px]">
+                  <View className="flex-row items-center flex-1">
+                    <Ionicons name="business-outline" size={20} color={COLORS.primary} />
+                    <Text className="text-[14px] font-hanken text-on-surface-variant ml-2.5" numberOfLines={1}>
+                      Đang tải danh sách tòa nhà...
+                    </Text>
+                  </View>
+                  <ActivityIndicator size="small" color={COLORS.primary} />
+                </View>
+              ) : (
+                <SelectPickerField
+                  label=""
+                  leftIcon="business-outline"
+                  modalTitle="Chọn Tòa Nhà"
+                  options={buildingOptions}
+                  selectedValue={selectedBuilding || buildingOptions[0]}
+                  onSelect={setSelectedBuilding}
+                  accentColor="primary"
+                />
+              )}
 
               {/* Số Căn Hộ */}
               <AppTextInput
@@ -263,6 +401,7 @@ export default function RegisterResidentScreen() {
                 title="TIẾP TỤC"
                 rightIcon={<Ionicons name="arrow-forward" size={18} color="#FFF" />}
                 onPress={handleNextStep}
+                disabled={isFetchingBuildings}
               />
             </Animated.View>
           )}
@@ -291,7 +430,7 @@ export default function RegisterResidentScreen() {
         visible={showSuccessModal}
         description={
           <>
-            Hồ sơ cư dân căn hộ <Text className="text-primary font-hanken-bold">{apartment}</Text> ({selectedBuilding.name}) đã được gửi tới Ban Quản Lý. Vui lòng đăng nhập để bắt đầu.
+            Hồ sơ cư dân căn hộ <Text className="text-primary font-hanken-bold">{apartment}</Text> ({selectedBuilding?.name}) đã được gửi tới Ban Quản Lý. Vui lòng đăng nhập để bắt đầu.
           </>
         }
         onGoToLogin={handleGoToLogin}
