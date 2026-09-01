@@ -1,0 +1,143 @@
+import React, { useState } from "react";
+import {
+  View,
+  Text,
+  Modal,
+  TextInput,
+  TouchableOpacity,
+  Alert,
+} from "react-native";
+import { useRouter } from "expo-router";
+import { Ionicons } from "@expo/vector-icons";
+import * as Haptics from "expo-haptics";
+import { useLockerStore } from "@/store/useLockerStore";
+import { CameraScannerOverlay, type ScanMode } from "@/components/organisms";
+import { GlowButton } from "@/components/atoms";
+import { COLORS } from "@/constants/theme";
+
+// Màn hình Quét Mã Trạm Tủ độc lập dành cho Tài Xế Shipper (Guest Drop-off)
+export default function ShipperScanLockerScreen() {
+  const router = useRouter();
+  const { updateDraft } = useLockerStore();
+
+  const [manualModalVisible, setManualModalVisible] = useState(false);
+  const [manualCode, setManualCode] = useState("");
+
+  // Xử lý khi quét mã QR trạm tủ thành công
+  const handleScanSuccess = (data: string, mode: ScanMode) => {
+    try {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+    } catch {}
+
+    updateDraft({
+      trackingId: `SPX-${Math.floor(100000 + Math.random() * 900000)}`,
+      carrier: mode === "BARCODE" ? "Shopee Xpress" : "GHTK - Giao Hàng Tiết Kiệm",
+      selectedLockerCode: "04",
+    });
+
+    // Chuyển trực tiếp sang màn hình chọn ngăn tủ và gửi hàng
+    router.push("/locker/select");
+  };
+
+  // Xác nhận mã tủ nhập thủ công
+  const handleConfirmManualCode = () => {
+    if (!manualCode.trim()) {
+      Alert.alert("Thông báo", "Vui lòng nhập mã trạm tủ hoặc mã vận đơn.");
+      return;
+    }
+    setManualModalVisible(false);
+    handleScanSuccess(manualCode.trim(), "QR_CODE");
+  };
+
+  // Đóng màn hình quét và quay lại màn hình Đăng Nhập
+  const handleClose = () => {
+    router.back();
+  };
+
+  return (
+    <View className="flex-1 bg-black">
+      <CameraScannerOverlay
+        onScanSuccess={handleScanSuccess}
+        onClose={handleClose}
+        onManualInputPress={() => setManualModalVisible(true)}
+      />
+
+      {/* Modal nhập mã trạm tủ thủ công */}
+      <Modal
+        visible={manualModalVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setManualModalVisible(false)}
+      >
+        <View className="flex-1 bg-black/80 justify-center items-center p-5">
+          <View className="bg-surface rounded-xl p-5.5 w-full max-w-[380px] border border-outline">
+            <View className="flex-row justify-between items-center mb-2">
+              <Text className="text-[17px] font-hanken-bold text-white">
+                Nhập Mã Trạm Tủ Thủ Công
+              </Text>
+              <TouchableOpacity
+                onPress={() => setManualModalVisible(false)}
+                className="p-1"
+              >
+                <Ionicons
+                  name="close"
+                  size={20}
+                  color={COLORS.onSurfaceVariant}
+                />
+              </TouchableOpacity>
+            </View>
+
+            <Text className="text-[13px] font-hanken text-on-surface-variant leading-[18px] mb-4">
+              Nhập mã định danh in dưới tem QR trên thân tủ (VD: LK-S101-01)
+            </Text>
+
+            <TextInput
+              value={manualCode}
+              onChangeText={setManualCode}
+              placeholder="Ví dụ: LK-S101-01..."
+              placeholderTextColor={COLORS.onSurfaceSubtle}
+              className="bg-surface-elevated rounded-md px-4 py-3.5 text-[15px] font-geist-semibold text-white border border-outline mb-3.5"
+              autoCapitalize="characters"
+              autoFocus
+              cursorColor={COLORS.primary}
+            />
+
+            {/* Các nút bấm gợi ý mã trạm tủ mẫu */}
+            <View className="mb-5">
+              <Text className="text-[11px] font-hanken text-on-surface-subtle mb-1.5">
+                Trạm tủ mẫu tại tòa nhà:
+              </Text>
+              <View className="flex-row gap-2">
+                <TouchableOpacity
+                  onPress={() => setManualCode("LK-S101-01")}
+                  className="bg-surface-elevated px-2.5 py-1.5 rounded-sm border border-outline"
+                >
+                  <Text className="text-[11px] font-geist text-primary">
+                    LK-S101-01 (Tòa S1.01)
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() => setManualCode("LK-TECCO-01")}
+                  className="bg-surface-elevated px-2.5 py-1.5 rounded-sm border border-outline"
+                >
+                  <Text className="text-[11px] font-geist text-primary">
+                    LK-TECCO-01
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+
+            <View className="w-full">
+              <GlowButton
+                title="XÁC NHẬN MÃ TỦ"
+                onPress={handleConfirmManualCode}
+                variant="primary"
+                size="md"
+              />
+            </View>
+          </View>
+        </View>
+      </Modal>
+    </View>
+  );
+}

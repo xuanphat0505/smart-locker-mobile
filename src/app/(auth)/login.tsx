@@ -48,9 +48,14 @@ export default function LoginScreen() {
     }
   };
 
-  // Chuyển hướng đến màn hình lựa chọn loại tài khoản đăng ký
+  // Chuyển hướng trực tiếp đến màn hình Đăng Ký Cư Dân
   const handleNavigateRegister = () => {
-    router.push('/(auth)/role-select' as any);
+    router.push('/(auth)/register-resident' as any);
+  };
+
+  // Chuyển hướng nhanh đến chức năng quét mã QR trạm tủ gửi hàng của Tài Xế
+  const handleNavigateCourierDropOff = () => {
+    router.push('/drop-off/scan' as any);
   };
 
   return (
@@ -89,8 +94,8 @@ export default function LoginScreen() {
             </Text>
           </View>
 
-          {/* Form Nhập Liệu */}
-          <View className="mb-6">
+          {/* Form Nhập Liệu Cư Dân */}
+          <View className="mb-4">
             <AppTextInput
               label="Email"
               leftIcon="person-outline"
@@ -167,10 +172,48 @@ export default function LoginScreen() {
             />
           </View>
 
-          {/* Footer Đăng Ký */}
-          <View className="flex-row justify-center items-center pt-4">
+          {/* Dải Phân Cách Hoặc Dành Cho Tài Xế Gửi Hàng */}
+          <View className="my-5 flex-row items-center justify-between">
+            <View className="h-[1px] bg-outline/40 flex-1" />
+            <Text className="text-[11px] font-geist-semibold text-on-surface-subtle mx-3 tracking-wider">
+              DÀNH CHO TÀI XẾ GIAO HÀNG
+            </Text>
+            <View className="h-[1px] bg-outline/40 flex-1" />
+          </View>
+
+          {/* Card Tiện Ích Gửi Hàng Nhanh Không Cần Tài Khoản */}
+          <TouchableOpacity
+            className="bg-surface rounded-xl p-4 border border-outline/70 flex-row items-center justify-between active:border-primary"
+            onPress={handleNavigateCourierDropOff}
+            activeOpacity={0.8}
+          >
+            <View className="flex-row items-center flex-1 mr-2">
+              <View className="w-11 h-11 rounded-lg bg-primary/15 items-center justify-center mr-3 border border-primary/30">
+                <Ionicons name="qr-code-outline" size={22} color={COLORS.primary} />
+              </View>
+              <View className="flex-1">
+                <View className="flex-row items-center mb-0.5">
+                  <Text className="text-[15px] font-hanken-bold text-white mr-2">
+                    Tài Xế Gửi Hàng
+                  </Text>
+                  <View className="bg-primary/20 px-2 py-0.5 rounded-full">
+                    <Text className="text-[10px] font-geist-semibold text-primary">
+                      KHÔNG CẦN TÀI KHOẢN
+                    </Text>
+                  </View>
+                </View>
+                <Text className="text-[12px] font-hanken text-on-surface-variant leading-[16px]">
+                  Quét mã QR trên trạm tủ để mở ngăn giao hàng ngay
+                </Text>
+              </View>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color={COLORS.onSurfaceSubtle} />
+          </TouchableOpacity>
+
+          {/* Footer Đăng Ký Cư Dân */}
+          <View className="flex-row justify-center items-center pt-6">
             <Text className="text-[14px] font-hanken text-on-surface-variant mr-1.5">
-              Chưa có tài khoản?
+              Cư dân chưa có tài khoản?
             </Text>
             <TouchableOpacity
               onPress={handleNavigateRegister}

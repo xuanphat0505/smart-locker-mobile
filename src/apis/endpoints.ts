@@ -4,7 +4,6 @@ export const ENDPOINTS = {
   AUTH: {
     LOGIN: '/auth/login',
     REGISTER_RESIDENT: '/auth/register/resident',
-    REGISTER_SHIPPER: '/auth/register/shipper',
     REFRESH_TOKEN: '/auth/refresh-token',
     LOGOUT: '/auth/logout',
   },

@@ -3,13 +3,15 @@ import { View, Text, ScrollView } from "react-native";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useLockerStore } from "@/store/useLockerStore";
 import { GlowButton } from "@/components/atoms/GlowButton";
 import { COLORS, SHADOW } from "@/constants/theme";
 
-// Màn hình thông báo giao dịch thành công cho cả luồng gửi hàng và nhận hàng
+// Màn hình thông báo giao dịch thành công phân tách luồng Shipper và Cư Dân
 export default function LockerSuccessScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const { sessionDropOffHistory } = useLockerStore();
   const params = useLocalSearchParams<{
     trackingCode?: string;
     lockerCode?: string;
@@ -18,6 +20,17 @@ export default function LockerSuccessScreen() {
   }>();
 
   const isShipper = params.mode === "SHIPPER";
+  const sessionCount = Math.max(sessionDropOffHistory.length, 1);
+
+  // Xử lý khi Shipper chọn gửi tiếp đơn nữa
+  const handleDropNextPackage = () => {
+    router.replace("/locker/select");
+  };
+
+  // Xử lý khi Shipper xem bảng tổng kết phiên giao hàng
+  const handleViewSessionSummary = () => {
+    router.replace("/drop-off/summary");
+  };
 
   return (
     <View
@@ -47,7 +60,7 @@ export default function LockerSuccessScreen() {
         </Text>
         <Text className="text-[13px] font-hanken text-on-surface-variant text-center leading-5 px-4 mb-6">
           {isShipper
-            ? "Cửa tủ đã đóng kín. Hệ thống đã phát Push Notification và cấp mã OTP cho cư dân."
+            ? "Cửa tủ đã đóng kín. Hệ thống đã phát thông báo và mã OTP nhận hàng cho cư dân."
             : "Cảm biến xác nhận ngăn tủ đã trống và chốt điện từ đã khóa an toàn."}
         </Text>
 
@@ -68,7 +81,7 @@ export default function LockerSuccessScreen() {
               Mã vận đơn bưu phẩm
             </Text>
             <Text className="text-[13px] font-geist-semibold text-white">
-              {params.trackingCode || "PKG-2026-00124"}
+              {params.trackingCode || "SPX-539654"}
             </Text>
           </View>
 
@@ -79,7 +92,7 @@ export default function LockerSuccessScreen() {
               Vị trí trạm tủ
             </Text>
             <Text className="text-[13px] font-geist-semibold text-white">
-              Green Park Residence — Tòa A
+              Chung cư Green Park — Tòa A
             </Text>
           </View>
 
@@ -109,23 +122,49 @@ export default function LockerSuccessScreen() {
           </View>
         </View>
 
-        {/* Các nút hành động */}
+        {/* Các nút hành động phân tách nghiệp vụ */}
         <View className="w-full">
-          <GlowButton
-            title="VỀ TRANG CHỦ"
-            onPress={() => router.replace("/(tabs)")}
-            variant="primary"
-            size="lg"
-            icon={<Ionicons name="home" size={20} color="#FFFFFF" />}
-            className="mb-3"
-          />
+          {isShipper ? (
+            <>
+              {/* Nút gửi tiếp đơn cho Shipper giao nhiều kiện */}
+              <GlowButton
+                title="GỬI TIẾP ĐƠN NỮA"
+                onPress={handleDropNextPackage}
+                variant="primary"
+                size="lg"
+                icon={<Ionicons name="add-circle" size={20} color="#FFFFFF" />}
+                className="mb-3"
+              />
 
-          <GlowButton
-            title="XEM DANH SÁCH BƯU PHẨM"
-            onPress={() => router.replace("/(tabs)/shipments")}
-            variant="secondary"
-            size="md"
-          />
+              {/* Nút xem tổng kết phiên giao hàng */}
+              <GlowButton
+                title={`XEM TỔNG KẾT PHIÊN (${sessionCount} ĐƠN)`}
+                onPress={handleViewSessionSummary}
+                variant="secondary"
+                size="md"
+                icon={<Ionicons name="clipboard-outline" size={18} color="#FFFFFF" />}
+              />
+            </>
+          ) : (
+            <>
+              {/* Nút dành cho Cư Dân sau khi nhận hàng */}
+              <GlowButton
+                title="VỀ TRANG CHỦ"
+                onPress={() => router.replace("/(tabs)")}
+                variant="primary"
+                size="lg"
+                icon={<Ionicons name="home" size={20} color="#FFFFFF" />}
+                className="mb-3"
+              />
+
+              <GlowButton
+                title="XEM DANH SÁCH BƯU PHẨM"
+                onPress={() => router.replace("/(tabs)/shipments")}
+                variant="secondary"
+                size="md"
+              />
+            </>
+          )}
         </View>
       </ScrollView>
     </View>
