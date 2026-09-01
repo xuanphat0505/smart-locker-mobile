@@ -10,49 +10,36 @@ import {
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
-import { useAuthStore } from "@/store/useAuthStore";
-import { useLockerStore } from "@/store/useLockerStore";
 import { CameraScannerOverlay, type ScanMode } from "@/components/organisms";
 import { GlowButton } from "@/components/atoms";
 import { COLORS } from "@/constants/theme";
 
-// Màn hình quét mã Camera tích hợp chế độ kép Barcode vận đơn và QR Code mặt tủ
-export default function ScanScreen() {
+// Màn hình quét mã QR trạm tủ nhận hàng dành cho Cư Dân
+export default function ResidentScanScreen() {
   const router = useRouter();
-  const { currentRole } = useAuthStore();
-  const { updateDraft } = useLockerStore();
-
   const [manualModalVisible, setManualModalVisible] = useState(false);
-  const [manualCode, setManualCode] = useState("");
+  const [manualOtp, setManualOtp] = useState("");
 
-  // Xử lý khi quét mã thành công
-  const handleScanSuccess = (data: string, mode: ScanMode) => {
+  // Xử lý khi quét mã QR trạm tủ thành công
+  const handleScanSuccess = (_data: string, _mode: ScanMode) => {
     try {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
     } catch {}
 
-    if (currentRole === "SHIPPER") {
-      updateDraft({
-        trackingId: data || "PKG-2026-00124",
-        carrier: mode === "BARCODE" ? "Shopee Xpress" : "Fast Logistics",
-      });
-      router.push("/locker/select");
-    } else {
-      router.push({
-        pathname: "/locker/pickup",
-        params: { id: "shp-01", otp: "849201", locker: "04" },
-      });
-    }
+    router.push({
+      pathname: "/locker/pickup",
+      params: { id: "shp-01", otp: "849201", locker: "04" },
+    });
   };
 
-  // Xác nhận mã nhập thủ công
-  const handleConfirmManualCode = () => {
-    if (!manualCode.trim()) {
-      Alert.alert("Thông báo", "Vui lòng nhập mã vận đơn.");
+  // Xác nhận mã OTP nhận hàng nhập thủ công
+  const handleConfirmManualOtp = () => {
+    if (!manualOtp.trim()) {
+      Alert.alert("Thông báo", "Vui lòng nhập mã OTP nhận hàng.");
       return;
     }
     setManualModalVisible(false);
-    handleScanSuccess(manualCode.trim(), "BARCODE");
+    handleScanSuccess(manualOtp.trim(), "QR_CODE");
   };
 
   return (
@@ -63,7 +50,7 @@ export default function ScanScreen() {
         onManualInputPress={() => setManualModalVisible(true)}
       />
 
-      {/* Modal nhập mã vận đơn thủ công */}
+      {/* Modal nhập mã OTP nhận hàng thủ công */}
       <Modal
         visible={manualModalVisible}
         transparent
@@ -74,7 +61,7 @@ export default function ScanScreen() {
           <View className="bg-surface rounded-xl p-5.5 w-full max-w-[380px] border border-outline">
             <View className="flex-row justify-between items-center mb-2">
               <Text className="text-[17px] font-hanken-bold text-white">
-                Nhập Mã Vận Đơn Thủ Công
+                Nhập Mã OTP Nhận Hàng
               </Text>
               <TouchableOpacity
                 onPress={() => setManualModalVisible(false)}
@@ -89,39 +76,40 @@ export default function ScanScreen() {
             </View>
 
             <Text className="text-[13px] font-hanken text-on-surface-variant leading-[18px] mb-4">
-              Nhập chính xác dãy ký tự trên phiếu giao hàng (VD: PKG-2026-00124)
+              Nhập mã OTP 6 chữ số nhận được trong thông báo để mở tủ
             </Text>
 
             <TextInput
-              value={manualCode}
-              onChangeText={setManualCode}
-              placeholder="Nhập mã vận đơn..."
+              value={manualOtp}
+              onChangeText={setManualOtp}
+              placeholder="Nhập mã OTP (VD: 849201)..."
               placeholderTextColor={COLORS.onSurfaceSubtle}
-              className="bg-surface-elevated rounded-md px-4 py-3.5 text-[15px] font-geist-semibold text-white border border-outline mb-3.5"
-              autoCapitalize="characters"
+              className="bg-surface-elevated rounded-md px-4 py-3.5 text-[18px] font-geist-semibold text-primary text-center tracking-[4px] border border-outline mb-3.5"
+              keyboardType="number-pad"
+              maxLength={6}
               autoFocus
               cursorColor={COLORS.primary}
             />
 
-            {/* Các nút bấm mô phỏng quét nhanh cho demo */}
+            {/* Nút bấm gợi ý mã OTP kiểm thử */}
             <View className="mb-5">
               <Text className="text-[11px] font-hanken text-on-surface-subtle mb-1.5">
                 Gợi ý mã kiểm thử:
               </Text>
               <TouchableOpacity
-                onPress={() => setManualCode("PKG-2026-00124")}
+                onPress={() => setManualOtp("849201")}
                 className="bg-surface-elevated px-2.5 py-1.5 rounded-sm border border-outline self-start"
               >
                 <Text className="text-[11px] font-geist text-primary">
-                  PKG-2026-00124 (Sarah Jenkins)
+                  849201 (Ngăn #04)
                 </Text>
               </TouchableOpacity>
             </View>
 
             <View className="w-full">
               <GlowButton
-                title="XÁC NHẬN MÃ"
-                onPress={handleConfirmManualCode}
+                title="MỞ TỦ NHẬN HÀNG"
+                onPress={handleConfirmManualOtp}
                 variant="primary"
                 size="md"
               />

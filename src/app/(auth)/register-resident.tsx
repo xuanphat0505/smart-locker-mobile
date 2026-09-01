@@ -8,6 +8,7 @@ import {
   TextInput,
   ActivityIndicator,
   TouchableOpacity,
+  Keyboard,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -69,6 +70,30 @@ export default function RegisterResidentScreen() {
 
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+  const [keyboardBottomInset, setKeyboardBottomInset] = useState(32);
+
+  // Lắng nghe sự kiện bàn phím để tự động mở rộng khoảng đệm đáy và cuộn mượt mà
+  useEffect(() => {
+    const showSub = Keyboard.addListener(
+      Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow',
+      (e) => {
+        const height = e.endCoordinates.height;
+        setKeyboardBottomInset(height + 24);
+      }
+    );
+
+    const hideSub = Keyboard.addListener(
+      Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide',
+      () => {
+        setKeyboardBottomInset(32);
+      }
+    );
+
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, []);
 
   // Tải danh sách tòa nhà thực tế từ API Backend ngay khi mở màn hình (không cần xin quyền GPS)
   useEffect(() => {
@@ -151,7 +176,7 @@ export default function RegisterResidentScreen() {
   const scrollToBottom = () => {
     setTimeout(() => {
       scrollViewRef.current?.scrollToEnd({ animated: true });
-    }, 150);
+    }, 200);
   };
 
   // Xử lý kiểm tra và chuyển từ Bước 1 sang Bước 2
@@ -259,9 +284,9 @@ export default function RegisterResidentScreen() {
             flexGrow: 1,
             paddingHorizontal: 24,
             paddingTop: 16,
-            paddingBottom: 24,
+            paddingBottom: keyboardBottomInset,
           }}
-          automaticallyAdjustKeyboardInsets={true}
+          automaticallyAdjustKeyboardInsets={Platform.OS === 'ios'}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >

@@ -110,7 +110,7 @@ export const IoTInteractionSheet: React.FC<IoTInteractionSheetProps> = ({
       </View>
 
       {/* Dòng tiến trình 4 bước tương tác phần cứng */}
-      <View className="bg-surface rounded-xl p-4.5 border border-outline mb-5">
+      <View className="bg-surface rounded-xl p-4 border border-outline mb-5">
         <Text className="text-[15px] font-hanken-bold text-white mb-3">
           Tiến Trình Tương Tác Phần Cứng
         </Text>

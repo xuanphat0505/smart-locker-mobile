@@ -3,7 +3,6 @@ import { ENDPOINTS } from './endpoints';
 import {
   LoginDto,
   RegisterResidentDto,
-  RegisterShipperDto,
   RefreshTokenDto,
   LoginResponse,
   RegisterResponse,
@@ -22,15 +21,6 @@ export const authApi = {
   registerResident: async (dto: RegisterResidentDto): Promise<RegisterResponse> => {
     const response = await apiClient.post<RegisterResponse>(
       ENDPOINTS.AUTH.REGISTER_RESIDENT,
-      dto
-    );
-    return response.data;
-  },
-
-  // Đăng ký tài khoản mới cho Tài Xế Shipper
-  registerShipper: async (dto: RegisterShipperDto): Promise<RegisterResponse> => {
-    const response = await apiClient.post<RegisterResponse>(
-      ENDPOINTS.AUTH.REGISTER_SHIPPER,
       dto
     );
     return response.data;

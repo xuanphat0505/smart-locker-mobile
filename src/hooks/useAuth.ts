@@ -4,7 +4,6 @@ import { authApi } from '../apis/authApi';
 import {
   LoginDto,
   RegisterResidentDto,
-  RegisterShipperDto,
   RegisterResponse,
   LoginResponse,
 } from '@/types';
@@ -74,25 +73,6 @@ export const useAuth = () => {
     []
   );
 
-  // Xử lý gọi API đăng ký tài khoản Shipper
-  const registerShipper = useCallback(
-    async (dto: RegisterShipperDto): Promise<RegisterResponse> => {
-      setIsLoading(true);
-      setError(null);
-      try {
-        const response = await authApi.registerShipper(dto);
-        return response;
-      } catch (err) {
-        const message = getErrorMessage(err);
-        setError(message);
-        throw new Error(message);
-      } finally {
-        setIsLoading(false);
-      }
-    },
-    []
-  );
-
   // Xử lý đăng xuất tài khoản và chuyển hướng về màn hình Đăng Nhập
   const logout = useCallback(async () => {
     setIsLoading(true);
@@ -114,7 +94,6 @@ export const useAuth = () => {
     error,
     login,
     registerResident,
-    registerShipper,
     logout,
     setRole,
     switchRole,

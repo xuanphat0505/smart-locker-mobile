@@ -74,18 +74,33 @@ export interface ShipperManifestItem {
   status: "PENDING_DROP" | "DROPPED";
 }
 
+export interface SessionDropOffItem {
+  id: string;
+  trackingCode: string;
+  receiverName?: string;
+  receiverPhone?: string;
+  apartment?: string;
+  tower?: string;
+  lockerCode: string;
+  lockerSize: LockerSize;
+  carrier: string;
+  timestamp: string;
+}
+
 interface LockerStoreState {
   lockers: LockerItem[];
   shipments: ShipmentItem[];
   stations: LockerStation[];
   manifestItems: ShipperManifestItem[];
   activeDraft: ActiveDeliveryDraft;
+  sessionDropOffHistory: SessionDropOffItem[];
   selectLocker: (code: string) => void;
   setPackageSize: (size: LockerSize) => void;
   setHardwareStep: (step: 1 | 2 | 3 | 4) => void;
   updateDraft: (data: Partial<ActiveDeliveryDraft>) => void;
   simulateHardwareNextStep: () => void;
   resetActiveDraft: () => void;
+  resetDropOffSession: () => void;
   verifyOtpAndUnlock: (otp: string) => ShipmentItem | null;
   completeCurrentDelivery: () => ShipmentItem;
 }
@@ -382,6 +397,7 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
   stations: INITIAL_STATIONS,
   manifestItems: INITIAL_MANIFEST,
   activeDraft: DEFAULT_ACTIVE_DRAFT,
+  sessionDropOffHistory: [],
 
   // Chọn ngăn tủ trên sơ đồ 2D
   selectLocker: (code: string) =>
@@ -480,6 +496,13 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
     return null;
   },
 
+  // Đặt lại toàn bộ phiên giao hàng của Shipper khi hoàn tất
+  resetDropOffSession: () =>
+    set({
+      sessionDropOffHistory: [],
+      activeDraft: DEFAULT_ACTIVE_DRAFT,
+    }),
+
   // Hoàn tất đơn hàng gửi của Shipper
   completeCurrentDelivery: () => {
     const draft = get().activeDraft;
@@ -489,8 +512,8 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
         draft.trackingId || `PKG-${Math.floor(10000 + Math.random() * 90000)}`,
       title: "Bưu phẩm tiêu chuẩn",
       senderName: "Shipper Giao Hàng",
-      receiverName: draft.receiverName,
-      receiverPhone: draft.receiverPhone,
+      receiverName: draft.receiverName || "Cư dân",
+      receiverPhone: draft.receiverPhone || "+84 987 654 321",
       buildingName: "Chung cư Green Park",
       tower: "Tòa Tháp A",
       lockerCode: draft.selectedLockerCode || "04",
@@ -499,13 +522,27 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
       status: "ready",
       createdAt: "Vừa xong",
       expiresInMinutes: 1440,
-      carrier: draft.carrier || "Fast Logistics",
+      carrier: draft.carrier || "Shopee Xpress",
       weight: draft.weight,
       dimensions: draft.dimensions,
     };
 
+    const sessionItem: SessionDropOffItem = {
+      id: newShipment.id,
+      trackingCode: newShipment.trackingCode,
+      receiverName: newShipment.receiverName,
+      receiverPhone: newShipment.receiverPhone,
+      apartment: draft.apartment || "Căn hộ 12B",
+      tower: "Tòa Tháp A",
+      lockerCode: newShipment.lockerCode,
+      lockerSize: newShipment.lockerSize,
+      carrier: newShipment.carrier,
+      timestamp: "Vừa xong",
+    };
+
     set((state) => ({
       shipments: [newShipment, ...state.shipments],
+      sessionDropOffHistory: [sessionItem, ...state.sessionDropOffHistory],
       lockers: state.lockers.map((l) =>
         l.code === draft.selectedLockerCode
           ? { ...l, status: "OCCUPIED", hasPackage: true }

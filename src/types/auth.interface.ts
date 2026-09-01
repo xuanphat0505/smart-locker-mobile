@@ -37,14 +37,6 @@ export interface RegisterResidentDto {
   apartment: string;
 }
 
-// DTO gửi yêu cầu đăng ký Tài Xế Shipper
-export interface RegisterShipperDto {
-  name: string;
-  email: string;
-  password: string;
-  phone: string;
-  carrierName: string;
-}
 
 // DTO gửi yêu cầu làm mới token
 export interface RefreshTokenDto {

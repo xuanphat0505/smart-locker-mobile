@@ -53,6 +53,8 @@ export default function RootLayout() {
       >
         <Stack.Screen name="(auth)" options={{ headerShown: false }} />
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="drop-off/scan" options={{ headerShown: false, animation: 'slide_from_bottom' }} />
+        <Stack.Screen name="drop-off/summary" options={{ headerShown: false, animation: 'fade' }} />
         <Stack.Screen name="locker/select" options={{ headerShown: false }} />
         <Stack.Screen name="locker/interaction" options={{ headerShown: false }} />
         <Stack.Screen name="locker/pickup" options={{ headerShown: false }} />

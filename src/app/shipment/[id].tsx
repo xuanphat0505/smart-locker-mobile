@@ -130,7 +130,7 @@ export default function ShipmentDetailScreen() {
       >
         {/* Thẻ tổng quan bưu phẩm Dark Card */}
         <View
-          className="bg-surface rounded-xl p-4.5 border border-outline mb-4"
+          className="bg-surface rounded-xl p-4 border border-outline mb-4"
           style={SHADOW.card}
         >
           <View className="flex-row items-center">
@@ -213,7 +213,7 @@ export default function ShipmentDetailScreen() {
         </View>
 
         {/* Dòng thời gian trạng thái vận chuyển (Courier Status Timeline) */}
-        <View className="bg-surface rounded-xl p-4.5 border border-outline mb-6">
+        <View className="bg-surface rounded-xl p-4 border border-outline mb-6">
           <Text className="text-[15px] font-hanken-bold text-white mb-4">
             Hành Trình Vận Chuyển
           </Text>
