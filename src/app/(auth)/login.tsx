@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   View,
   Text,
@@ -9,23 +9,54 @@ import {
   TextInput,
   ActivityIndicator,
 } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { AppTextInput, GlowButton } from '@/components/atoms';
 import { COLORS } from '@/constants/theme';
 import { useAuth } from '@/hooks/useAuth';
+import Toast from 'react-native-toast-message';
 
 // Màn hình Đăng Nhập tinh gọn chuẩn thực tế cho ứng dụng Smart Locker
 export default function LoginScreen() {
   const router = useRouter();
+  const params = useLocalSearchParams<{
+    registeredEmail?: string;
+    apartment?: string;
+    justRegistered?: string;
+  }>();
   const { login, isLoading } = useAuth();
   const passwordInputRef = useRef<TextInput>(null);
 
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(params.registeredEmail || '');
   const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(true);
   const [errorMessage, setErrorMessage] = useState('');
+
+  // Tự động điền email vừa đăng ký và kích hoạt Toast thông báo (không tự động mở bàn phím)
+  useEffect(() => {
+    if (params.registeredEmail) {
+      setEmail(params.registeredEmail);
+
+      // Kích hoạt Toast sau khi màn hình đăng nhập đã hiển thị ổn định
+      let toastTimer: ReturnType<typeof setTimeout> | undefined;
+      if (params.justRegistered === 'true') {
+        toastTimer = setTimeout(() => {
+          Toast.show({
+            type: 'success',
+            text1: 'Đăng Ký Hồ Sơ Thành Công!',
+            text2: `Hồ sơ căn hộ ${params.apartment || ''} đã được gửi tới Ban Quản Lý.`,
+            visibilityTime: 4000,
+          });
+          router.setParams({ justRegistered: undefined });
+        }, 400);
+      }
+
+      return () => {
+        if (toastTimer) clearTimeout(toastTimer);
+      };
+    }
+  }, [params.registeredEmail, params.justRegistered, params.apartment, router]);
 
   // Xử lý sự kiện đăng nhập và chuyển hướng vào ứng dụng
   const handleLogin = async () => {

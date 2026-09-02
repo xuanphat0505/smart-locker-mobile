@@ -20,7 +20,6 @@ import { AppTextInput, GlowButton } from '@/components/atoms';
 import {
   StepProgressBar,
   SelectPickerField,
-  RegisterSuccessModal,
   PasswordSecurityStep,
   SelectOption,
 } from '@/components/molecules/auth';
@@ -68,7 +67,6 @@ export default function RegisterResidentScreen() {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
 
-  const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [keyboardBottomInset, setKeyboardBottomInset] = useState(32);
 
@@ -254,9 +252,18 @@ export default function RegisterResidentScreen() {
         apartment: apartment.trim(),
       });
       try {
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       } catch {}
-      setShowSuccessModal(true);
+
+      // Tự động chuyển hướng ngay về màn hình Đăng Nhập kèm email điền sẵn và cờ vừa đăng ký
+      router.replace({
+        pathname: '/(auth)/login',
+        params: {
+          registeredEmail: email.trim(),
+          apartment: apartment.trim(),
+          justRegistered: 'true',
+        },
+      } as any);
     } catch (err) {
       if (err instanceof Error) {
         setErrorMessage(err.message);
@@ -264,12 +271,6 @@ export default function RegisterResidentScreen() {
         setErrorMessage('Đăng ký không thành công, vui lòng thử lại.');
       }
     }
-  };
-
-  // Điều hướng về trang đăng nhập sau khi hoàn tất
-  const handleGoToLogin = () => {
-    setShowSuccessModal(false);
-    router.replace('/(auth)/login' as any);
   };
 
   return (
@@ -449,17 +450,6 @@ export default function RegisterResidentScreen() {
           )}
         </ScrollView>
       </KeyboardAvoidingView>
-
-      {/* Modal Thông Báo Đăng Ký Thành Công */}
-      <RegisterSuccessModal
-        visible={showSuccessModal}
-        description={
-          <>
-            Hồ sơ cư dân căn hộ <Text className="text-primary font-hanken-bold">{apartment}</Text> ({selectedBuilding?.name}) đã được gửi tới Ban Quản Lý. Vui lòng đăng nhập để bắt đầu.
-          </>
-        }
-        onGoToLogin={handleGoToLogin}
-      />
     </SafeAreaView>
   );
 }

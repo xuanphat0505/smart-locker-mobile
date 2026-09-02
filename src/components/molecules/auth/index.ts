@@ -3,3 +3,8 @@ export { SelectPickerField, SelectOption } from './SelectPickerField';
 export { RegisterSuccessModal } from './RegisterSuccessModal';
 export { AccountInfoStep } from './AccountInfoStep';
 export { PasswordSecurityStep } from './PasswordSecurityStep';
+export { LockerStatusTerminal } from './LockerStatusTerminal';
+export { ApprovalStatusBanner } from './ApprovalStatusBanner';
+export { ApprovalInfoCard } from './ApprovalInfoCard';
+export { ApprovalActions } from './ApprovalActions';
+export { ApprovalHeader } from './ApprovalHeader';
