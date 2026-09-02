@@ -1,14 +1,14 @@
-import { useState, useCallback, useEffect } from 'react';
-import { useRouter } from 'expo-router';
-import { authApi } from '../apis/authApi';
+import { useState, useCallback, useEffect } from "react";
+import { useRouter } from "expo-router";
+import { authApi } from "../apis/authApi";
 import {
   LoginDto,
   RegisterResidentDto,
   RegisterResponse,
   LoginResponse,
-} from '@/types';
-import { getErrorMessage } from '../apis/client';
-import { useAuthStore } from '../store/useAuthStore';
+} from "@/types";
+import { getErrorMessage } from "../apis/client";
+import { useAuthStore } from "../store/useAuthStore";
 
 // Hook tùy chỉnh quản lý toàn bộ luồng xác thực đăng nhập, đăng ký và đăng xuất
 export const useAuth = () => {
@@ -40,8 +40,20 @@ export const useAuth = () => {
       setError(null);
       try {
         const response = await authApi.login(dto);
-        await setAuthSession(response.user, response.accessToken, response.refreshToken);
-        router.replace('/(tabs)');
+        await setAuthSession(
+          response.user,
+          response.accessToken,
+          response.refreshToken,
+        );
+
+        // Kiểm tra quyền phê duyệt cư dân trước khi vào giao diện bên trong
+        const isActive = response.user.approvalStatus === "ACTIVE";
+
+        if (response.user.role === "RESIDENT" && !isActive) {
+          router.replace("/(auth)/approval-status" as any);
+        } else {
+          router.replace("/(tabs)");
+        }
         return response;
       } catch (err) {
         const message = getErrorMessage(err);
@@ -51,7 +63,7 @@ export const useAuth = () => {
         setIsLoading(false);
       }
     },
-    [router, setAuthSession]
+    [router, setAuthSession],
   );
 
   // Xử lý gọi API đăng ký tài khoản Cư Dân
@@ -70,7 +82,7 @@ export const useAuth = () => {
         setIsLoading(false);
       }
     },
-    []
+    [],
   );
 
   // Xử lý đăng xuất tài khoản và chuyển hướng về màn hình Đăng Nhập
@@ -81,7 +93,7 @@ export const useAuth = () => {
     } finally {
       await clearStoreSession();
       setIsLoading(false);
-      router.replace('/(auth)/login' as any);
+      router.replace("/(auth)/login" as any);
     }
   }, [clearStoreSession, router]);
 

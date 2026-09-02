@@ -1,21 +1,20 @@
-import React, { useEffect } from 'react';
-import { Stack } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
-import * as SplashScreen from 'expo-splash-screen';
+import React, { useEffect } from "react";
+import { Stack } from "expo-router";
+import { StatusBar } from "expo-status-bar";
+import { SafeAreaProvider } from "react-native-safe-area-context";
+import * as SplashScreen from "expo-splash-screen";
 import {
   useFonts,
   HankenGrotesk_400Regular,
   HankenGrotesk_700Bold,
   HankenGrotesk_800ExtraBold,
-} from '@expo-google-fonts/hanken-grotesk';
-import {
-  Geist_500Medium,
-  Geist_600SemiBold,
-} from '@expo-google-fonts/geist';
-import { COLORS } from '../constants/theme';
-import { useAuthStore } from '../store/useAuthStore';
-import '../global.css';
+} from "@expo-google-fonts/hanken-grotesk";
+import { Geist_500Medium, Geist_600SemiBold } from "@expo-google-fonts/geist";
+import { COLORS } from "@/constants/theme";
+import { useAuthStore } from "@/store/useAuthStore";
+import Toast from "react-native-toast-message";
+import { toastConfig } from "@/config/toastConfig";
+import "@/global.css";
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -31,9 +30,12 @@ export default function RootLayout() {
 
   useEffect(() => {
     if (fontsLoaded) {
-      useAuthStore.getState().restoreSession().finally(() => {
-        SplashScreen.hideAsync().catch(() => {});
-      });
+      useAuthStore
+        .getState()
+        .restoreSession()
+        .finally(() => {
+          SplashScreen.hideAsync().catch(() => {});
+        });
     }
   }, [fontsLoaded]);
 
@@ -48,19 +50,29 @@ export default function RootLayout() {
         screenOptions={{
           headerShown: false,
           contentStyle: { backgroundColor: COLORS.background },
-          animation: 'fade_from_bottom',
+          animation: "fade_from_bottom",
         }}
       >
         <Stack.Screen name="(auth)" options={{ headerShown: false }} />
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="drop-off/scan" options={{ headerShown: false, animation: 'slide_from_bottom' }} />
-        <Stack.Screen name="drop-off/summary" options={{ headerShown: false, animation: 'fade' }} />
+        <Stack.Screen
+          name="drop-off/scan"
+          options={{ headerShown: false, animation: "slide_from_bottom" }}
+        />
+        <Stack.Screen
+          name="drop-off/summary"
+          options={{ headerShown: false, animation: "fade" }}
+        />
         <Stack.Screen name="locker/select" options={{ headerShown: false }} />
-        <Stack.Screen name="locker/interaction" options={{ headerShown: false }} />
+        <Stack.Screen
+          name="locker/interaction"
+          options={{ headerShown: false }}
+        />
         <Stack.Screen name="locker/pickup" options={{ headerShown: false }} />
         <Stack.Screen name="locker/success" options={{ headerShown: false }} />
         <Stack.Screen name="shipment/[id]" options={{ headerShown: false }} />
       </Stack>
+      <Toast config={toastConfig} position="bottom" />
     </SafeAreaProvider>
   );
 }

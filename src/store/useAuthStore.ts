@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import * as SecureStore from "expo-secure-store";
-import { UserProfile, UserRole } from "@/types";
+import { UserProfile, UserRole, ApprovalStatus } from "@/types";
 import {
   saveStoredTokens,
   clearStoredTokens,
@@ -22,6 +22,7 @@ interface AuthState {
     refreshToken: string,
   ) => Promise<void>;
   restoreSession: () => Promise<boolean>;
+  updateApprovalStatus: (status: ApprovalStatus, reason?: string) => void;
   logout: () => Promise<void>;
 }
 
@@ -34,7 +35,7 @@ const DEFAULT_RESIDENT: UserProfile = {
   role: "RESIDENT",
   apartment: "Căn hộ 12B",
   buildingName: "Chung cư Green Park (Tòa A)",
-  approvalStatus: "APPROVED",
+  approvalStatus: "ACTIVE",
 };
 
 // Dữ liệu mẫu khởi tạo mặc định cho Shipper
@@ -46,7 +47,7 @@ const DEFAULT_SHIPPER: UserProfile = {
   role: "SHIPPER",
   carrierName: "GHTK - Giao Hàng Tiết Kiệm",
   shipperCode: "#GH-8829",
-  approvalStatus: "APPROVED",
+  approvalStatus: "ACTIVE",
 };
 
 // Chuyển đổi UserProfile từ server sang UserProfile hiển thị trên Mobile
@@ -67,6 +68,7 @@ const mapUserDataToProfile = (
       : undefined,
     carrierName: data.carrierName,
     approvalStatus: data.approvalStatus,
+    rejectedReason: data.rejectedReason,
     shipperCode:
       normalizedRole === "SHIPPER"
         ? `#SH-${(data.id || data._id || "0000").slice(-4).toUpperCase()}`
@@ -80,6 +82,23 @@ export const useAuthStore = create<AuthState>((set) => ({
   isRestoring: true,
   currentRole: "RESIDENT",
   user: DEFAULT_RESIDENT,
+
+  // Cập nhật trạng thái duyệt tài khoản cư dân
+  updateApprovalStatus: (status: ApprovalStatus, reason?: string) =>
+    set((state) => {
+      const updatedUser: UserProfile = {
+        ...state.user,
+        approvalStatus: status,
+        rejectedReason: reason !== undefined ? reason : state.user.rejectedReason,
+      };
+      try {
+        SecureStore.setItemAsync(
+          TOKEN_STORAGE_KEYS.USER_DATA,
+          JSON.stringify(updatedUser),
+        ).catch(() => {});
+      } catch {}
+      return { user: updatedUser };
+    }),
 
   // Cập nhật vai trò người dùng thủ công
   setRole: (role: UserRole) =>

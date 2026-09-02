@@ -2,7 +2,7 @@
 export type UserRole = 'RESIDENT' | 'SHIPPER' | 'ADMIN' | 'BQL';
 
 // Trạng thái xét duyệt tài khoản từ Ban Quản Lý
-export type ApprovalStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
+export type ApprovalStatus = 'PENDING' | 'ACTIVE' | 'REJECTED';
 
 // Cấu trúc thông tin hồ sơ người dùng trong ứng dụng
 export interface UserProfile {
@@ -16,6 +16,7 @@ export interface UserProfile {
   buildingName?: string;
   carrierName?: string;
   approvalStatus?: ApprovalStatus;
+  rejectedReason?: string;
   shipperCode?: string;
   createdAt?: string;
   updatedAt?: string;
