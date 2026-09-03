@@ -1,10 +1,4 @@
-export { StepProgressBar } from './StepProgressBar';
-export { SelectPickerField, SelectOption } from './SelectPickerField';
-export { RegisterSuccessModal } from './RegisterSuccessModal';
-export { AccountInfoStep } from './AccountInfoStep';
-export { PasswordSecurityStep } from './PasswordSecurityStep';
-export { LockerStatusTerminal } from './LockerStatusTerminal';
-export { ApprovalStatusBanner } from './ApprovalStatusBanner';
-export { ApprovalInfoCard } from './ApprovalInfoCard';
-export { ApprovalActions } from './ApprovalActions';
-export { ApprovalHeader } from './ApprovalHeader';
+// Xuất tập trung các molecules phục vụ xác thực người dùng theo từng miền
+export * from './approval';
+export * from './register';
+export * from './login';

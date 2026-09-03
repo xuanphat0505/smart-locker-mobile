@@ -1,7 +1,7 @@
 import React from "react";
 import { View, Text, TouchableOpacity } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { COLORS } from "../../../constants/theme";
+import { COLORS } from "@/constants/theme";
 
 interface StepProgressBarProps {
   currentStep: 1 | 2;
