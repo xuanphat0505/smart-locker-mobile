@@ -21,14 +21,20 @@ export const ENDPOINTS = {
   // locker endpoints
   LOCKERS: {
     LIST: '/lockers',
-    DETAIL: (id: string) => `/lockers/${id}`,
-    INTERACTION: '/lockers/interact',
+    DETAIL: (code: string) => `/lockers/${code}`,
+    BOXES: (code: string) => `/lockers/${code}/boxes`,
+    LOOKUP_RECEIVER: '/lockers/lookup-receiver',
   },
-  // shipment endpoints
-  SHIPMENTS: {
-    LIST: '/shipments',
-    DETAIL: (id: string) => `/shipments/${id}`,
-    CREATE: '/shipments',
-    CONFIRM_PICKUP: (id: string) => `/shipments/${id}/pickup`,
+  // package endpoints
+  PACKAGES: {
+    DROP_OFF: '/packages/drop-off',
+    MY_PACKAGES: '/packages/my-packages',
+    DETAIL: (id: string) => `/packages/${id}`,
+    QR_TOKEN: (id: string) => `/packages/${id}/qr-token`,
+    PICKUP_OTP: '/packages/pickup/otp',
+    PICKUP_QR: '/packages/pickup/qr',
+    SHIPPER_SEND_OTP: '/packages/shipper/send-otp',
+    SHIPPER_VERIFY_OTP: '/packages/shipper/verify-otp',
+    SHIPPER_VERIFY_FIREBASE_TOKEN: '/packages/shipper/verify-firebase-token',
   },
 } as const;

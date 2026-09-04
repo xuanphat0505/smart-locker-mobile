@@ -14,35 +14,57 @@ import { useLockerStore } from "@/store/useLockerStore";
 import { CameraScannerOverlay, type ScanMode } from "@/components/organisms";
 import { GlowButton } from "@/components/atoms";
 import { COLORS } from "@/constants/theme";
+import { showSuccessToast, showErrorToast } from "@/config/toastConfig";
 
 // Màn hình Quét Mã Trạm Tủ độc lập dành cho Tài Xế Shipper (Guest Drop-off)
 export default function ShipperScanLockerScreen() {
   const router = useRouter();
-  const { updateDraft } = useLockerStore();
+  const { updateDraft, fetchLockerByCode, fetchLockerBoxes } = useLockerStore();
 
   const [manualModalVisible, setManualModalVisible] = useState(false);
   const [manualCode, setManualCode] = useState("");
+  const [isProcessing, setIsProcessing] = useState(false);
 
   // Xử lý khi quét mã QR trạm tủ thành công
-  const handleScanSuccess = (data: string, mode: ScanMode) => {
+  const handleScanSuccess = async (data: string, _mode: ScanMode) => {
+    if (isProcessing) return;
+    setIsProcessing(true);
+
     try {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
     } catch {}
 
+    const cleanCode = data.trim().toUpperCase();
+    const locker = await fetchLockerByCode(cleanCode);
+
+    if (!locker) {
+      showErrorToast(
+        "Không tìm thấy trạm tủ",
+        `Không tồn tại trạm tủ với mã "${cleanCode}" trong hệ thống`,
+      );
+      setIsProcessing(false);
+      return;
+    }
+
+    await fetchLockerBoxes(cleanCode);
     updateDraft({
-      trackingId: `SPX-${Math.floor(100000 + Math.random() * 900000)}`,
-      carrier: mode === "BARCODE" ? "Shopee Xpress" : "GHTK - Giao Hàng Tiết Kiệm",
-      selectedLockerCode: "04",
+      lockerCode: cleanCode,
+      carrier: "Shopee Xpress",
     });
 
-    // Chuyển trực tiếp sang màn hình chọn ngăn tủ và gửi hàng
+    showSuccessToast(
+      "Nhận diện trạm tủ thành công",
+      `${locker.name} (${locker.code})`,
+    );
+
+    setIsProcessing(false);
     router.push("/locker/select");
   };
 
   // Xác nhận mã tủ nhập thủ công
   const handleConfirmManualCode = () => {
     if (!manualCode.trim()) {
-      Alert.alert("Thông báo", "Vui lòng nhập mã trạm tủ hoặc mã vận đơn.");
+      Alert.alert("Thông báo", "Vui lòng nhập mã trạm tủ.");
       return;
     }
     setManualModalVisible(false);

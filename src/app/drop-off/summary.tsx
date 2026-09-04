@@ -12,7 +12,8 @@ import { COLORS, SHADOW } from "@/constants/theme";
 export default function DropOffSessionSummaryScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { sessionDropOffHistory, resetDropOffSession } = useLockerStore();
+  const { sessionDropOffHistory, resetDropOffSession, shipperPhone } =
+    useLockerStore();
 
   // Dữ liệu hiển thị fallback nếu phiên chưa có đơn
   const items =
@@ -121,6 +122,15 @@ export default function DropOffSessionSummaryScreen() {
             </Text>
             <Text className="text-[12px] font-geist-semibold text-white">
               {items[0]?.carrier || "Shopee Xpress"}
+            </Text>
+          </View>
+
+          <View className="flex-row justify-between items-center py-1">
+            <Text className="text-[12px] font-hanken text-on-surface-variant">
+              Tài xế bàn giao:
+            </Text>
+            <Text className="text-[12px] font-geist-semibold text-primary">
+              {shipperPhone || "0988888888"} (Đã xác thực)
             </Text>
           </View>
 

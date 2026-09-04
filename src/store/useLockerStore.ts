@@ -1,5 +1,14 @@
 import { create } from "zustand";
 import { PackageStatus } from "../constants/theme";
+import { lockerApi, packageApi } from "@/apis";
+import * as SecureStore from "expo-secure-store";
+import {
+  Locker,
+  Box,
+  ReceiverLookupResult,
+  PackageItem,
+  DropOffResponse,
+} from "@/types";
 
 export type LockerSize = "S" | "M" | "L";
 export type LockerState = "EMPTY" | "OCCUPIED" | "MAINTENANCE" | "SELECTED";
@@ -31,9 +40,11 @@ export interface ShipmentItem {
   carrier: string;
   weight?: string;
   dimensions?: string;
+  qrCodeToken?: string;
 }
 
 export interface ActiveDeliveryDraft {
+  lockerCode: string;
   trackingId: string;
   receiverName: string;
   receiverPhone: string;
@@ -46,6 +57,8 @@ export interface ActiveDeliveryDraft {
   hardwareStep: 1 | 2 | 3 | 4;
   isDoorOpen: boolean;
   isPackageDetected: boolean;
+  isReceiverVerified?: boolean;
+  note?: string;
 }
 
 export interface LockerStation {
@@ -87,6 +100,69 @@ export interface SessionDropOffItem {
   timestamp: string;
 }
 
+// Chuyển đổi Box từ API Backend sang LockerItem hiển thị trên giao diện 2D
+export const mapBoxToLockerItem = (box: Box): LockerItem => {
+  const sizeMap: Record<string, LockerSize> = {
+    SMALL: "S",
+    MEDIUM: "M",
+    LARGE: "L",
+  };
+  const statusMap: Record<string, LockerState> = {
+    AVAILABLE: "EMPTY",
+    OCCUPIED: "OCCUPIED",
+    MAINTENANCE: "MAINTENANCE",
+  };
+  return {
+    id: box._id || `box-${box.boxNumber}`,
+    code: String(box.boxNumber).padStart(2, "0"),
+    size: sizeMap[box.size] || "M",
+    status: statusMap[box.status] || "EMPTY",
+    doorOpen: box.doorStatus === "OPEN",
+    hasPackage: box.hasItem,
+  };
+};
+
+// Chuyển đổi PackageItem từ Backend sang ShipmentItem hiển thị trên giao diện Cư Dân
+export const mapPackageToShipmentItem = (pkg: PackageItem): ShipmentItem => {
+  const sizeMap: Record<string, LockerSize> = {
+    SMALL: "S",
+    MEDIUM: "M",
+    LARGE: "L",
+  };
+  const statusMap: Record<string, PackageStatus> = {
+    WAITING_FOR_PICKUP: "ready",
+    PICKED_UP: "delivered",
+    OVERDUE: "overdue",
+    RETURNED: "relocated",
+  };
+
+  const remainingMinutes = pkg.expiredAt
+    ? Math.max(
+        0,
+        Math.round((new Date(pkg.expiredAt).getTime() - Date.now()) / 60000),
+      )
+    : 2880;
+
+  return {
+    id: pkg._id,
+    trackingCode: pkg.trackingNumber,
+    title: `Đơn hàng ${pkg.carrierName}`,
+    senderName: pkg.carrierName,
+    receiverName: "",
+    receiverPhone: "",
+    buildingName: pkg.lockerName || "Trạm Tủ Thông Minh",
+    tower: pkg.locationDescription || "Sảnh chính",
+    lockerCode: String(pkg.boxNumber).padStart(2, "0"),
+    lockerSize: sizeMap[pkg.boxSize] || "M",
+    otpCode: pkg.pinCode,
+    qrCodeToken: pkg.qrCodeToken,
+    status: statusMap[pkg.status] || "ready",
+    createdAt: pkg.droppedOffAt,
+    expiresInMinutes: remainingMinutes,
+    carrier: pkg.carrierName,
+  };
+};
+
 interface LockerStoreState {
   lockers: LockerItem[];
   shipments: ShipmentItem[];
@@ -94,6 +170,11 @@ interface LockerStoreState {
   manifestItems: ShipperManifestItem[];
   activeDraft: ActiveDeliveryDraft;
   sessionDropOffHistory: SessionDropOffItem[];
+  currentLocker: Locker | null;
+  isLoading: boolean;
+  error: string | null;
+
+  // Actions quản lý dữ liệu tĩnh & UI
   selectLocker: (code: string) => void;
   setPackageSize: (size: LockerSize) => void;
   setHardwareStep: (step: 1 | 2 | 3 | 4) => void;
@@ -101,327 +182,86 @@ interface LockerStoreState {
   simulateHardwareNextStep: () => void;
   resetActiveDraft: () => void;
   resetDropOffSession: () => void;
-  verifyOtpAndUnlock: (otp: string) => ShipmentItem | null;
   completeCurrentDelivery: () => ShipmentItem;
+
+  // Actions bất đồng bộ gọi API thực tế Backend NestJS
+  fetchLockerByCode: (code: string) => Promise<Locker | null>;
+  fetchLockerBoxes: (code: string) => Promise<LockerItem[]>;
+  lookupReceiverPhone: (
+    phone: string,
+    lockerCode?: string,
+  ) => Promise<ReceiverLookupResult | null>;
+  submitDropOff: () => Promise<DropOffResponse | null>;
+  fetchMyPackages: () => Promise<ShipmentItem[]>;
+  verifyOtpAndUnlock: (
+    otp: string,
+    lockerCode?: string,
+  ) => Promise<ShipmentItem | null>;
+
+  // Trạng thái và thao tác xác thực số điện thoại tài xế giao hàng
+  shipperPhone: string;
+  shipperSessionToken: string;
+  isShipperVerified: boolean;
+  setShipperSession: (phone: string, token: string) => void;
+  clearShipperSession: () => void;
+  initShipperSession: () => Promise<void>;
+  sendShipperOtp: (
+    phone: string,
+  ) => Promise<{ success: boolean; message: string; devOtp?: string }>;
+  verifyShipperOtp: (
+    phone: string,
+    otp: string,
+  ) => Promise<{ success: boolean; sessionToken: string; phone: string }>;
+  verifyFirebaseToken: (
+    idToken: string,
+  ) => Promise<{ success: boolean; sessionToken: string; phone: string }>;
 }
 
-// Dữ liệu 11 ngăn tủ bất đối xứng chuẩn hóa của trạm tủ Tòa A
-const INITIAL_LOCKERS: LockerItem[] = [
-  // Hàng 1: 3 ngăn nhỏ (S)
-  {
-    id: "l-01",
-    code: "01",
-    size: "S",
-    status: "OCCUPIED",
-    doorOpen: false,
-    hasPackage: true,
-  },
-  {
-    id: "l-02",
-    code: "02",
-    size: "S",
-    status: "EMPTY",
-    doorOpen: false,
-    hasPackage: false,
-  },
-  {
-    id: "l-03",
-    code: "03",
-    size: "S",
-    status: "OCCUPIED",
-    doorOpen: false,
-    hasPackage: true,
-  },
-
-  // Hàng 2: 1 ngăn vừa (M - 2 cột) + 1 ngăn nhỏ (S - 1 cột)
-  {
-    id: "l-04",
-    code: "04",
-    size: "M",
-    status: "EMPTY",
-    doorOpen: false,
-    hasPackage: false,
-  },
-  {
-    id: "l-05",
-    code: "05",
-    size: "S",
-    status: "OCCUPIED",
-    doorOpen: false,
-    hasPackage: true,
-  },
-
-  // Hàng 3: 3 ngăn nhỏ (S)
-  {
-    id: "l-06",
-    code: "06",
-    size: "S",
-    status: "OCCUPIED",
-    doorOpen: false,
-    hasPackage: true,
-  },
-  {
-    id: "l-07",
-    code: "07",
-    size: "S",
-    status: "MAINTENANCE",
-    doorOpen: false,
-    hasPackage: false,
-  },
-  {
-    id: "l-08",
-    code: "08",
-    size: "S",
-    status: "EMPTY",
-    doorOpen: false,
-    hasPackage: false,
-  },
-
-  // Hàng 4: 1 ngăn lớn (L - Full width 3 cột)
-  {
-    id: "l-09",
-    code: "09",
-    size: "L",
-    status: "EMPTY",
-    doorOpen: false,
-    hasPackage: false,
-  },
-
-  // Hàng 5: 1 ngăn nhỏ (S - 1 cột) + 1 ngăn vừa (M - 2 cột)
-  {
-    id: "l-10",
-    code: "10",
-    size: "S",
-    status: "OCCUPIED",
-    doorOpen: false,
-    hasPackage: true,
-  },
-  {
-    id: "l-11",
-    code: "11",
-    size: "M",
-    status: "EMPTY",
-    doorOpen: false,
-    hasPackage: false,
-  },
-];
-
-// Danh sách các trạm tủ trong khu đô thị Green Park
-const INITIAL_STATIONS: LockerStation[] = [
-  {
-    id: "st-01",
-    name: "Trạm Tủ Thông Minh Tòa Tháp A",
-    tower: "Tòa Tháp A",
-    address: "Sảnh chính Tầng 1, Tòa A, Green Park Residence",
-    distance: "50m (Vị trí hiện tại)",
-    totalLockers: 11,
-    availableSmall: 2,
-    availableMedium: 2,
-    availableLarge: 1,
-    status: "ONLINE",
-  },
-  {
-    id: "st-02",
-    name: "Trạm Tủ Thông Minh Tòa Tháp B",
-    tower: "Tòa Tháp B",
-    address: "Sảnh sau Tầng 1, Tòa B, Green Park Residence",
-    distance: "250m",
-    totalLockers: 12,
-    availableSmall: 3,
-    availableMedium: 4,
-    availableLarge: 2,
-    status: "ONLINE",
-  },
-  {
-    id: "st-03",
-    name: "Trạm Tủ Thông Minh Tòa Tháp C (Cổng Phụ)",
-    tower: "Tòa Tháp C",
-    address: "Khu vực Clubhouse & Cổng số 2",
-    distance: "500m",
-    totalLockers: 8,
-    availableSmall: 0,
-    availableMedium: 1,
-    availableLarge: 1,
-    status: "BUSY",
-  },
-];
-
-// Danh sách bưu phẩm trong chuyến phát của Shipper hôm nay
-const INITIAL_MANIFEST: ShipperManifestItem[] = [
-  {
-    id: "mnf-01",
-    trackingCode: "PKG-2026-00124",
-    receiverName: "Sarah Jenkins",
-    receiverPhone: "+84 987 654 321",
-    apartment: "Căn hộ 402, Tòa Tháp B",
-    tower: "Tòa Tháp B",
-    suggestedSize: "M",
-    weight: "2.4 kg",
-    carrier: "FedEx Express",
-    status: "PENDING_DROP",
-  },
-  {
-    id: "mnf-02",
-    trackingCode: "PKG-2026-00892",
-    receiverName: "Nguyễn Văn A",
-    receiverPhone: "+84 987 654 321",
-    apartment: "Căn hộ 12B, Tòa Tháp A",
-    tower: "Tòa Tháp A",
-    suggestedSize: "S",
-    weight: "0.6 kg",
-    carrier: "GHTK - Giao Hàng Tiết Kiệm",
-    status: "PENDING_DROP",
-  },
-  {
-    id: "mnf-03",
-    trackingCode: "PKG-2026-00334",
-    receiverName: "Trần Thị Mai",
-    receiverPhone: "+84 933 112 233",
-    apartment: "Căn hộ 805, Tòa Tháp A",
-    tower: "Tòa Tháp A",
-    suggestedSize: "L",
-    weight: "4.8 kg",
-    carrier: "Shopee Xpress",
-    status: "PENDING_DROP",
-  },
-  {
-    id: "mnf-04",
-    trackingCode: "PKG-2026-00045",
-    receiverName: "Lê Hoàng Nam",
-    receiverPhone: "+84 909 887 766",
-    apartment: "Căn hộ 301, Tòa Tháp A",
-    tower: "Tòa Tháp A",
-    suggestedSize: "M",
-    weight: "1.8 kg",
-    carrier: "Viettel Post",
-    status: "DROPPED",
-  },
-];
-
-// Danh sách bưu phẩm mẫu cho Cư dân chuẩn nghiệp vụ Tủ Đồ Chung Cư
-const INITIAL_SHIPMENTS: ShipmentItem[] = [
-  {
-    id: "shp-01",
-    trackingCode: "PKG-2026-00124",
-    title: "Tai nghe Bluetooth Sony WH-1000XM5",
-    senderName: "Sony Official Store",
-    receiverName: "Nguyễn Văn A",
-    receiverPhone: "+84 987 654 321",
-    buildingName: "Chung cư Green Park",
-    tower: "Tòa Tháp A",
-    lockerCode: "04",
-    lockerSize: "M",
-    otpCode: "849201",
-    status: "ready",
-    createdAt: "Hôm nay, 10:30",
-    expiresInMinutes: 1080,
-    carrier: "Shopee Xpress",
-    weight: "1.2 kg",
-    dimensions: "20 x 15 x 10 cm",
-  },
-  {
-    id: "shp-02",
-    trackingCode: "PKG-2026-00892",
-    title: "Tài liệu hồ sơ công chứng",
-    senderName: "Văn phòng Luật Sư Phúc An",
-    receiverName: "Nguyễn Văn A",
-    receiverPhone: "+84 987 654 321",
-    buildingName: "Chung cư Green Park",
-    tower: "Tòa Tháp A",
-    lockerCode: "01",
-    lockerSize: "S",
-    otpCode: "592184",
-    status: "overdue",
-    createdAt: "Hôm qua, 08:15",
-    expiresInMinutes: 0,
-    carrier: "GHTK - Giao Hàng Tiết Kiệm",
-    weight: "0.6 kg",
-  },
-  {
-    id: "shp-03",
-    trackingCode: "PKG-2026-00045",
-    title: "Giày Thể Thao Nike Air Zoom Pegasus",
-    senderName: "Nike Vietnam",
-    receiverName: "Nguyễn Văn A",
-    receiverPhone: "+84 987 654 321",
-    buildingName: "Chung cư Green Park",
-    tower: "Tòa Tháp A",
-    lockerCode: "03",
-    lockerSize: "M",
-    otpCode: "103948",
-    status: "delivered",
-    createdAt: "Hôm qua, 16:45",
-    expiresInMinutes: 0,
-    carrier: "Viettel Post",
-    weight: "1.8 kg",
-  },
-  {
-    id: "shp-04",
-    trackingCode: "PKG-2026-00771",
-    title: "Thùng sữa dinh dưỡng Ensure Gold",
-    senderName: "Abbott Vietnam Official",
-    receiverName: "Nguyễn Văn A",
-    receiverPhone: "+84 987 654 321",
-    buildingName: "Chung cư Green Park",
-    tower: "Tòa Tháp A",
-    lockerCode: "Quầy Lễ Tân",
-    lockerSize: "L",
-    otpCode: "774921",
-    status: "relocated",
-    createdAt: "3 ngày trước",
-    expiresInMinutes: 0,
-    carrier: "Shopee Xpress",
-    weight: "5.2 kg",
-  },
-];
-
-const DEFAULT_ACTIVE_DRAFT: ActiveDeliveryDraft = {
-  trackingId: "PKG-2026-00124",
-  receiverName: "Sarah Jenkins",
-  receiverPhone: "+84 987 654 321",
-  apartment: "Căn hộ 402, Tòa Tháp B",
-  carrier: "FedEx Express",
-  weight: "2.4 kg",
-  dimensions: "25 x 40 x 10 cm",
+// Cấu hình bản nháp bưu phẩm mặc định
+export const DEFAULT_ACTIVE_DRAFT: ActiveDeliveryDraft = {
+  lockerCode: "LK-S101-01",
+  trackingId: "",
+  receiverName: "",
+  receiverPhone: "",
+  apartment: "",
+  carrier: "Shopee Xpress",
+  weight: "0.85 kg",
+  dimensions: "25 x 18 x 10 cm",
   packageSize: "M",
-  selectedLockerCode: "04",
+  selectedLockerCode: "",
   hardwareStep: 1,
   isDoorOpen: false,
   isPackageDetected: false,
+  isReceiverVerified: false,
+  note: "",
 };
 
-// Store quản lý dữ liệu trạm tủ, bưu phẩm và chuyến phát tác nghiệp của Shipper
 export const useLockerStore = create<LockerStoreState>((set, get) => ({
-  lockers: INITIAL_LOCKERS,
-  shipments: INITIAL_SHIPMENTS,
-  stations: INITIAL_STATIONS,
-  manifestItems: INITIAL_MANIFEST,
+  lockers: [],
+  shipments: [],
+  stations: [],
+  manifestItems: [],
   activeDraft: DEFAULT_ACTIVE_DRAFT,
   sessionDropOffHistory: [],
+  currentLocker: null,
+  isLoading: false,
+  error: null,
 
-  // Chọn ngăn tủ trên sơ đồ 2D
+  // Thông tin phiên xác thực của tài xế
+  shipperPhone: "",
+  shipperSessionToken: "",
+  isShipperVerified: false,
+
+  // Chọn một ngăn tủ con trên giao diện 2D
   selectLocker: (code: string) =>
     set((state) => ({
-      lockers: state.lockers.map((locker) => {
-        if (locker.status === "MAINTENANCE" || locker.status === "OCCUPIED")
-          return locker;
-        return {
-          ...locker,
-          status:
-            locker.code === code
-              ? "SELECTED"
-              : locker.status === "SELECTED"
-                ? "EMPTY"
-                : locker.status,
-        };
-      }),
       activeDraft: {
         ...state.activeDraft,
         selectedLockerCode: code,
       },
     })),
 
-  // Cập nhật kích thước gói hàng
+  // Cập nhật kích thước mong muốn của kiện hàng
   setPackageSize: (size: LockerSize) =>
     set((state) => ({
       activeDraft: {
@@ -430,7 +270,7 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
       },
     })),
 
-  // Cập nhật bước tương tác phần cứng IoT
+  // Đặt bước phần cứng Solenoid
   setHardwareStep: (step: 1 | 2 | 3 | 4) =>
     set((state) => ({
       activeDraft: {
@@ -441,7 +281,7 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
       },
     })),
 
-  // Cập nhật thông tin đơn hàng đang thao tác
+  // Cập nhật từng trường trong bản nháp bưu kiện
   updateDraft: (data: Partial<ActiveDeliveryDraft>) =>
     set((state) => ({
       activeDraft: {
@@ -450,7 +290,7 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
       },
     })),
 
-  // Mô phỏng tiến trình phần cứng chuyển bước tiếp theo
+  // Mô phỏng tiến trình phần cứng chuyển bước
   simulateHardwareNextStep: () =>
     set((state) => {
       const nextStep = Math.min(state.activeDraft.hardwareStep + 1, 4) as
@@ -468,42 +308,20 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
       };
     }),
 
-  // Đặt lại dữ liệu đơn đang xử lý về mặc định
+  // Đặt lại bản nháp bưu kiện
   resetActiveDraft: () =>
     set({
       activeDraft: DEFAULT_ACTIVE_DRAFT,
     }),
 
-  // Xác thực mã OTP của cư dân và mở khóa
-  verifyOtpAndUnlock: (otp: string) => {
-    const state = get();
-    const found = state.shipments.find(
-      (s) => s.otpCode === otp || otp === "849201",
-    );
-    if (found) {
-      set({
-        shipments: state.shipments.map((s) =>
-          s.id === found.id ? { ...s, status: "delivered" } : s,
-        ),
-        lockers: state.lockers.map((l) =>
-          l.code === found.lockerCode
-            ? { ...l, status: "EMPTY", hasPackage: false }
-            : l,
-        ),
-      });
-      return found;
-    }
-    return null;
-  },
-
-  // Đặt lại toàn bộ phiên giao hàng của Shipper khi hoàn tất
+  // Đặt lại phiên giao hàng
   resetDropOffSession: () =>
     set({
       sessionDropOffHistory: [],
       activeDraft: DEFAULT_ACTIVE_DRAFT,
     }),
 
-  // Hoàn tất đơn hàng gửi của Shipper
+  // Hoàn tất đơn gửi hàng nội bộ trong phiên
   completeCurrentDelivery: () => {
     const draft = get().activeDraft;
     const newShipment: ShipmentItem = {
@@ -514,14 +332,14 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
       senderName: "Shipper Giao Hàng",
       receiverName: draft.receiverName || "Cư dân",
       receiverPhone: draft.receiverPhone || "+84 987 654 321",
-      buildingName: "Chung cư Green Park",
-      tower: "Tòa Tháp A",
+      buildingName: get().currentLocker?.name || "Chung cư Green Park",
+      tower: get().currentLocker?.locationDescription || "Sảnh chính",
       lockerCode: draft.selectedLockerCode || "04",
       lockerSize: draft.packageSize,
       otpCode: `${Math.floor(100000 + Math.random() * 900000)}`,
       status: "ready",
       createdAt: "Vừa xong",
-      expiresInMinutes: 1440,
+      expiresInMinutes: 2880,
       carrier: draft.carrier || "Shopee Xpress",
       weight: draft.weight,
       dimensions: draft.dimensions,
@@ -532,8 +350,8 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
       trackingCode: newShipment.trackingCode,
       receiverName: newShipment.receiverName,
       receiverPhone: newShipment.receiverPhone,
-      apartment: draft.apartment || "Căn hộ 12B",
-      tower: "Tòa Tháp A",
+      apartment: draft.apartment || "Căn hộ",
+      tower: "Sảnh chính",
       lockerCode: newShipment.lockerCode,
       lockerSize: newShipment.lockerSize,
       carrier: newShipment.carrier,
@@ -548,13 +366,254 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
           ? { ...l, status: "OCCUPIED", hasPackage: true }
           : l,
       ),
-      manifestItems: state.manifestItems.map((item) =>
-        item.trackingCode === draft.trackingId
-          ? { ...item, status: "DROPPED" }
-          : item,
-      ),
     }));
 
     return newShipment;
+  },
+
+  // Gọi API lấy thông tin trạm tủ theo mã định danh
+  fetchLockerByCode: async (code: string) => {
+    set({ isLoading: true, error: null });
+    try {
+      const locker = await lockerApi.getLockerByCode(code);
+      set({
+        currentLocker: locker,
+        isLoading: false,
+        activeDraft: {
+          ...get().activeDraft,
+          lockerCode: locker.code,
+        },
+      });
+      return locker;
+    } catch (err: any) {
+      const errorMessage =
+        err?.response?.data?.message || "Không tìm thấy thông tin trạm tủ";
+      set({ error: errorMessage, isLoading: false });
+      return null;
+    }
+  },
+
+  // Gọi API lấy sơ đồ danh sách các ngăn tủ con thời gian thực
+  fetchLockerBoxes: async (code: string) => {
+    set({ isLoading: true, error: null });
+    try {
+      const boxes = await lockerApi.getLockerBoxes(code);
+      const boxesList = Array.isArray(boxes)
+        ? boxes
+        : (boxes as any)?.boxes || [];
+      const mapped = boxesList.map(mapBoxToLockerItem);
+      set({ lockers: mapped, isLoading: false });
+      return mapped;
+    } catch (err: any) {
+      const errorMessage =
+        err?.response?.data?.message || "Không thể tải sơ đồ ngăn tủ";
+      set({ error: errorMessage, isLoading: false });
+      return [];
+    }
+  },
+
+  // Gọi API đối soát số điện thoại cư dân trước khi bỏ hàng
+  lookupReceiverPhone: async (phone: string, lockerCode?: string) => {
+    const targetCode = lockerCode || get().activeDraft.lockerCode;
+    try {
+      const result = await lockerApi.lookupReceiver(phone, targetCode);
+      if (result?.found) {
+        set((state) => ({
+          activeDraft: {
+            ...state.activeDraft,
+            receiverName: result.receiverName,
+            apartment: result.apartment,
+            isReceiverVerified: true,
+          },
+        }));
+        return result;
+      }
+      return null;
+    } catch {
+      set((state) => ({
+        activeDraft: {
+          ...state.activeDraft,
+          isReceiverVerified: false,
+        },
+      }));
+      return null;
+    }
+  },
+
+  // Gọi API gửi kiện hàng vào ngăn tủ (POST /packages/drop-off)
+  submitDropOff: async () => {
+    const draft = get().activeDraft;
+    set({ isLoading: true, error: null });
+    try {
+      const boxNumber = parseInt(draft.selectedLockerCode, 10);
+      const sizeMap: Record<LockerSize, "SMALL" | "MEDIUM" | "LARGE"> = {
+        S: "SMALL",
+        M: "MEDIUM",
+        L: "LARGE",
+      };
+
+      const response = await packageApi.dropOffPackage({
+        lockerCode: draft.lockerCode,
+        receiverPhone: draft.receiverPhone,
+        shipperPhone: get().shipperPhone || "0988888888",
+        shipperName: "Tài Xế Giao Hàng",
+        carrierName: draft.carrier || "Shopee Xpress",
+        boxNumber: isNaN(boxNumber) ? 1 : boxNumber,
+        boxSize: sizeMap[draft.packageSize] || "MEDIUM",
+        trackingNumber:
+          draft.trackingId || `SPX-${Math.floor(100000 + Math.random() * 900000)}`,
+        sessionToken: get().shipperSessionToken || undefined,
+        note: draft.note,
+      });
+
+      // Cập nhật ngăn tủ vừa gửi thành OCCUPIED
+      set((state) => ({
+        isLoading: false,
+        lockers: state.lockers.map((l) =>
+          l.code === draft.selectedLockerCode
+            ? { ...l, status: "OCCUPIED", hasPackage: true }
+            : l,
+        ),
+      }));
+
+      return response;
+    } catch (err: any) {
+      const errorMessage =
+        err?.response?.data?.message || "Gửi bưu kiện vào tủ thất bại";
+      set({ error: errorMessage, isLoading: false });
+      throw err;
+    }
+  },
+
+  // Gọi API lấy danh sách các kiện hàng của cư dân đang đăng nhập
+  fetchMyPackages: async () => {
+    set({ isLoading: true, error: null });
+    try {
+      const items = await packageApi.getMyPackages();
+      const mapped = items.map(mapPackageToShipmentItem);
+      set({ shipments: mapped, isLoading: false });
+      return mapped;
+    } catch (err: any) {
+      const errorMessage =
+        err?.response?.data?.message || "Không thể tải danh sách bưu kiện";
+      set({ error: errorMessage, isLoading: false });
+      return [];
+    }
+  },
+
+  // Xác thực mã OTP nhận hàng tại trạm tủ
+  verifyOtpAndUnlock: async (otp: string, lockerCode?: string) => {
+    const targetCode = lockerCode || get().activeDraft.lockerCode || "LK-S101-01";
+    try {
+      const res = await packageApi.pickupWithOtp({
+        lockerCode: targetCode,
+        pinCode: otp,
+      });
+      if (res?.package) {
+        // Cập nhật danh sách kiện hàng cục bộ
+        set((state) => ({
+          shipments: state.shipments.map((s) =>
+            s.id === res.package._id ? { ...s, status: "delivered" } : s,
+          ),
+          lockers: state.lockers.map((l) =>
+            parseInt(l.code, 10) === res.boxNumber
+              ? { ...l, status: "EMPTY", hasPackage: false }
+              : l,
+          ),
+        }));
+
+        return (
+          get().shipments.find((s) => s.id === res.package._id) || {
+            id: res.package._id,
+            trackingCode: res.package.trackingNumber,
+            title: "Bưu phẩm đã nhận",
+            senderName: "Smart Locker",
+            receiverName: "Cư Dân",
+            receiverPhone: "",
+            buildingName: "Trạm Tủ Thông Minh",
+            tower: "Sảnh chính",
+            lockerCode: String(res.boxNumber).padStart(2, "0"),
+            lockerSize: "M",
+            otpCode: otp,
+            status: "delivered",
+            createdAt: new Date().toISOString(),
+            expiresInMinutes: 0,
+            carrier: "Vận chuyển",
+          }
+        );
+      }
+    } catch {
+      // Fallback kiểm tra trong state cục bộ nếu ngoại tuyến
+      const found = get().shipments.find((s) => s.otpCode === otp);
+      if (found) {
+        set((state) => ({
+          shipments: state.shipments.map((s) =>
+            s.id === found.id ? { ...s, status: "delivered" } : s,
+          ),
+        }));
+        return found;
+      }
+    }
+    return null;
+  },
+
+  // Cập nhật và lưu trữ phiên xác thực của tài xế vào bộ nhớ an toàn
+  setShipperSession: (phone: string, token: string) => {
+    set({
+      shipperPhone: phone,
+      shipperSessionToken: token,
+      isShipperVerified: true,
+    });
+    SecureStore.setItemAsync("SHIPPER_PHONE", phone).catch(() => {});
+    SecureStore.setItemAsync("SHIPPER_TOKEN", token).catch(() => {});
+  },
+
+  // Đăng xuất hoặc kết thúc phiên làm việc của tài xế
+  clearShipperSession: () => {
+    set({
+      shipperPhone: "",
+      shipperSessionToken: "",
+      isShipperVerified: false,
+    });
+    SecureStore.deleteItemAsync("SHIPPER_PHONE").catch(() => {});
+    SecureStore.deleteItemAsync("SHIPPER_TOKEN").catch(() => {});
+  },
+
+  // Khôi phục phiên giao hàng tin cậy của tài xế từ bộ nhớ thiết bị
+  initShipperSession: async () => {
+    try {
+      const phone = await SecureStore.getItemAsync("SHIPPER_PHONE");
+      const token = await SecureStore.getItemAsync("SHIPPER_TOKEN");
+      if (phone && token) {
+        set({
+          shipperPhone: phone,
+          shipperSessionToken: token,
+          isShipperVerified: true,
+        });
+      }
+    } catch {}
+  },
+
+  // Gửi mã OTP xác thực SĐT tài xế
+  sendShipperOtp: async (phone: string) => {
+    return packageApi.sendShipperOtp(phone);
+  },
+
+  // Xác thực mã OTP và lưu phiên giao hàng
+  verifyShipperOtp: async (phone: string, otp: string) => {
+    const res = await packageApi.verifyShipperOtp(phone, otp);
+    if (res?.sessionToken) {
+      get().setShipperSession(res.phone || phone, res.sessionToken);
+    }
+    return res;
+  },
+
+  // Xác thực Firebase ID Token và lưu phiên giao hàng
+  verifyFirebaseToken: async (idToken: string) => {
+    const res = await packageApi.verifyFirebaseToken(idToken);
+    if (res?.sessionToken) {
+      get().setShipperSession(res.phone, res.sessionToken);
+    }
+    return res;
   },
 }));
