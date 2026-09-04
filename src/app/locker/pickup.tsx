@@ -29,13 +29,13 @@ export default function LockerPickupScreen() {
   const lockerCode = params.locker || "04";
 
   // Xác thực mã OTP và mở khóa tủ
-  const handleVerifyAndUnlock = () => {
+  const handleVerifyAndUnlock = async () => {
     if (otpCode.length < 6) {
       Alert.alert("Chưa đủ 6 số", "Vui lòng nhập đầy đủ mã OTP 6 số để mở tủ.");
       return;
     }
 
-    const result = verifyOtpAndUnlock(otpCode);
+    const result = await verifyOtpAndUnlock(otpCode);
     if (result) {
       router.replace({
         pathname: "/locker/success",

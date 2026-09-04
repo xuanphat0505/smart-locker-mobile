@@ -1,0 +1,95 @@
+import { apiClient } from './client';
+import { ENDPOINTS } from './endpoints';
+import {
+  DropOffPackagePayload,
+  DropOffResponse,
+  PackageItem,
+  PackageDetail,
+  QrTokenResponse,
+  PickupOtpPayload,
+  PickupQrPayload,
+  PickupResponse,
+} from '@/types';
+
+// Dịch vụ API xử lý toàn bộ các tác vụ gửi và nhận bưu kiện
+export const packageApi = {
+  // Tài xế gửi kiện hàng vào ngăn tủ không cần tài khoản
+  dropOffPackage: async (
+    payload: DropOffPackagePayload,
+  ): Promise<DropOffResponse> => {
+    const response = await apiClient.post<DropOffResponse>(
+      ENDPOINTS.PACKAGES.DROP_OFF,
+      payload,
+    );
+    return response.data;
+  },
+
+  // Cư dân lấy danh sách các bưu kiện của mình
+  getMyPackages: async (): Promise<PackageItem[]> => {
+    const response = await apiClient.get<PackageItem[]>(
+      ENDPOINTS.PACKAGES.MY_PACKAGES,
+    );
+    return response.data;
+  },
+
+  // Xem thông tin chi tiết một kiện hàng cụ thể
+  getPackageById: async (id: string): Promise<PackageDetail> => {
+    const response = await apiClient.get<PackageDetail>(
+      ENDPOINTS.PACKAGES.DETAIL(id),
+    );
+    return response.data;
+  },
+
+  // Lấy mã QR Token động phục vụ quét camera mở tủ
+  getPackageQrToken: async (id: string): Promise<QrTokenResponse> => {
+    const response = await apiClient.get<QrTokenResponse>(
+      ENDPOINTS.PACKAGES.QR_TOKEN(id),
+    );
+    return response.data;
+  },
+
+  // Nhập mã OTP 6 số tại màn hình trạm tủ để nhận hàng
+  pickupWithOtp: async (payload: PickupOtpPayload): Promise<PickupResponse> => {
+    const response = await apiClient.post<PickupResponse>(
+      ENDPOINTS.PACKAGES.PICKUP_OTP,
+      payload,
+    );
+    return response.data;
+  },
+
+  // Quét mã QR token trước camera trạm tủ để nhận hàng
+  pickupWithQr: async (payload: PickupQrPayload): Promise<PickupResponse> => {
+    const response = await apiClient.post<PickupResponse>(
+      ENDPOINTS.PACKAGES.PICKUP_QR,
+      payload,
+    );
+    return response.data;
+  },
+
+  // Gửi mã xác thực OTP 6 số tới số điện thoại của tài xế
+  sendShipperOtp: async (phone: string) => {
+    const response = await apiClient.post(
+      ENDPOINTS.PACKAGES.SHIPPER_SEND_OTP,
+      { phone },
+    );
+    return response.data;
+  },
+
+  // Xác minh mã OTP 6 số và nhận token phiên giao hàng tin cậy của tài xế
+  verifyShipperOtp: async (phone: string, otp: string) => {
+    const response = await apiClient.post(
+      ENDPOINTS.PACKAGES.SHIPPER_VERIFY_OTP,
+      { phone, otp },
+    );
+    return response.data;
+  },
+
+  // Xác minh idToken từ Google Firebase và nhận token phiên giao hàng tin cậy
+  verifyFirebaseToken: async (idToken: string) => {
+    const response = await apiClient.post(
+      ENDPOINTS.PACKAGES.SHIPPER_VERIFY_FIREBASE_TOKEN,
+      { idToken },
+    );
+    return response.data;
+  },
+};

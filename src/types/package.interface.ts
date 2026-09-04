@@ -1,0 +1,160 @@
+import { BoxSize } from './locker.interface';
+
+// Trạng thái vòng đời của bưu kiện
+export type PackageStatus =
+  | 'WAITING_FOR_PICKUP'
+  | 'PICKED_UP'
+  | 'OVERDUE'
+  | 'RETURNED';
+
+// Dữ liệu tài xế gửi kiện hàng vào ngăn tủ
+export interface DropOffPackagePayload {
+  lockerCode: string;
+  receiverPhone: string;
+  shipperPhone: string;
+  shipperName?: string;
+  carrierName: string;
+  boxNumber: number;
+  boxSize: BoxSize;
+  trackingNumber: string;
+  sessionToken?: string;
+  note?: string;
+}
+
+// Kết quả phản hồi khi gửi hàng vào tủ thành công
+export interface DropOffResponse {
+  message: string;
+  package: {
+    _id: string;
+    trackingNumber: string;
+    receiverName: string;
+    receiverPhone: string;
+    apartment: string;
+    boxNumber: number;
+    boxSize: BoxSize;
+    status: PackageStatus;
+    droppedOffAt: string;
+    expiredAt: string;
+  };
+  action: {
+    command: string;
+    boxNumber: number;
+  };
+}
+
+// Cấu trúc một bưu kiện trong danh sách hiển thị của cư dân
+export interface PackageItem {
+  _id: string;
+  trackingNumber: string;
+  lockerName: string;
+  lockerCode: string;
+  locationDescription?: string;
+  boxNumber: number;
+  boxSize: BoxSize;
+  pinCode: string;
+  qrCodeToken: string;
+  status: PackageStatus;
+  carrierName: string;
+  droppedOffAt: string;
+  expiredAt: string;
+  pickedUpAt?: string;
+  note?: string;
+}
+
+// Chi tiết kiện hàng đầy đủ
+export interface PackageDetail {
+  _id: string;
+  trackingNumber: string;
+  lockerId: {
+    _id: string;
+    name: string;
+    code: string;
+    locationDescription?: string;
+  };
+  boxId: string;
+  boxNumber: number;
+  boxSize: BoxSize;
+  buildingId: {
+    _id: string;
+    name: string;
+    code: string;
+    address?: string;
+  };
+  residentId: string;
+  receiverPhone: string;
+  receiverName: string;
+  apartment: string;
+  shipperPhone: string;
+  shipperName?: string;
+  carrierName: string;
+  pinCode: string;
+  qrCodeToken: string;
+  failedAttempts: number;
+  status: PackageStatus;
+  droppedOffAt: string;
+  pickedUpAt?: string;
+  expiredAt: string;
+  note?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+// Kết quả phản hồi khi lấy mã QR Token động
+export interface QrTokenResponse {
+  qrCodeToken: string;
+  expiredAt: string;
+  status: PackageStatus;
+}
+
+// Dữ liệu mở tủ nhận hàng bằng mã OTP
+export interface PickupOtpPayload {
+  lockerCode: string;
+  pinCode: string;
+}
+
+// Dữ liệu mở tủ nhận hàng bằng mã QR
+export interface PickupQrPayload {
+  lockerCode: string;
+  qrCodeToken: string;
+}
+
+// Kết quả phản hồi khi mở tủ nhận hàng thành công
+export interface PickupResponse {
+  message: string;
+  package: {
+    _id: string;
+    trackingNumber: string;
+    status: PackageStatus;
+    pickedUpAt: string;
+  };
+  boxNumber: number;
+  action: string;
+}
+
+// Dữ liệu yêu cầu gửi mã OTP tới tài xế
+export interface SendShipperOtpPayload {
+  phone: string;
+}
+
+// Kết quả phản hồi khi gửi OTP thành công
+export interface SendShipperOtpResponse {
+  success: boolean;
+  message: string;
+  expiresInSeconds: number;
+  devOtp?: string;
+}
+
+// Dữ liệu xác minh mã OTP của tài xế
+export interface VerifyShipperOtpPayload {
+  phone: string;
+  otp: string;
+}
+
+// Kết quả phản hồi khi xác thực OTP thành công
+export interface VerifyShipperOtpResponse {
+  success: boolean;
+  message: string;
+  sessionToken: string;
+  phone: string;
+  expiresAt: string;
+}
