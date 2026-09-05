@@ -1,6 +1,24 @@
+// Lấy lời chào phù hợp theo các khung giờ trong ngày
+export const getGreeting = () => {
+  const hour = new Date().getHours();
+  if (hour < 12) return "Chào buổi sáng,";
+  if (hour < 18) return "Chào buổi chiều,";
+  return "Chào buổi tối,";
+};
+
+// Trích xuất 2 ký tự đầu viết hoa làm avatar
+export const getInitials = (name?: string) => {
+  if (!name) return "UB";
+  const words = name.trim().split(" ");
+  if (words.length >= 2) {
+    return (words[0][0] + words[words.length - 1][0]).toUpperCase();
+  }
+  return name.slice(0, 2).toUpperCase();
+};
+
 // Định dạng khoảng cách hiển thị (mét hoặc kilômét)
 export const formatDistance = (meters?: number): string => {
-  if (meters === undefined || meters === null) return '';
+  if (meters === undefined || meters === null) return "";
   if (meters < 1000) {
     return ` (~${Math.round(meters)}m)`;
   }
@@ -9,16 +27,16 @@ export const formatDistance = (meters?: number): string => {
 
 // Định dạng chuỗi ngày giờ ISO thành chuỗi thời gian đầy đủ theo định dạng Giờ:Phút, Ngày/Tháng/Năm
 export const formatDateTime = (dateInput?: string | Date | null): string => {
-  if (!dateInput) return '';
-  const date = typeof dateInput === 'string' ? new Date(dateInput) : dateInput;
+  if (!dateInput) return "";
+  const date = typeof dateInput === "string" ? new Date(dateInput) : dateInput;
   if (isNaN(date.getTime())) {
-    return typeof dateInput === 'string' ? dateInput : '';
+    return typeof dateInput === "string" ? dateInput : "";
   }
 
-  const hours = String(date.getHours()).padStart(2, '0');
-  const minutes = String(date.getMinutes()).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const hours = String(date.getHours()).padStart(2, "0");
+  const minutes = String(date.getMinutes()).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  const month = String(date.getMonth() + 1).padStart(2, "0");
   const year = date.getFullYear();
 
   return `${hours}:${minutes}, ${day}/${month}/${year}`;
@@ -28,16 +46,16 @@ export const formatDateTime = (dateInput?: string | Date | null): string => {
 export const formatRelativeTime = (
   dateInput?: string | Date | null,
 ): string => {
-  if (!dateInput) return '';
-  const date = typeof dateInput === 'string' ? new Date(dateInput) : dateInput;
+  if (!dateInput) return "";
+  const date = typeof dateInput === "string" ? new Date(dateInput) : dateInput;
   if (isNaN(date.getTime())) {
-    return typeof dateInput === 'string' ? dateInput : '';
+    return typeof dateInput === "string" ? dateInput : "";
   }
 
-  const hours = String(date.getHours()).padStart(2, '0');
-  const minutes = String(date.getMinutes()).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const hours = String(date.getHours()).padStart(2, "0");
+  const minutes = String(date.getMinutes()).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  const month = String(date.getMonth() + 1).padStart(2, "0");
 
   const now = new Date();
   const isToday =
