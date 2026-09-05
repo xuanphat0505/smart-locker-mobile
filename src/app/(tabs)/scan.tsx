@@ -20,15 +20,19 @@ export default function ResidentScanScreen() {
   const [manualModalVisible, setManualModalVisible] = useState(false);
   const [manualOtp, setManualOtp] = useState("");
 
-  // Xử lý khi quét mã QR trạm tủ thành công
-  const handleScanSuccess = (_data: string, _mode: ScanMode) => {
+  // Xử lý khi quét mã QR trạm tủ hoặc mã nhận hàng thành công
+  const handleScanSuccess = (data: string, _mode: ScanMode) => {
     try {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
     } catch {}
 
+    const isOtp = /^\d{6}$/.test(data.trim());
+    const stationCode = data.startsWith("LK-") ? data.trim() : "LK-S101-01";
+    const otp = isOtp ? data.trim() : "849201";
+
     router.push({
       pathname: "/locker/pickup",
-      params: { id: "shp-01", otp: "849201", locker: "04" },
+      params: { id: "shp-01", otp, locker: "04", stationCode },
     });
   };
 

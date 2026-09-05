@@ -8,7 +8,6 @@ import {
   TextStyle,
 } from 'react-native';
 import * as Haptics from 'expo-haptics';
-import { LinearGradient } from 'expo-linear-gradient';
 import { COLORS, SHADOW } from '@/constants/theme';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
@@ -87,18 +86,15 @@ export const GlowButton: React.FC<GlowButtonProps> = ({
 
   return (
     <TouchableOpacity
-      activeOpacity={0.85}
+      activeOpacity={0.88}
       onPress={handlePress}
       disabled={disabled || loading}
-      className={`rounded-lg overflow-hidden ${fullWidth ? 'w-full' : ''} ${disabled ? 'opacity-60' : ''} ${className}`}
-      style={[isPrimary && !disabled && SHADOW.glowOrange, style]}
+      className={`rounded-lg overflow-hidden ${fullWidth ? 'w-full' : ''} ${disabled ? 'opacity-50' : ''} ${className}`}
+      style={[isPrimary && !disabled && SHADOW.tactile, style]}
     >
       {isPrimary ? (
-        <LinearGradient
-          colors={disabled ? ['#2A2E37', '#1E2128'] : ['#FF6B00', '#FF8533']}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 0 }}
-          className={`rounded-lg items-center justify-center ${sizeClasses}`}
+        <View
+          className={`rounded-lg items-center justify-center border border-[#FF7A29]/30 ${disabled ? 'bg-[#22262E] border-outline' : 'bg-primary'} ${sizeClasses}`}
         >
           {loading ? (
             <ActivityIndicator color="#FFFFFF" size="small" />
@@ -106,7 +102,7 @@ export const GlowButton: React.FC<GlowButtonProps> = ({
             <View className="flex-row items-center justify-center">
               {icon && <View className="mr-2">{icon}</View>}
               <Text
-                className={`text-white font-hanken-bold tracking-[0.2px] ${textSizeClasses}`}
+                className={`text-white font-hanken-bold tracking-[0.3px] ${textSizeClasses}`}
                 style={textStyle}
               >
                 {title}
@@ -114,9 +110,9 @@ export const GlowButton: React.FC<GlowButtonProps> = ({
               {rightIcon && <View className="ml-2">{rightIcon}</View>}
             </View>
           )}
-        </LinearGradient>
+        </View>
       ) : (
-        <View className={`rounded-lg items-center justify-center ${sizeClasses} ${variantClasses}`}>
+        <View className={`rounded-lg items-center justify-center border border-outline ${sizeClasses} ${variantClasses}`}>
           {loading ? (
             <ActivityIndicator
               color={variant === 'outline' ? COLORS.primary : '#FFFFFF'}

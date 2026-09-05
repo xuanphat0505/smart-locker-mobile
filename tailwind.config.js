@@ -7,37 +7,37 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        // Nhóm màu thương hiệu và hành động chính (Neon Tangerine & Orange)
+        // Nhóm màu thương hiệu và hành động chính (Signal Amber · sắc nét, dứt khoát)
         primary: {
-          DEFAULT: '#FF6B00',
-          hover: '#FF8533',
-          container: 'rgba(255, 107, 0, 0.15)',
+          DEFAULT: '#FF5E00',
+          hover: '#E55400',
+          container: 'rgba(255, 94, 0, 0.12)',
         },
         'on-primary': '#FFFFFF',
 
-        // Nhóm màu nền tối chuyên sâu OLED
+        // Nhóm màu nền tối Basalt & Obsidian tự nhiên
         background: {
-          DEFAULT: '#0B0C0E',
-          elevated: '#101216',
+          DEFAULT: '#0E1013',
+          elevated: '#14171D',
         },
         'on-background': '#FFFFFF',
-        'on-background-muted': '#94A3B8',
+        'on-background-muted': '#8B949E',
 
-        // Nhóm màu bề mặt Obsidian và Card đa tầng
+        // Nhóm màu bề mặt kim loại Charcoal & Module phần cứng
         surface: {
-          DEFAULT: '#14161B',
-          elevated: '#1C1F26',
-          highlight: '#252A34',
+          DEFAULT: '#181C22',
+          elevated: '#20252E',
+          highlight: '#282F3A',
         },
-        'on-surface': '#FFFFFF',
-        'on-surface-variant': '#94A3B8',
-        'on-surface-subtle': '#64748B',
+        'on-surface': '#F0F3F6',
+        'on-surface-variant': '#8B949E',
+        'on-surface-subtle': '#57606A',
 
-        // Nhóm màu đường viền tinh tế
+        // Nhóm màu đường viền cơ khí Hairline sắc nét
         outline: {
-          DEFAULT: '#262B35',
-          variant: '#1A1D24',
-          glow: 'rgba(255, 107, 0, 0.4)',
+          DEFAULT: '#272C36',
+          variant: '#1D222A',
+          glow: 'rgba(255, 94, 0, 0.3)',
         },
 
         // Nhóm màu trạng thái chuẩn hóa

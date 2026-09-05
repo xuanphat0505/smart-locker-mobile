@@ -1,47 +1,49 @@
-// Hệ thống Design Tokens Dark OLED & Neon Tangerine cho ứng dụng Smart Locker
-
+// Hệ thống Design Tokens Industrial Basalt & Signal Amber chuẩn 100% bản thiết kế
 export const COLORS = {
-  // Nhóm màu thương hiệu và hành động chính (Neon Tangerine & Electric Orange)
-  primary: '#FF6B00',
-  primaryHover: '#FF8533',
-  primaryContainer: '#FF6B0020',
+  // Nhóm màu thương hiệu và hành động chính
+  primary: '#FF6A00',
+  secondary: '#FF8A1F',
+  accent: '#FFB020',
+  primaryHover: '#E55F00',
+  primaryContainer: 'rgba(255, 106, 0, 0.12)',
   onPrimary: '#FFFFFF',
-  primaryGlow: 'rgba(255, 107, 0, 0.35)',
+  primaryGlow: 'rgba(255, 106, 0, 0.2)',
 
-  // Nhóm màu nền tối chuyên sâu OLED
-  background: '#0B0C0E',
-  backgroundElevated: '#101216',
-  onBackground: '#FFFFFF',
-  onBackgroundMuted: '#94A3B8',
+  // Nhóm màu nền tối
+  background: '#080A0C',
+  backgroundElevated: '#111419',
+  onBackground: '#F5F7FA',
+  onBackgroundMuted: '#9299A5',
 
-  // Nhóm màu bề mặt Obsidian và Card đa tầng
-  surface: '#14161B',
-  surfaceElevated: '#1C1F26',
-  surfaceHighlight: '#252A34',
-  onSurface: '#FFFFFF',
-  onSurfaceVariant: '#94A3B8',
-  onSurfaceSubtle: '#64748B',
+  // Nhóm màu bề mặt Surface 1 và Surface 2
+  surface: '#111419',
+  surfaceElevated: '#181C22',
+  surfaceHighlight: '#222831',
+  surfaceTinted: 'rgba(255, 106, 0, 0.06)',
+  onSurface: '#F5F7FA',
+  onSurfaceVariant: '#9299A5',
+  onSurfaceSubtle: '#636C78',
 
-  // Nhóm màu đường viền tinh tế
-  outline: '#262B35',
-  outlineVariant: '#1A1D24',
-  outlineGlow: '#FF6B0055',
+  // Nhóm đường viền
+  outline: '#282E36',
+  outlineVariant: '#1D222A',
+  outlineGlow: 'rgba(255, 106, 0, 0.3)',
 
-  // Nhóm màu ngữ cảnh trạng thái chuẩn hóa
-  success: '#10B981',
-  successContainer: '#10B98120',
+  // Nhóm màu trạng thái kỹ thuật
+  success: '#20C997',
+  successContainer: 'rgba(32, 201, 151, 0.12)',
   onSuccess: '#FFFFFF',
 
-  warning: '#F59E0B',
-  warningContainer: '#F59E0B20',
+  warning: '#FFB020',
+  warningContainer: 'rgba(255, 176, 32, 0.12)',
   onWarning: '#FFFFFF',
 
   error: '#EF4444',
-  errorContainer: '#EF444420',
+  errorContainer: 'rgba(239, 68, 68, 0.12)',
   onError: '#FFFFFF',
 
   info: '#3B82F6',
-  infoContainer: '#3B82F620',
+  infoContainer: 'rgba(59, 130, 246, 0.12)',
   onInfo: '#FFFFFF',
 };
 
@@ -88,28 +90,35 @@ export const FONT_SIZE = {
   labelSm: 11,
 };
 
-// Cấu hình đổ bóng và hiệu ứng ánh sáng phát sáng cho nền tối
+// Cấu hình đổ bóng xúc giác kiến trúc (Loại bỏ bóng neon mờ slop)
 export const SHADOW = {
   card: {
     shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 6 },
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.35,
+    shadowRadius: 10,
+    elevation: 3,
+  },
+  tactile: {
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.4,
-    shadowRadius: 16,
-    elevation: 4,
+    shadowRadius: 4,
+    elevation: 2,
   },
   glowOrange: {
-    shadowColor: '#FF6B00',
+    shadowColor: '#000000',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.35,
-    shadowRadius: 12,
-    elevation: 6,
+    shadowRadius: 8,
+    elevation: 4,
   },
   glowSuccess: {
-    shadowColor: '#10B981',
+    shadowColor: '#000000',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.35,
-    shadowRadius: 12,
-    elevation: 6,
+    shadowRadius: 8,
+    elevation: 4,
   },
 };
 

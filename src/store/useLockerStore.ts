@@ -31,11 +31,14 @@ export interface ShipmentItem {
   receiverPhone: string;
   buildingName: string;
   tower: string;
+  stationCode?: string;
+  boxNumber?: number;
   lockerCode: string;
   lockerSize: LockerSize;
   otpCode: string;
   status: PackageStatus;
   createdAt: string;
+  pickedUpAt?: string;
   expiresInMinutes: number;
   carrier: string;
   weight?: string;
@@ -152,12 +155,15 @@ export const mapPackageToShipmentItem = (pkg: PackageItem): ShipmentItem => {
     receiverPhone: "",
     buildingName: pkg.lockerName || "Trạm Tủ Thông Minh",
     tower: pkg.locationDescription || "Sảnh chính",
+    stationCode: pkg.lockerCode || "LK-S101-01",
+    boxNumber: pkg.boxNumber,
     lockerCode: String(pkg.boxNumber).padStart(2, "0"),
     lockerSize: sizeMap[pkg.boxSize] || "M",
     otpCode: pkg.pinCode,
     qrCodeToken: pkg.qrCodeToken,
     status: statusMap[pkg.status] || "ready",
     createdAt: pkg.droppedOffAt,
+    pickedUpAt: pkg.pickedUpAt,
     expiresInMinutes: remainingMinutes,
     carrier: pkg.carrierName,
   };
@@ -181,6 +187,7 @@ interface LockerStoreState {
   updateDraft: (data: Partial<ActiveDeliveryDraft>) => void;
   simulateHardwareNextStep: () => void;
   resetActiveDraft: () => void;
+  prepareNextDelivery: () => void;
   resetDropOffSession: () => void;
   completeCurrentDelivery: () => ShipmentItem;
 
@@ -313,6 +320,24 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
     set({
       activeDraft: DEFAULT_ACTIVE_DRAFT,
     }),
+
+  // Chuẩn bị đơn gửi hàng tiếp theo trong cùng phiên làm việc (giữ nguyên trạm tủ, hãng vận chuyển)
+  prepareNextDelivery: () =>
+    set((state) => ({
+      activeDraft: {
+        ...state.activeDraft,
+        trackingId: "",
+        receiverName: "",
+        receiverPhone: "",
+        apartment: "",
+        selectedLockerCode: "",
+        hardwareStep: 1,
+        isDoorOpen: false,
+        isPackageDetected: false,
+        isReceiverVerified: false,
+        note: "",
+      },
+    })),
 
   // Đặt lại phiên giao hàng
   resetDropOffSession: () =>

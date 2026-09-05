@@ -9,7 +9,10 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import Animated, { FadeInLeft } from "react-native-reanimated";
 import { AppTextInput, GlowButton } from "@/components/atoms";
-import { SelectPickerField, SelectOption } from "@/components/molecules/auth";
+import {
+  SelectPickerField,
+  type SelectOption,
+} from "./SelectPickerField";
 import { COLORS } from "@/constants/theme";
 
 interface ResidentInfoStepProps {
@@ -170,7 +173,8 @@ export const ResidentInfoStep: React.FC<ResidentInfoStepProps> = ({
       />
 
       <Text className="text-[12px] font-hanken text-on-surface-subtle -mt-2 mb-6 ml-1 leading-[18px]">
-        * Ban Quản Lý tòa nhà sẽ xác minh số căn hộ để kích hoạt quyền nhận hàng tại tủ locker.
+        * Ban Quản Lý tòa nhà sẽ xác minh số căn hộ để kích hoạt quyền nhận hàng
+        tại tủ locker.
       </Text>
 
       {/* Thông báo lỗi nếu có */}
@@ -190,9 +194,7 @@ export const ResidentInfoStep: React.FC<ResidentInfoStepProps> = ({
       {/* Nút Tiếp Tục */}
       <GlowButton
         title="TIẾP TỤC"
-        rightIcon={
-          <Ionicons name="arrow-forward" size={18} color="#FFF" />
-        }
+        rightIcon={<Ionicons name="arrow-forward" size={18} color="#FFF" />}
         onPress={onNext}
         disabled={isFetchingBuildings}
       />
