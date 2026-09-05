@@ -11,7 +11,7 @@ import { COLORS, SHADOW } from "@/constants/theme";
 export default function LockerSuccessScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { sessionDropOffHistory } = useLockerStore();
+  const { sessionDropOffHistory, prepareNextDelivery } = useLockerStore();
   const params = useLocalSearchParams<{
     trackingCode?: string;
     lockerCode?: string;
@@ -24,6 +24,7 @@ export default function LockerSuccessScreen() {
 
   // Xử lý khi Shipper chọn gửi tiếp đơn nữa
   const handleDropNextPackage = () => {
+    prepareNextDelivery();
     router.replace("/locker/select");
   };
 

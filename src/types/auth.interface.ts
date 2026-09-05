@@ -12,6 +12,7 @@ export interface UserProfile {
   phone: string;
   role: UserRole;
   apartment?: string;
+  tower?: string;
   buildingId?: string;
   buildingName?: string;
   carrierName?: string;

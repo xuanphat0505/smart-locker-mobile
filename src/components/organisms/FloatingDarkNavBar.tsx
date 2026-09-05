@@ -1,7 +1,6 @@
 import React from "react";
 import { View, Text, TouchableOpacity, Platform } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { LinearGradient } from "expo-linear-gradient";
 import * as Haptics from "expo-haptics";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuthStore } from "@/store/useAuthStore";
@@ -109,26 +108,22 @@ export const FloatingDarkNavBar: React.FC<FloatingDarkNavBarProps> = ({
           </Text>
         </TouchableOpacity>
 
-        {/* TRỌNG TÂM: NÚT QUÉT TRÒN CÂN BẰNG CHÍNH GIỮA 50% */}
+        {/* Phím quét mã trung tâm cân bằng đối xứng hoàn hảo */}
         <TouchableOpacity
           activeOpacity={0.85}
           onPress={() => handlePress("scan")}
-          className="-top-6 items-center justify-center"
-          style={[SHADOW.glowOrange, { borderRadius: 28 }]}
+          className="-top-6 items-center justify-center flex-1"
         >
-          <LinearGradient
-            colors={["#FF6B00", "#FF8533"]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            className="w-14 h-14 justify-center items-center border-[3px] border-background"
-            style={{ borderRadius: 28, overflow: "hidden" }}
+          <View
+            className="w-14 h-14 rounded-full justify-center items-center bg-primary"
+            style={SHADOW.tactile}
           >
             <Ionicons
               name={isResident ? "qr-code" : "barcode-outline"}
-              size={24}
+              size={22}
               color="#FFFFFF"
             />
-          </LinearGradient>
+          </View>
         </TouchableOpacity>
 
         {/* Tab 4: Lịch sử / Nhật ký */}

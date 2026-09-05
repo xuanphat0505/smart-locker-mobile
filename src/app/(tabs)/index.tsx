@@ -1,54 +1,93 @@
-import React, { useState } from "react";
-import { View, Text, ScrollView, TouchableOpacity } from "react-native";
+import React, { useState, useEffect, useCallback } from "react";
+import {
+  View,
+  Text,
+  ScrollView,
+  TouchableOpacity,
+  RefreshControl,
+} from "react-native";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
+import * as Haptics from "expo-haptics";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuthStore } from "@/store/useAuthStore";
-import {
-  useLockerStore,
-  ShipmentItem,
-} from "@/store/useLockerStore";
+import { useLockerStore, ShipmentItem } from "@/store/useLockerStore";
 import {
   ResidentHeroCard,
-  SearchScanBar,
   ShipmentCard,
 } from "@/components/molecules";
-import { IconButton } from "@/components/atoms";
-import { COLORS } from "@/constants/theme";
+import { COLORS, SHADOW } from "@/constants/theme";
 
-// Màn hình trang chủ bảng điều khiển dành riêng cho Cư Dân
+// Màn hình trang chủ cư dân tích hợp bảng điều khiển trạm tủ thông minh
 export default function DashboardScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { user } = useAuthStore();
-  const { shipments } = useLockerStore();
-  const [searchQuery, setSearchQuery] = useState("");
+  const { shipments, fetchMyPackages } = useLockerStore();
+  const [refreshing, setRefreshing] = useState(false);
 
-  const readyShipment = shipments.find((s) => s.status === "ready");
-  const filteredShipments = shipments.filter(
-    (s) =>
-      s.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      s.trackingCode.toLowerCase().includes(searchQuery.toLowerCase()),
+  // Tải danh sách bưu kiện từ máy chủ backend khi mở màn hình
+  useEffect(() => {
+    fetchMyPackages();
+  }, [fetchMyPackages]);
+
+  // Kéo xuống để làm mới danh sách kiện hàng và dữ liệu trạm tủ
+  const onRefresh = useCallback(async () => {
+    setRefreshing(true);
+    await fetchMyPackages();
+    setRefreshing(false);
+  }, [fetchMyPackages]);
+
+  const readyShipment = shipments.find(
+    (s) => s.status === "ready" || s.status === "overdue",
   );
 
-  // Mở màn hình nhận hàng OTP
+  const filteredShipments = shipments;
+
+  // Mở màn hình nhận hàng với mã OTP của kiện bưu phẩm
   const handleOpenPickup = (shipment: ShipmentItem) => {
     router.push({
       pathname: "/locker/pickup",
       params: {
         id: shipment.id,
-        otp: shipment.otpCode,
-        locker: shipment.lockerCode,
+        otp: shipment.otpCode || "788011",
+        locker: shipment.lockerCode || "01",
+        stationCode: shipment.stationCode || "LK-S101-01",
       },
     });
   };
 
-  // Chuyển tới màn hình chi tiết bưu phẩm
+  // Điều hướng đến màn hình chi tiết bưu kiện
   const handleSelectShipment = (shipment: ShipmentItem) => {
     router.push({
       pathname: "/shipment/[id]",
       params: { id: shipment.id },
     });
+  };
+
+  // Mở máy quét camera tại trạm tủ kèm phản hồi rung xúc giác
+  const handleOpenScan = () => {
+    try {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    } catch {}
+    router.push("/(tabs)/scan");
+  };
+
+  // Mở màn hình nhập mã mở tủ thủ công kèm phản hồi rung xúc giác
+  const handleOpenKeypad = () => {
+    try {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    } catch {}
+    router.push("/locker/pickup");
+  };
+
+
+  // Lấy lời chào phù hợp theo các khung giờ trong ngày
+  const getGreeting = () => {
+    const hour = new Date().getHours();
+    if (hour < 12) return "Chào buổi sáng,";
+    if (hour < 18) return "Chào buổi chiều,";
+    return "Chào buổi tối,";
   };
 
   return (
@@ -58,116 +97,206 @@ export default function DashboardScreen() {
     >
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 110 }}
+        contentContainerStyle={{ paddingBottom: 115 }}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            tintColor={COLORS.primary}
+            colors={[COLORS.primary]}
+          />
+        }
       >
-        {/* Header trên cùng: Avatar, Tên Cư Dân & Thông báo */}
-        <View className="flex-row justify-between items-center mb-2">
-          <View className="flex-row items-center">
-            <View className="relative mr-3">
-              <View className="w-11 h-11 rounded-full bg-surface-elevated justify-center items-center border-[1.5px] border-outline">
+        {/* Thanh tiêu đề đỉnh: Tên khu căn hộ & Nút chuông thông báo */}
+        <View className="flex-row justify-between items-center px-5 mb-3">
+          <View className="mb-4">
+            <Text className="text-[13px] font-hanken text-on-surface-variant">
+              {getGreeting()}
+            </Text>
+            <Text
+              className="text-[26px] font-hanken-extrabold text-white leading-8 my-0.5"
+              numberOfLines={1}
+            >
+              {user.name || "Ưbauwbw"}
+            </Text>
+            <View className="flex-row items-center mt-0.5">
+              <Ionicons
+                name="location-sharp"
+                size={12}
+                color={COLORS.primary}
+              />
+              <Text className="text-[12px] font-geist text-on-surface-variant ml-1">
+                Căn hộ {user.apartment || "A101"}
+              </Text>
+            </View>
+          </View>
+          <TouchableOpacity
+            activeOpacity={0.8}
+            onPress={() => {}}
+            className="w-10 h-10 rounded-full bg-surface-elevated justify-center items-center border border-outline"
+          >
+            <Ionicons name="notifications-outline" size={18} color="#FFFFFF" />
+            <View className="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-primary" />
+          </TouchableOpacity>
+        </View>
+
+        {/* Khối bưu phẩm ưu tiên hoặc trạng thái tủ sẵn sàng */}
+        {readyShipment ? (
+          <View className="px-5">
+            <ResidentHeroCard
+              shipment={readyShipment}
+              onOpenLocker={handleOpenPickup}
+            />
+          </View>
+        ) : (
+          <View className="px-5 mb-5">
+            <View
+              className="bg-surface rounded-2xl p-4 border border-outline"
+              style={SHADOW.card}
+            >
+              <View className="flex-row items-center justify-between mb-2">
+                <View className="flex-row items-center bg-success/10 px-2.5 py-1 rounded border border-success/20">
+                  <View className="w-1.5 h-1.5 rounded-full bg-success mr-1.5" />
+                  <Text className="text-[10px] font-geist-semibold text-success tracking-[0.4px]">
+                    SẴN SÀNG TIẾP NHẬN
+                  </Text>
+                </View>
+                <Text className="text-[11px] font-geist text-on-surface-subtle">
+                  24/24 Ngăn An Toàn
+                </Text>
+              </View>
+
+              <Text className="text-[16px] font-hanken-extrabold text-white mb-1">
+                Không Có Bưu Phẩm Chờ Lấy
+              </Text>
+              <Text className="text-[12px] font-hanken text-on-surface-variant leading-5 mb-3">
+                Khi shipper gửi hàng vào tủ, mã mở tủ OTP sẽ lập tức hiển thị
+                tại đây.
+              </Text>
+
+              <TouchableOpacity
+                activeOpacity={0.85}
+                onPress={handleOpenScan}
+                className="flex-row items-center justify-center bg-surface-elevated py-2.5 rounded-xl border border-outline"
+              >
                 <Ionicons
-                  name="person"
-                  size={20}
+                  name="scan-outline"
+                  size={15}
                   color={COLORS.primary}
                 />
-              </View>
-              <View className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-success border-2 border-background" />
+                <Text className="text-[12px] font-hanken-bold text-white ml-2">
+                  Quét mã tại trạm tủ
+                </Text>
+              </TouchableOpacity>
             </View>
+          </View>
+        )}
 
-            <View className="justify-center">
-              <Text className="text-[12px] font-hanken text-on-surface-variant">
-                Xin chào cư dân,
+        {/* Hai phím thao tác phần cứng công nghiệp chuẩn mẫu */}
+        <View className="flex-row gap-3 px-5 mb-5">
+          {/* Phím 1: Quét QR */}
+          <TouchableOpacity
+            activeOpacity={0.85}
+            onPress={handleOpenScan}
+            className="flex-1 bg-surface-elevated p-3.5 rounded-2xl border border-outline flex-row items-center"
+            style={SHADOW.tactile}
+          >
+            <View className="w-10 h-10 rounded-xl bg-primary/12 border border-primary/30 justify-center items-center mr-3">
+              <Ionicons
+                name="qr-code-outline"
+                size={20}
+                color={COLORS.primary}
+              />
+            </View>
+            <View className="flex-1">
+              <Text className="text-[13px] font-hanken-bold text-white">
+                Quét QR Trạm
               </Text>
-              <Text className="text-[17px] font-hanken-extrabold text-white">
-                {user.name || "Cư Dân"}
+              <Text className="text-[10px] font-hanken text-on-surface-variant mt-0.5">
+                Mở camera quét tại tủ
+              </Text>
+            </View>
+          </TouchableOpacity>
+
+          {/* Phím 2: Nhập mã mở tủ */}
+          <TouchableOpacity
+            activeOpacity={0.85}
+            onPress={handleOpenKeypad}
+            className="flex-1 bg-surface-elevated p-3.5 rounded-2xl border border-outline flex-row items-center"
+            style={SHADOW.tactile}
+          >
+            <View className="w-10 h-10 rounded-xl bg-surface justify-center items-center mr-3 border border-outline">
+              <Ionicons name="keypad-outline" size={20} color="#FFFFFF" />
+            </View>
+            <View className="flex-1">
+              <Text className="text-[13px] font-hanken-bold text-white">
+                Nhập Mã OTP
+              </Text>
+              <Text className="text-[10px] font-hanken text-on-surface-variant mt-0.5">
+                Mở tủ bằng mã 6 số
+              </Text>
+            </View>
+          </TouchableOpacity>
+        </View>
+
+
+        {/* Tiêu đề danh sách bưu phẩm */}
+        <View className="flex-row justify-between items-center px-5 mb-3">
+          <View className="flex-row items-center">
+            <Text className="text-[17px] font-hanken-extrabold text-white mr-2">
+              Bưu Phẩm Của Bạn
+            </Text>
+            <View className="bg-surface-elevated px-2 py-0.5 rounded-full border border-outline">
+              <Text className="text-[11px] font-geist-semibold text-primary">
+                {filteredShipments.length}
               </Text>
             </View>
           </View>
 
-          <IconButton
-            icon={
-              <Ionicons
-                name="notifications-outline"
-                size={20}
-                color="#FFFFFF"
-              />
-            }
-            onPress={() => {}}
-            size="sm"
-          />
-        </View>
-
-        {/* Thanh phụ đề địa chỉ căn hộ & Tòa nhà */}
-        <View className="flex-row items-center bg-surface-elevated px-3 py-1.5 rounded-md mb-5 self-start border border-outline">
-          <Ionicons
-            name="home-outline"
-            size={14}
-            color={COLORS.primary}
-          />
-          <Text className="text-[12px] font-hanken text-on-surface ml-1.5">
-            {user.buildingName || "Chung cư Smart Locker"} • Căn hộ: {user.apartment || "Chưa cập nhật"}
-          </Text>
-        </View>
-
-        {/* Thẻ Hero thông báo có hàng đến nếu có đơn sẵn sàng */}
-        {readyShipment && (
-          <ResidentHeroCard
-            shipment={readyShipment}
-            onOpenLocker={handleOpenPickup}
-          />
-        )}
-
-        {/* Thanh tìm kiếm và quét mã nhanh */}
-        <SearchScanBar
-          value={searchQuery}
-          onChangeText={setSearchQuery}
-          onScanPress={() => router.push("/(tabs)/scan")}
-          placeholder="Tìm bưu phẩm, mã vận đơn..."
-          className="mb-5"
-        />
-
-        {/* Tiêu đề mục bưu phẩm gần đây */}
-        <View className="flex-row justify-between items-center mb-3.5">
-          <Text className="text-[16px] font-hanken-bold text-white">
-            Bưu Phẩm Của Bạn
-          </Text>
           <TouchableOpacity
             onPress={() => router.push("/(tabs)/shipments")}
             className="flex-row items-center"
           >
-            <Text className="text-[13px] font-hanken-bold text-primary mr-0.5">
+            <Text className="text-[13px] font-hanken-bold text-primary mr-1">
               Xem tất cả
             </Text>
-            <Ionicons
-              name="chevron-forward"
-              size={14}
-              color={COLORS.primary}
-            />
+            <Ionicons name="chevron-forward" size={14} color={COLORS.primary} />
           </TouchableOpacity>
         </View>
 
-        {/* Danh sách các bưu phẩm */}
-        {filteredShipments.length === 0 ? (
-          <View className="bg-surface rounded-xl p-8 items-center justify-center border border-outline/40 my-2">
-            <Ionicons name="cube-outline" size={40} color={COLORS.onSurfaceSubtle} />
-            <Text className="text-[14px] font-hanken text-on-surface-variant mt-2 text-center">
-              Hiện tại bạn chưa có kiện hàng nào tại tủ đồ
-            </Text>
-          </View>
-        ) : (
-          filteredShipments.map((item) => (
-            <ShipmentCard
-              key={item.id}
-              item={item}
-              onPress={handleSelectShipment}
-              onQuickAction={
-                item.status === "ready" || item.status === "overdue"
-                  ? handleOpenPickup
-                  : undefined
-              }
-            />
-          ))
-        )}
+        {/* Danh sách bưu phẩm sử dụng ShipmentCard chuẩn */}
+        <View className="px-5">
+          {filteredShipments.length === 0 ? (
+            <View className="bg-surface rounded-2xl p-7 items-center border border-outline">
+              <View className="w-12 h-12 rounded-xl bg-surface-elevated justify-center items-center mb-3 border border-outline">
+                <Ionicons
+                  name="cube-outline"
+                  size={24}
+                  color={COLORS.onSurfaceSubtle}
+                />
+              </View>
+              <Text className="text-[14px] font-hanken-bold text-white mb-1 text-center">
+                Không tìm thấy bưu phẩm nào
+              </Text>
+              <Text className="text-[12px] font-hanken text-on-surface-variant text-center">
+                Hiện tại bạn chưa có kiện hàng nào tại trạm tủ
+              </Text>
+            </View>
+          ) : (
+            filteredShipments.map((item) => (
+              <ShipmentCard
+                key={item.id}
+                item={item}
+                onPress={handleSelectShipment}
+                onQuickAction={
+                  item.status === "ready" || item.status === "overdue"
+                    ? handleOpenPickup
+                    : undefined
+                }
+              />
+            ))
+          )}
+        </View>
       </ScrollView>
     </View>
   );

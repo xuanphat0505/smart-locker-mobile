@@ -391,7 +391,11 @@ export default function SelectLockerScreen() {
           <Text className="text-[13px] font-hanken text-on-surface-variant mb-2">
             Hãng Vận Chuyển:
           </Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} className="" style={{gap:"5px"}}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={{ gap: 8 }}
+          >
             {CARRIERS.map((c) => (
               <TouchableOpacity
                 key={c}
