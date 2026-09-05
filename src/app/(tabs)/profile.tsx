@@ -6,6 +6,7 @@ import * as Haptics from "expo-haptics";
 import { useAuthStore } from "@/store/useAuthStore";
 import { useAuth } from "@/hooks/useAuth";
 import { COLORS } from "@/constants/theme";
+import { getInitials } from "@/utils/format";
 
 // Màn hình tài khoản Cá Nhân chuẩn theo Screen 7 của bản thiết kế mẫu
 export default function ProfileScreen() {
@@ -28,25 +29,31 @@ export default function ProfileScreen() {
           style: "destructive",
           onPress: () => logout(),
         },
-      ]
+      ],
     );
   };
 
-  // Trích xuất 2 ký tự đầu viết hoa làm huy hiệu avatar
-  const getInitials = (name?: string) => {
-    if (!name) return "UB";
-    const words = name.trim().split(" ");
-    if (words.length >= 2) {
-      return (words[0][0] + words[words.length - 1][0]).toUpperCase();
-    }
-    return name.slice(0, 2).toUpperCase();
-  };
-
   const menuItems = [
-    { id: "notifications", label: "Thông báo", icon: "notifications-outline" as const },
-    { id: "security", label: "Bảo mật", icon: "shield-checkmark-outline" as const },
-    { id: "support", label: "Liên hệ ban quản lý", icon: "call-outline" as const },
-    { id: "guide", label: "Hướng dẫn sử dụng", icon: "help-circle-outline" as const },
+    {
+      id: "notifications",
+      label: "Thông báo",
+      icon: "notifications-outline" as const,
+    },
+    {
+      id: "security",
+      label: "Bảo mật",
+      icon: "shield-checkmark-outline" as const,
+    },
+    {
+      id: "support",
+      label: "Liên hệ ban quản lý",
+      icon: "call-outline" as const,
+    },
+    {
+      id: "guide",
+      label: "Hướng dẫn sử dụng",
+      icon: "help-circle-outline" as const,
+    },
   ];
 
   return (
@@ -92,7 +99,11 @@ export default function ProfileScreen() {
           </Text>
 
           <View className="flex-row items-center bg-success/12 px-3 py-1 rounded-full border border-success/30">
-            <Ionicons name="checkmark-circle" size={13} color={COLORS.success} />
+            <Ionicons
+              name="checkmark-circle"
+              size={13}
+              color={COLORS.success}
+            />
             <Text className="text-[11px] font-geist-semibold text-success ml-1.5">
               Cư dân chính thức
             </Text>
@@ -108,7 +119,11 @@ export default function ProfileScreen() {
           {/* 2 thẻ Tòa nhà & Căn hộ */}
           <View className="flex-row gap-2.5 mb-2.5">
             <View className="flex-1 bg-surface-elevated rounded-2xl p-3.5 border border-outline">
-              <Ionicons name="business-outline" size={16} color={COLORS.onSurfaceSubtle} />
+              <Ionicons
+                name="business-outline"
+                size={16}
+                color={COLORS.onSurfaceSubtle}
+              />
               <Text className="text-[11px] font-geist text-on-surface-subtle mt-1 mb-0.5">
                 Tòa nhà
               </Text>
@@ -118,7 +133,11 @@ export default function ProfileScreen() {
             </View>
 
             <View className="flex-1 bg-surface-elevated rounded-2xl p-3.5 border border-outline">
-              <Ionicons name="home-outline" size={16} color={COLORS.onSurfaceSubtle} />
+              <Ionicons
+                name="home-outline"
+                size={16}
+                color={COLORS.onSurfaceSubtle}
+              />
               <Text className="text-[11px] font-geist text-on-surface-subtle mt-1 mb-0.5">
                 Căn hộ
               </Text>
@@ -144,7 +163,11 @@ export default function ProfileScreen() {
                 </Text>
               </View>
             </View>
-            <Ionicons name="chevron-forward" size={16} color={COLORS.onSurfaceSubtle} />
+            <Ionicons
+              name="chevron-forward"
+              size={16}
+              color={COLORS.onSurfaceSubtle}
+            />
           </View>
         </View>
 
@@ -159,12 +182,20 @@ export default function ProfileScreen() {
               }`}
             >
               <View className="flex-row items-center">
-                <Ionicons name={item.icon} size={18} color={COLORS.onSurfaceVariant} />
+                <Ionicons
+                  name={item.icon}
+                  size={18}
+                  color={COLORS.onSurfaceVariant}
+                />
                 <Text className="text-[13px] font-hanken text-white ml-3">
                   {item.label}
                 </Text>
               </View>
-              <Ionicons name="chevron-forward" size={16} color={COLORS.onSurfaceSubtle} />
+              <Ionicons
+                name="chevron-forward"
+                size={16}
+                color={COLORS.onSurfaceSubtle}
+              />
             </TouchableOpacity>
           ))}
         </View>

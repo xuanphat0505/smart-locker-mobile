@@ -6,3 +6,4 @@ export * from './userApi';
 export * from './buildingApi';
 export * from './lockerApi';
 export * from './packageApi';
+export * from './notificationApi';

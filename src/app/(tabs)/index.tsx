@@ -16,6 +16,9 @@ import {
   ResidentHeroCard,
   ShipmentCard,
 } from "@/components/molecules";
+import { NotificationBottomSheet } from "@/components/organisms";
+import { useNotifications } from "@/hooks/useNotifications";
+import { getGreeting } from "@/utils/format";
 import { COLORS, SHADOW } from "@/constants/theme";
 
 // Màn hình trang chủ cư dân tích hợp bảng điều khiển trạm tủ thông minh
@@ -24,7 +27,9 @@ export default function DashboardScreen() {
   const router = useRouter();
   const { user } = useAuthStore();
   const { shipments, fetchMyPackages } = useLockerStore();
+  const { unreadCount } = useNotifications();
   const [refreshing, setRefreshing] = useState(false);
+  const [isNotificationOpen, setIsNotificationOpen] = useState(false);
 
   // Tải danh sách bưu kiện từ máy chủ backend khi mở màn hình
   useEffect(() => {
@@ -45,7 +50,13 @@ export default function DashboardScreen() {
   const filteredShipments = shipments;
 
   // Mở màn hình nhận hàng với mã OTP của kiện bưu phẩm
-  const handleOpenPickup = (shipment: ShipmentItem) => {
+  const handleOpenPickup = (shipment: {
+    id: string;
+    otpCode?: string;
+    lockerCode?: string;
+    stationCode?: string;
+    [key: string]: any;
+  }) => {
     router.push({
       pathname: "/locker/pickup",
       params: {
@@ -81,14 +92,6 @@ export default function DashboardScreen() {
     router.push("/locker/pickup");
   };
 
-
-  // Lấy lời chào phù hợp theo các khung giờ trong ngày
-  const getGreeting = () => {
-    const hour = new Date().getHours();
-    if (hour < 12) return "Chào buổi sáng,";
-    if (hour < 18) return "Chào buổi chiều,";
-    return "Chào buổi tối,";
-  };
 
   return (
     <View
@@ -132,11 +135,22 @@ export default function DashboardScreen() {
           </View>
           <TouchableOpacity
             activeOpacity={0.8}
-            onPress={() => {}}
-            className="w-10 h-10 rounded-full bg-surface-elevated justify-center items-center border border-outline"
+            onPress={() => {
+              try {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              } catch {}
+              setIsNotificationOpen(true);
+            }}
+            className="w-10 h-10 rounded-full bg-surface-elevated justify-center items-center border border-outline relative"
           >
             <Ionicons name="notifications-outline" size={18} color="#FFFFFF" />
-            <View className="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-primary" />
+            {unreadCount > 0 && (
+              <View className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-primary justify-center items-center border-2 border-background">
+                <Text className="text-[10px] font-geist-bold text-white">
+                  {unreadCount > 99 ? "99+" : unreadCount}
+                </Text>
+              </View>
+            )}
           </TouchableOpacity>
         </View>
 
@@ -298,6 +312,13 @@ export default function DashboardScreen() {
           )}
         </View>
       </ScrollView>
+
+      {/* Bảng trượt thông báo từ đáy màn hình */}
+      <NotificationBottomSheet
+        visible={isNotificationOpen}
+        onClose={() => setIsNotificationOpen(false)}
+        onOpenPickup={handleOpenPickup}
+      />
     </View>
   );
 }

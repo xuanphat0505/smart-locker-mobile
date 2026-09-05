@@ -37,4 +37,12 @@ export const ENDPOINTS = {
     SHIPPER_VERIFY_OTP: '/packages/shipper/verify-otp',
     SHIPPER_VERIFY_FIREBASE_TOKEN: '/packages/shipper/verify-firebase-token',
   },
+  // notification endpoints
+  NOTIFICATIONS: {
+    LIST: '/notifications',
+    UNREAD_COUNT: '/notifications/unread-count',
+    MARK_READ: (id: string) => `/notifications/${id}/read`,
+    MARK_ALL_READ: '/notifications/read-all',
+    DELETE: (id: string) => `/notifications/${id}`,
+  },
 } as const;
