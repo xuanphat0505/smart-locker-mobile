@@ -13,7 +13,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Haptics from "expo-haptics";
 import { ShipmentItem } from "@/store/useLockerStore";
 import { useShipments } from "@/hooks/useShipments";
-import { ShipmentCard } from "@/components/molecules";
+import { ShipmentCard, ShipmentCardSkeleton } from "@/components/molecules";
 import { COLORS, SHADOW } from "@/constants/theme";
 
 type FilterTab = "all" | "ready" | "delivered" | "overdue";
@@ -28,7 +28,7 @@ interface TabItem {
 export default function ShipmentsScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { shipments, counts, refreshing, onRefresh } = useShipments();
+  const { shipments, counts, isLoading, refreshing, onRefresh } = useShipments();
 
   const [searchQuery, setSearchQuery] = useState("");
   const [showSearch, setShowSearch] = useState(false);
@@ -85,6 +85,7 @@ export default function ShipmentsScreen() {
   const receivedShipments = filteredShipments.filter(
     (s) => s.status === "delivered",
   );
+  const showSkeleton = isLoading && !refreshing && shipments.length === 0;
 
   return (
     <View
@@ -195,7 +196,13 @@ export default function ShipmentsScreen() {
           />
         }
       >
-        {filteredShipments.length === 0 ? (
+        {showSkeleton ? (
+          <View>
+            <ShipmentCardSkeleton />
+            <ShipmentCardSkeleton />
+            <ShipmentCardSkeleton />
+          </View>
+        ) : filteredShipments.length === 0 ? (
           <View className="items-center justify-center py-16">
             <Ionicons
               name="cube-outline"

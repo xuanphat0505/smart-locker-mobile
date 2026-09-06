@@ -28,11 +28,16 @@ export function useShipments(
 ): UseShipmentsReturn {
   const { shipments, fetchMyPackages, isLoading, error } = useLockerStore();
   const [refreshing, setRefreshing] = useState(false);
+  const [isInitialLoading, setIsInitialLoading] = useState(
+    options.autoFetch ? shipments.length === 0 : false,
+  );
 
   // Tải danh sách bưu kiện từ máy chủ khi hook được gắn vào component
   useEffect(() => {
     if (options.autoFetch) {
-      fetchMyPackages();
+      fetchMyPackages().finally(() => {
+        setIsInitialLoading(false);
+      });
     }
   }, [fetchMyPackages, options.autoFetch]);
 
@@ -65,7 +70,7 @@ export function useShipments(
   return {
     shipments,
     counts,
-    isLoading,
+    isLoading: isLoading || isInitialLoading,
     refreshing,
     error,
     onRefresh,

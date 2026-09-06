@@ -15,6 +15,7 @@ import { useLockerStore, ShipmentItem } from "@/store/useLockerStore";
 import {
   ResidentHeroCard,
   ShipmentCard,
+  ShipmentCardSkeleton,
 } from "@/components/molecules";
 import { NotificationBottomSheet } from "@/components/organisms";
 import { useNotifications } from "@/hooks/useNotifications";
@@ -26,14 +27,17 @@ export default function DashboardScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { user } = useAuthStore();
-  const { shipments, fetchMyPackages } = useLockerStore();
+  const { shipments, fetchMyPackages, isLoading } = useLockerStore();
   const { unreadCount } = useNotifications();
   const [refreshing, setRefreshing] = useState(false);
+  const [isInitialLoading, setIsInitialLoading] = useState(shipments.length === 0);
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
 
   // Tải danh sách bưu kiện từ máy chủ backend khi mở màn hình
   useEffect(() => {
-    fetchMyPackages();
+    fetchMyPackages().finally(() => {
+      setIsInitialLoading(false);
+    });
   }, [fetchMyPackages]);
 
   // Kéo xuống để làm mới danh sách kiện hàng và dữ liệu trạm tủ
@@ -48,6 +52,8 @@ export default function DashboardScreen() {
   );
 
   const filteredShipments = shipments;
+  const showSkeleton =
+    (isLoading || isInitialLoading) && !refreshing && shipments.length === 0;
 
   // Mở màn hình nhận hàng với mã OTP của kiện bưu phẩm
   const handleOpenPickup = (shipment: {
@@ -280,7 +286,12 @@ export default function DashboardScreen() {
 
         {/* Danh sách bưu phẩm sử dụng ShipmentCard chuẩn */}
         <View className="px-5">
-          {filteredShipments.length === 0 ? (
+          {showSkeleton ? (
+            <>
+              <ShipmentCardSkeleton />
+              <ShipmentCardSkeleton />
+            </>
+          ) : filteredShipments.length === 0 ? (
             <View className="bg-surface rounded-2xl p-7 items-center border border-outline">
               <View className="w-12 h-12 rounded-xl bg-surface-elevated justify-center items-center mb-3 border border-outline">
                 <Ionicons
