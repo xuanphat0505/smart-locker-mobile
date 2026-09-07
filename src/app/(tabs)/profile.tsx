@@ -6,13 +6,14 @@ import * as Haptics from "expo-haptics";
 import { useAuthStore } from "@/store/useAuthStore";
 import { useAuth } from "@/hooks/useAuth";
 import { COLORS } from "@/constants/theme";
-import { getInitials } from "@/utils/format";
+import { UserAvatar } from "@/components/molecules/profile";
 
 // Màn hình tài khoản Cá Nhân chuẩn theo Screen 7 của bản thiết kế mẫu
 export default function ProfileScreen() {
   const insets = useSafeAreaInsets();
   const { user } = useAuthStore();
   const { logout } = useAuth();
+  console.log("user", user);
 
   // Xác nhận đăng xuất tài khoản
   const handleConfirmLogout = () => {
@@ -82,10 +83,8 @@ export default function ProfileScreen() {
       >
         {/* Khối thông tin hồ sơ cư dân */}
         <View className="items-center my-3">
-          <View className="w-20 h-20 rounded-full bg-surface-elevated border-2 border-primary/30 justify-center items-center mb-3">
-            <Text className="text-[22px] font-hanken-extrabold text-primary">
-              {getInitials(user.name)}
-            </Text>
+          <View className="mb-3">
+            <UserAvatar size={80} showEditBadge />
           </View>
 
           <Text className="text-[20px] font-hanken-extrabold text-white mb-0.5">
@@ -127,8 +126,11 @@ export default function ProfileScreen() {
               <Text className="text-[11px] font-geist text-on-surface-subtle mt-1 mb-0.5">
                 Tòa nhà
               </Text>
-              <Text className="text-[15px] font-hanken-extrabold text-white">
-                #{user.tower || "8ee9"}
+              <Text
+                className="text-[15px] font-hanken-extrabold text-white"
+                numberOfLines={1}
+              >
+                {user.buildingName || "Chưa cập nhật"}
               </Text>
             </View>
 

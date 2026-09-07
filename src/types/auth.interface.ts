@@ -18,6 +18,7 @@ export interface UserProfile {
   carrierName?: string;
   approvalStatus?: ApprovalStatus;
   rejectedReason?: string;
+  avatar?: string;
   shipperCode?: string;
   createdAt?: string;
   updatedAt?: string;
