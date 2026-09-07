@@ -8,6 +8,7 @@ import {
   TOKEN_STORAGE_KEYS,
 } from "@/services/storage";
 import { normalizeRole } from "@/utils/normalize";
+import { DEFAULT_AVATAR_URL } from "@/constants";
 
 interface AuthState {
   isLoggedIn: boolean;
@@ -23,6 +24,7 @@ interface AuthState {
   ) => Promise<void>;
   restoreSession: () => Promise<boolean>;
   updateApprovalStatus: (status: ApprovalStatus, reason?: string) => void;
+  updateAvatar: (avatarUrl?: string) => void;
   logout: () => Promise<void>;
 }
 
@@ -36,6 +38,7 @@ const DEFAULT_RESIDENT: UserProfile = {
   apartment: "Căn hộ 12B",
   buildingName: "Chung cư Green Park (Tòa A)",
   approvalStatus: "ACTIVE",
+  avatar: DEFAULT_AVATAR_URL,
 };
 
 // Dữ liệu mẫu khởi tạo mặc định cho Shipper
@@ -48,6 +51,7 @@ const DEFAULT_SHIPPER: UserProfile = {
   carrierName: "GHTK - Giao Hàng Tiết Kiệm",
   shipperCode: "#GH-8829",
   approvalStatus: "ACTIVE",
+  avatar: DEFAULT_AVATAR_URL,
 };
 
 // Chuyển đổi UserProfile từ server sang UserProfile hiển thị trên Mobile
@@ -63,12 +67,11 @@ const mapUserDataToProfile = (
     role: normalizedRole,
     apartment: data.apartment,
     buildingId: data.buildingId,
-    buildingName: data.buildingId
-      ? `Tòa nhà #${data.buildingId.slice(-4)}`
-      : undefined,
+    buildingName: data.buildingName,
     carrierName: data.carrierName,
     approvalStatus: data.approvalStatus,
     rejectedReason: data.rejectedReason,
+    avatar: data.avatar || DEFAULT_AVATAR_URL,
     shipperCode:
       normalizedRole === "SHIPPER"
         ? `#SH-${(data.id || data._id || "0000").slice(-4).toUpperCase()}`
@@ -89,7 +92,24 @@ export const useAuthStore = create<AuthState>((set) => ({
       const updatedUser: UserProfile = {
         ...state.user,
         approvalStatus: status,
-        rejectedReason: reason !== undefined ? reason : state.user.rejectedReason,
+        rejectedReason:
+          reason !== undefined ? reason : state.user.rejectedReason,
+      };
+      try {
+        SecureStore.setItemAsync(
+          TOKEN_STORAGE_KEYS.USER_DATA,
+          JSON.stringify(updatedUser),
+        ).catch(() => {});
+      } catch {}
+      return { user: updatedUser };
+    }),
+
+  // Cập nhật ảnh đại diện người dùng và đồng bộ vào bộ nhớ an toàn thiết bị
+  updateAvatar: (avatarUrl?: string) =>
+    set((state) => {
+      const updatedUser: UserProfile = {
+        ...state.user,
+        avatar: avatarUrl,
       };
       try {
         SecureStore.setItemAsync(
