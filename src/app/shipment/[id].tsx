@@ -9,8 +9,8 @@ import { useRouter, useLocalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Haptics from "expo-haptics";
-import { LinearGradient } from "expo-linear-gradient";
 import { useLockerStore } from "@/store/useLockerStore";
+import { Package3DBox } from "@/components/molecules/shipments";
 import { SHADOW } from "@/constants/theme";
 import { formatDateTime } from "@/utils/format";
 
@@ -88,33 +88,10 @@ export default function ShipmentDetailScreen() {
         </View>
 
         {/* Khối hình ảnh 3D mô phỏng kiện hàng */}
-        <View className="items-center justify-center my-4 py-8 bg-surface-elevated/40 rounded-3xl border border-outline/50">
-          <View
-            style={{
-              width: 140,
-              height: 90,
-              borderRadius: 12,
-              overflow: "hidden",
-              shadowColor: "#FF6A00",
-              shadowOffset: { width: 0, height: 6 },
-              shadowOpacity: 0.3,
-              shadowRadius: 16,
-              elevation: 8,
-            }}
-          >
-            <LinearGradient
-              colors={["#E66E00", "#A84400"]}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={{ flex: 1, justifyContent: "center", alignItems: "center", padding: 8 }}
-            >
-              <View className="w-8 h-1 bg-white/40 rounded-full mb-1.5" />
-              <Text className="text-[11px] font-hanken-extrabold text-white tracking-wider uppercase">
-                {shipment.carrier || "Shopee Express"}
-              </Text>
-            </LinearGradient>
-          </View>
-        </View>
+        <Package3DBox
+          carrier={shipment.carrier}
+          trackingCode={shipment.trackingCode}
+        />
 
         {/* Thẻ trạng thái & Thời hạn */}
         <View className="flex-row justify-between items-center bg-surface-elevated rounded-xl p-3.5 mb-5 border border-outline">
