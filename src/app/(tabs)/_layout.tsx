@@ -42,12 +42,16 @@ export default function TabLayout() {
         tabBarStyle: { display: "none" }, // Ẩn tab bar mặc định để dùng FloatingDarkNavBar
         sceneStyle: { backgroundColor: COLORS.background },
       }}
-      tabBar={() => (
-        <FloatingDarkNavBar
-          currentTab={currentTab}
-          onTabPress={handleTabPress}
-        />
-      )}
+      tabBar={() => {
+        if (currentTab === "scan") return null;
+
+        return (
+          <FloatingDarkNavBar
+            currentTab={currentTab}
+            onTabPress={handleTabPress}
+          />
+        );
+      }}
     >
       <Tabs.Screen name="index" options={{ title: "Trang chủ" }} />
       <Tabs.Screen name="shipments" options={{ title: "Bưu phẩm" }} />
