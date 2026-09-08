@@ -1,12 +1,7 @@
 import React, { useRef, useState, useEffect } from "react";
-import {
-  View,
-  TextInput,
-  NativeSyntheticEvent,
-  TextInputKeyPressEventData,
-} from "react-native";
+import { View, TextInput, Text, Pressable } from "react-native";
 import * as Haptics from "expo-haptics";
-import { COLORS, SHADOW } from "@/constants/theme";
+import { SHADOW } from "@/constants/theme";
 
 interface OTPInputFieldProps {
   length?: number;
@@ -17,118 +12,100 @@ interface OTPInputFieldProps {
   className?: string;
 }
 
-// Cụm 6 ô nhập mã OTP tách rời có hiệu ứng phát sáng viền cam
+// Cụm ô nhập mã OTP sử dụng kiến trúc Single Hidden Input chống xung đột con trỏ
 export const OTPInputField: React.FC<OTPInputFieldProps> = ({
   length = 6,
   value = "",
   onChangeOTP,
   onComplete,
-  autoFocus = true,
+  autoFocus = false,
   className = "",
 }) => {
-  const [digits, setDigits] = useState<string[]>(Array(length).fill(""));
-  const [focusedIndex, setFocusedIndex] = useState<number>(0);
-  const inputsRef = useRef<(TextInput | null)[]>([]);
+  const inputRef = useRef<TextInput>(null);
+  const [isFocused, setIsFocused] = useState(false);
+  const [cursorVisible, setCursorVisible] = useState(true);
 
-  // Đồng bộ giá trị từ ngoài truyền vào nếu có
+  // Hiệu ứng nhấp nháy con trỏ tại ô đang chờ nhập số
   useEffect(() => {
-    if (value) {
-      const arr = value.split("").slice(0, length);
-      while (arr.length < length) arr.push("");
-      setDigits(arr);
-    }
-  }, [value, length]);
+    if (!isFocused) return;
+    const interval = setInterval(() => {
+      setCursorVisible((prev) => !prev);
+    }, 500);
+    return () => clearInterval(interval);
+  }, [isFocused]);
 
-  // Xử lý khi thay đổi ký tự trong từng ô
-  const handleChangeText = (text: string, index: number) => {
-    // Trường hợp dán chuỗi OTP dài
-    if (text.length > 1) {
-      const cleanText = text.replace(/[^0-9]/g, "").slice(0, length);
-      const newDigits = cleanText.split("");
-      while (newDigits.length < length) newDigits.push("");
-      setDigits(newDigits);
-      const fullCode = newDigits.join("");
-      onChangeOTP(fullCode);
-      if (fullCode.length === length && onComplete) {
-        onComplete(fullCode);
-      }
-      const nextFocus = Math.min(cleanText.length, length - 1);
-      inputsRef.current[nextFocus]?.focus();
-      return;
-    }
+  // Xử lý thay đổi ký tự và tự động hoàn thành khi nhập đủ số
+  const handleChangeText = (text: string) => {
+    const cleanCode = text.replace(/[^0-9]/g, "").slice(0, length);
+    onChangeOTP(cleanCode);
 
-    const cleanChar = text.replace(/[^0-9]/g, "");
-    const newDigits = [...digits];
-    newDigits[index] = cleanChar;
-    setDigits(newDigits);
+    try {
+      Haptics.selectionAsync();
+    } catch {}
 
-    const fullCode = newDigits.join("");
-    onChangeOTP(fullCode);
-
-    if (cleanChar) {
-      try {
-        Haptics.selectionAsync();
-      } catch {}
-      // Tự động chuyển con trỏ sang ô tiếp theo
-      if (index < length - 1) {
-        inputsRef.current[index + 1]?.focus();
-      } else if (fullCode.length === length && onComplete) {
-        onComplete(fullCode);
-      }
+    if (cleanCode.length === length && onComplete) {
+      onComplete(cleanCode);
     }
   };
 
-  // Xử lý phím xóa lùi Backspace
-  const handleKeyPress = (
-    e: NativeSyntheticEvent<TextInputKeyPressEventData>,
-    index: number,
-  ) => {
-    if (e.nativeEvent.key === "Backspace") {
-      if (!digits[index] && index > 0) {
-        inputsRef.current[index - 1]?.focus();
-        const newDigits = [...digits];
-        newDigits[index - 1] = "";
-        setDigits(newDigits);
-        onChangeOTP(newDigits.join(""));
-      }
-    }
+  // Kích hoạt bàn phím khi chạm vào cụm ô mã xác thực
+  const handleContainerPress = () => {
+    inputRef.current?.focus();
   };
 
   return (
-    <View
-      className={`flex-row justify-between items-center w-full py-3 ${className}`}
+    <Pressable
+      onPress={handleContainerPress}
+      className={`relative flex-row justify-between items-center w-full py-3 ${className}`}
     >
+      {/* TextInput ẩn tiếp nhận ký tự bàn phím và tự động điền SMS */}
+      <TextInput
+        ref={inputRef}
+        value={value}
+        onChangeText={handleChangeText}
+        maxLength={length}
+        keyboardType="number-pad"
+        textContentType="oneTimeCode"
+        autoComplete="sms-otp"
+        autoFocus={autoFocus}
+        onFocus={() => setIsFocused(true)}
+        onBlur={() => setIsFocused(false)}
+        style={{
+          position: "absolute",
+          width: 1,
+          height: 1,
+          opacity: 0,
+        }}
+        caretHidden
+      />
+
+      {/* Danh sách các ô hiển thị ký tự mã xác thực */}
       {Array.from({ length }).map((_, index) => {
-        const isFocused = focusedIndex === index;
-        const hasValue = !!digits[index];
+        const char = value[index] || "";
+        const isCurrent =
+          isFocused &&
+          (index === value.length ||
+            (index === length - 1 && value.length === length));
+        const hasValue = !!char;
 
         return (
           <View
             key={index}
             className={`w-12 h-14 rounded-md bg-surface-elevated border-[1.5px] border-outline justify-center items-center ${
-              isFocused ? "border-primary bg-[#1E212A]" : ""
+              isCurrent ? "border-primary bg-[#1E212A]" : ""
             } ${hasValue ? "border-primary/40" : ""}`}
-            style={isFocused ? SHADOW.glowOrange : undefined}
+            style={isCurrent ? SHADOW.glowOrange : undefined}
           >
-            <TextInput
-              ref={(ref) => {
-                inputsRef.current[index] = ref;
-              }}
-              className="text-[22px] font-geist-semibold text-white text-center w-full h-full"
-              keyboardType="number-pad"
-              maxLength={index === 0 ? length : 1}
-              value={digits[index]}
-              onChangeText={(text) => handleChangeText(text, index)}
-              onKeyPress={(e) => handleKeyPress(e, index)}
-              onFocus={() => setFocusedIndex(index)}
-              onBlur={() => setFocusedIndex(-1)}
-              autoFocus={autoFocus && index === 0}
-              selectTextOnFocus
-              cursorColor={COLORS.primary}
-            />
+            <Text className="text-[22px] font-geist-semibold text-white text-center">
+              {char}
+            </Text>
+            {isCurrent && !char && cursorVisible && (
+              <View className="w-[2px] h-6 bg-primary absolute" />
+            )}
           </View>
         );
       })}
-    </View>
+    </Pressable>
   );
 };
+

@@ -42,4 +42,27 @@ export const authApi = {
     );
     return response.data;
   },
+
+  // Gửi yêu cầu đặt lại mật khẩu qua email
+  forgotPassword: async (email: string): Promise<{ statusCode: number; message: string }> => {
+    const response = await apiClient.post<{ statusCode: number; message: string }>(
+      ENDPOINTS.AUTH.FORGOT_PASSWORD,
+      { email }
+    );
+    return response.data;
+  },
+
+  // Đặt lại mật khẩu mới với mã xác thực OTP
+  resetPassword: async (
+    email: string,
+    otp: string,
+    newPassword: string,
+  ): Promise<{ statusCode: number; message: string }> => {
+    const response = await apiClient.post<{ statusCode: number; message: string }>(
+      ENDPOINTS.AUTH.RESET_PASSWORD,
+      { email, otp, newPassword }
+    );
+    return response.data;
+  },
 };
+

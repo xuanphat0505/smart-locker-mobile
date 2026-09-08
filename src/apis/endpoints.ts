@@ -6,6 +6,8 @@ export const ENDPOINTS = {
     REGISTER_RESIDENT: '/auth/register/resident',
     REFRESH_TOKEN: '/auth/refresh-token',
     LOGOUT: '/auth/logout',
+    FORGOT_PASSWORD: '/auth/forgot-password',
+    RESET_PASSWORD: '/auth/reset-password',
   },
   // user endpoints
   USERS: {

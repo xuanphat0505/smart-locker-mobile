@@ -151,7 +151,10 @@ export default function LoginScreen() {
                 </Text>
               </TouchableOpacity>
 
-              <TouchableOpacity activeOpacity={0.7}>
+              <TouchableOpacity
+                activeOpacity={0.7}
+                onPress={() => router.push("/(auth)/forgot-password")}
+              >
                 <Text className="text-[13px] font-geist text-primary">
                   Quên mật khẩu?
                 </Text>
