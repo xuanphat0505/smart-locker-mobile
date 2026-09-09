@@ -1,19 +1,113 @@
-import React from "react";
-import { View, Text, ScrollView, TouchableOpacity, Alert } from "react-native";
+import React, { useEffect, useState, useCallback } from "react";
+import {
+  View,
+  Text,
+  ScrollView,
+  TouchableOpacity,
+  Alert,
+  RefreshControl,
+} from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Haptics from "expo-haptics";
 import { useAuthStore } from "@/store/useAuthStore";
 import { useAuth } from "@/hooks/useAuth";
 import { COLORS } from "@/constants/theme";
-import { UserAvatar } from "@/components/molecules/profile";
+import {
+  UserAvatar,
+  SupportModal,
+  GuideModal,
+} from "@/components/molecules/profile";
+import {
+  getApprovalBadgeConfig,
+  getLockerStatusConfig,
+} from "@/utils/badge-color";
 
 // Màn hình tài khoản Cá Nhân chuẩn theo Screen 7 của bản thiết kế mẫu
 export default function ProfileScreen() {
+  const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { user } = useAuthStore();
+  const { user, fetchProfile } = useAuthStore();
   const { logout } = useAuth();
-  console.log("user", user);
+  const [refreshing, setRefreshing] = useState(false);
+  const [isSupportVisible, setIsSupportVisible] = useState(false);
+  const [isGuideVisible, setIsGuideVisible] = useState(false);
+
+  const badgeConfig = getApprovalBadgeConfig(user?.approvalStatus);
+  const lockerStatusConfig = getLockerStatusConfig(
+    user?.assignedLocker?.status,
+  );
+
+  // Xử lý chuyển hướng hoặc hiển thị hộp thoại khi người dùng chọn một mục cài đặt
+  const handlePressMenuItem = (itemId: string) => {
+    try {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    } catch {}
+
+    if (itemId === "support") {
+      setIsSupportVisible(true);
+      return;
+    }
+
+    if (itemId === "guide") {
+      setIsGuideVisible(true);
+      return;
+    }
+
+    if (itemId === "notifications") {
+      Alert.alert(
+        "Thông báo hệ thống",
+        "Bạn đang nhận tất cả thông báo đơn hàng và mã OTP từ Smart Locker.",
+        [{ text: "Đóng", style: "cancel" }],
+      );
+      return;
+    }
+
+    if (itemId === "security") {
+      router.push("/security");
+      return;
+    }
+  };
+
+  // Tự động tải lại hồ sơ người dùng mới nhất từ máy chủ khi vào màn hình
+  useEffect(() => {
+    fetchProfile();
+  }, []);
+
+  // Làm mới thông tin hồ sơ tài khoản khi người dùng kéo màn hình
+  const handleRefresh = useCallback(async () => {
+    setRefreshing(true);
+    try {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    } catch {}
+    await fetchProfile();
+    setRefreshing(false);
+  }, [fetchProfile]);
+
+  // Hiển thị thông tin chi tiết trạm tủ thông minh chỉ định cho căn hộ
+  const handlePressLockerInfo = () => {
+    try {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    } catch {}
+    const locker = user?.assignedLocker;
+    Alert.alert(
+      locker?.name || "Trạm tủ chỉ định",
+      `Mã trạm: ${locker?.code || "Chưa cấp mã"}\nTòa nhà: ${user?.buildingName || "Chưa cập nhật"}\nVị trí: ${locker?.locationDescription || "Khu vực sảnh đón tầng 1"}\nTrạng thái: ${locker?.status === "ONLINE" ? "Đang hoạt động 24/7" : "Đang bảo trì kỹ thuật"}\nTổng số ngăn: ${locker?.totalBoxes || 11} ngăn`,
+      [{ text: "Đóng", style: "cancel" }],
+    );
+  };
+
+  // Mở hộp thoại cài đặt nhanh cho người dùng
+  const handlePressSettings = () => {
+    try {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    } catch {}
+    Alert.alert("Cài đặt ứng dụng", "Hệ thống Smart Locker phiên bản 1.0.0", [
+      { text: "Đăng xuất", style: "destructive", onPress: handleConfirmLogout },
+      { text: "Đóng", style: "cancel" },
+    ]);
+  };
 
   // Xác nhận đăng xuất tài khoản
   const handleConfirmLogout = () => {
@@ -70,7 +164,7 @@ export default function ProfileScreen() {
 
         <TouchableOpacity
           activeOpacity={0.8}
-          onPress={() => {}}
+          onPress={handlePressSettings}
           className="w-10 h-10 rounded-full bg-surface-elevated justify-center items-center border border-outline"
         >
           <Ionicons name="settings-outline" size={19} color="#FFFFFF" />
@@ -79,7 +173,16 @@ export default function ProfileScreen() {
 
       <ScrollView
         showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 110 }}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={handleRefresh}
+            tintColor={COLORS.primary}
+            colors={[COLORS.primary]}
+          />
+        }
       >
         {/* Khối thông tin hồ sơ cư dân */}
         <View className="items-center my-3">
@@ -88,23 +191,27 @@ export default function ProfileScreen() {
           </View>
 
           <Text className="text-[20px] font-hanken-extrabold text-white mb-0.5">
-            {user.name || "Ưbauwbw"}
+            {user?.name || "Cư dân"}
           </Text>
           <Text className="text-[12px] font-geist text-on-surface-variant">
-            {user.phone || "0397 192 563"}
+            {user?.phone || "Chưa cập nhật số điện thoại"}
           </Text>
           <Text className="text-[12px] font-geist text-on-surface-variant mb-2.5">
-            {user.email || "phattrian0520041@gmail.com"}
+            {user?.email || "Chưa cập nhật email"}
           </Text>
 
-          <View className="flex-row items-center bg-success/12 px-3 py-1 rounded-full border border-success/30">
+          <View
+            className={`flex-row items-center ${badgeConfig.bgColor} px-3 py-1 rounded-full border ${badgeConfig.borderColor}`}
+          >
             <Ionicons
-              name="checkmark-circle"
+              name={badgeConfig.icon}
               size={13}
-              color={COLORS.success}
+              color={badgeConfig.color}
             />
-            <Text className="text-[11px] font-geist-semibold text-success ml-1.5">
-              Cư dân chính thức
+            <Text
+              className={`text-[11px] font-geist-semibold ${badgeConfig.textColor} ml-1.5`}
+            >
+              {badgeConfig.label}
             </Text>
           </View>
         </View>
@@ -130,7 +237,7 @@ export default function ProfileScreen() {
                 className="text-[15px] font-hanken-extrabold text-white"
                 numberOfLines={1}
               >
-                {user.buildingName || "Chưa cập nhật"}
+                {user?.buildingName || "Chưa cập nhật"}
               </Text>
             </View>
 
@@ -144,24 +251,33 @@ export default function ProfileScreen() {
                 Căn hộ
               </Text>
               <Text className="text-[15px] font-hanken-extrabold text-white">
-                {user.apartment || "A101"}
+                {user?.apartment || "Chưa cập nhật"}
               </Text>
             </View>
           </View>
 
           {/* Thẻ trạm tủ chỉ định */}
-          <View className="bg-surface-elevated rounded-2xl p-3.5 border border-outline flex-row justify-between items-center">
-            <View>
+          <TouchableOpacity
+            activeOpacity={0.75}
+            onPress={handlePressLockerInfo}
+            className="bg-surface-elevated rounded-2xl p-3.5 border border-outline flex-row justify-between items-center"
+          >
+            <View className="flex-1 mr-2">
               <Text className="text-[11px] font-geist text-on-surface-subtle mb-1">
                 Trạm tủ chỉ định
               </Text>
               <View className="flex-row items-center">
-                <View className="w-2 h-2 rounded-full bg-success mr-2" />
-                <Text className="text-[13px] font-hanken-bold text-white">
-                  Trạm Sảnh A
-                </Text>
-                <Text className="text-[12px] font-geist text-success ml-1">
-                  (Hoạt động)
+                <View
+                  className={`w-2 h-2 rounded-full ${lockerStatusConfig.dotColor} mr-2`}
+                />
+                <Text
+                  className="text-[13px] font-hanken-bold text-white"
+                  numberOfLines={1}
+                >
+                  {user?.assignedLocker?.name ||
+                    (user?.buildingName
+                      ? `Trạm sảnh ${user.buildingName}`
+                      : "Chưa cập nhật trạm")}
                 </Text>
               </View>
             </View>
@@ -170,7 +286,7 @@ export default function ProfileScreen() {
               size={16}
               color={COLORS.onSurfaceSubtle}
             />
-          </View>
+          </TouchableOpacity>
         </View>
 
         {/* Danh sách cài đặt & trợ giúp */}
@@ -179,6 +295,7 @@ export default function ProfileScreen() {
             <TouchableOpacity
               key={item.id}
               activeOpacity={0.75}
+              onPress={() => handlePressMenuItem(item.id)}
               className={`flex-row items-center justify-between p-4 ${
                 index < menuItems.length - 1 ? "border-b border-outline/50" : ""
               }`}
@@ -213,6 +330,21 @@ export default function ProfileScreen() {
           </Text>
         </TouchableOpacity>
       </ScrollView>
+
+      {/* Hộp thoại liên hệ Ban Quản Lý */}
+      <SupportModal
+        visible={isSupportVisible}
+        onClose={() => setIsSupportVisible(false)}
+        buildingName={user?.buildingName}
+        hotline={user?.buildingHotline}
+        email={user?.buildingEmail}
+      />
+
+      {/* Hộp thoại hướng dẫn sử dụng các phương thức nhận hàng */}
+      <GuideModal
+        visible={isGuideVisible}
+        onClose={() => setIsGuideVisible(false)}
+      />
     </View>
   );
 }

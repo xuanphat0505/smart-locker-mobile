@@ -89,6 +89,15 @@ export function AvatarPickerModal({
     }
   };
 
+  // Xử lý chuyển tiếp sang xem ảnh đại diện phóng to
+  const handleViewAvatar = () => {
+    try {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    } catch {}
+    onClose();
+    onViewAvatar?.();
+  };
+
   return (
     <Modal
       visible={visible}
@@ -115,10 +124,7 @@ export function AvatarPickerModal({
           {/* Nút xem ảnh đại diện */}
           <TouchableOpacity
             activeOpacity={0.7}
-            onPress={() => {
-              onClose();
-              onViewAvatar?.();
-            }}
+            onPress={handleViewAvatar}
             className="flex-row items-center py-3.5 px-4 rounded-2xl bg-surface/80 border border-outline/30 mb-2.5"
           >
             <View className="w-10 h-10 rounded-full bg-primary/10 items-center justify-center mr-3.5">

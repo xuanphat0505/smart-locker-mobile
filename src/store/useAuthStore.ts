@@ -9,6 +9,7 @@ import {
 } from "@/services/storage";
 import { normalizeRole } from "@/utils/normalize";
 import { DEFAULT_AVATAR_URL } from "@/constants";
+import { userApi } from "@/apis/userApi";
 
 interface AuthState {
   isLoggedIn: boolean;
@@ -23,6 +24,7 @@ interface AuthState {
     refreshToken: string,
   ) => Promise<void>;
   restoreSession: () => Promise<boolean>;
+  fetchProfile: () => Promise<void>;
   updateApprovalStatus: (status: ApprovalStatus, reason?: string) => void;
   updateAvatar: (avatarUrl?: string) => void;
   logout: () => Promise<void>;
@@ -39,6 +41,8 @@ const DEFAULT_RESIDENT: UserProfile = {
   buildingName: "Chung cư Green Park (Tòa A)",
   approvalStatus: "ACTIVE",
   avatar: DEFAULT_AVATAR_URL,
+  buildingHotline: "028 3822 6868",
+  buildingEmail: "bql.greenpark@smartlocker.vn",
 };
 
 // Dữ liệu mẫu khởi tạo mặc định cho Shipper
@@ -72,6 +76,9 @@ const mapUserDataToProfile = (
     approvalStatus: data.approvalStatus,
     rejectedReason: data.rejectedReason,
     avatar: data.avatar || DEFAULT_AVATAR_URL,
+    assignedLocker: data.assignedLocker,
+    buildingHotline: data.buildingHotline,
+    buildingEmail: data.buildingEmail,
     shipperCode:
       normalizedRole === "SHIPPER"
         ? `#SH-${(data.id || data._id || "0000").slice(-4).toUpperCase()}`
@@ -190,6 +197,21 @@ export const useAuthStore = create<AuthState>((set) => ({
       set({ isLoggedIn: false, isRestoring: false });
       return false;
     }
+  },
+
+  // Đồng bộ thông tin hồ sơ người dùng mới nhất từ máy chủ
+  fetchProfile: async () => {
+    try {
+      const remoteProfile = await userApi.getProfile();
+      const updatedUser = mapUserDataToProfile(remoteProfile);
+      set({ user: updatedUser });
+      try {
+        await SecureStore.setItemAsync(
+          TOKEN_STORAGE_KEYS.USER_DATA,
+          JSON.stringify(updatedUser),
+        );
+      } catch {}
+    } catch {}
   },
 
   // Đăng xuất và xóa sạch phiên làm việc trên thiết bị

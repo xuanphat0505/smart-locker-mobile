@@ -14,7 +14,7 @@ import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { COLORS, SHADOW } from "@/constants/theme";
 import { formatRelativeTime } from "@/utils/format";
-import { getCategoryBadge } from "@/utils/notification.helper";
+import { getCategoryBadge } from "@/utils/badge-color"
 import { useNotifications } from "@/hooks/useNotifications";
 import {
   NotificationItem,

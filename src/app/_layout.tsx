@@ -16,6 +16,8 @@ import Toast from "react-native-toast-message";
 import { toastConfig } from "@/config/toastConfig";
 import "@/global.css";
 
+import { GestureHandlerRootView } from "react-native-gesture-handler";
+
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 // Layout gốc của ứng dụng di động khởi tạo phông chữ và định tuyến Stack
@@ -44,35 +46,41 @@ export default function RootLayout() {
   }
 
   return (
-    <SafeAreaProvider>
-      <StatusBar style="light" backgroundColor={COLORS.background} />
-      <Stack
-        screenOptions={{
-          headerShown: false,
-          contentStyle: { backgroundColor: COLORS.background },
-          animation: "fade_from_bottom",
-        }}
-      >
-        <Stack.Screen name="(auth)" options={{ headerShown: false }} />
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen
-          name="drop-off/scan"
-          options={{ headerShown: false, animation: "slide_from_bottom" }}
-        />
-        <Stack.Screen
-          name="drop-off/summary"
-          options={{ headerShown: false, animation: "fade" }}
-        />
-        <Stack.Screen name="locker/select" options={{ headerShown: false }} />
-        <Stack.Screen
-          name="locker/interaction"
-          options={{ headerShown: false }}
-        />
-        <Stack.Screen name="locker/pickup" options={{ headerShown: false }} />
-        <Stack.Screen name="locker/success" options={{ headerShown: false }} />
-        <Stack.Screen name="shipment/[id]" options={{ headerShown: false }} />
-      </Stack>
-      <Toast config={toastConfig} position="bottom" />
-    </SafeAreaProvider>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <SafeAreaProvider>
+        <StatusBar style="light" backgroundColor={COLORS.background} />
+        <Stack
+          screenOptions={{
+            headerShown: false,
+            contentStyle: { backgroundColor: COLORS.background },
+            animation: "fade_from_bottom",
+          }}
+        >
+          <Stack.Screen name="(auth)" options={{ headerShown: false }} />
+          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          <Stack.Screen
+            name="drop-off/scan"
+            options={{ headerShown: false, animation: "slide_from_bottom" }}
+          />
+          <Stack.Screen
+            name="drop-off/summary"
+            options={{ headerShown: false, animation: "fade" }}
+          />
+          <Stack.Screen name="locker/select" options={{ headerShown: false }} />
+          <Stack.Screen
+            name="locker/interaction"
+            options={{ headerShown: false }}
+          />
+          <Stack.Screen name="locker/pickup" options={{ headerShown: false }} />
+          <Stack.Screen name="locker/success" options={{ headerShown: false }} />
+          <Stack.Screen name="shipment/[id]" options={{ headerShown: false }} />
+          <Stack.Screen
+            name="security"
+            options={{ headerShown: false, animation: "slide_from_right" }}
+          />
+        </Stack>
+        <Toast config={toastConfig} position="bottom" />
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
   );
 }
