@@ -43,4 +43,9 @@ export const userApi = {
     );
     return response.data;
   },
+
+  // Gửi yêu cầu thay đổi mật khẩu tài khoản cá nhân
+  changePassword: async (dto: { currentPassword: string; newPassword: string }): Promise<void> => {
+    await apiClient.patch(ENDPOINTS.USERS.CHANGE_PASSWORD, dto);
+  },
 };

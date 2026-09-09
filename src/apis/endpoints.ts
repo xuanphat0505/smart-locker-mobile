@@ -14,6 +14,7 @@ export const ENDPOINTS = {
     PROFILE: '/users/profile',
     UPDATE_PROFILE: '/users/profile',
     AVATAR: '/users/avatar',
+    CHANGE_PASSWORD: '/users/me/password',
   },
   // building endpoints
   BUILDINGS: {

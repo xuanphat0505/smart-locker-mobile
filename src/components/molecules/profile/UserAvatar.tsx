@@ -9,6 +9,7 @@ import { userApi } from "@/apis/userApi";
 import { getErrorMessage } from "@/apis/client";
 import { DEFAULT_AVATAR_URL } from "@/constants";
 import { AvatarPickerModal } from "./AvatarPickerModal";
+import { AvatarPreviewModal } from "./AvatarPreviewModal";
 
 interface UserAvatarProps {
   size?: number;
@@ -22,12 +23,28 @@ export function UserAvatar({
 }: UserAvatarProps) {
   const { user, updateAvatar } = useAuthStore();
   const [modalVisible, setModalVisible] = useState(false);
+  const [isViewerVisible, setIsViewerVisible] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
+
+  // Mở màn hình xem ảnh đại diện phóng to toàn màn hình
+  const handleOpenViewer = () => {
+    setTimeout(() => {
+      setIsViewerVisible(true);
+    }, 120);
+  };
+
+  // Đóng màn hình xem ảnh phóng to
+  const handleCloseViewer = () => {
+    setIsViewerVisible(false);
+  };
+
 
   // Xử lý đóng mở bảng chọn phương thức ảnh đại diện
   const handleOpenModal = () => {
     if (isUploading) return;
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    try {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    } catch {}
     setModalVisible(true);
   };
 
@@ -91,7 +108,7 @@ export function UserAvatar({
           style={{ width: size, height: size }}
         >
           <Image
-            source={{ uri: user.avatar || DEFAULT_AVATAR_URL }}
+            source={{ uri: user?.avatar || DEFAULT_AVATAR_URL }}
             style={{ width: size, height: size }}
             contentFit="cover"
             transition={200}
@@ -121,6 +138,15 @@ export function UserAvatar({
         visible={modalVisible}
         onClose={handleCloseModal}
         onSelectImage={handleSelectImage}
+        onViewAvatar={handleOpenViewer}
+      />
+
+      {/* Hộp thoại xem ảnh đại diện phóng to */}
+      <AvatarPreviewModal
+        visible={isViewerVisible}
+        imageUrl={user?.avatar || DEFAULT_AVATAR_URL}
+        title={user?.name ? `Ảnh đại diện - ${user.name}` : "Ảnh đại diện"}
+        onClose={handleCloseViewer}
       />
     </>
   );

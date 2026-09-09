@@ -7,12 +7,13 @@ import {
   KeyboardAvoidingView,
   Platform,
   TextInput,
+  Keyboard,
 } from "react-native";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { AppTextInput, GlowButton, OTPInputField } from "@/components/atoms";
-import { PasswordStrengthIndicator } from "@/components/molecules/auth";
+import { PasswordStrengthIndicator } from "@/components/molecules/common";
 import { evaluatePassword } from "@/utils/password";
 import { COLORS } from "@/constants/theme";
 import { authApi } from "@/apis/authApi";
@@ -23,6 +24,7 @@ export default function ResetPasswordScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{ email?: string }>();
 
+  const scrollViewRef = useRef<ScrollView>(null);
   const newPasswordInputRef = useRef<TextInput>(null);
   const confirmPasswordInputRef = useRef<TextInput>(null);
 
@@ -34,6 +36,36 @@ export default function ResetPasswordScreen() {
   const [isResending, setIsResending] = useState(false);
   const [resendCountdown, setResendCountdown] = useState(60);
   const [errorMessage, setErrorMessage] = useState("");
+  const [keyboardBottomInset, setKeyboardBottomInset] = useState(32);
+
+  // Lắng nghe sự kiện bàn phím để tự động mở rộng khoảng đệm đáy và cuộn mượt mà
+  useEffect(() => {
+    const showSub = Keyboard.addListener(
+      Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow",
+      (e) => {
+        setKeyboardBottomInset(e.endCoordinates.height + 24);
+      },
+    );
+
+    const hideSub = Keyboard.addListener(
+      Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide",
+      () => {
+        setKeyboardBottomInset(32);
+      },
+    );
+
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, []);
+
+  // Cuộn màn hình mượt mà xuống phía dưới khi bàn phím mở
+  const scrollToBottom = () => {
+    setTimeout(() => {
+      scrollViewRef.current?.scrollToEnd({ animated: true });
+    }, 200);
+  };
 
   // Tự động đếm ngược thời gian chờ trước khi cho phép gửi lại mã OTP mới
   useEffect(() => {
@@ -139,13 +171,14 @@ export default function ResetPasswordScreen() {
         className="flex-1"
       >
         <ScrollView
+          ref={scrollViewRef}
           contentContainerStyle={{
             flexGrow: 1,
             paddingHorizontal: 24,
             paddingTop: 16,
-            paddingBottom: 40,
+            paddingBottom: keyboardBottomInset,
           }}
-          automaticallyAdjustKeyboardInsets={true}
+          automaticallyAdjustKeyboardInsets={Platform.OS === "ios"}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
@@ -228,7 +261,10 @@ export default function ResetPasswordScreen() {
                   setOtp(code);
                   if (errorMessage) setErrorMessage("");
                 }}
-                onComplete={() => newPasswordInputRef.current?.focus()}
+                onComplete={() => {
+                  newPasswordInputRef.current?.focus();
+                  scrollToBottom();
+                }}
                 autoFocus={false}
               />
 
@@ -260,10 +296,6 @@ export default function ResetPasswordScreen() {
 
             {/* Khối thiết lập mật khẩu mới */}
             <View className="mb-6 mt-2">
-              <Text className="text-[12px] font-geist-bold text-on-surface-variant uppercase tracking-wider mb-3">
-                Mật khẩu mới
-              </Text>
-
               <View className="mb-3">
                 <AppTextInput
                   ref={newPasswordInputRef}
@@ -275,9 +307,13 @@ export default function ResetPasswordScreen() {
                     setNewPassword(text);
                     if (errorMessage) setErrorMessage("");
                   }}
+                  onFocus={scrollToBottom}
                   isPassword
                   returnKeyType="next"
-                  onSubmitEditing={() => confirmPasswordInputRef.current?.focus()}
+                  onSubmitEditing={() => {
+                    confirmPasswordInputRef.current?.focus();
+                    scrollToBottom();
+                  }}
                   blurOnSubmit={false}
                 />
               </View>
@@ -303,6 +339,7 @@ export default function ResetPasswordScreen() {
                     setConfirmPassword(text);
                     if (errorMessage) setErrorMessage("");
                   }}
+                  onFocus={scrollToBottom}
                   isPassword
                   returnKeyType="done"
                   onSubmitEditing={handleResetPassword}
