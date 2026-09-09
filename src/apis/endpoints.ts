@@ -8,6 +8,10 @@ export const ENDPOINTS = {
     LOGOUT: '/auth/logout',
     FORGOT_PASSWORD: '/auth/forgot-password',
     RESET_PASSWORD: '/auth/reset-password',
+    TWO_FACTOR_GENERATE: '/auth/2fa/generate',
+    TWO_FACTOR_TURN_ON: '/auth/2fa/turn-on',
+    TWO_FACTOR_TURN_OFF: '/auth/2fa/turn-off',
+    TWO_FACTOR_AUTHENTICATE: '/auth/2fa/authenticate',
   },
   // user endpoints
   USERS: {

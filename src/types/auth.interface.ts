@@ -33,6 +33,7 @@ export interface UserProfile {
   assignedLocker?: AssignedLocker;
   buildingHotline?: string;
   buildingEmail?: string;
+  twoFactorEnabled?: boolean;
   createdAt?: string;
   updatedAt?: string;
 }
@@ -59,7 +60,6 @@ export interface RegisterResidentDto {
   apartment: string;
 }
 
-
 // DTO gửi yêu cầu làm mới token
 export interface RefreshTokenDto {
   refreshToken: string;
@@ -71,9 +71,50 @@ export interface TokensResponse {
   refreshToken: string;
 }
 
-// Phản hồi khi đăng nhập thành công
-export interface LoginResponse extends TokensResponse {
+// Phản hồi khi đăng nhập thành công trực tiếp
+export interface SuccessLoginResponse extends TokensResponse {
+  require2FA?: false;
   user: UserProfile;
+}
+
+// Phản hồi khi tài khoản yêu cầu xác thực hai bước TOTP
+export interface Require2FAResponse {
+  require2FA: true;
+  tempToken: string;
+  twoFactorMethod: 'TOTP';
+}
+
+// Kiểu dữ liệu phản hồi từ API đăng nhập
+export type LoginResponse = SuccessLoginResponse | Require2FAResponse;
+
+// Phản hồi khi khởi tạo khóa bí mật 2FA và mã QR
+export interface TwoFactorGenerateResponse {
+  secret: string;
+  qrCodeDataUrl: string;
+  otpauthUri?: string;
+}
+
+// DTO gửi yêu cầu kích hoạt xác thực hai bước TOTP
+export interface TwoFactorTurnOnDto {
+  code: string;
+}
+
+// Phản hồi khi kích hoạt xác thực hai bước thành công kèm mã dự phòng
+export interface TwoFactorTurnOnResponse {
+  message: string;
+  recoveryCodes: string[];
+}
+
+// DTO gửi yêu cầu vô hiệu hóa xác thực hai bước TOTP
+export interface TwoFactorTurnOffDto {
+  currentPassword: string;
+}
+
+// DTO gửi yêu cầu xác thực bước thứ hai khi đăng nhập
+export interface TwoFactorAuthenticateDto {
+  tempToken: string;
+  code: string;
+  isRecoveryCode?: boolean;
 }
 
 // Phản hồi khi đăng ký thành công

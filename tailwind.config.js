@@ -53,6 +53,10 @@ module.exports = {
           DEFAULT: '#EF4444',
           container: 'rgba(239, 68, 68, 0.15)',
         },
+        danger: {
+          DEFAULT: '#EF4444',
+          container: 'rgba(239, 68, 68, 0.15)',
+        },
         info: {
           DEFAULT: '#3B82F6',
           container: 'rgba(59, 130, 246, 0.15)',

@@ -27,35 +27,36 @@ interface AuthState {
   fetchProfile: () => Promise<void>;
   updateApprovalStatus: (status: ApprovalStatus, reason?: string) => void;
   updateAvatar: (avatarUrl?: string) => void;
+  updateTwoFactorStatus: (enabled: boolean) => void;
   logout: () => Promise<void>;
 }
 
-// Dữ liệu mẫu khởi tạo mặc định cho Cư Dân
+// Dữ liệu khởi tạo ban đầu cho Cư Dân
 const DEFAULT_RESIDENT: UserProfile = {
-  id: "user-01",
-  name: "Nguyễn Văn A",
-  email: "cudan@vinhomes.vn",
-  phone: "+84 987 654 321",
+  id: "",
+  name: "Người dùng",
+  email: "",
+  phone: "",
   role: "RESIDENT",
-  apartment: "Căn hộ 12B",
-  buildingName: "Chung cư Green Park (Tòa A)",
-  approvalStatus: "ACTIVE",
+  apartment: undefined,
+  buildingName: undefined,
+  approvalStatus: "PENDING",
   avatar: DEFAULT_AVATAR_URL,
-  buildingHotline: "028 3822 6868",
-  buildingEmail: "bql.greenpark@smartlocker.vn",
+  twoFactorEnabled: false,
 };
 
-// Dữ liệu mẫu khởi tạo mặc định cho Shipper
+// Dữ liệu khởi tạo ban đầu cho Shipper
 const DEFAULT_SHIPPER: UserProfile = {
-  id: "shipper-01",
-  name: "Nguyễn Văn Giao",
-  email: "shipper@ghtk.vn",
-  phone: "+84 912 345 678",
+  id: "",
+  name: "Tài xế giao hàng",
+  email: "",
+  phone: "",
   role: "SHIPPER",
-  carrierName: "GHTK - Giao Hàng Tiết Kiệm",
-  shipperCode: "#GH-8829",
+  carrierName: undefined,
+  shipperCode: undefined,
   approvalStatus: "ACTIVE",
   avatar: DEFAULT_AVATAR_URL,
+  twoFactorEnabled: false,
 };
 
 // Chuyển đổi UserProfile từ server sang UserProfile hiển thị trên Mobile
@@ -79,6 +80,7 @@ const mapUserDataToProfile = (
     assignedLocker: data.assignedLocker,
     buildingHotline: data.buildingHotline,
     buildingEmail: data.buildingEmail,
+    twoFactorEnabled: Boolean(data.twoFactorEnabled),
     shipperCode:
       normalizedRole === "SHIPPER"
         ? `#SH-${(data.id || data._id || "0000").slice(-4).toUpperCase()}`
@@ -116,7 +118,23 @@ export const useAuthStore = create<AuthState>((set) => ({
     set((state) => {
       const updatedUser: UserProfile = {
         ...state.user,
-        avatar: avatarUrl,
+        avatar: avatarUrl || DEFAULT_AVATAR_URL,
+      };
+      try {
+        SecureStore.setItemAsync(
+          TOKEN_STORAGE_KEYS.USER_DATA,
+          JSON.stringify(updatedUser),
+        ).catch(() => {});
+      } catch {}
+      return { user: updatedUser };
+    }),
+
+  // Cập nhật trạng thái bảo mật xác thực hai bước TOTP
+  updateTwoFactorStatus: (enabled: boolean) =>
+    set((state) => {
+      const updatedUser: UserProfile = {
+        ...state.user,
+        twoFactorEnabled: enabled,
       };
       try {
         SecureStore.setItemAsync(

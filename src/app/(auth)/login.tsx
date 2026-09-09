@@ -68,10 +68,18 @@ export default function LoginScreen() {
     }
     setErrorMessage("");
     try {
-      await login({
+      const response = await login({
         email: email.trim(),
         password: password.trim(),
       });
+
+      // Nếu yêu cầu xác thực 2 bước thì chuyển sang màn hình verify-2fa
+      if ("require2FA" in response && response.require2FA === true) {
+        router.push({
+          pathname: "/(auth)/verify-2fa" as any,
+          params: { tempToken: response.tempToken, email: email.trim() },
+        });
+      }
     } catch (err) {
       if (err instanceof Error) {
         setErrorMessage(err.message);
