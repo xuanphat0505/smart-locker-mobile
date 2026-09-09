@@ -12,28 +12,33 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Haptics from "expo-haptics";
 import * as SecureStore from "expo-secure-store";
 import { COLORS } from "@/constants/theme";
-import { ChangePasswordModal } from "@/components/molecules/profile";
+import {
+  ChangePasswordModal,
+  TwoFactorSetupModal,
+  TwoFactorDisableModal,
+} from "@/components/molecules/profile";
+import { useAuthStore } from "@/store/useAuthStore";
 
-const STORAGE_KEY_2FA = "SMART_LOCKER_SEC_2FA";
 const STORAGE_KEY_BIOMETRIC_LOCKER = "SMART_LOCKER_SEC_BIOMETRIC_LOCKER";
 
 // Màn hình quản lý trung tâm cài đặt bảo mật và phiên đăng nhập của người dùng
 export default function SecurityScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const user = useAuthStore((state) => state.user);
+  const fetchProfile = useAuthStore((state) => state.fetchProfile);
 
-  const [twoFactorEnabled, setTwoFactorEnabled] = useState(false);
+  const twoFactorEnabled = Boolean(user.twoFactorEnabled);
   const [biometricLockerEnabled, setBiometricLockerEnabled] = useState(true);
   const [isChangePasswordVisible, setIsChangePasswordVisible] = useState(false);
+  const [is2FaSetupVisible, setIs2FaSetupVisible] = useState(false);
+  const [is2FaDisableVisible, setIs2FaDisableVisible] = useState(false);
 
-  // Tải cấu hình các công tắc bảo mật từ bộ nhớ an toàn thiết bị
+  // Tải cấu hình công tắc bảo vệ mở tủ và đồng bộ hồ sơ người dùng mới nhất từ máy chủ
   useEffect(() => {
+    fetchProfile().catch(() => {});
     const loadSettings = async () => {
       try {
-        const stored2FA = await SecureStore.getItemAsync(STORAGE_KEY_2FA);
-        if (stored2FA !== null) {
-          setTwoFactorEnabled(stored2FA === "true");
-        }
         const storedBio = await SecureStore.getItemAsync(
           STORAGE_KEY_BIOMETRIC_LOCKER,
         );
@@ -43,17 +48,18 @@ export default function SecurityScreen() {
       } catch {}
     };
     loadSettings();
-  }, []);
+  }, [fetchProfile]);
 
-  // Xử lý bật tắt xác thực hai bước kèm lưu trữ cấu hình
-  const handleToggle2FA = async (value: boolean) => {
+  // Xử lý mở hộp thoại kích hoạt hoặc vô hiệu hóa xác thực hai bước
+  const handleToggle2FA = (targetState: boolean) => {
     try {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     } catch {}
-    setTwoFactorEnabled(value);
-    try {
-      await SecureStore.setItemAsync(STORAGE_KEY_2FA, String(value));
-    } catch {}
+    if (targetState) {
+      setIs2FaSetupVisible(true);
+    } else {
+      setIs2FaDisableVisible(true);
+    }
   };
 
   // Xử lý bật tắt bảo vệ an toàn khi kích hoạt mở tủ từ xa
@@ -155,8 +161,12 @@ export default function SecurityScreen() {
           </Text>
 
           <View className="bg-surface-elevated rounded-2xl border border-outline overflow-hidden">
-            {/* Toggle Xác thực 2 bước */}
-            <View className="flex-row items-center justify-between p-4 border-b border-outline/50">
+            {/* Hàng cấu hình Xác thực 2 bước (2FA) */}
+            <TouchableOpacity
+              activeOpacity={0.75}
+              onPress={() => handleToggle2FA(!twoFactorEnabled)}
+              className="flex-row items-center justify-between p-4 border-b border-outline/50"
+            >
               <View className="flex-1 mr-3">
                 <View className="flex-row items-center mb-1">
                   <Ionicons
@@ -174,16 +184,17 @@ export default function SecurityScreen() {
                 </Text>
               </View>
 
-              <Switch
-                value={twoFactorEnabled}
-                onValueChange={handleToggle2FA}
-                trackColor={{
-                  false: COLORS.surfaceHighlight,
-                  true: COLORS.primary,
-                }}
-                thumbColor="#FFFFFF"
-              />
-            </View>
+              <View pointerEvents="none">
+                <Switch
+                  value={twoFactorEnabled}
+                  trackColor={{
+                    false: COLORS.surfaceHighlight,
+                    true: COLORS.primary,
+                  }}
+                  thumbColor="#FFFFFF"
+                />
+              </View>
+            </TouchableOpacity>
 
             {/* Toggle Bảo vệ khi mở tủ */}
             <View className="flex-row items-center justify-between p-4">
@@ -240,6 +251,20 @@ export default function SecurityScreen() {
       <ChangePasswordModal
         visible={isChangePasswordVisible}
         onClose={() => setIsChangePasswordVisible(false)}
+      />
+
+      {/* Hộp thoại thiết lập xác thực 2 bước (2FA) */}
+      <TwoFactorSetupModal
+        visible={is2FaSetupVisible}
+        onClose={() => setIs2FaSetupVisible(false)}
+        onSuccess={() => setIs2FaSetupVisible(false)}
+      />
+
+      {/* Hộp thoại hủy kích hoạt xác thực 2 bước (2FA) */}
+      <TwoFactorDisableModal
+        visible={is2FaDisableVisible}
+        onClose={() => setIs2FaDisableVisible(false)}
+        onSuccess={() => setIs2FaDisableVisible(false)}
       />
     </View>
   );

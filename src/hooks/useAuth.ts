@@ -40,6 +40,12 @@ export const useAuth = () => {
       setError(null);
       try {
         const response = await authApi.login(dto);
+
+        // Nếu tài khoản kích hoạt 2FA, trả về response chứa tempToken mà không lưu phiên
+        if ("require2FA" in response && response.require2FA === true) {
+          return response;
+        }
+
         await setAuthSession(
           response.user,
           response.accessToken,

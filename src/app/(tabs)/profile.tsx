@@ -91,9 +91,19 @@ export default function ProfileScreen() {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     } catch {}
     const locker = user?.assignedLocker;
+    if (!locker) {
+      Alert.alert(
+        "Trạm tủ chỉ định",
+        user?.buildingName
+          ? `Tòa nhà ${user.buildingName} hiện chưa được gán trạm tủ hoạt động. Vui lòng liên hệ Ban Quản Lý để được hỗ trợ.`
+          : "Tài khoản của bạn chưa được liên kết với tòa nhà nào.",
+        [{ text: "Đóng", style: "cancel" }],
+      );
+      return;
+    }
     Alert.alert(
-      locker?.name || "Trạm tủ chỉ định",
-      `Mã trạm: ${locker?.code || "Chưa cấp mã"}\nTòa nhà: ${user?.buildingName || "Chưa cập nhật"}\nVị trí: ${locker?.locationDescription || "Khu vực sảnh đón tầng 1"}\nTrạng thái: ${locker?.status === "ONLINE" ? "Đang hoạt động 24/7" : "Đang bảo trì kỹ thuật"}\nTổng số ngăn: ${locker?.totalBoxes || 11} ngăn`,
+      locker.name || "Trạm tủ chỉ định",
+      `Mã trạm: ${locker.code || "Chưa cấp mã"}\nTòa nhà: ${user?.buildingName || "Chưa cập nhật"}\nVị trí: ${locker.locationDescription || "Khu vực sảnh đón tầng 1"}\nTrạng thái: ${locker.status === "ONLINE" ? "Đang hoạt động 24/7" : "Đang bảo trì kỹ thuật"}\nTổng số ngăn: ${locker.totalBoxes || 11} ngăn`,
       [{ text: "Đóng", style: "cancel" }],
     );
   };
@@ -268,16 +278,13 @@ export default function ProfileScreen() {
               </Text>
               <View className="flex-row items-center">
                 <View
-                  className={`w-2 h-2 rounded-full ${lockerStatusConfig.dotColor} mr-2`}
+                  className={`w-2 h-2 rounded-full ${user?.assignedLocker ? lockerStatusConfig.dotColor : "bg-on-surface-subtle"} mr-2`}
                 />
                 <Text
                   className="text-[13px] font-hanken-bold text-white"
                   numberOfLines={1}
                 >
-                  {user?.assignedLocker?.name ||
-                    (user?.buildingName
-                      ? `Trạm sảnh ${user.buildingName}`
-                      : "Chưa cập nhật trạm")}
+                  {user?.assignedLocker?.name || "Chưa chỉ định trạm tủ"}
                 </Text>
               </View>
             </View>
