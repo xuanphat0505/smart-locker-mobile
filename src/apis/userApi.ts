@@ -48,4 +48,10 @@ export const userApi = {
   changePassword: async (dto: { currentPassword: string; newPassword: string }): Promise<void> => {
     await apiClient.patch(ENDPOINTS.USERS.CHANGE_PASSWORD, dto);
   },
+
+  // Cập nhật mã push token của thiết bị lên máy chủ để nhận thông báo đẩy
+  updatePushToken: async (pushToken: string): Promise<void> => {
+    await apiClient.patch(ENDPOINTS.USERS.UPDATE_PUSH_TOKEN, { pushToken });
+  },
 };
+
