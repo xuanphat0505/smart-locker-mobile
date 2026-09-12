@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { Stack } from "expo-router";
+import { Stack, useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import * as SplashScreen from "expo-splash-screen";
@@ -12,6 +12,11 @@ import {
 import { Geist_500Medium, Geist_600SemiBold } from "@expo-google-fonts/geist";
 import { COLORS } from "@/constants/theme";
 import { useAuthStore } from "@/store/useAuthStore";
+import {
+  registerAndSyncPushToken,
+  setupNotificationChannelsAsync,
+  setupNotificationResponseListener,
+} from "@/services/pushNotification";
 import Toast from "react-native-toast-message";
 import { toastConfig } from "@/config/toastConfig";
 import "@/global.css";
@@ -22,6 +27,9 @@ SplashScreen.preventAutoHideAsync().catch(() => {});
 
 // Layout gốc của ứng dụng di động khởi tạo phông chữ và định tuyến Stack
 export default function RootLayout() {
+  const router = useRouter();
+  const isLoggedIn = useAuthStore((state) => state.isLoggedIn);
+
   const [fontsLoaded] = useFonts({
     HankenGrotesk_400Regular,
     HankenGrotesk_700Bold,
@@ -30,8 +38,10 @@ export default function RootLayout() {
     Geist_600SemiBold,
   });
 
+  // Khởi tạo phông chữ hệ thống và thiết lập kênh thông báo phần cứng
   useEffect(() => {
     if (fontsLoaded) {
+      setupNotificationChannelsAsync().catch(() => {});
       useAuthStore
         .getState()
         .restoreSession()
@@ -40,6 +50,32 @@ export default function RootLayout() {
         });
     }
   }, [fontsLoaded]);
+
+  // Đồng bộ mã push token thiết bị lên máy chủ khi phiên đăng nhập hoạt động
+  useEffect(() => {
+    if (isLoggedIn) {
+      registerAndSyncPushToken().catch(() => {});
+    }
+  }, [isLoggedIn]);
+
+  // Lắng nghe sự kiện người dùng chạm vào cửa sổ thông báo trên thiết bị để điều hướng
+  useEffect(() => {
+    const subscription = setupNotificationResponseListener((data) => {
+      if (data?.type === "RESIDENT_APPROVED") {
+        useAuthStore.getState().updateApprovalStatus("ACTIVE");
+      } else if (data?.type === "RESIDENT_REJECTED") {
+        useAuthStore.getState().updateApprovalStatus("REJECTED", data.reason);
+      }
+
+      if (data?.actionUrl) {
+        router.push(data.actionUrl as any);
+      }
+    });
+
+    return () => {
+      subscription.remove();
+    };
+  }, [router]);
 
   if (!fontsLoaded) {
     return null;

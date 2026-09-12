@@ -19,6 +19,7 @@ export const ENDPOINTS = {
     UPDATE_PROFILE: '/users/profile',
     AVATAR: '/users/avatar',
     CHANGE_PASSWORD: '/users/me/password',
+    UPDATE_PUSH_TOKEN: '/users/me/push-token',
   },
   // building endpoints
   BUILDINGS: {

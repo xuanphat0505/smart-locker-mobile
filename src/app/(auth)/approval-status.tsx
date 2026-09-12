@@ -7,6 +7,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useResidentApprovalSocket } from "@/hooks/useResidentApprovalSocket";
 import { useApprovalAnimation } from "@/hooks/useApprovalAnimation";
 import { ApprovalStatus } from "@/types/auth.interface";
+import { registerAndSyncPushToken } from "@/services/pushNotification";
 import {
   ApprovalHeader,
   LockerStatusTerminal,
@@ -30,6 +31,11 @@ export default function ApprovalStatusScreen() {
         : "PENDING",
   );
   const [isChecking, setIsChecking] = useState(false);
+
+  // Đăng ký và đồng bộ mã push token thiết bị để nhận thông báo khi BQL duyệt
+  useEffect(() => {
+    registerAndSyncPushToken().catch(() => {});
+  }, []);
 
   // Hook quản lý toàn bộ chuỗi diễn hoạt xoay ổ khóa 180 độ và nảy mở quai khóa
   const {
