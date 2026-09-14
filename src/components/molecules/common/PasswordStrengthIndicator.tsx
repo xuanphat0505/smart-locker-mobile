@@ -52,7 +52,7 @@ export const PasswordStrengthIndicator: React.FC<PasswordStrengthIndicatorProps>
       {/* Tiêu đề thanh đo độ mạnh */}
       <View className="flex-row items-center justify-between mb-2">
         <Text className="text-[12px] font-hanken text-on-surface-variant">
-          Độ mạnh mật khẩu:
+          Password strength:
         </Text>
         <Text
           className="text-[12px] font-geist-bold"
@@ -82,10 +82,10 @@ export const PasswordStrengthIndicator: React.FC<PasswordStrengthIndicatorProps>
           />
           <Text
             className={`text-[12px] font-hanken ml-2 ${
-              evaluation.hasMinLength ? 'text-white' : 'text-on-surface-subtle'
+              evaluation.hasMinLength ? 'text-slate-800' : 'text-on-surface-subtle'
             }`}
           >
-            Tối thiểu 8 ký tự
+            At least 8 characters
           </Text>
         </View>
 
@@ -103,10 +103,10 @@ export const PasswordStrengthIndicator: React.FC<PasswordStrengthIndicatorProps>
           />
           <Text
             className={`text-[12px] font-hanken ml-2 ${
-              evaluation.hasUpperAndLower ? 'text-white' : 'text-on-surface-subtle'
+              evaluation.hasUpperAndLower ? 'text-slate-800' : 'text-on-surface-subtle'
             }`}
           >
-            Chứa chữ hoa và chữ thường
+            Uppercase and lowercase letters
           </Text>
         </View>
 
@@ -120,10 +120,10 @@ export const PasswordStrengthIndicator: React.FC<PasswordStrengthIndicatorProps>
           />
           <Text
             className={`text-[12px] font-hanken ml-2 ${
-              evaluation.hasNumber ? 'text-white' : 'text-on-surface-subtle'
+              evaluation.hasNumber ? 'text-slate-800' : 'text-on-surface-subtle'
             }`}
           >
-            Chứa ít nhất 1 chữ số
+            At least 1 number
           </Text>
         </View>
       </View>
@@ -142,8 +142,8 @@ export const PasswordStrengthIndicator: React.FC<PasswordStrengthIndicatorProps>
             }`}
           >
             {evaluation.isMatching
-              ? 'Mật khẩu xác nhận trùng khớp'
-              : 'Mật khẩu xác nhận chưa trùng khớp'}
+              ? 'Passwords match'
+              : 'Passwords do not match'}
           </Text>
         </View>
       )}

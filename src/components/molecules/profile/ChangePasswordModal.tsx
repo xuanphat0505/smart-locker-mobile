@@ -67,23 +67,23 @@ export function ChangePasswordModal({
     setErrorMessage("");
 
     if (!currentPassword.trim()) {
-      setErrorMessage("Vui lòng nhập mật khẩu hiện tại");
+      setErrorMessage("Please enter your current password");
       return;
     }
 
     const evaluation = evaluatePassword(newPassword, confirmPassword);
     if (!evaluation.isValid) {
-      setErrorMessage("Mật khẩu mới chưa đáp ứng đủ các tiêu chuẩn bảo mật");
+      setErrorMessage("New password does not meet security requirements");
       return;
     }
 
     if (!evaluation.isMatching) {
-      setErrorMessage("Mật khẩu xác nhận chưa trùng khớp");
+      setErrorMessage("Passwords do not match");
       return;
     }
 
     if (currentPassword === newPassword) {
-      setErrorMessage("Mật khẩu mới không được trùng với mật khẩu hiện tại");
+      setErrorMessage("New password must be different from current password");
       return;
     }
 
@@ -102,14 +102,14 @@ export function ChangePasswordModal({
       handleClose();
 
       Alert.alert(
-        "Thành công",
-        "Đổi mật khẩu thành công. Các phiên đăng nhập trên thiết bị khác đã được thu hồi an toàn.",
-        [{ text: "Đóng", style: "default" }],
+        "Success",
+        "Password changed successfully. Other device sessions have been securely revoked.",
+        [{ text: "Done", style: "default" }],
       );
     } catch (error: any) {
       const serverMessage =
         error?.response?.data?.message ||
-        "Không thể đổi mật khẩu. Vui lòng kiểm tra lại mật khẩu hiện tại.";
+        "Unable to change password. Please check your current password.";
       setErrorMessage(serverMessage);
       try {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
@@ -131,201 +131,199 @@ export function ChangePasswordModal({
       animationType="fade"
       onRequestClose={handleClose}
     >
-      <Pressable
-        className="flex-1 bg-black/60 justify-end"
-        onPress={handleClose}
+      <KeyboardAvoidingView
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        className="flex-1 justify-end bg-black/60"
       >
-        <KeyboardAvoidingView
-          behavior={Platform.OS === "ios" ? "padding" : undefined}
-          keyboardVerticalOffset={Platform.OS === "ios" ? insets.top : 0}
+        <Pressable
+          className="flex-1"
+          onPress={handleClose}
+        />
+
+        <View
+          className="bg-white rounded-t-[28px] border-t border-slate-100 px-5 pt-3 max-h-[88%]"
+          style={{ paddingBottom: Math.max(insets.bottom + 16, 24) }}
         >
-          <Pressable
-            className="bg-surface-elevated rounded-t-3xl border-t border-outline px-5 pt-3 max-h-[90%]"
-            style={{ paddingBottom: Math.max(insets.bottom, 24) }}
-            onPress={(e) => e.stopPropagation()}
-          >
-            {/* Thanh gạt trang trí */}
-            <View className="w-10 h-1 bg-outline rounded-full mx-auto mb-4" />
+          {/* Thanh gạt trang trí */}
+          <View className="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-4" />
 
-            {/* Header tiêu đề và nút đóng */}
-            <View className="flex-row items-center justify-between mb-4">
-              <View className="flex-1 mr-3">
-                <Text className="text-[18px] font-hanken-extrabold text-white">
-                  Đổi mật khẩu
-                </Text>
-                <Text className="text-[12px] font-geist text-on-surface-variant mt-0.5">
-                  Tối thiểu 8 ký tự, gồm số và chữ hoa
-                </Text>
-              </View>
-
-              <TouchableOpacity
-                activeOpacity={0.7}
-                onPress={handleClose}
-                className="w-8 h-8 rounded-full bg-surface items-center justify-center border border-outline"
-              >
-                <Ionicons
-                  name="close"
-                  size={16}
-                  color={COLORS.onSurfaceVariant}
-                />
-              </TouchableOpacity>
+          {/* Header tiêu đề và nút đóng */}
+          <View className="flex-row items-center justify-between mb-4">
+            <View className="flex-1 mr-3">
+              <Text className="text-[18px] font-hanken-extrabold text-slate-900">
+                Change Password
+              </Text>
+              <Text className="text-[12px] font-geist text-slate-500 mt-0.5">
+                Minimum 8 characters with numbers & uppercase
+              </Text>
             </View>
 
-            <ScrollView
-              showsVerticalScrollIndicator={false}
-              keyboardShouldPersistTaps="handled"
-              automaticallyAdjustKeyboardInsets={true}
+            <TouchableOpacity
+              activeOpacity={0.7}
+              onPress={handleClose}
+              className="w-8 h-8 rounded-full bg-slate-100 items-center justify-center border border-slate-200"
             >
-              {/* Ô nhập mật khẩu hiện tại */}
-              <View className="mb-3">
-                <Text className="text-[12px] font-geist text-on-surface-variant mb-1.5">
-                  Mật khẩu hiện tại
-                </Text>
-                <View className="flex-row items-center bg-surface rounded-xl border border-outline px-3.5 h-12">
-                  <TextInput
-                    secureTextEntry={!showCurrentPassword}
-                    value={currentPassword}
-                    onChangeText={(text) => {
-                      setCurrentPassword(text);
-                      if (errorMessage) setErrorMessage("");
-                    }}
-                    placeholder="Nhập mật khẩu đang sử dụng"
-                    placeholderTextColor={COLORS.onSurfaceSubtle}
-                    className="flex-1 text-[14px] font-geist text-white h-full"
-                  />
-                  <TouchableOpacity
-                    activeOpacity={0.7}
-                    onPress={() => setShowCurrentPassword(!showCurrentPassword)}
-                    className="p-1"
-                  >
-                    <Ionicons
-                      name={
-                        showCurrentPassword ? "eye-off-outline" : "eye-outline"
-                      }
-                      size={18}
-                      color={COLORS.onSurfaceSubtle}
-                    />
-                  </TouchableOpacity>
-                </View>
-              </View>
+              <Ionicons
+                name="close"
+                size={16}
+                color="#475569"
+              />
+            </TouchableOpacity>
+          </View>
 
-              {/* Ô nhập mật khẩu mới */}
-              <View className="mb-3">
-                <Text className="text-[12px] font-geist text-on-surface-variant mb-1.5">
-                  Mật khẩu mới
-                </Text>
-                <View className="flex-row items-center bg-surface rounded-xl border border-outline px-3.5 h-12">
-                  <TextInput
-                    secureTextEntry={!showNewPassword}
-                    value={newPassword}
-                    onChangeText={(text) => {
-                      setNewPassword(text);
-                      if (errorMessage) setErrorMessage("");
-                    }}
-                    placeholder="Nhập mật khẩu mới"
-                    placeholderTextColor={COLORS.onSurfaceSubtle}
-                    className="flex-1 text-[14px] font-geist text-white h-full"
-                  />
-                  <TouchableOpacity
-                    activeOpacity={0.7}
-                    onPress={() => setShowNewPassword(!showNewPassword)}
-                    className="p-1"
-                  >
-                    <Ionicons
-                      name={showNewPassword ? "eye-off-outline" : "eye-outline"}
-                      size={18}
-                      color={COLORS.onSurfaceSubtle}
-                    />
-                  </TouchableOpacity>
-                </View>
-              </View>
-
-              {/* Thước đo độ mạnh mật khẩu */}
-              {newPassword.length > 0 && (
-                <View className="mb-3">
-                  <PasswordStrengthIndicator
-                    password={newPassword}
-                    confirmPassword={confirmPassword}
-                    showMatchingStatus={false}
-                  />
-                </View>
-              )}
-
-              {/* Ô xác nhận mật khẩu mới */}
-              <View className="mb-4">
-                <Text className="text-[12px] font-geist text-on-surface-variant mb-1.5">
-                  Xác nhận mật khẩu mới
-                </Text>
-                <View className="flex-row items-center bg-surface rounded-xl border border-outline px-3.5 h-12">
-                  <TextInput
-                    secureTextEntry={!showConfirmPassword}
-                    value={confirmPassword}
-                    onChangeText={(text) => {
-                      setConfirmPassword(text);
-                      if (errorMessage) setErrorMessage("");
-                    }}
-                    placeholder="Nhập lại mật khẩu mới"
-                    placeholderTextColor={COLORS.onSurfaceSubtle}
-                    className="flex-1 text-[14px] font-geist text-white h-full"
-                  />
-                  <TouchableOpacity
-                    activeOpacity={0.7}
-                    onPress={() => setShowConfirmPassword(!showConfirmPassword)}
-                    className="p-1"
-                  >
-                    <Ionicons
-                      name={
-                        showConfirmPassword ? "eye-off-outline" : "eye-outline"
-                      }
-                      size={18}
-                      color={COLORS.onSurfaceSubtle}
-                    />
-                  </TouchableOpacity>
-                </View>
-              </View>
-
-              {/* Thông báo lỗi nếu có */}
-              {!!errorMessage && (
-                <View className="flex-row items-center mb-4 px-1">
+          <ScrollView
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+          >
+            {/* Ô nhập mật khẩu hiện tại */}
+            <View className="mb-3">
+              <Text className="text-[12px] font-geist-medium text-slate-700 mb-1.5">
+                Current Password
+              </Text>
+              <View className="flex-row items-center bg-slate-50 rounded-xl border border-slate-200 px-3.5 h-12">
+                <TextInput
+                  secureTextEntry={!showCurrentPassword}
+                  value={currentPassword}
+                  onChangeText={(text) => {
+                    setCurrentPassword(text);
+                    if (errorMessage) setErrorMessage("");
+                  }}
+                  placeholder="Enter current password"
+                  placeholderTextColor="#94A3B8"
+                  className="flex-1 text-[14px] font-geist text-slate-900 h-full"
+                />
+                <TouchableOpacity
+                  activeOpacity={0.7}
+                  onPress={() => setShowCurrentPassword(!showCurrentPassword)}
+                  className="p-1"
+                >
                   <Ionicons
-                    name="alert-circle-outline"
-                    size={15}
-                    color={COLORS.error}
-                    style={{ marginRight: 6 }}
+                    name={
+                      showCurrentPassword ? "eye-off-outline" : "eye-outline"
+                    }
+                    size={18}
+                    color="#64748B"
                   />
-                  <Text className="text-[12px] font-geist text-error flex-1">
-                    {errorMessage}
-                  </Text>
-                </View>
-              )}
+                </TouchableOpacity>
+              </View>
+            </View>
 
-              {/* Nút gửi cập nhật mật khẩu */}
-              <TouchableOpacity
-                activeOpacity={0.8}
-                disabled={loading || !isFormFilled}
-                onPress={handleSubmitChangePassword}
-                className={`py-3.5 rounded-xl items-center justify-center mb-2 ${
-                  isFormFilled && !loading
-                    ? "bg-primary"
-                    : "bg-surface border border-outline"
-                }`}
-              >
-                {loading ? (
-                  <ActivityIndicator size="small" color="#FFFFFF" />
-                ) : (
-                  <Text
-                    className={`text-[14px] font-hanken-bold ${
-                      isFormFilled ? "text-white" : "text-on-surface-subtle"
-                    }`}
-                  >
-                    Cập nhật mật khẩu
-                  </Text>
-                )}
-              </TouchableOpacity>
-            </ScrollView>
-          </Pressable>
-        </KeyboardAvoidingView>
-      </Pressable>
+            {/* Ô nhập mật khẩu mới */}
+            <View className="mb-3">
+              <Text className="text-[12px] font-geist-medium text-slate-700 mb-1.5">
+                New Password
+              </Text>
+              <View className="flex-row items-center bg-slate-50 rounded-xl border border-slate-200 px-3.5 h-12">
+                <TextInput
+                  secureTextEntry={!showNewPassword}
+                  value={newPassword}
+                  onChangeText={(text) => {
+                    setNewPassword(text);
+                    if (errorMessage) setErrorMessage("");
+                  }}
+                  placeholder="Enter new password"
+                  placeholderTextColor="#94A3B8"
+                  className="flex-1 text-[14px] font-geist text-slate-900 h-full"
+                />
+                <TouchableOpacity
+                  activeOpacity={0.7}
+                  onPress={() => setShowNewPassword(!showNewPassword)}
+                  className="p-1"
+                >
+                  <Ionicons
+                    name={showNewPassword ? "eye-off-outline" : "eye-outline"}
+                    size={18}
+                    color="#64748B"
+                  />
+                </TouchableOpacity>
+              </View>
+            </View>
+
+            {/* Thước đo độ mạnh mật khẩu */}
+            {newPassword.length > 0 && (
+              <View className="mb-3">
+                <PasswordStrengthIndicator
+                  password={newPassword}
+                  confirmPassword={confirmPassword}
+                  showMatchingStatus={false}
+                />
+              </View>
+            )}
+
+            {/* Ô xác nhận mật khẩu mới */}
+            <View className="mb-4">
+              <Text className="text-[12px] font-geist-medium text-slate-700 mb-1.5">
+                Confirm New Password
+              </Text>
+              <View className="flex-row items-center bg-slate-50 rounded-xl border border-slate-200 px-3.5 h-12">
+                <TextInput
+                  secureTextEntry={!showConfirmPassword}
+                  value={confirmPassword}
+                  onChangeText={(text) => {
+                    setConfirmPassword(text);
+                    if (errorMessage) setErrorMessage("");
+                  }}
+                  placeholder="Re-enter new password"
+                  placeholderTextColor="#94A3B8"
+                  className="flex-1 text-[14px] font-geist text-slate-900 h-full"
+                />
+                <TouchableOpacity
+                  activeOpacity={0.7}
+                  onPress={() => setShowConfirmPassword(!showConfirmPassword)}
+                  className="p-1"
+                >
+                  <Ionicons
+                    name={
+                      showConfirmPassword ? "eye-off-outline" : "eye-outline"
+                    }
+                    size={18}
+                    color="#64748B"
+                  />
+                </TouchableOpacity>
+              </View>
+            </View>
+
+            {/* Thông báo lỗi nếu có */}
+            {!!errorMessage && (
+              <View className="flex-row items-center mb-4 px-1">
+                <Ionicons
+                  name="alert-circle-outline"
+                  size={15}
+                  color={COLORS.error}
+                  style={{ marginRight: 6 }}
+                />
+                <Text className="text-[12px] font-geist text-error flex-1">
+                  {errorMessage}
+                </Text>
+              </View>
+            )}
+
+            {/* Nút gửi cập nhật mật khẩu */}
+            <TouchableOpacity
+              activeOpacity={0.8}
+              disabled={loading || !isFormFilled}
+              onPress={handleSubmitChangePassword}
+              className={`py-3.5 rounded-xl items-center justify-center mb-2 ${
+                isFormFilled && !loading
+                  ? "bg-primary"
+                  : "bg-slate-100 border border-slate-200"
+              }`}
+            >
+              {loading ? (
+                <ActivityIndicator size="small" color="#FFFFFF" />
+              ) : (
+                <Text
+                  className={`text-[14px] font-hanken-bold ${
+                    isFormFilled ? "text-white" : "text-slate-400"
+                  }`}
+                >
+                  Update Password
+                </Text>
+              )}
+            </TouchableOpacity>
+          </ScrollView>
+        </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }

@@ -59,19 +59,19 @@ export const ResidentInfoStep: React.FC<ResidentInfoStepProps> = ({
   return (
     <Animated.View entering={FadeInLeft.duration(260)} key="step-1">
       <View className="mb-6">
-        <Text className="text-[24px] font-hanken-extrabold text-white mb-1">
-          Đăng Ký Cư Dân
+        <Text className="text-[24px] font-hanken-extrabold text-slate-900 mb-1">
+          Resident Registration
         </Text>
-        <Text className="text-[14px] font-hanken text-on-surface-variant">
-          Nhập thông tin cá nhân và liên kết căn hộ của bạn
+        <Text className="text-[14px] font-hanken text-slate-500">
+          Enter your details and link your resident apartment
         </Text>
       </View>
 
       {/* Họ và tên */}
       <AppTextInput
-        label="Họ và tên"
+        label="Full Name"
         leftIcon="person-outline"
-        placeholder="Ví dụ: Nguyễn Văn A"
+        placeholder="E.g. John Doe"
         value={name}
         onChangeText={setName}
         returnKeyType="next"
@@ -82,9 +82,9 @@ export const ResidentInfoStep: React.FC<ResidentInfoStepProps> = ({
       {/* Số điện thoại */}
       <AppTextInput
         ref={phoneInputRef}
-        label="Số điện thoại"
+        label="Phone Number"
         leftIcon="call-outline"
-        placeholder="Ví dụ: 0912 345 678"
+        placeholder="E.g. 0912 345 678"
         value={phone}
         onChangeText={setPhone}
         keyboardType="phone-pad"
@@ -98,20 +98,20 @@ export const ResidentInfoStep: React.FC<ResidentInfoStepProps> = ({
 
       {/* Thanh chọn tòa nhà kèm nút định vị GPS */}
       <View className="flex-row items-center justify-between mb-1.5 ml-1">
-        <Text className="text-[13px] font-hanken-bold text-on-surface">
-          Tòa nhà / Chung cư sinh sống
+        <Text className="text-[13px] font-hanken-bold text-slate-900">
+          Residential Building / Complex
         </Text>
         <TouchableOpacity
           onPress={onLocateNearby}
           disabled={isLocating || isFetchingBuildings}
-          className="flex-row items-center bg-primary/10 px-2.5 py-1 rounded-full border border-primary/30"
+          className="flex-row items-center bg-blue-50 px-2.5 py-1 rounded-full border border-blue-200"
           activeOpacity={0.7}
         >
           {isLocating ? (
             <>
               <ActivityIndicator size="small" color={COLORS.primary} />
               <Text className="text-[12px] font-hanken-bold text-primary ml-1.5">
-                Đang định vị...
+                Locating...
               </Text>
             </>
           ) : (
@@ -122,7 +122,7 @@ export const ResidentInfoStep: React.FC<ResidentInfoStepProps> = ({
                 color={COLORS.primary}
               />
               <Text className="text-[12px] font-hanken-bold text-primary ml-1">
-                {isGpsDetected ? "Đã định vị" : "Tìm gần tôi"}
+                {isGpsDetected ? "GPS Detected" : "Nearby"}
               </Text>
             </>
           )}
@@ -131,7 +131,7 @@ export const ResidentInfoStep: React.FC<ResidentInfoStepProps> = ({
 
       {/* Dropdown danh sách tòa nhà */}
       {isFetchingBuildings ? (
-        <View className="mb-4 bg-surface-container/60 border border-outline/30 rounded-md p-4 flex-row items-center justify-between h-[52px]">
+        <View className="mb-4 bg-white border border-slate-200 rounded-xl p-4 flex-row items-center justify-between h-[52px]">
           <View className="flex-row items-center flex-1">
             <Ionicons
               name="business-outline"
@@ -139,10 +139,10 @@ export const ResidentInfoStep: React.FC<ResidentInfoStepProps> = ({
               color={COLORS.primary}
             />
             <Text
-              className="text-[14px] font-hanken text-on-surface-variant ml-2.5"
+              className="text-[14px] font-hanken text-slate-500 ml-2.5"
               numberOfLines={1}
             >
-              Đang tải danh sách tòa nhà...
+              Loading building directory...
             </Text>
           </View>
           <ActivityIndicator size="small" color={COLORS.primary} />
@@ -151,7 +151,7 @@ export const ResidentInfoStep: React.FC<ResidentInfoStepProps> = ({
         <SelectPickerField
           label=""
           leftIcon="business-outline"
-          modalTitle="Chọn Tòa Nhà"
+          modalTitle="Select Building"
           options={buildingOptions}
           selectedValue={selectedBuilding || buildingOptions[0]}
           onSelect={setSelectedBuilding}
@@ -162,9 +162,9 @@ export const ResidentInfoStep: React.FC<ResidentInfoStepProps> = ({
       {/* Số căn hộ */}
       <AppTextInput
         ref={apartmentInputRef}
-        label="Số căn hộ"
+        label="Apartment Unit Number"
         leftIcon="location-outline"
-        placeholder="Ví dụ: A1204, B0502..."
+        placeholder="E.g. A1204, B0502"
         value={apartment}
         onChangeText={setApartment}
         onFocus={onFocusField}
@@ -172,20 +172,19 @@ export const ResidentInfoStep: React.FC<ResidentInfoStepProps> = ({
         onSubmitEditing={onNext}
       />
 
-      <Text className="text-[12px] font-hanken text-on-surface-subtle -mt-2 mb-6 ml-1 leading-[18px]">
-        * Ban Quản Lý tòa nhà sẽ xác minh số căn hộ để kích hoạt quyền nhận hàng
-        tại tủ locker.
+      <Text className="text-[12px] font-hanken text-slate-400 -mt-2 mb-6 ml-1 leading-[18px]">
+        * Building management will verify your apartment to activate smart locker access.
       </Text>
 
       {/* Thông báo lỗi nếu có */}
       {!!errorMessage && (
-        <View className="flex-row items-center bg-error-container p-3 rounded-md mb-4 border border-error/20">
+        <View className="flex-row items-center bg-red-50 p-3 rounded-xl mb-4 border border-red-200">
           <Ionicons
             name="alert-circle-outline"
             size={18}
             color={COLORS.error}
           />
-          <Text className="text-[13px] font-hanken text-error ml-2 flex-1">
+          <Text className="text-[13px] font-hanken text-red-600 ml-2 flex-1">
             {errorMessage}
           </Text>
         </View>
@@ -193,7 +192,7 @@ export const ResidentInfoStep: React.FC<ResidentInfoStepProps> = ({
 
       {/* Nút Tiếp Tục */}
       <GlowButton
-        title="TIẾP TỤC"
+        title="CONTINUE"
         rightIcon={<Ionicons name="arrow-forward" size={18} color="#FFF" />}
         onPress={onNext}
         disabled={isFetchingBuildings}

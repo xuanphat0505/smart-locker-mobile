@@ -41,7 +41,7 @@ export default function Verify2FaScreen() {
 
     if (!tempToken) {
       setErrorMessage(
-        'Phiên đăng nhập đã hết hạn. Vui lòng quay lại màn hình đăng nhập.',
+        'Session has expired. Please return to the login screen.',
       );
       return;
     }
@@ -49,14 +49,14 @@ export default function Verify2FaScreen() {
     if (!activeCode) {
       setErrorMessage(
         authMode === 'totp'
-          ? 'Vui lòng nhập đủ 6 chữ số mã xác thực'
-          : 'Vui lòng nhập mã khôi phục dự phòng',
+          ? 'Please enter the 6-digit authentication code'
+          : 'Please enter your emergency recovery code',
       );
       return;
     }
 
     if (authMode === 'totp' && activeCode.length !== 6) {
-      setErrorMessage('Mã xác thực phải gồm đúng 6 chữ số');
+      setErrorMessage('Verification code must be exactly 6 digits');
       return;
     }
 
@@ -85,8 +85,8 @@ export default function Verify2FaScreen() {
       } catch {}
 
       showSuccessToast(
-        'Đăng Nhập Thành Công',
-        `Chào mừng ${response.user.name} trở lại Smart Locker!`,
+        'Login Successful',
+        `Welcome back, ${response.user.name}!`,
       );
 
       const isActive = response.user.approvalStatus === 'ACTIVE';
@@ -99,12 +99,12 @@ export default function Verify2FaScreen() {
       const msg =
         err?.response?.data?.message ||
         err?.message ||
-        'Mã xác thực không chính xác hoặc đã hết hạn';
+        'Invalid or expired verification code';
       setErrorMessage(msg);
       try {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
       } catch {}
-      showErrorToast('Xác Thực Thất Bại', msg);
+      showErrorToast('Verification Failed', msg);
     } finally {
       setIsLoading(false);
     }
@@ -155,10 +155,10 @@ export default function Verify2FaScreen() {
             {/* Thanh điều hướng đỉnh */}
             <TouchableOpacity
               onPress={handleBackToLogin}
-              className="w-10 h-10 rounded-full bg-surface-elevated items-center justify-center mb-6 border border-outline"
+              className="w-10 h-10 rounded-full bg-white items-center justify-center mb-6 border border-slate-200"
               activeOpacity={0.7}
             >
-              <Ionicons name="arrow-back" size={20} color="#FFFFFF" />
+              <Ionicons name="arrow-back" size={20} color="#0F172A" />
             </TouchableOpacity>
 
             {/* Header kỹ thuật theo phong cách Cổng bảo mật */}
@@ -166,21 +166,21 @@ export default function Verify2FaScreen() {
               <View className="flex-row items-center mb-2">
                 <View className="w-2 h-2 rounded-full bg-primary mr-2" />
                 <Text className="text-[11px] font-geist-semibold text-primary uppercase tracking-widest">
-                  Cổng bảo mật cấp 2
+                  Two-Factor Authentication
                 </Text>
               </View>
 
-              <Text className="text-[26px] font-hanken-extrabold text-white tracking-tight">
-                Xác thực bảo vệ ô tủ
+              <Text className="text-[26px] font-hanken-extrabold text-slate-900 tracking-tight">
+                Security Verification
               </Text>
 
               {/* Thẻ định danh tài khoản */}
               <View className="flex-row items-center mt-2.5">
-                <Text className="text-[13px] font-geist text-on-surface-variant mr-2">
-                  Tài khoản:
+                <Text className="text-[13px] font-geist text-slate-500 mr-2">
+                  Account:
                 </Text>
-                <View className="px-2.5 py-1 rounded-md bg-surface-elevated border border-outline">
-                  <Text className="text-[12px] font-mono text-white">
+                <View className="px-2.5 py-1 rounded-md bg-white border border-slate-200">
+                  <Text className="text-[12px] font-mono text-slate-800">
                     {email}
                   </Text>
                 </View>
@@ -188,22 +188,22 @@ export default function Verify2FaScreen() {
             </View>
 
             {/* Bộ chuyển đổi Tab phương thức cơ học */}
-            <View className="flex-row bg-surface-elevated rounded-xl p-1 border border-outline mb-6">
+            <View className="flex-row bg-slate-100 rounded-xl p-1 border border-slate-200 mb-6">
               <TouchableOpacity
                 onPress={() => handleToggleAuthMode('totp')}
                 className={`flex-1 py-2.5 rounded-lg items-center ${
                   authMode === 'totp'
-                    ? 'bg-surface-highlight border border-outline/80'
+                    ? 'bg-white border border-slate-200'
                     : ''
                 }`}
                 activeOpacity={0.7}
               >
                 <Text
                   className={`text-[13px] font-hanken-bold ${
-                    authMode === 'totp' ? 'text-primary' : 'text-on-surface-variant'
+                    authMode === 'totp' ? 'text-primary' : 'text-slate-500'
                   }`}
                 >
-                  Mã Authenticator
+                  Authenticator App
                 </Text>
               </TouchableOpacity>
 
@@ -211,7 +211,7 @@ export default function Verify2FaScreen() {
                 onPress={() => handleToggleAuthMode('recovery')}
                 className={`flex-1 py-2.5 rounded-lg items-center ${
                   authMode === 'recovery'
-                    ? 'bg-surface-highlight border border-outline/80'
+                    ? 'bg-white border border-slate-200'
                     : ''
                 }`}
                 activeOpacity={0.7}
@@ -220,10 +220,10 @@ export default function Verify2FaScreen() {
                   className={`text-[13px] font-hanken-bold ${
                     authMode === 'recovery'
                       ? 'text-primary'
-                      : 'text-on-surface-variant'
+                      : 'text-slate-500'
                   }`}
                 >
-                  Mã dự phòng
+                  Recovery Code
                 </Text>
               </TouchableOpacity>
             </View>
@@ -231,8 +231,8 @@ export default function Verify2FaScreen() {
             {/* Vùng nhập mã */}
             {authMode === 'totp' ? (
               <View className="mb-4">
-                <Text className="text-[11px] font-geist text-on-surface-subtle mb-2 uppercase tracking-wider">
-                  Mã 6 số từ Google Authenticator
+                <Text className="text-[11px] font-geist text-slate-500 mb-2 uppercase tracking-wider">
+                  6-digit code from Google Authenticator
                 </Text>
 
                 <OTPInputField
@@ -250,21 +250,21 @@ export default function Verify2FaScreen() {
                   <Ionicons
                     name="time-outline"
                     size={13}
-                    color={COLORS.onSurfaceSubtle}
+                    color="#64748B"
                     style={{ marginRight: 4 }}
                   />
-                  <Text className="text-[11px] font-geist text-on-surface-subtle">
-                    Mã đổi mới sau mỗi 30 giây trong ứng dụng
+                  <Text className="text-[11px] font-geist text-slate-500">
+                    Code refreshes automatically every 30 seconds
                   </Text>
                 </View>
               </View>
             ) : (
               <View className="mb-4">
-                <Text className="text-[11px] font-geist text-on-surface-subtle mb-2 uppercase tracking-wider">
-                  Mã khôi phục khẩn cấp
+                <Text className="text-[11px] font-geist text-slate-500 mb-2 uppercase tracking-wider">
+                  Emergency Recovery Code
                 </Text>
 
-                <View className="h-14 bg-surface-elevated rounded-xl border border-outline px-4 flex-row items-center">
+                <View className="h-14 bg-white rounded-xl border border-slate-200 px-4 flex-row items-center">
                   <Ionicons
                     name="key-outline"
                     size={18}
@@ -277,29 +277,29 @@ export default function Verify2FaScreen() {
                       setRecoveryCode(val.toUpperCase().replace(/\s/g, ''));
                       if (errorMessage) setErrorMessage('');
                     }}
-                    placeholder="Ví dụ: A1B2C3D4"
-                    placeholderTextColor={COLORS.onSurfaceSubtle}
+                    placeholder="E.g. A1B2C3D4"
+                    placeholderTextColor="#94A3B8"
                     autoCapitalize="characters"
                     autoCorrect={false}
                     autoFocus
-                    className="flex-1 text-[16px] font-mono font-bold text-white tracking-widest"
+                    className="flex-1 text-[16px] font-mono font-bold text-slate-900 tracking-widest"
                   />
                 </View>
-                <Text className="text-[11px] font-geist text-on-surface-subtle mt-1.5">
-                  Mỗi mã khôi phục chỉ được sử dụng một lần duy nhất
+                <Text className="text-[11px] font-geist text-slate-500 mt-1.5">
+                  Each emergency recovery code can only be used once
                 </Text>
               </View>
             )}
 
             {/* Khung báo lỗi */}
             {!!errorMessage && (
-              <View className="flex-row items-center bg-error/15 p-3 rounded-xl mb-4 border border-error/30">
+              <View className="flex-row items-center bg-red-50 p-3 rounded-xl mb-4 border border-red-200">
                 <Ionicons
                   name="alert-circle-outline"
                   size={16}
                   color="#EF4444"
                 />
-                <Text className="text-[12px] font-geist text-error ml-2 flex-1">
+                <Text className="text-[12px] font-geist text-red-600 ml-2 flex-1">
                   {errorMessage}
                 </Text>
               </View>
@@ -308,12 +308,12 @@ export default function Verify2FaScreen() {
             {/* Nút xác nhận */}
             <View className="mt-4">
               <GlowButton
-                title={isLoading ? 'ĐANG XÁC THỰC...' : 'MỞ KHÓA ĐĂNG NHẬP'}
+                title={isLoading ? 'VERIFYING...' : 'VERIFY & CONTINUE'}
                 rightIcon={
                   isLoading ? (
-                    <ActivityIndicator size="small" color="#000000" />
+                    <ActivityIndicator size="small" color="#FFFFFF" />
                   ) : (
-                    <Ionicons name="arrow-forward" size={16} color="#000000" />
+                    <Ionicons name="arrow-forward" size={16} color="#FFFFFF" />
                   )
                 }
                 onPress={() => handleVerify()}
@@ -334,10 +334,10 @@ export default function Verify2FaScreen() {
               activeOpacity={0.7}
               className="py-2 px-4"
             >
-              <Text className="text-[13px] font-geist text-on-surface-variant text-center">
-                Mất quyền truy cập?{' '}
+              <Text className="text-[13px] font-geist text-slate-500 text-center">
+                Need help?{' '}
                 <Text className="text-primary font-hanken-bold">
-                  Quay về Đăng nhập
+                  Back to Sign In
                 </Text>
               </Text>
             </TouchableOpacity>

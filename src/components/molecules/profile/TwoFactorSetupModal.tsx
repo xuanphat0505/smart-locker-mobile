@@ -79,9 +79,9 @@ export function TwoFactorSetupModal({
       }
     } catch (err) {
       const msg =
-        err instanceof Error ? err.message : 'Không thể khởi tạo mã xác thực';
+        err instanceof Error ? err.message : 'Unable to generate authentication secret';
       setErrorMessage(msg);
-      showErrorToast('Lỗi Khởi Tạo 2FA', msg);
+      showErrorToast('2FA Setup Failed', msg);
     } finally {
       setLoading(false);
     }
@@ -94,7 +94,7 @@ export function TwoFactorSetupModal({
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     } catch {}
     await Clipboard.setStringAsync(secret);
-    showSuccessToast('Đã Sao Chép', 'Khóa bí mật đã được lưu vào bộ nhớ tạm.');
+    showSuccessToast('Copied', 'Secret key copied to clipboard.');
   };
 
   // Mở ứng dụng xác thực trên thiết bị qua liên kết sâu
@@ -111,8 +111,8 @@ export function TwoFactorSetupModal({
     } else {
       await handleCopySecret();
       showSuccessToast(
-        'Đã Sao Chép Khóa',
-        'Mở Google Authenticator và dán mã khóa vừa sao chép.',
+        'Key Copied',
+        'Open Google Authenticator and paste the copied key.',
       );
     }
   };
@@ -130,7 +130,7 @@ export function TwoFactorSetupModal({
   const handleVerifyAndTurnOn = async (codeToSubmit?: string) => {
     const cleanCode = (codeToSubmit || otpCode).trim();
     if (cleanCode.length !== 6) {
-      setErrorMessage('Mã xác thực phải bao gồm đủ 6 chữ số');
+      setErrorMessage('Verification code must be 6 digits');
       return;
     }
 
@@ -149,14 +149,14 @@ export function TwoFactorSetupModal({
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       } catch {}
       showSuccessToast(
-        'Kích Hoạt Thành Công',
-        'Vui lòng lưu lại danh sách mã khôi phục khẩn cấp.',
+        '2FA Activated',
+        'Please save your emergency recovery codes.',
       );
     } catch (err) {
       const msg =
         err instanceof Error
           ? err.message
-          : 'Mã xác thực không chính xác hoặc đã hết hạn';
+          : 'Invalid or expired verification code';
       setErrorMessage(msg);
       try {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
@@ -180,12 +180,12 @@ export function TwoFactorSetupModal({
     } catch {}
     const formatted = recoveryCodes.join('\n');
     await Clipboard.setStringAsync(
-      `SMART LOCKER - MÃ KHÔI PHỤC DỰ PHÒNG 2FA:\n${formatted}\n(Mỗi mã chỉ sử dụng một lần)`,
+      `SMART LOCKER - 2FA BACKUP RECOVERY CODES:\n${formatted}\n(Each code can only be used once)`,
     );
     setCopiedCodes(true);
     showSuccessToast(
-      'Đã Sao Chép 8 Mã',
-      'Danh sách mã khôi phục đã được lưu vào bộ nhớ tạm.',
+      '8 Codes Copied',
+      'Recovery codes saved to clipboard.',
     );
   };
 
@@ -213,7 +213,7 @@ export function TwoFactorSetupModal({
     >
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        className="flex-1 justify-end bg-[#0E1013]/85"
+        className="flex-1 justify-end bg-black/60"
       >
         <Pressable
           className="flex-1"
@@ -221,7 +221,7 @@ export function TwoFactorSetupModal({
         />
 
         <View
-          className="bg-surface border-t border-outline rounded-t-[28px] overflow-hidden"
+          className="bg-white border-t border-slate-100 rounded-t-[28px] overflow-hidden"
           style={{ paddingBottom: Math.max(insets.bottom + 16, 24) }}
         >
           {/* Thanh tiến trình 3 đoạn cơ khí */}
@@ -235,31 +235,31 @@ export function TwoFactorSetupModal({
                       ? 'bg-primary'
                       : s < step
                         ? 'bg-primary/40'
-                        : 'bg-outline'
+                        : 'bg-slate-200'
                   }`}
                 />
               ))}
             </View>
 
             {/* Tiêu đề thanh thoát và nút đóng */}
-            <View className="flex-row items-center justify-between pb-3 border-b border-outline/50">
+            <View className="flex-row items-center justify-between pb-3 border-b border-slate-100">
               <View className="flex-1 mr-3">
                 <Text className="text-[11px] font-geist text-primary uppercase tracking-wider font-semibold">
-                  Bước 0{step} / 03
+                  Step 0{step} / 03
                 </Text>
-                <Text className="text-[18px] font-hanken-extrabold text-white mt-0.5">
-                  {step === 1 && 'Thiết lập Authenticator'}
-                  {step === 2 && 'Xác thực mã kích hoạt'}
-                  {step === 3 && 'Phiếu mã khôi phục'}
+                <Text className="text-[18px] font-hanken-extrabold text-slate-900 mt-0.5">
+                  {step === 1 && 'Setup Authenticator'}
+                  {step === 2 && 'Verify Activation Code'}
+                  {step === 3 && 'Backup Recovery Codes'}
                 </Text>
               </View>
 
               <TouchableOpacity
                 onPress={step === 3 ? handleFinish : onClose}
-                className="w-8 h-8 rounded-full bg-surface-elevated items-center justify-center border border-outline"
+                className="w-8 h-8 rounded-full bg-slate-100 items-center justify-center border border-slate-200"
                 activeOpacity={0.7}
               >
-                <Ionicons name="close" size={16} color={COLORS.onSurfaceSubtle} />
+                <Ionicons name="close" size={16} color="#475569" />
               </TouchableOpacity>
             </View>
           </View>
@@ -272,29 +272,29 @@ export function TwoFactorSetupModal({
             {/* BƯỚC 1: THIẾT LẬP AUTHENTICATOR */}
             {step === 1 && (
               <View>
-                {/* Bộ chuyển đổi Tab cơ học */}
-                <View className="flex-row bg-surface-elevated rounded-xl p-1 border border-outline w-full mb-4">
+                {/* Bộ chuyển đổi Tab */}
+                <View className="flex-row bg-slate-100 rounded-xl p-1 border border-slate-200 w-full mb-4">
                   <TouchableOpacity
                     onPress={() => setActiveTab('qr')}
-                    className={`flex-1 py-2 rounded-lg items-center ${activeTab === 'qr' ? 'bg-surface-highlight border border-outline/80' : ''}`}
+                    className={`flex-1 py-2 rounded-lg items-center ${activeTab === 'qr' ? 'bg-white border border-slate-200/80' : ''}`}
                     activeOpacity={0.7}
                   >
                     <Text
-                      className={`text-[13px] font-hanken-bold ${activeTab === 'qr' ? 'text-primary' : 'text-on-surface-variant'}`}
+                      className={`text-[13px] font-hanken-bold ${activeTab === 'qr' ? 'text-primary' : 'text-slate-500'}`}
                     >
-                      Quét mã QR
+                      Scan QR Code
                     </Text>
                   </TouchableOpacity>
 
                   <TouchableOpacity
                     onPress={() => setActiveTab('manual')}
-                    className={`flex-1 py-2 rounded-lg items-center ${activeTab === 'manual' ? 'bg-surface-highlight border border-outline/80' : ''}`}
+                    className={`flex-1 py-2 rounded-lg items-center ${activeTab === 'manual' ? 'bg-white border border-slate-200/80' : ''}`}
                     activeOpacity={0.7}
                   >
                     <Text
-                      className={`text-[13px] font-hanken-bold ${activeTab === 'manual' ? 'text-primary' : 'text-on-surface-variant'}`}
+                      className={`text-[13px] font-hanken-bold ${activeTab === 'manual' ? 'text-primary' : 'text-slate-500'}`}
                     >
-                      Khóa thiết lập
+                      Setup Key
                     </Text>
                   </TouchableOpacity>
                 </View>
@@ -302,35 +302,35 @@ export function TwoFactorSetupModal({
                 {loading ? (
                   <View className="py-12 items-center justify-center">
                     <ActivityIndicator size="large" color={COLORS.primary} />
-                    <Text className="text-[12px] font-geist text-on-surface-subtle mt-3">
-                      Đang tạo khóa bảo mật...
+                    <Text className="text-[12px] font-geist text-slate-500 mt-3">
+                      Generating security key...
                     </Text>
                   </View>
                 ) : activeTab === 'qr' ? (
                   <View className="items-center mb-5">
-                    {/* Khung quét mã kèm 4 góc ngắm cơ khí */}
-                    <View className="relative p-3 bg-white rounded-2xl border border-outline shadow-md">
+                    {/* Khung quét mã */}
+                    <View className="relative p-3 bg-white rounded-2xl border border-slate-200">
                       <Image
                         source={{ uri: qrCodeDataUrl }}
                         style={{ width: 170, height: 170 }}
                         resizeMode="contain"
                       />
                     </View>
-                    <Text className="text-[12px] font-geist text-on-surface-subtle mt-3 text-center">
-                      Dùng thiết bị khác để quét mã qua Google Authenticator
+                    <Text className="text-[12px] font-geist text-slate-500 mt-3 text-center">
+                      Scan this QR code using Google Authenticator or any TOTP app
                     </Text>
                   </View>
                 ) : (
                   <View className="w-full mb-5">
-                    {/* Bảng khóa bảo mật dạng Terminal Monospace */}
-                    <View className="p-3.5 bg-surface-elevated rounded-xl border border-outline">
+                    {/* Bảng khóa bảo mật */}
+                    <View className="p-3.5 bg-slate-50 rounded-xl border border-slate-200">
                       <View className="flex-row items-center justify-between mb-2">
-                        <Text className="text-[11px] font-geist text-on-surface-subtle uppercase tracking-wider">
-                          Mã khóa thiết lập
+                        <Text className="text-[11px] font-geist text-slate-500 uppercase tracking-wider">
+                          Setup Key
                         </Text>
                         <TouchableOpacity
                           onPress={handleCopySecret}
-                          className="flex-row items-center px-2 py-1 rounded bg-surface border border-outline"
+                          className="flex-row items-center px-2 py-1 rounded bg-white border border-slate-200"
                           activeOpacity={0.7}
                         >
                           <Ionicons
@@ -340,23 +340,23 @@ export function TwoFactorSetupModal({
                             style={{ marginRight: 4 }}
                           />
                           <Text className="text-[11px] font-geist-semibold text-primary">
-                            Sao chép
+                            Copy
                           </Text>
                         </TouchableOpacity>
                       </View>
 
                       <Text
-                        className="text-[15px] font-mono text-white font-bold tracking-widest text-center py-2 bg-surface rounded-lg border border-outline/50"
+                        className="text-[15px] font-mono text-slate-900 font-bold tracking-widest text-center py-2 bg-white rounded-lg border border-slate-200"
                         selectable
                       >
-                        {formatSecretChunks(secret) || 'Đang tải...'}
+                        {formatSecretChunks(secret) || 'Loading...'}
                       </Text>
                     </View>
 
                     {/* Nút Deep Link trực tiếp sang app Authenticator */}
                     <TouchableOpacity
                       onPress={handleOpenAuthenticator}
-                      className="mt-3 p-3 bg-surface-elevated rounded-xl border border-outline flex-row items-center justify-center"
+                      className="mt-3 p-3 bg-slate-50 rounded-xl border border-slate-200 flex-row items-center justify-center"
                       activeOpacity={0.7}
                     >
                       <Ionicons
@@ -365,8 +365,8 @@ export function TwoFactorSetupModal({
                         color={COLORS.primary}
                         style={{ marginRight: 6 }}
                       />
-                      <Text className="text-[13px] font-hanken-bold text-white">
-                        Mở trong Google Authenticator
+                      <Text className="text-[13px] font-hanken-bold text-slate-900">
+                        Open in Google Authenticator
                       </Text>
                     </TouchableOpacity>
                   </View>
@@ -381,8 +381,8 @@ export function TwoFactorSetupModal({
                   }`}
                   activeOpacity={0.8}
                 >
-                  <Text className="text-[14px] font-hanken-bold text-black uppercase tracking-wider">
-                    Tiếp tục xác thực
+                  <Text className="text-[14px] font-hanken-bold text-white uppercase tracking-wider">
+                    Continue to Verify
                   </Text>
                 </TouchableOpacity>
               </View>
@@ -391,11 +391,11 @@ export function TwoFactorSetupModal({
             {/* BƯỚC 2: NHẬP MÃ 6 SỐ */}
             {step === 2 && (
               <View>
-                <Text className="text-[13px] font-geist text-on-surface-variant text-center mb-4 leading-5">
-                  Nhập mã 6 chữ số đang hiển thị trên ứng dụng xác thực của bạn.
+                <Text className="text-[13px] font-geist text-slate-500 text-center mb-4 leading-5">
+                  Enter the 6-digit code displayed in your authenticator app.
                 </Text>
 
-                {/* Cụm ô số OTP cơ học */}
+                {/* Cụm ô số OTP */}
                 <View className="w-full mb-3">
                   <OTPInputField
                     length={6}
@@ -413,16 +413,16 @@ export function TwoFactorSetupModal({
                     <Ionicons
                       name="time-outline"
                       size={13}
-                      color={COLORS.onSurfaceSubtle}
+                      color="#64748B"
                       style={{ marginRight: 4 }}
                     />
-                    <Text className="text-[11px] font-geist text-on-surface-subtle">
-                      Mã tự động làm mới sau mỗi 30 giây
+                    <Text className="text-[11px] font-geist text-slate-500">
+                      Code refreshes automatically every 30 seconds
                     </Text>
                   </View>
 
                   {errorMessage ? (
-                    <Text className="text-[12px] font-geist text-error text-center mt-2">
+                    <Text className="text-[12px] font-geist text-red-500 text-center mt-2">
                       {errorMessage}
                     </Text>
                   ) : null}
@@ -440,10 +440,10 @@ export function TwoFactorSetupModal({
                   activeOpacity={0.8}
                 >
                   {verifying ? (
-                    <ActivityIndicator size="small" color="#000000" />
+                    <ActivityIndicator size="small" color="#FFFFFF" />
                   ) : (
-                    <Text className="text-[14px] font-hanken-bold text-black uppercase tracking-wider">
-                      Kích hoạt 2FA
+                    <Text className="text-[14px] font-hanken-bold text-white uppercase tracking-wider">
+                      Enable 2FA
                     </Text>
                   )}
                 </TouchableOpacity>
@@ -453,8 +453,8 @@ export function TwoFactorSetupModal({
                   className="py-2.5 items-center"
                   activeOpacity={0.7}
                 >
-                  <Text className="text-[13px] font-geist text-on-surface-variant">
-                    Quay lại bước trước
+                  <Text className="text-[13px] font-geist text-slate-500">
+                    Back to Previous Step
                   </Text>
                 </TouchableOpacity>
               </View>
@@ -463,32 +463,32 @@ export function TwoFactorSetupModal({
             {/* BƯỚC 3: PHIẾU MÃ KHÔI PHỤC DỰ PHÒNG */}
             {step === 3 && (
               <View>
-                <Text className="text-[13px] font-geist text-on-surface-variant mb-4 leading-5">
-                  Lưu lại 8 mã dự phòng này ở nơi an toàn. Mỗi mã chỉ dùng được 1 lần khi bạn mất quyền truy cập Authenticator.
+                <Text className="text-[13px] font-geist text-slate-500 mb-4 leading-5">
+                  Save these 8 backup codes in a safe place. Each code can only be used once if you lose access to your authenticator.
                 </Text>
 
-                {/* Phiếu in kỹ thuật (Không dùng card lồng card) */}
-                <View className="w-full bg-surface-elevated rounded-xl border border-outline p-4 mb-4">
-                  <View className="flex-row items-center justify-between pb-2 mb-3 border-b border-outline/60">
+                {/* Phiếu in mã khôi phục */}
+                <View className="w-full bg-slate-50 rounded-xl border border-slate-200 p-4 mb-4">
+                  <View className="flex-row items-center justify-between pb-2 mb-3 border-b border-slate-200">
                     <Text className="text-[11px] font-geist text-primary uppercase tracking-widest font-semibold">
-                      Mã khôi phục khẩn cấp
+                      Emergency Recovery Codes
                     </Text>
-                    <Text className="text-[11px] font-mono text-on-surface-subtle">
-                      8 mã dùng một lần
+                    <Text className="text-[11px] font-mono text-slate-500">
+                      8 single-use codes
                     </Text>
                   </View>
 
-                  {/* Lưới 2 cột số monospace thuần túy */}
+                  {/* Lưới 2 cột số monospace */}
                   <View className="flex-row flex-wrap justify-between">
                     {recoveryCodes.map((code, idx) => (
                       <View
                         key={idx}
                         className="w-[48%] py-1.5 flex-row items-center justify-between"
                       >
-                        <Text className="text-[11px] font-mono text-on-surface-subtle">
+                        <Text className="text-[11px] font-mono text-slate-500">
                           0{idx + 1}.
                         </Text>
-                        <Text className="text-[13px] font-mono text-white font-bold tracking-wider">
+                        <Text className="text-[13px] font-mono text-slate-900 font-bold tracking-wider">
                           {code}
                         </Text>
                       </View>
@@ -501,23 +501,23 @@ export function TwoFactorSetupModal({
                   onPress={handleCopyAllRecoveryCodes}
                   className={`w-full py-3 rounded-xl items-center justify-center flex-row mb-3 border ${
                     copiedCodes
-                      ? 'bg-success/15 border-success/40'
-                      : 'bg-surface-elevated border-outline'
+                      ? 'bg-emerald-50 border-emerald-300'
+                      : 'bg-white border-slate-200'
                   }`}
                   activeOpacity={0.7}
                 >
                   <Ionicons
                     name={copiedCodes ? 'checkmark' : 'copy-outline'}
                     size={15}
-                    color={copiedCodes ? '#20C997' : COLORS.primary}
+                    color={copiedCodes ? '#059669' : COLORS.primary}
                     style={{ marginRight: 6 }}
                   />
                   <Text
-                    className={`text-[13px] font-hanken-bold ${copiedCodes ? 'text-success' : 'text-primary'}`}
+                    className={`text-[13px] font-hanken-bold ${copiedCodes ? 'text-emerald-700' : 'text-primary'}`}
                   >
                     {copiedCodes
-                      ? 'Đã sao chép 8 mã vào bộ nhớ tạm'
-                      : 'Sao chép toàn bộ 8 mã'}
+                      ? 'Copied 8 codes to clipboard'
+                      : 'Copy All 8 Codes'}
                   </Text>
                 </TouchableOpacity>
 
@@ -527,8 +527,8 @@ export function TwoFactorSetupModal({
                   className="w-full py-3.5 bg-primary rounded-xl items-center justify-center mb-2"
                   activeOpacity={0.8}
                 >
-                  <Text className="text-[14px] font-hanken-bold text-black uppercase tracking-wider">
-                    Hoàn tất thiết lập
+                  <Text className="text-[14px] font-hanken-bold text-white uppercase tracking-wider">
+                    Complete Setup
                   </Text>
                 </TouchableOpacity>
               </View>

@@ -1,29 +1,30 @@
 import React from "react";
 import { View, Text, TouchableOpacity } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { COLORS } from "@/constants/theme";
 
 interface ApprovalHeaderProps {
   buildingName?: string;
   onLogout: () => void;
 }
 
-// Thanh tiêu đề trên cùng hiển thị tòa nhà chỉ định và nút đăng xuất
+// Thanh tiêu đề trên cùng hiển thị trạm tủ chỉ định và nút đăng xuất
 export const ApprovalHeader: React.FC<ApprovalHeaderProps> = ({
   buildingName,
   onLogout,
 }) => {
   return (
-    <View className="flex-row justify-between items-center px-6 py-3 border-b border-[#1A1E26]">
+    <View className="flex-row justify-between items-center px-6 py-3 border-b border-slate-200/80 bg-white">
       <View className="flex-row items-center">
-        <View className="w-8 h-8 rounded-[10px] bg-[#14161B] border border-[#222733] justify-center items-center mr-2.5">
-          <Ionicons name="shield-outline" size={16} color="#FF6B00" />
+        <View className="w-8 h-8 rounded-xl bg-blue-50 border border-blue-200 justify-center items-center mr-2.5">
+          <Ionicons name="shield-outline" size={16} color={COLORS.primary} />
         </View>
         <View>
-          <Text className="text-[10px] font-geist-semibold text-[#94A3B8] uppercase tracking-[1px]">
-            TRẠM TỦ THÔNG MINH
+          <Text className="text-[10px] font-geist-semibold text-slate-400 uppercase tracking-[1px]">
+            SMART LOCKER TERMINAL
           </Text>
-          <Text className="text-[13px] font-hanken-bold text-white">
-            {buildingName || "TÒA S1.01 • SẢNH A"}
+          <Text className="text-[13px] font-hanken-bold text-slate-900">
+            {buildingName || "TOWER S1.01 • LOBBY A"}
           </Text>
         </View>
       </View>
@@ -31,11 +32,11 @@ export const ApprovalHeader: React.FC<ApprovalHeaderProps> = ({
       <TouchableOpacity
         onPress={onLogout}
         activeOpacity={0.7}
-        className="flex-row items-center bg-[#14161B] px-3 py-1.5 rounded-[8px] border border-[#222733]"
+        className="flex-row items-center bg-red-50 px-3 py-1.5 rounded-lg border border-red-200"
       >
         <Ionicons name="log-out-outline" size={14} color="#EF4444" />
-        <Text className="text-[11px] font-geist text-[#EF4444] ml-1">
-          Đăng xuất
+        <Text className="text-[11px] font-geist text-red-600 ml-1">
+          Sign Out
         </Text>
       </TouchableOpacity>
     </View>

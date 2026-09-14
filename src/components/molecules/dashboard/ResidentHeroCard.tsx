@@ -3,7 +3,7 @@ import { View, Text, TouchableOpacity, ViewStyle } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { ShipmentItem } from "@/store/useLockerStore";
-import { COLORS, SHADOW } from "@/constants/theme";
+import { SHADOW } from "@/constants/theme";
 
 interface ResidentHeroCardProps {
   shipment: ShipmentItem;
@@ -12,17 +12,17 @@ interface ResidentHeroCardProps {
   style?: ViewStyle;
 }
 
-// Thẻ bưu phẩm ưu tiên chuẩn 100% theo bản thiết kế mẫu của người dùng
+// Thẻ bưu phẩm khẩn cấp phong cách Citibox với vỏ than chì và thẻ lấy đồ bên trong chuẩn quốc tế
 export const ResidentHeroCard: React.FC<ResidentHeroCardProps> = ({
   shipment,
   onOpenLocker,
   className = "",
   style,
 }) => {
-  // Xử lý mở tủ khi bấm nút nhận hàng nhanh kèm phản hồi xúc giác
+  // Xử lý mở tủ khi chạm vào thẻ khẩn cấp kèm phản hồi xúc giác
   const handlePress = () => {
     try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     } catch {}
     onOpenLocker(shipment);
   };
@@ -34,100 +34,64 @@ export const ResidentHeroCard: React.FC<ResidentHeroCardProps> = ({
 
   return (
     <View
-      className={`bg-surface-elevated rounded-2xl border border-outline border-t-primary/50 overflow-hidden mb-5 ${className}`}
-      style={[SHADOW.card, style]}
+      className={`bg-[#18191E] rounded-[26px] p-3.5 mb-4 border border-[#272A30] ${className}`}
+      style={[SHADOW.darkCard, style]}
     >
-      <View className="p-4">
-        {/* Hàng trên: Nhãn chờ bạn tại tủ & Thời hạn lưu còn lại */}
-        <View className="flex-row justify-between items-center mb-3">
-          <View className="flex-row items-center bg-primary/12 px-2.5 py-1 rounded-md">
-            <View className="w-1.5 h-1.5 rounded-full bg-primary mr-1.5" />
-            <Text className="text-[10px] font-geist-semibold text-primary tracking-[0.5px]">
-              CHỜ BẠN TẠI TỦ
-            </Text>
-          </View>
-
-          <View className="flex-row items-center">
-            <Ionicons name="time-outline" size={12} color={COLORS.warning} />
-            <Text className="text-[11px] font-geist text-warning ml-1">
-              Còn {remainingHours}h
-            </Text>
-          </View>
+      {/* Thanh tiêu đề cảnh báo ở đầu thẻ đen */}
+      <TouchableOpacity
+        activeOpacity={0.85}
+        onPress={handlePress}
+        className="flex-row items-center justify-between px-1.5 pb-2.5"
+      >
+        <View className="flex-row items-center">
+          <Ionicons name="time-outline" size={14} color="#F87171" className="mr-1.5" />
+          <Text className="text-[12px] font-hanken-bold text-white/90 ml-1.5">
+            Hurry up, today is your last day.
+          </Text>
         </View>
+        <View className="w-6 h-6 rounded-full bg-white/10 items-center justify-center">
+          <Ionicons name="arrow-forward" size={13} color="#FFFFFF" />
+        </View>
+      </TouchableOpacity>
 
-        {/* Khối thông tin đơn hàng & Số ngăn tủ */}
-        <View className="flex-row justify-between items-start mb-3.5">
-          <View className="flex-1 mr-3">
+      {/* Thẻ trắng lồng bên trong chứa thông tin chi tiết bưu kiện */}
+      <TouchableOpacity
+        activeOpacity={0.92}
+        onPress={handlePress}
+        className="bg-white rounded-[20px] p-3.5 flex-row items-center justify-between"
+        style={SHADOW.card}
+      >
+        {/* Khối bên trái: Icon tủ đồ kim loại */}
+        <View className="flex-row items-center flex-1 mr-2">
+          <View className="w-14 h-14 rounded-2xl bg-slate-100 items-center justify-center mr-3 border border-slate-200/80">
+            <Ionicons name="file-tray-full" size={26} color="#334155" />
+          </View>
+
+          {/* Thông tin số ngăn và nhà vận chuyển */}
+          <View className="flex-1">
+            <Text className="text-[11px] font-geist-medium text-slate-400 mb-0.5">
+              {remainingHours} hour{remainingHours > 1 ? "s" : ""} left
+            </Text>
             <Text
-              className="text-[16px] font-hanken-extrabold text-on-surface mb-0.5"
+              className="text-[16px] font-hanken-extrabold text-slate-900 leading-5"
               numberOfLines={1}
             >
-              {shipment.title}
+              Pick up from Locker {shipment.lockerCode || "14"}
             </Text>
-            <Text className="text-[12px] font-geist text-on-surface-variant mb-1.5">
-              Mã vận đơn: {shipment.trackingCode}
+            <Text
+              className="text-[12px] font-hanken text-slate-500 mt-1"
+              numberOfLines={1}
+            >
+              Delivered by: {shipment.carrier || "Shopee Xpress"}
             </Text>
-
-            <View className="flex-row items-center">
-              <Ionicons
-                name="business-outline"
-                size={12}
-                color={COLORS.onSurfaceSubtle}
-              />
-              <Text
-                className="text-[11px] font-hanken text-on-surface-variant ml-1 flex-1"
-                numberOfLines={1}
-              >
-                {shipment.buildingName} ({shipment.tower})
-              </Text>
-            </View>
-          </View>
-
-          {/* Hộp số ngăn tủ */}
-          <View className="bg-surface px-3.5 py-2 rounded-xl border border-outline items-center justify-center min-w-[72px]">
-            <Text className="text-[9px] font-hanken text-on-surface-subtle uppercase">
-              Ngăn
-            </Text>
-            <Text className="text-[20px] font-geist-bold text-on-surface my-0.5">
-              #{shipment.lockerCode}
-            </Text>
-            <View className="bg-primary px-1.5 py-0.5 rounded">
-              <Text className="text-[9px] font-geist-bold text-white uppercase">
-                Cỡ {shipment.lockerSize}
-              </Text>
-            </View>
           </View>
         </View>
 
-        {/* Khối hiển thị mã mở tủ OTP */}
-        <View className="bg-surface rounded-xl p-3 mb-3.5 border border-outline/60 flex-row justify-between items-center">
-          <View>
-            <Text className="text-[9px] font-geist text-on-surface-subtle uppercase tracking-[0.5px] mb-0.5">
-              MÃ MỞ TỦ NHANH (OTP)
-            </Text>
-            <Text className="text-[22px] font-geist-bold text-primary tracking-[8px]">
-              {shipment.otpCode || "788011"}
-            </Text>
-          </View>
-
-          <View className="w-8 h-8 rounded-lg bg-surface-elevated justify-center items-center border border-outline">
-            <Ionicons name="keypad-outline" size={15} color={COLORS.onSurfaceVariant} />
-          </View>
+        {/* Nút hành động nhanh mở tủ trực tiếp */}
+        <View className="w-9 h-9 rounded-full bg-primary/10 items-center justify-center">
+          <Ionicons name="arrow-forward" size={16} color="#2F69FE" />
         </View>
-
-        {/* Nút mở khóa tủ trực tiếp */}
-        <TouchableOpacity
-          activeOpacity={0.88}
-          onPress={handlePress}
-          className="flex-row items-center justify-center bg-primary py-3.5 rounded-xl border border-[#FF8A1F]/30"
-          style={SHADOW.tactile}
-        >
-          <Ionicons name="lock-open" size={16} color="#FFFFFF" className="mr-2" />
-          <Text className="text-[13px] font-hanken-bold text-white tracking-[0.5px] ml-1">
-            MỞ KHÓA TỦ TRỰC TIẾP
-          </Text>
-        </TouchableOpacity>
-      </View>
+      </TouchableOpacity>
     </View>
   );
 };

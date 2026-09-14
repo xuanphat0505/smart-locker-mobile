@@ -1,49 +1,55 @@
-// Hệ thống Design Tokens Industrial Basalt & Signal Amber chuẩn 100% bản thiết kế
+// Hệ thống Design Tokens phong cách Citibox hiện đại với nền sáng, xanh cobalt và tương phản cao
 export const COLORS = {
-  // Nhóm màu thương hiệu và hành động chính
-  primary: '#FF6A00',
-  secondary: '#FF8A1F',
-  accent: '#FFB020',
-  primaryHover: '#E55F00',
-  primaryContainer: 'rgba(255, 106, 0, 0.12)',
+  // Nhóm màu thương hiệu và hành động chính (Electric Cobalt Blue như ảnh Citibox)
+  primary: '#2F69FE',
+  secondary: '#2563EB',
+  accent: '#3B82F6',
+  primaryHover: '#1D4ED8',
+  primaryContainer: 'rgba(47, 105, 254, 0.10)',
   onPrimary: '#FFFFFF',
-  primaryGlow: 'rgba(255, 106, 0, 0.2)',
+  primaryGlow: 'rgba(47, 105, 254, 0.25)',
 
-  // Nhóm màu nền tối
-  background: '#080A0C',
-  backgroundElevated: '#111419',
-  onBackground: '#F5F7FA',
-  onBackgroundMuted: '#9299A5',
+  // Nhóm màu nền sáng hiện đại cao cấp
+  background: '#F8F9FB',
+  backgroundElevated: '#FFFFFF',
+  onBackground: '#0F172A',
+  onBackgroundMuted: '#64748B',
 
-  // Nhóm màu bề mặt Surface 1 và Surface 2
-  surface: '#111419',
-  surfaceElevated: '#181C22',
-  surfaceHighlight: '#222831',
-  surfaceTinted: 'rgba(255, 106, 0, 0.06)',
-  onSurface: '#F5F7FA',
-  onSurfaceVariant: '#9299A5',
-  onSurfaceSubtle: '#636C78',
+  // Nhóm màu bề mặt thẻ card và các lớp hiển thị
+  surface: '#FFFFFF',
+  surfaceElevated: '#FFFFFF',
+  surfaceHighlight: '#F1F5F9',
+  surfaceTinted: 'rgba(47, 105, 254, 0.05)',
+  onSurface: '#0F172A',
+  onSurfaceVariant: '#64748B',
+  onSurfaceSubtle: '#94A3B8',
 
-  // Nhóm đường viền
-  outline: '#282E36',
-  outlineVariant: '#1D222A',
-  outlineGlow: 'rgba(255, 106, 0, 0.3)',
+  // Thẻ tối đặc biệt dùng cho hero card khẩn cấp và nút trung tâm
+  darkCard: '#16181D',
+  darkCardBorder: '#282B33',
+  onDarkCard: '#FFFFFF',
+  onDarkCardMuted: '#9BA3AF',
 
-  // Nhóm màu trạng thái kỹ thuật
-  success: '#20C997',
-  successContainer: 'rgba(32, 201, 151, 0.12)',
+  // Nhóm đường viền nhẹ nhàng
+  outline: '#E2E8F0',
+  outlineVariant: '#EDF2F7',
+  outlineGlow: 'rgba(47, 105, 254, 0.25)',
+
+  // Nhóm màu trạng thái thông tin
+  success: '#10B981',
+  successContainer: 'rgba(16, 185, 129, 0.12)',
   onSuccess: '#FFFFFF',
 
-  warning: '#FFB020',
-  warningContainer: 'rgba(255, 176, 32, 0.12)',
+  warning: '#F59E0B',
+  warningContainer: 'rgba(245, 158, 11, 0.12)',
   onWarning: '#FFFFFF',
 
   error: '#EF4444',
   errorContainer: 'rgba(239, 68, 68, 0.12)',
   onError: '#FFFFFF',
 
-  info: '#3B82F6',
-  infoContainer: 'rgba(59, 130, 246, 0.12)',
+  info: '#2F69FE',
+  infoContainer: 'rgba(47, 105, 254, 0.12)',
   onInfo: '#FFFFFF',
 };
 
@@ -90,48 +96,69 @@ export const FONT_SIZE = {
   labelSm: 11,
 };
 
-// Cấu hình đổ bóng xúc giác kiến trúc (Loại bỏ bóng neon mờ slop)
+// Cấu hình đổ bóng xúc giác nhẹ nhàng mượt mà cho giao diện sáng
 export const SHADOW = {
   card: {
     shadowColor: '#000000',
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.35,
-    shadowRadius: 10,
-    elevation: 3,
-  },
-  tactile: {
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.4,
-    shadowRadius: 4,
+    shadowOpacity: 0.05,
+    shadowRadius: 14,
     elevation: 2,
   },
-  glowOrange: {
+  cardHover: {
     shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.08,
+    shadowRadius: 20,
+    elevation: 4,
+  },
+  tactile: {
+    shadowColor: '#2F69FE',
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.35,
-    shadowRadius: 8,
+    shadowOpacity: 0.20,
+    shadowRadius: 12,
+    elevation: 4,
+  },
+  darkCard: {
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.18,
+    shadowRadius: 16,
+    elevation: 5,
+  },
+  glowOrange: {
+    shadowColor: '#2F69FE',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.25,
+    shadowRadius: 12,
     elevation: 4,
   },
   glowSuccess: {
-    shadowColor: '#000000',
+    shadowColor: '#10B981',
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.35,
-    shadowRadius: 8,
-    elevation: 4,
+    shadowOpacity: 0.20,
+    shadowRadius: 10,
+    elevation: 3,
   },
 };
 
-// Cấu hình màu sắc nhãn trạng thái bưu phẩm trên nền tối chuẩn hệ thống Tủ Đồ Chung Cư
+// Cấu hình màu sắc nhãn trạng thái bưu phẩm trên giao diện sáng chuẩn mẫu Citibox
 export const STATUS_COLORS = {
-  'ready': { bg: 'rgba(16, 185, 129, 0.15)', text: '#34D399', dot: '#10B981', label: 'SẴN SÀNG LẤY' },
-  'overdue': { bg: 'rgba(245, 158, 11, 0.15)', text: '#FBBF24', dot: '#F59E0B', label: 'QUÁ HẠN LƯU TỦ' },
-  'relocated': { bg: 'rgba(168, 85, 247, 0.15)', text: '#C084FC', dot: '#A855F7', label: 'TẠI LỄ TÂN' },
-  'delivered': { bg: 'rgba(59, 130, 246, 0.15)', text: '#60A5FA', dot: '#3B82F6', label: 'ĐÃ NHẬN' },
-  'pending': { bg: 'rgba(148, 163, 184, 0.12)', text: '#CBD5E1', dot: '#94A3B8', label: 'CHỜ LẤY' },
-  'expired': { bg: 'rgba(239, 68, 68, 0.15)', text: '#F87171', dot: '#EF4444', label: 'QUÁ HẠN' },
-  'in-transit': { bg: 'rgba(255, 107, 0, 0.15)', text: '#FB923C', dot: '#FF6B00', label: 'ĐANG GIAO' },
-  'maintenance': { bg: 'rgba(245, 158, 11, 0.15)', text: '#FBBF24', dot: '#F59E0B', label: 'BẢO TRÌ' },
+  // Trạng thái chuẩn từ Backend NestJS
+  'WAITING_FOR_PICKUP': { bg: '#EFF6FF', text: '#2563EB', dot: '#2F69FE', label: 'READY FOR PICKUP' },
+  'PICKED_UP': { bg: '#F0FDF4', text: '#16A34A', dot: '#10B981', label: 'PICKED UP' },
+  'OVERDUE': { bg: '#FEF3C7', text: '#D97706', dot: '#F59E0B', label: 'OVERDUE' },
+  'RETURNED': { bg: '#F3E8FF', text: '#9333EA', dot: '#A855F7', label: 'RETURNED' },
+
+  // Tương thích ngược với các định danh cũ
+  'ready': { bg: '#EFF6FF', text: '#2563EB', dot: '#2F69FE', label: 'READY FOR PICKUP' },
+  'overdue': { bg: '#FEF3C7', text: '#D97706', dot: '#F59E0B', label: 'OVERDUE' },
+  'relocated': { bg: '#F3E8FF', text: '#9333EA', dot: '#A855F7', label: 'AT RECEPTION' },
+  'delivered': { bg: '#F0FDF4', text: '#16A34A', dot: '#10B981', label: 'PICKED UP' },
+  'pending': { bg: '#F1F5F9', text: '#475569', dot: '#94A3B8', label: 'PENDING' },
+  'expired': { bg: '#FEF2F2', text: '#DC2626', dot: '#EF4444', label: 'EXPIRED' },
+  'in-transit': { bg: '#EFF6FF', text: '#2563EB', dot: '#3B82F6', label: 'IN TRANSIT' },
+  'maintenance': { bg: '#FFFBEB', text: '#D97706', dot: '#F59E0B', label: 'MAINTENANCE' },
 } as const;
 
 export type PackageStatus = keyof typeof STATUS_COLORS;

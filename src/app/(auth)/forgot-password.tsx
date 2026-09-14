@@ -26,13 +26,13 @@ export default function ForgotPasswordScreen() {
   const handleSendOtp = async () => {
     const trimmedEmail = email.trim();
     if (!trimmedEmail) {
-      setErrorMessage("Vui lòng nhập địa chỉ email");
+      setErrorMessage("Please enter your email address");
       return;
     }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(trimmedEmail)) {
-      setErrorMessage("Địa chỉ email không đúng định dạng");
+      setErrorMessage("Please enter a valid email address");
       return;
     }
 
@@ -42,8 +42,8 @@ export default function ForgotPasswordScreen() {
     try {
       const response = await authApi.forgotPassword(trimmedEmail);
       showSuccessToast(
-        "Đã gửi mã OTP",
-        response.message || "Vui lòng kiểm tra hộp thư email của bạn.",
+        "OTP Sent",
+        response.message || "Please check your email inbox for the verification code.",
       );
       router.push({
         pathname: "/(auth)/reset-password",
@@ -52,9 +52,9 @@ export default function ForgotPasswordScreen() {
     } catch (error: any) {
       const errorMsg =
         error?.response?.data?.message ||
-        "Không thể gửi mã OTP xác thực. Vui lòng thử lại.";
+        "Failed to send verification code. Please try again.";
       setErrorMessage(errorMsg);
-      showErrorToast("Thao tác thất bại", errorMsg);
+      showErrorToast("Request Failed", errorMsg);
     } finally {
       setIsLoading(false);
     }
@@ -86,30 +86,30 @@ export default function ForgotPasswordScreen() {
           {/* Nút quay lại màn hình trước */}
           <TouchableOpacity
             onPress={() => router.back()}
-            className="w-10 h-10 rounded-full bg-surface-elevated items-center justify-center mb-6 border border-outline/30"
+            className="w-10 h-10 rounded-full bg-white items-center justify-center mb-6 border border-slate-200"
             activeOpacity={0.7}
           >
-            <Ionicons name="arrow-back" size={20} color={COLORS.onSurface} />
+            <Ionicons name="arrow-back" size={20} color="#0F172A" />
           </TouchableOpacity>
 
           <View>
             {/* Header tiêu đề */}
             <View className="mb-8">
-              <View className="w-14 h-14 rounded-2xl bg-primary/10 items-center justify-center mb-4 border border-primary/20">
+              <View className="w-14 h-14 rounded-2xl bg-blue-50 items-center justify-center mb-4 border border-blue-200">
                 <Ionicons name="key-outline" size={28} color={COLORS.primary} />
               </View>
-              <Text className="text-2xl font-hanken-extrabold text-on-surface mb-2">
-                Quên Mật Khẩu?
+              <Text className="text-2xl font-hanken-extrabold text-slate-900 mb-2">
+                Forgot Password?
               </Text>
-              <Text className="text-[14px] font-geist text-on-surface-variant leading-[22px]">
-                Nhập địa chỉ email liên kết với tài khoản Smart Locker của bạn để nhận mã xác thực OTP khôi phục mật khẩu.
+              <Text className="text-[14px] font-geist text-slate-500 leading-[22px]">
+                Enter your registered email address and we will send a 6-digit verification code to reset your password.
               </Text>
             </View>
 
             {/* Ô nhập Email */}
             <View className="mb-4">
               <AppTextInput
-                label="Email"
+                label="Email Address"
                 leftIcon="mail-outline"
                 placeholder="name@example.com"
                 value={email}
@@ -125,14 +125,14 @@ export default function ForgotPasswordScreen() {
 
               {/* Thông báo lỗi nếu có */}
               {!!errorMessage && (
-                <View className="flex-row items-center bg-error-container p-3 rounded-lg mt-2 mb-4 border border-error/20">
+                <View className="flex-row items-center bg-red-50 p-3 rounded-xl mt-2 mb-4 border border-red-200">
                   <Ionicons
                     name="alert-circle-outline"
                     size={18}
                     color={COLORS.error}
                     style={{ marginRight: 8 }}
                   />
-                  <Text className="text-[13px] font-geist text-error flex-1">
+                  <Text className="text-[13px] font-geist text-red-600 flex-1">
                     {errorMessage}
                   </Text>
                 </View>
@@ -142,7 +142,7 @@ export default function ForgotPasswordScreen() {
             {/* Nút gửi mã OTP */}
             <View className="mt-4">
               <GlowButton
-                title={isLoading ? "Đang gửi mã..." : "Gửi mã xác thực OTP"}
+                title={isLoading ? "Sending code..." : "Send Verification Code"}
                 onPress={handleSendOtp}
                 disabled={isLoading}
                 loading={isLoading}

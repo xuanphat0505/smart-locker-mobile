@@ -91,7 +91,7 @@ export default function ApprovalStatusScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-[#0A0B0E]">
+    <SafeAreaView className="flex-1 bg-background">
       <ApprovalHeader
         buildingName={user.buildingName}
         onLogout={logout}

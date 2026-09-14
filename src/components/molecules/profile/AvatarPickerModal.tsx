@@ -110,14 +110,14 @@ export function AvatarPickerModal({
         onPress={onClose}
       >
         <Pressable
-          className="bg-surface-elevated rounded-t-3xl border-t border-outline/40 px-5 pt-3"
+          className="bg-white rounded-t-[28px] border-t border-slate-100 px-5 pt-3"
           style={{ paddingBottom: Math.max(insets.bottom, 20) }}
           onPress={(e) => e.stopPropagation()}
         >
           {/* Thanh gạt trang trí đầu bảng chọn */}
-          <View className="w-12 h-1 bg-outline/60 rounded-full mx-auto mb-4" />
+          <View className="w-12 h-1 bg-slate-200 rounded-full mx-auto mb-4" />
 
-          <Text className="text-[17px] font-hanken-extrabold text-white text-center mb-4">
+          <Text className="text-[18px] font-hanken-extrabold text-slate-900 text-center mb-4">
             Ảnh đại diện
           </Text>
 
@@ -125,54 +125,54 @@ export function AvatarPickerModal({
           <TouchableOpacity
             activeOpacity={0.7}
             onPress={handleViewAvatar}
-            className="flex-row items-center py-3.5 px-4 rounded-2xl bg-surface/80 border border-outline/30 mb-2.5"
+            className="flex-row items-center py-3.5 px-4 rounded-2xl bg-slate-50 border border-slate-100 mb-2.5"
           >
-            <View className="w-10 h-10 rounded-full bg-primary/10 items-center justify-center mr-3.5">
-              <Ionicons name="eye-outline" size={20} color="#FF6A00" />
+            <View className="w-10 h-10 rounded-full bg-blue-50 items-center justify-center mr-3.5">
+              <Ionicons name="eye-outline" size={20} color="#2F69FE" />
             </View>
-            <Text className="text-[15px] font-hanken-bold text-white flex-1">
+            <Text className="text-[15px] font-hanken-bold text-slate-900 flex-1">
               Xem ảnh đại diện
             </Text>
-            <Ionicons name="chevron-forward" size={16} color="#64748B" />
+            <Ionicons name="chevron-forward" size={16} color="#94A3B8" />
           </TouchableOpacity>
 
           {/* Nút chụp ảnh từ máy ảnh */}
           <TouchableOpacity
             activeOpacity={0.7}
             onPress={handleTakePhoto}
-            className="flex-row items-center py-3.5 px-4 rounded-2xl bg-surface/80 border border-outline/30 mb-2.5"
+            className="flex-row items-center py-3.5 px-4 rounded-2xl bg-slate-50 border border-slate-100 mb-2.5"
           >
-            <View className="w-10 h-10 rounded-full bg-primary/10 items-center justify-center mr-3.5">
-              <Ionicons name="camera-outline" size={20} color="#FF6A00" />
+            <View className="w-10 h-10 rounded-full bg-blue-50 items-center justify-center mr-3.5">
+              <Ionicons name="camera-outline" size={20} color="#2F69FE" />
             </View>
-            <Text className="text-[15px] font-hanken-bold text-white flex-1">
+            <Text className="text-[15px] font-hanken-bold text-slate-900 flex-1">
               Chụp ảnh mới
             </Text>
-            <Ionicons name="chevron-forward" size={16} color="#64748B" />
+            <Ionicons name="chevron-forward" size={16} color="#94A3B8" />
           </TouchableOpacity>
 
           {/* Nút chọn ảnh từ thư viện */}
           <TouchableOpacity
             activeOpacity={0.7}
             onPress={handlePickFromLibrary}
-            className="flex-row items-center py-3.5 px-4 rounded-2xl bg-surface/80 border border-outline/30 mb-2.5"
+            className="flex-row items-center py-3.5 px-4 rounded-2xl bg-slate-50 border border-slate-100 mb-2.5"
           >
-            <View className="w-10 h-10 rounded-full bg-primary/10 items-center justify-center mr-3.5">
-              <Ionicons name="images-outline" size={20} color="#FF6A00" />
+            <View className="w-10 h-10 rounded-full bg-blue-50 items-center justify-center mr-3.5">
+              <Ionicons name="images-outline" size={20} color="#2F69FE" />
             </View>
-            <Text className="text-[15px] font-hanken-bold text-white flex-1">
+            <Text className="text-[15px] font-hanken-bold text-slate-900 flex-1">
               Chọn từ thư viện ảnh
             </Text>
-            <Ionicons name="chevron-forward" size={16} color="#64748B" />
+            <Ionicons name="chevron-forward" size={16} color="#94A3B8" />
           </TouchableOpacity>
 
           {/* Nút hủy bỏ đóng bảng chọn */}
           <TouchableOpacity
             activeOpacity={0.8}
             onPress={onClose}
-            className="py-3.5 rounded-2xl bg-surface border border-outline/40 items-center mt-1"
+            className="py-3.5 rounded-2xl bg-slate-100 items-center mt-1"
           >
-            <Text className="text-[14px] font-hanken-bold text-on-surface-variant">
+            <Text className="text-[14px] font-hanken-bold text-slate-700">
               Hủy
             </Text>
           </TouchableOpacity>

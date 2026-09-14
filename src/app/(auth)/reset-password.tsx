@@ -80,7 +80,7 @@ export default function ResetPasswordScreen() {
   const handleResendOtp = async () => {
     const trimmedEmail = email.trim();
     if (!trimmedEmail) {
-      setErrorMessage("Vui lòng nhập địa chỉ email");
+      setErrorMessage("Please enter your email address");
       return;
     }
 
@@ -91,15 +91,15 @@ export default function ResetPasswordScreen() {
       const response = await authApi.forgotPassword(trimmedEmail);
       setResendCountdown(60);
       showSuccessToast(
-        "Đã gửi lại mã OTP",
-        response.message || "Vui lòng kiểm tra hộp thư email của bạn.",
+        "OTP Resent",
+        response.message || "Please check your email inbox for the new code.",
       );
     } catch (error: any) {
       const errorMsg =
         error?.response?.data?.message ||
-        "Không thể gửi lại mã OTP. Vui lòng thử lại sau giây lát.";
+        "Failed to resend code. Please try again shortly.";
       setErrorMessage(errorMsg);
-      showErrorToast("Thao tác thất bại", errorMsg);
+      showErrorToast("Request Failed", errorMsg);
     } finally {
       setIsResending(false);
     }
@@ -111,28 +111,28 @@ export default function ResetPasswordScreen() {
     const trimmedOtp = otp.trim();
 
     if (!trimmedEmail) {
-      setErrorMessage("Vui lòng nhập địa chỉ email");
+      setErrorMessage("Please enter your email address");
       return;
     }
 
     if (!trimmedOtp) {
-      setErrorMessage("Vui lòng nhập mã OTP gồm 6 chữ số");
+      setErrorMessage("Please enter the 6-digit verification code");
       return;
     }
 
     if (trimmedOtp.length !== 6) {
-      setErrorMessage("Mã OTP phải có đúng 6 chữ số");
+      setErrorMessage("Verification code must be exactly 6 digits");
       return;
     }
 
     const evaluation = evaluatePassword(newPassword, confirmPassword);
     if (!evaluation.hasMinLength) {
-      setErrorMessage("Mật khẩu mới phải có tối thiểu 8 ký tự");
+      setErrorMessage("Password must be at least 8 characters");
       return;
     }
 
     if (!evaluation.isMatching) {
-      setErrorMessage("Mật khẩu xác nhận không trùng khớp");
+      setErrorMessage("Passwords do not match");
       return;
     }
 
@@ -146,8 +146,8 @@ export default function ResetPasswordScreen() {
         newPassword,
       );
       showSuccessToast(
-        "Thành công",
-        response.message || "Đặt lại mật khẩu thành công!",
+        "Success",
+        response.message || "Password has been reset successfully!",
       );
       router.replace({
         pathname: "/(auth)/login",
@@ -156,9 +156,9 @@ export default function ResetPasswordScreen() {
     } catch (error: any) {
       const errorMsg =
         error?.response?.data?.message ||
-        "Không thể đặt lại mật khẩu. Vui lòng kiểm tra lại mã OTP.";
+        "Failed to reset password. Please check your verification code.";
       setErrorMessage(errorMsg);
-      showErrorToast("Thao tác thất bại", errorMsg);
+      showErrorToast("Reset Failed", errorMsg);
     } finally {
       setIsLoading(false);
     }
@@ -185,36 +185,36 @@ export default function ResetPasswordScreen() {
           {/* Nút quay lại màn hình trước */}
           <TouchableOpacity
             onPress={() => router.back()}
-            className="w-10 h-10 rounded-full bg-surface-elevated items-center justify-center mb-6 border border-outline/30"
+            className="w-10 h-10 rounded-full bg-white items-center justify-center mb-6 border border-slate-200"
             activeOpacity={0.7}
           >
-            <Ionicons name="arrow-back" size={20} color={COLORS.onSurface} />
+            <Ionicons name="arrow-back" size={20} color="#0F172A" />
           </TouchableOpacity>
 
           <View>
             {/* Header tiêu đề */}
             <View className="mb-6">
-              <Text className="text-[26px] font-hanken-extrabold text-on-surface mb-2 tracking-tight">
-                Đặt lại mật khẩu
+              <Text className="text-[26px] font-hanken-extrabold text-slate-900 mb-2 tracking-tight">
+                Reset Password
               </Text>
-              <Text className="text-[14px] font-geist text-on-surface-variant leading-[22px]">
-                Nhập mã xác thực gồm 6 chữ số và thiết lập mật khẩu mới cho tài khoản.
+              <Text className="text-[14px] font-geist text-slate-500 leading-[22px]">
+                Enter the 6-digit verification code sent to your email and create a new secure password.
               </Text>
             </View>
 
             {/* Thông tin tài khoản nhận mã */}
             {params.email ? (
-              <View className="flex-row items-center justify-between p-3.5 bg-surface-elevated rounded-xl border border-outline/40 mb-6">
+              <View className="flex-row items-center justify-between p-3.5 bg-white rounded-xl border border-slate-200 mb-6">
                 <View className="flex-row items-center flex-1 mr-2">
-                  <View className="w-8 h-8 rounded-lg bg-surface items-center justify-center mr-3 border border-outline/30">
+                  <View className="w-8 h-8 rounded-lg bg-blue-50 items-center justify-center mr-3 border border-blue-100">
                     <Ionicons name="mail-outline" size={16} color={COLORS.primary} />
                   </View>
                   <View className="flex-1">
-                    <Text className="text-[11px] font-geist text-on-surface-variant uppercase tracking-wider">
-                      Email tài khoản
+                    <Text className="text-[11px] font-geist text-slate-500 uppercase tracking-wider">
+                      Account Email
                     </Text>
                     <Text
-                      className="text-[14px] font-geist-semibold text-white"
+                      className="text-[14px] font-geist-semibold text-slate-900"
                       numberOfLines={1}
                     >
                       {email}
@@ -226,15 +226,15 @@ export default function ResetPasswordScreen() {
                   hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                   activeOpacity={0.7}
                 >
-                  <Text className="text-[12px] font-geist-medium text-primary">
-                    Thay đổi
+                  <Text className="text-[12px] font-geist-semibold text-primary">
+                    Change
                   </Text>
                 </TouchableOpacity>
               </View>
             ) : (
               <View className="mb-6">
                 <AppTextInput
-                  label="Email tài khoản"
+                  label="Account Email"
                   leftIcon="mail-outline"
                   placeholder="name@example.com"
                   value={email}
@@ -251,8 +251,8 @@ export default function ResetPasswordScreen() {
 
             {/* Khối nhập mã xác thực OTP 6 số */}
             <View className="mb-4">
-              <Text className="text-[12px] font-geist-bold text-on-surface-variant uppercase tracking-wider mb-1">
-                Mã xác thực OTP
+              <Text className="text-[12px] font-geist-bold text-slate-600 uppercase tracking-wider mb-1">
+                Verification Code
               </Text>
               <OTPInputField
                 length={6}
@@ -270,13 +270,13 @@ export default function ResetPasswordScreen() {
 
               {/* Hàng đếm ngược và gửi lại mã OTP */}
               <View className="flex-row justify-between items-center mt-2 px-0.5">
-                <Text className="text-[13px] font-geist text-on-surface-variant">
-                  Chưa nhận được mã?
+                <Text className="text-[13px] font-geist text-slate-500">
+                  Did not receive code?
                 </Text>
                 {resendCountdown > 0 ? (
-                  <Text className="text-[13px] font-geist text-on-surface-variant">
-                    Gửi lại sau{" "}
-                    <Text className="text-white font-geist-semibold tabular-nums">
+                  <Text className="text-[13px] font-geist text-slate-500">
+                    Resend in{" "}
+                    <Text className="text-slate-900 font-geist-semibold tabular-nums">
                       ({resendCountdown}s)
                     </Text>
                   </Text>
@@ -287,7 +287,7 @@ export default function ResetPasswordScreen() {
                     activeOpacity={0.7}
                   >
                     <Text className="text-[13px] font-geist-semibold text-primary">
-                      {isResending ? "Đang gửi..." : "Gửi lại mã OTP"}
+                      {isResending ? "Sending..." : "Resend Code"}
                     </Text>
                   </TouchableOpacity>
                 )}
@@ -299,9 +299,9 @@ export default function ResetPasswordScreen() {
               <View className="mb-3">
                 <AppTextInput
                   ref={newPasswordInputRef}
-                  label="Mật khẩu mới"
+                  label="New Password"
                   leftIcon="lock-closed-outline"
-                  placeholder="Tối thiểu 8 ký tự..."
+                  placeholder="At least 8 characters..."
                   value={newPassword}
                   onChangeText={(text) => {
                     setNewPassword(text);
@@ -331,9 +331,9 @@ export default function ResetPasswordScreen() {
               <View className="mb-1">
                 <AppTextInput
                   ref={confirmPasswordInputRef}
-                  label="Xác nhận mật khẩu"
+                  label="Confirm New Password"
                   leftIcon="lock-closed-outline"
-                  placeholder="Nhập lại mật khẩu mới..."
+                  placeholder="Re-enter your new password..."
                   value={confirmPassword}
                   onChangeText={(text) => {
                     setConfirmPassword(text);
@@ -348,14 +348,14 @@ export default function ResetPasswordScreen() {
 
               {/* Thông báo lỗi nếu có */}
               {!!errorMessage && (
-                <View className="flex-row items-center bg-error-container p-3 rounded-lg mt-3 border border-error/20">
+                <View className="flex-row items-center bg-red-50 p-3 rounded-xl mt-3 border border-red-200">
                   <Ionicons
                     name="alert-circle-outline"
                     size={18}
                     color={COLORS.error}
                     style={{ marginRight: 8 }}
                   />
-                  <Text className="text-[13px] font-geist text-error flex-1">
+                  <Text className="text-[13px] font-geist text-red-600 flex-1">
                     {errorMessage}
                   </Text>
                 </View>
@@ -365,7 +365,7 @@ export default function ResetPasswordScreen() {
             {/* Nút xác nhận đặt lại mật khẩu */}
             <View className="mt-1">
               <GlowButton
-                title={isLoading ? "Đang xử lý..." : "Xác nhận đặt lại mật khẩu"}
+                title={isLoading ? "Processing..." : "Reset Password"}
                 onPress={handleResetPassword}
                 disabled={isLoading}
                 loading={isLoading}

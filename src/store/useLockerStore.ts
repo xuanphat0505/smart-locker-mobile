@@ -132,12 +132,6 @@ export const mapPackageToShipmentItem = (pkg: PackageItem): ShipmentItem => {
     MEDIUM: "M",
     LARGE: "L",
   };
-  const statusMap: Record<string, PackageStatus> = {
-    WAITING_FOR_PICKUP: "ready",
-    PICKED_UP: "delivered",
-    OVERDUE: "overdue",
-    RETURNED: "relocated",
-  };
 
   const remainingMinutes = pkg.expiredAt
     ? Math.max(
@@ -161,7 +155,7 @@ export const mapPackageToShipmentItem = (pkg: PackageItem): ShipmentItem => {
     lockerSize: sizeMap[pkg.boxSize] || "M",
     otpCode: pkg.pinCode,
     qrCodeToken: pkg.qrCodeToken,
-    status: statusMap[pkg.status] || "ready",
+    status: pkg.status,
     createdAt: pkg.droppedOffAt,
     pickedUpAt: pkg.pickedUpAt,
     expiresInMinutes: remainingMinutes,
@@ -362,7 +356,7 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
       lockerCode: draft.selectedLockerCode || "04",
       lockerSize: draft.packageSize,
       otpCode: `${Math.floor(100000 + Math.random() * 900000)}`,
-      status: "ready",
+      status: "WAITING_FOR_PICKUP",
       createdAt: "Vừa xong",
       expiresInMinutes: 2880,
       carrier: draft.carrier || "Shopee Xpress",
@@ -538,7 +532,13 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
         // Cập nhật danh sách kiện hàng cục bộ
         set((state) => ({
           shipments: state.shipments.map((s) =>
-            s.id === res.package._id ? { ...s, status: "delivered" } : s,
+            s.id === res.package._id
+              ? {
+                  ...s,
+                  status: (res.package.status || "PICKED_UP") as PackageStatus,
+                  pickedUpAt: res.package.pickedUpAt || new Date().toISOString(),
+                }
+              : s,
           ),
           lockers: state.lockers.map((l) =>
             parseInt(l.code, 10) === res.boxNumber
@@ -560,8 +560,9 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
             lockerCode: String(res.boxNumber).padStart(2, "0"),
             lockerSize: "M",
             otpCode: otp,
-            status: "delivered",
+            status: "PICKED_UP",
             createdAt: new Date().toISOString(),
+            pickedUpAt: res.package.pickedUpAt || new Date().toISOString(),
             expiresInMinutes: 0,
             carrier: "Vận chuyển",
           }
@@ -573,7 +574,13 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
       if (found) {
         set((state) => ({
           shipments: state.shipments.map((s) =>
-            s.id === found.id ? { ...s, status: "delivered" } : s,
+            s.id === found.id
+              ? {
+                  ...s,
+                  status: "PICKED_UP",
+                  pickedUpAt: new Date().toISOString(),
+                }
+              : s,
           ),
         }));
         return found;

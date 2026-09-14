@@ -7,24 +7,24 @@ export const LoginHeader: React.FC = () => {
   return (
     <View className="mb-8">
       <View className="flex-row items-center mb-5">
-        <View className="w-10 h-10 rounded-md bg-primary items-center justify-center mr-3">
+        <View className="w-10 h-10 rounded-xl bg-primary items-center justify-center mr-3">
           <Ionicons name="cube" size={22} color="#FFFFFF" />
         </View>
         <View>
-          <Text className="text-[20px] font-hanken-extrabold text-white tracking-[0.5px]">
+          <Text className="text-[20px] font-hanken-extrabold text-slate-900 tracking-[0.5px]">
             SMART LOCKER
           </Text>
-          <Text className="text-[12px] font-geist text-on-surface-subtle">
-            Tủ Đồ Thông Minh Chung Cư
+          <Text className="text-[12px] font-geist text-slate-500">
+            Intelligent Parcel Terminal
           </Text>
         </View>
       </View>
 
-      <Text className="text-[26px] font-hanken-extrabold text-white mb-1">
-        Đăng Nhập
+      <Text className="text-[26px] font-hanken-extrabold text-slate-900 mb-1">
+        Sign In
       </Text>
-      <Text className="text-[14px] font-hanken text-on-surface-variant">
-        Nhập thông tin tài khoản của bạn để tiếp tục
+      <Text className="text-[14px] font-hanken text-slate-500">
+        Enter your account credentials to continue
       </Text>
     </View>
   );

@@ -12,7 +12,13 @@ import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Haptics from "expo-haptics";
 import { ShipmentItem } from "@/store/useLockerStore";
-import { useShipments } from "@/hooks/useShipments";
+import {
+  useShipments,
+  isShipmentReady,
+  isShipmentOverdue,
+  isShipmentDelivered,
+  groupShipments,
+} from "@/hooks/useShipments";
 import { ShipmentCard, ShipmentCardSkeleton } from "@/components/molecules";
 import { COLORS, SHADOW } from "@/constants/theme";
 
@@ -24,7 +30,7 @@ interface TabItem {
   count: number;
 }
 
-// Màn hình quản lý danh sách bưu phẩm thiết kế chuẩn theo Screen 2
+// Màn hình quản lý danh sách bưu phẩm thiết kế chuẩn phong cách Citibox trên nền sáng bằng tiếng Anh
 export default function ShipmentsScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
@@ -35,10 +41,10 @@ export default function ShipmentsScreen() {
   const [activeFilter, setActiveFilter] = useState<FilterTab>("all");
 
   const tabs: TabItem[] = [
-    { key: "all", label: "Tất cả", count: counts.total },
-    { key: "ready", label: "Chờ nhận", count: counts.ready },
-    { key: "delivered", label: "Đã nhận", count: counts.delivered },
-    { key: "overdue", label: "Quá hạn", count: counts.overdue },
+    { key: "all", label: "All", count: counts.total },
+    { key: "ready", label: "Ready", count: counts.ready },
+    { key: "delivered", label: "Picked Up", count: counts.delivered },
+    { key: "overdue", label: "Overdue", count: counts.overdue },
   ];
 
   // Chuyển đổi tab lọc trạng thái
@@ -70,21 +76,25 @@ export default function ShipmentsScreen() {
     });
   };
 
+  // Lọc danh sách kiện hàng theo tab đang chọn và từ khóa tìm kiếm
   const filteredShipments = shipments.filter((s) => {
-    const matchesFilter =
-      activeFilter === "all" ? true : s.status === activeFilter;
+    let matchesFilter = true;
+    if (activeFilter === "ready") matchesFilter = isShipmentReady(s);
+    else if (activeFilter === "delivered") matchesFilter = isShipmentDelivered(s);
+    else if (activeFilter === "overdue") matchesFilter = isShipmentOverdue(s);
+
     const matchesSearch =
-      s.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      s.trackingCode.toLowerCase().includes(searchQuery.toLowerCase());
+      (s.title || "").toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (s.trackingCode || "").toLowerCase().includes(searchQuery.toLowerCase());
     return matchesFilter && matchesSearch;
   });
 
-  const todayShipments = filteredShipments.filter(
-    (s) => s.status === "ready" || s.status === "overdue",
-  );
-  const receivedShipments = filteredShipments.filter(
-    (s) => s.status === "delivered",
-  );
+  // Phân nhóm hiển thị tái sử dụng hàm tiện ích dùng chung từ hook
+  const {
+    ready: readyShipments,
+    overdue: overdueShipments,
+    delivered: deliveredShipments,
+  } = groupShipments(filteredShipments);
   const showSkeleton = isLoading && !refreshing && shipments.length === 0;
 
   return (
@@ -93,40 +103,40 @@ export default function ShipmentsScreen() {
       style={{ paddingTop: insets.top + 12 }}
     >
       {/* Header đỉnh: Tiêu đề + Phụ đề + Nút tìm kiếm */}
-      <View className="flex-row justify-between items-center px-5 mb-3">
+      <View className="flex-row justify-between items-center px-5 mb-4">
         <View>
-          <Text className="text-[24px] font-hanken-extrabold text-white mb-0.5">
-            Bưu Phẩm
+          <Text className="text-[26px] font-hanken-extrabold text-slate-900 tracking-tight">
+            Shipments
           </Text>
-          <Text className="text-[12px] font-geist text-on-surface-variant">
-            Theo dõi & quản lý bưu phẩm
+          <Text className="text-[13px] font-hanken text-slate-500">
+            Track & manage your parcels
           </Text>
         </View>
 
         <TouchableOpacity
           activeOpacity={0.8}
           onPress={() => setShowSearch(!showSearch)}
-          className="w-10 h-10 rounded-full bg-surface-elevated justify-center items-center border border-outline"
+          className="w-10 h-10 rounded-full bg-white justify-center items-center border border-slate-200 shadow-sm"
         >
-          <Ionicons name="search-outline" size={18} color="#FFFFFF" />
+          <Ionicons name="search-outline" size={18} color="#0F172A" />
         </TouchableOpacity>
       </View>
 
       {/* Ô tìm kiếm nếu bật */}
       {showSearch && (
         <View className="px-5 mb-3">
-          <View className="flex-row items-center bg-surface-elevated rounded-xl px-3.5 h-[46px] border border-outline">
+          <View className="flex-row items-center bg-white rounded-2xl px-3.5 h-[48px] border border-slate-200 shadow-sm">
             <Ionicons
               name="search-outline"
               size={17}
-              color={COLORS.onSurfaceSubtle}
+              color="#94A3B8"
             />
             <TextInput
               value={searchQuery}
               onChangeText={setSearchQuery}
-              placeholder="Nhập mã vận đơn hoặc tên bưu phẩm..."
-              placeholderTextColor={COLORS.onSurfaceSubtle}
-              className="flex-1 text-[13px] font-hanken text-white h-full ml-2"
+              placeholder="Search by tracking ID or carrier..."
+              placeholderTextColor="#94A3B8"
+              className="flex-1 text-[13px] font-hanken text-slate-900 h-full ml-2"
               autoFocus
             />
             {searchQuery.length > 0 && (
@@ -134,7 +144,7 @@ export default function ShipmentsScreen() {
                 <Ionicons
                   name="close-circle"
                   size={16}
-                  color={COLORS.onSurfaceSubtle}
+                  color="#94A3B8"
                 />
               </TouchableOpacity>
             )}
@@ -156,23 +166,23 @@ export default function ShipmentsScreen() {
                 key={tab.key}
                 activeOpacity={0.8}
                 onPress={() => handleFilterChange(tab.key)}
-                className={`flex-row items-center rounded-full px-3.5 py-1.5 mr-2 border ${
+                className={`flex-row items-center rounded-full px-4 py-2 mr-2 border ${
                   isActive
                     ? "bg-primary border-primary"
-                    : "bg-surface-elevated border-outline"
+                    : "bg-white border-slate-200"
                 }`}
-                style={isActive ? SHADOW.tactile : undefined}
+                style={isActive ? SHADOW.tactile : SHADOW.card}
               >
                 <Text
                   className={`text-[12px] font-hanken-bold ${
-                    isActive ? "text-white" : "text-on-surface-variant"
+                    isActive ? "text-white" : "text-slate-700"
                   }`}
                 >
                   {tab.label}
                 </Text>
                 <Text
                   className={`text-[11px] font-geist-semibold ml-1.5 ${
-                    isActive ? "text-white" : "text-on-surface-subtle"
+                    isActive ? "text-white" : "text-slate-400"
                   }`}
                 >
                   {tab.count}
@@ -186,7 +196,7 @@ export default function ShipmentsScreen() {
       {/* Danh sách bưu phẩm phân nhóm */}
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 110 }}
+        contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 120 }}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
@@ -207,24 +217,24 @@ export default function ShipmentsScreen() {
             <Ionicons
               name="cube-outline"
               size={48}
-              color={COLORS.onSurfaceSubtle}
+              color="#CBD5E1"
             />
-            <Text className="text-[14px] font-hanken-bold text-white mt-3 mb-1">
-              Không có bưu phẩm nào khác
+            <Text className="text-[15px] font-hanken-bold text-slate-800 mt-3 mb-1">
+              No Shipments Found
             </Text>
-            <Text className="text-[12px] font-hanken text-on-surface-variant text-center max-w-[260px]">
-              Khi có bưu phẩm mới, chúng tôi sẽ thông báo cho bạn.
+            <Text className="text-[13px] font-hanken text-slate-500 text-center max-w-[260px]">
+              When new parcels arrive at the locker, they will appear here automatically.
             </Text>
           </View>
         ) : (
           <>
-            {/* Nhóm HÔM NAY / CHỜ NHẬN */}
-            {todayShipments.length > 0 && (
+            {/* Nhóm READY FOR PICKUP */}
+            {readyShipments.length > 0 && (
               <View className="mb-4">
-                <Text className="text-[11px] font-geist-bold text-on-surface-subtle uppercase tracking-wider mb-2.5">
-                  HÔM NAY
+                <Text className="text-[11px] font-geist-bold text-slate-400 uppercase tracking-wider mb-2.5">
+                  READY FOR PICKUP
                 </Text>
-                {todayShipments.map((item) => (
+                {readyShipments.map((item) => (
                   <ShipmentCard
                     key={item.id}
                     item={item}
@@ -236,13 +246,31 @@ export default function ShipmentsScreen() {
               </View>
             )}
 
-            {/* Nhóm ĐÃ NHẬN */}
-            {receivedShipments.length > 0 && (
+            {/* Nhóm OVERDUE */}
+            {overdueShipments.length > 0 && (
               <View className="mb-4">
-                <Text className="text-[11px] font-geist-bold text-on-surface-subtle uppercase tracking-wider mb-2.5">
-                  ĐÃ NHẬN
+                <Text className="text-[11px] font-geist-bold text-amber-500 uppercase tracking-wider mb-2.5">
+                  OVERDUE
                 </Text>
-                {receivedShipments.map((item) => (
+                {overdueShipments.map((item) => (
+                  <ShipmentCard
+                    key={item.id}
+                    item={item}
+                    variant="card"
+                    onPress={handleSelectShipment}
+                    onQuickAction={handleOpenPickup}
+                  />
+                ))}
+              </View>
+            )}
+
+            {/* Nhóm PICKED UP */}
+            {deliveredShipments.length > 0 && (
+              <View className="mb-4">
+                <Text className="text-[11px] font-geist-bold text-slate-400 uppercase tracking-wider mb-2.5">
+                  PICKED UP
+                </Text>
+                {deliveredShipments.map((item) => (
                   <ShipmentCard
                     key={item.id}
                     item={item}
