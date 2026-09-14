@@ -32,80 +32,112 @@ interface HistoryDayGroup {
   events: HistoryEvent[];
 }
 
-// Dữ liệu mẫu dự phòng khi chưa có dữ liệu giao dịch thực tế từ backend
+const MONTH_NAMES = [
+  "JAN", "FEB", "MAR", "APR", "MAY", "JUN",
+  "JUL", "AUG", "SEP", "OCT", "NOV", "DEC",
+];
+
+// Dữ liệu mẫu demo dự phòng theo phong cách tiếng Anh quốc tế Citibox
 const DEMO_HISTORY_GROUPS: HistoryDayGroup[] = [
   {
     id: "demo-04-09",
     day: "04",
-    month: "TH9",
+    month: "SEP",
     events: [
       {
         id: "demo-04-1",
-        time: "10:25",
-        statusText: "Đã lấy bưu phẩm",
-        statusColor: "text-success",
-        dotColor: "bg-success",
-        title: "Shopee Express · SPX-458725",
-        details: "Ngăn #15 · Cỡ L",
+        time: "15:50",
+        statusText: "Picked Up",
+        statusColor: "text-emerald-600",
+        dotColor: "bg-emerald-500",
+        title: "Shopee Xpress · SPX-458725",
+        details: "Locker #13 · Size M",
       },
       {
         id: "demo-04-2",
-        time: "10:12",
-        statusText: "Đã gửi vào tủ",
+        time: "15:47",
+        statusText: "Deposited",
         statusColor: "text-primary",
         dotColor: "bg-primary",
-        title: "Shopee Express · SPX-458725",
-        details: "Ngăn #15 · Cỡ L",
+        title: "Shopee Xpress · SPX-458725",
+        details: "Locker #13 · Ground Floor Lobby",
       },
       {
         id: "demo-04-3",
-        time: "08:30",
-        statusText: "Đến trạm tủ",
-        statusColor: "text-accent",
-        dotColor: "bg-accent",
-        title: "Shopee Express · SPX-458725",
-        details: "Trạm Tủ Sảnh Trệt Tecco Linh Đông",
+        time: "15:42",
+        statusText: "Picked Up",
+        statusColor: "text-emerald-600",
+        dotColor: "bg-emerald-500",
+        title: "Lazada Express · LEX-881290",
+        details: "Locker #01 · Size S",
+      },
+      {
+        id: "demo-04-4",
+        time: "10:25",
+        statusText: "Picked Up",
+        statusColor: "text-emerald-600",
+        dotColor: "bg-emerald-500",
+        title: "Shopee Xpress · SPX-992144",
+        details: "Locker #15 · Size L",
+      },
+      {
+        id: "demo-04-5",
+        time: "10:12",
+        statusText: "Deposited",
+        statusColor: "text-primary",
+        dotColor: "bg-primary",
+        title: "Shopee Xpress · SPX-992144",
+        details: "Locker #15 · Ground Floor Lobby",
+      },
+      {
+        id: "demo-04-6",
+        time: "10:04",
+        statusText: "Deposited",
+        statusColor: "text-primary",
+        dotColor: "bg-primary",
+        title: "Lazada Express · LEX-881290",
+        details: "Locker #01 · Ground Floor Lobby",
       },
     ],
   },
   {
     id: "demo-03-09",
     day: "03",
-    month: "TH9",
+    month: "SEP",
     events: [
       {
         id: "demo-03-1",
         time: "14:20",
-        statusText: "Đang giao đến trạm tủ",
-        statusColor: "text-primary",
-        dotColor: "bg-primary",
-        title: "Shopee Express · SPX-458725",
-        details: "Trạm Tủ Sảnh Trệt Tecco Linh Đông",
+        statusText: "In Transit",
+        statusColor: "text-blue-500",
+        dotColor: "bg-blue-500",
+        title: "Shopee Xpress · SPX-458725",
+        details: "Driver delivering to Locker Station",
       },
       {
         id: "demo-03-2",
         time: "09:15",
-        statusText: "Rời kho phân loại",
-        statusColor: "text-on-surface-variant",
-        dotColor: "bg-on-surface-subtle",
-        title: "Kho Tân Bình → TP. Thủ Đức",
-        details: "Tài xế đang vận chuyển",
+        statusText: "Sorting Hub",
+        statusColor: "text-slate-500",
+        dotColor: "bg-slate-400",
+        title: "Tan Binh Hub → Thu Duc Center",
+        details: "Package dispatched from sorting facility",
       },
     ],
   },
   {
     id: "demo-02-09",
     day: "02",
-    month: "TH9",
+    month: "SEP",
     events: [
       {
         id: "demo-02-1",
         time: "09:05",
-        statusText: "Đơn hàng được tạo",
-        statusColor: "text-on-surface-variant",
-        dotColor: "bg-on-surface-subtle",
-        title: "Shopee Express · SPX-458725",
-        details: "Người gửi đã bàn giao bưu kiện cho đơn vị vận chuyển",
+        statusText: "Order Placed",
+        statusColor: "text-slate-500",
+        dotColor: "bg-slate-400",
+        title: "Shopee Xpress · SPX-458725",
+        details: "Sender has handed over package to carrier",
       },
     ],
   },
@@ -126,11 +158,11 @@ const convertShipmentsToHistory = (items: ShipmentItem[]): HistoryDayGroup[] => 
           event: {
             id: `pickup-${item.id}`,
             time: `${hours}:${minutes}`,
-            statusText: "Đã lấy bưu phẩm",
-            statusColor: "text-success",
-            dotColor: "bg-success",
-            title: `${item.carrier || "Bưu phẩm"} · ${item.trackingCode}`,
-            details: `Ngăn #${item.lockerCode} · Cỡ ${item.lockerSize}`,
+            statusText: "Picked Up",
+            statusColor: "text-emerald-600",
+            dotColor: "bg-emerald-500",
+            title: `${item.carrier || "Parcel"} · ${item.trackingCode}`,
+            details: `Locker #${item.lockerCode} · Size ${item.lockerSize}`,
             shipmentId: item.id,
           },
         });
@@ -147,11 +179,11 @@ const convertShipmentsToHistory = (items: ShipmentItem[]): HistoryDayGroup[] => 
           event: {
             id: `drop-${item.id}`,
             time: `${hours}:${minutes}`,
-            statusText: "Đã gửi vào tủ",
+            statusText: "Deposited",
             statusColor: "text-primary",
             dotColor: "bg-primary",
-            title: `${item.carrier || "Bưu phẩm"} · ${item.trackingCode}`,
-            details: `Ngăn #${item.lockerCode} · ${item.buildingName}`,
+            title: `${item.carrier || "Parcel"} · ${item.trackingCode}`,
+            details: `Locker #${item.lockerCode} · ${item.buildingName}`,
             shipmentId: item.id,
           },
         });
@@ -172,7 +204,7 @@ const convertShipmentsToHistory = (items: ShipmentItem[]): HistoryDayGroup[] => 
 
   allEvents.forEach(({ date, event }) => {
     const day = String(date.getDate()).padStart(2, "0");
-    const month = `TH${date.getMonth() + 1}`;
+    const month = MONTH_NAMES[date.getMonth()] || "SEP";
     const key = `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
 
     if (!groupMap.has(key)) {
@@ -189,7 +221,7 @@ const convertShipmentsToHistory = (items: ShipmentItem[]): HistoryDayGroup[] => 
   }));
 };
 
-// Màn hình nhật ký lịch sử kết nối API backend với thanh timeline tương tác
+// Màn hình nhật ký lịch sử thiết kế chuẩn phong cách Citibox trên nền sáng
 export default function HistoryScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
@@ -222,23 +254,23 @@ export default function HistoryScreen() {
       className="flex-1 bg-background"
       style={{ paddingTop: insets.top + 12 }}
     >
-      {/* Header đỉnh: Tiêu đề + Phụ đề + Nút lọc */}
+      {/* Header: Tiêu đề + Phụ đề + Nút Làm mới */}
       <View className="flex-row justify-between items-center px-5 mb-5">
         <View>
-          <Text className="text-[24px] font-hanken-extrabold text-white mb-0.5">
-            Lịch Sử
+          <Text className="text-[26px] font-hanken-extrabold text-slate-900 tracking-tight mb-0.5">
+            History
           </Text>
-          <Text className="text-[12px] font-geist text-on-surface-variant">
-            Hoạt động tại trạm tủ
+          <Text className="text-[13px] font-hanken text-slate-500">
+            Locker activity & collection log
           </Text>
         </View>
 
         <TouchableOpacity
           activeOpacity={0.8}
           onPress={onRefresh}
-          className="w-10 h-10 rounded-full bg-surface-elevated justify-center items-center border border-outline"
+          className="w-10 h-10 rounded-full bg-white justify-center items-center border border-slate-200 shadow-sm"
         >
-          <Ionicons name="refresh-outline" size={18} color="#FFFFFF" />
+          <Ionicons name="refresh-outline" size={18} color="#0F172A" />
         </TouchableOpacity>
       </View>
 
@@ -255,74 +287,94 @@ export default function HistoryScreen() {
           />
         }
       >
-        {historyGroups.map((group) => (
-          <View key={group.id} className="flex-row mb-6">
-            {/* Cột mốc ngày tháng bên trái */}
-            <View className="w-12 items-center pt-1 mr-3 shrink-0">
-              <Text className="text-[18px] font-hanken-extrabold text-white leading-none">
-                {group.day}
-              </Text>
-              <Text className="text-[10px] font-geist-bold text-on-surface-subtle mt-0.5">
-                {group.month}
-              </Text>
+        {historyGroups.length === 0 ? (
+          <View className="items-center justify-center py-20">
+            <View className="w-14 h-14 rounded-2xl bg-blue-50 items-center justify-center mb-3 border border-blue-100">
+              <Ionicons name="time-outline" size={28} color={COLORS.primary} />
             </View>
-
-            {/* Hộp nội dung sự kiện bên phải với thanh timeline kết nối các đơn hàng trong ngày */}
-            <View
-              className="flex-1 bg-surface-elevated rounded-2xl p-4 border border-outline"
-              style={SHADOW.card}
-            >
-              {group.events.map((event, eventIndex) => {
-                const isLast = eventIndex === group.events.length - 1;
-
-                return (
-                  <View key={event.id} className="flex-row items-stretch">
-                    {/* Cột thanh timeline dọc kết nối các sự kiện trong ngày */}
-                    <View className="items-center mr-3 w-3.5 shrink-0">
-                      {/* Nút mốc trạng thái với viền bảo vệ công nghiệp */}
-                      <View className="w-3.5 h-3.5 rounded-full items-center justify-center mt-0.5 bg-surface border border-outline">
-                        <View
-                          className={`w-2 h-2 rounded-full ${event.dotColor}`}
-                        />
-                      </View>
-
-                      {/* Thanh kẻ dọc liên kết đến sự kiện tiếp theo */}
-                      {!isLast && (
-                        <View className="w-[1.5px] bg-outline flex-1 my-1" />
-                      )}
-                    </View>
-
-                    {/* Nội dung chi tiết của sự kiện */}
-                    <TouchableOpacity
-                      activeOpacity={0.8}
-                      onPress={() => handleSelectShipment(event.shipmentId)}
-                      className={`flex-1 ${!isLast ? "pb-4" : ""}`}
-                    >
-                      <View className="flex-row items-center justify-between mb-0.5">
-                        <Text className="text-[11px] font-geist text-on-surface-subtle">
-                          {event.time}
-                        </Text>
-                        <Text
-                          className={`text-[12px] font-geist-bold ${event.statusColor}`}
-                        >
-                          {event.statusText}
-                        </Text>
-                      </View>
-                      <Text className="text-[13px] font-hanken-bold text-white">
-                        {event.title}
-                      </Text>
-                      {event.details && (
-                        <Text className="text-[11px] font-geist text-on-surface-variant mt-0.5">
-                          {event.details}
-                        </Text>
-                      )}
-                    </TouchableOpacity>
-                  </View>
-                );
-              })}
-            </View>
+            <Text className="text-[16px] font-hanken-extrabold text-slate-900 mb-1 text-center">
+              No History Yet
+            </Text>
+            <Text className="text-[13px] font-hanken text-slate-500 text-center max-w-[260px]">
+              Your parcel pickup and locker drop-off activity will be recorded here automatically.
+            </Text>
           </View>
-        ))}
+        ) : (
+          historyGroups.map((group) => (
+            <View key={group.id} className="flex-row mb-6">
+              {/* Cột mốc ngày tháng bên trái */}
+              <View className="w-12 items-center pt-1 mr-3 shrink-0">
+                <Text className="text-[20px] font-hanken-extrabold text-slate-900 leading-tight">
+                  {group.day}
+                </Text>
+                <Text className="text-[11px] font-geist-bold text-slate-400 uppercase mt-0.5">
+                  {group.month}
+                </Text>
+              </View>
+
+              {/* Hộp nội dung sự kiện bên phải với thanh timeline kết nối các đơn hàng trong ngày */}
+              <View
+                className="flex-1 bg-white rounded-[24px] p-4 border border-slate-100/90"
+                style={SHADOW.card}
+              >
+                {group.events.map((event, eventIndex) => {
+                  const isLast = eventIndex === group.events.length - 1;
+
+                  return (
+                    <View key={event.id} className="flex-row items-stretch">
+                      {/* Cột thanh timeline dọc kết nối các sự kiện trong ngày */}
+                      <View className="items-center mr-3 w-4 shrink-0">
+                        {/* Nút mốc trạng thái */}
+                        <View className="w-3.5 h-3.5 rounded-full items-center justify-center mt-1 bg-slate-50 border border-slate-200">
+                          <View
+                            className={`w-2 h-2 rounded-full ${event.dotColor}`}
+                          />
+                        </View>
+
+                        {/* Thanh kẻ dọc liên kết đến sự kiện tiếp theo */}
+                        {!isLast && (
+                          <View className="w-[1.5px] bg-slate-200 flex-1 my-1" />
+                        )}
+                      </View>
+
+                      {/* Nội dung chi tiết của sự kiện */}
+                      <TouchableOpacity
+                        activeOpacity={0.8}
+                        onPress={() => handleSelectShipment(event.shipmentId)}
+                        className={`flex-1 ${!isLast ? "pb-4" : ""}`}
+                      >
+                        <View className="flex-row items-center justify-between mb-0.5">
+                          <Text className="text-[11px] font-geist-medium text-slate-400">
+                            {event.time}
+                          </Text>
+                          <Text
+                            className={`text-[11px] font-geist-bold uppercase tracking-wide ${event.statusColor}`}
+                          >
+                            {event.statusText}
+                          </Text>
+                        </View>
+                        <Text
+                          className="text-[14px] font-hanken-extrabold text-slate-900"
+                          numberOfLines={1}
+                        >
+                          {event.title}
+                        </Text>
+                        {event.details && (
+                          <Text
+                            className="text-[12px] font-hanken text-slate-500 mt-0.5"
+                            numberOfLines={1}
+                          >
+                            {event.details}
+                          </Text>
+                        )}
+                      </TouchableOpacity>
+                    </View>
+                  );
+                })}
+              </View>
+            </View>
+          ))
+        )}
       </ScrollView>
     </View>
   );

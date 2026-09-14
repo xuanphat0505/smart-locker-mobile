@@ -43,12 +43,12 @@ export const AppTextInput = forwardRef<TextInput, AppTextInputProps>(
           {label}
         </Text>
         <View
-          className={`flex-row items-center bg-surface rounded-md border-[1.5px] px-4 h-[52px] ${
+          className={`flex-row items-center bg-white rounded-xl border px-4 h-[52px] ${
             error
               ? 'border-error'
               : isFocused
-              ? 'border-primary bg-surface-elevated'
-              : 'border-outline'
+              ? 'border-primary bg-white'
+              : 'border-slate-200'
           }`}
         >
           {leftIcon && (
@@ -61,7 +61,7 @@ export const AppTextInput = forwardRef<TextInput, AppTextInputProps>(
           )}
           <TextInput
             ref={ref}
-            className={`flex-1 font-hanken text-[15px] text-white h-full ${className}`}
+            className={`flex-1 font-hanken text-[15px] text-slate-900 h-full ${className}`}
             placeholderTextColor={COLORS.onSurfaceSubtle}
             secureTextEntry={isPassword && !showPassword}
             onFocus={(e) => {

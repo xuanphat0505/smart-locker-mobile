@@ -7,59 +7,67 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        // Nhóm màu thương hiệu và hành động chính (Signal Amber · sắc nét, dứt khoát)
+        // Nhóm màu thương hiệu và hành động chính (Electric Cobalt Blue như Citibox)
         primary: {
-          DEFAULT: '#FF5E00',
-          hover: '#E55400',
-          container: 'rgba(255, 94, 0, 0.12)',
+          DEFAULT: '#2F69FE',
+          hover: '#1D4ED8',
+          container: 'rgba(47, 105, 254, 0.10)',
         },
         'on-primary': '#FFFFFF',
 
-        // Nhóm màu nền tối Basalt & Obsidian tự nhiên
+        // Nhóm màu nền sáng hiện đại cao cấp
         background: {
-          DEFAULT: '#0E1013',
-          elevated: '#14171D',
+          DEFAULT: '#F8F9FB',
+          elevated: '#FFFFFF',
         },
-        'on-background': '#FFFFFF',
-        'on-background-muted': '#8B949E',
+        'on-background': '#0F172A',
+        'on-background-muted': '#64748B',
 
-        // Nhóm màu bề mặt kim loại Charcoal & Module phần cứng
+        // Nhóm màu bề mặt thẻ card
         surface: {
-          DEFAULT: '#181C22',
-          elevated: '#20252E',
-          highlight: '#282F3A',
+          DEFAULT: '#FFFFFF',
+          elevated: '#FFFFFF',
+          highlight: '#F1F5F9',
         },
-        'on-surface': '#F0F3F6',
-        'on-surface-variant': '#8B949E',
-        'on-surface-subtle': '#57606A',
+        'on-surface': '#0F172A',
+        'on-surface-variant': '#64748B',
+        'on-surface-subtle': '#94A3B8',
 
-        // Nhóm màu đường viền cơ khí Hairline sắc nét
+        // Nhóm màu dark card dùng cho thẻ hero đen nổi bật
+        'dark-card': {
+          DEFAULT: '#16181D',
+          border: '#282B33',
+        },
+        'on-dark-card': '#FFFFFF',
+        'on-dark-card-muted': '#9BA3AF',
+
+        // Nhóm màu đường viền mềm mại
         outline: {
-          DEFAULT: '#272C36',
-          variant: '#1D222A',
-          glow: 'rgba(255, 94, 0, 0.3)',
+          DEFAULT: '#E2E8F0',
+          variant: '#EDF2F7',
+          glow: 'rgba(47, 105, 254, 0.25)',
         },
 
         // Nhóm màu trạng thái chuẩn hóa
         success: {
           DEFAULT: '#10B981',
-          container: 'rgba(16, 185, 129, 0.15)',
+          container: 'rgba(16, 185, 129, 0.12)',
         },
         warning: {
           DEFAULT: '#F59E0B',
-          container: 'rgba(245, 158, 11, 0.15)',
+          container: 'rgba(245, 158, 11, 0.12)',
         },
         error: {
           DEFAULT: '#EF4444',
-          container: 'rgba(239, 68, 68, 0.15)',
+          container: 'rgba(239, 68, 68, 0.12)',
         },
         danger: {
           DEFAULT: '#EF4444',
-          container: 'rgba(239, 68, 68, 0.15)',
+          container: 'rgba(239, 68, 68, 0.12)',
         },
         info: {
-          DEFAULT: '#3B82F6',
-          container: 'rgba(59, 130, 246, 0.15)',
+          DEFAULT: '#2F69FE',
+          container: 'rgba(47, 105, 254, 0.12)',
         },
       },
       borderRadius: {

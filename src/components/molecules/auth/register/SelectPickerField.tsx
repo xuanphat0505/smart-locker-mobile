@@ -48,21 +48,21 @@ export const SelectPickerField: React.FC<SelectPickerFieldProps> = ({
   return (
     <View className="mb-4">
       {!!label && (
-        <Text className="text-[13px] font-geist text-on-surface-variant mb-1.5">
+        <Text className="text-[13px] font-geist text-slate-500 mb-1.5">
           {label}
         </Text>
       )}
 
       <TouchableOpacity
-        className="flex-row items-center bg-surface rounded-md border-[1.5px] border-outline px-4 h-[52px]"
+        className="flex-row items-center bg-white rounded-xl border border-slate-200 px-4 h-[52px]"
         onPress={() => setShowModal(true)}
         activeOpacity={0.7}
       >
         <Ionicons name={leftIcon} size={20} color={iconColor} />
-        <Text className="flex-1 text-[14px] font-hanken text-white ml-2.5" numberOfLines={1}>
+        <Text className="flex-1 text-[14px] font-hanken text-slate-900 ml-2.5" numberOfLines={1}>
           {selectedValue.name}
         </Text>
-        <Ionicons name="chevron-down" size={18} color={COLORS.onSurfaceSubtle} />
+        <Ionicons name="chevron-down" size={18} color="#94A3B8" />
       </TouchableOpacity>
 
       {/* Modal Danh Sách Lựa Chọn */}
@@ -72,17 +72,18 @@ export const SelectPickerField: React.FC<SelectPickerFieldProps> = ({
         animationType="fade"
         onRequestClose={() => setShowModal(false)}
       >
-        <View className="flex-1 bg-black/80 justify-center items-center p-5">
-          <View className="w-full bg-surface rounded-xl p-5 border border-outline max-h-[75%]">
-            <View className="flex-row justify-between items-center mb-3 pb-3 border-b border-outline">
-              <Text className="text-[17px] font-hanken-bold text-white">
+        <View className="flex-1 bg-black/60 justify-center items-center p-5">
+          <View className="w-full bg-white rounded-2xl p-5 border border-slate-200 max-h-[75%]">
+            <View className="flex-row justify-between items-center mb-3 pb-3 border-b border-slate-100">
+              <Text className="text-[17px] font-hanken-bold text-slate-900">
                 {modalTitle}
               </Text>
               <TouchableOpacity
                 onPress={() => setShowModal(false)}
                 activeOpacity={0.7}
+                className="w-8 h-8 rounded-full bg-slate-100 items-center justify-center border border-slate-200"
               >
-                <Ionicons name="close" size={22} color={COLORS.onBackground} />
+                <Ionicons name="close" size={18} color="#475569" />
               </TouchableOpacity>
             </View>
 
@@ -92,8 +93,8 @@ export const SelectPickerField: React.FC<SelectPickerFieldProps> = ({
                 return (
                   <TouchableOpacity
                     key={item.id}
-                    className={`flex-row items-center py-3 px-3 rounded-md mb-1 ${
-                      isSelected ? 'bg-surface-elevated' : ''
+                    className={`flex-row items-center py-3 px-3 rounded-xl mb-1.5 ${
+                      isSelected ? 'bg-blue-50/60 border border-blue-100' : ''
                     }`}
                     onPress={() => handleSelectOption(item)}
                     activeOpacity={0.7}
@@ -101,11 +102,11 @@ export const SelectPickerField: React.FC<SelectPickerFieldProps> = ({
                     <Ionicons
                       name={leftIcon}
                       size={18}
-                      color={isSelected ? iconColor : COLORS.onSurfaceVariant}
+                      color={isSelected ? iconColor : '#64748B'}
                     />
                     <Text
                       className={`flex-1 text-[14px] font-hanken ml-2.5 ${
-                        isSelected ? activeTextColor : 'text-on-surface-variant'
+                        isSelected ? activeTextColor : 'text-slate-700'
                       }`}
                     >
                       {item.name}

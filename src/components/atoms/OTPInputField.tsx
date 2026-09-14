@@ -91,12 +91,16 @@ export const OTPInputField: React.FC<OTPInputFieldProps> = ({
         return (
           <View
             key={index}
-            className={`w-12 h-14 rounded-md bg-surface-elevated border-[1.5px] border-outline justify-center items-center ${
-              isCurrent ? "border-primary bg-[#1E212A]" : ""
-            } ${hasValue ? "border-primary/40" : ""}`}
-            style={isCurrent ? SHADOW.glowOrange : undefined}
+            className={`w-12 h-14 rounded-xl bg-white border justify-center items-center ${
+              isCurrent
+                ? "border-primary bg-blue-50/40"
+                : hasValue
+                  ? "border-slate-400 bg-white"
+                  : "border-slate-200 bg-white"
+            }`}
+            style={isCurrent ? SHADOW.tactile : undefined}
           >
-            <Text className="text-[22px] font-geist-semibold text-white text-center">
+            <Text className="text-[22px] font-geist-semibold text-slate-900 text-center">
               {char}
             </Text>
             {isCurrent && !char && cursorVisible && (

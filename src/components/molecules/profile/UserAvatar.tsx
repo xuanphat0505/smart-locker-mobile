@@ -117,7 +117,7 @@ export function UserAvatar({
           {/* Lớp phủ xoay chờ khi đang truyền file ảnh lên máy chủ */}
           {isUploading && (
             <View className="absolute inset-0 bg-black/60 justify-center items-center">
-              <ActivityIndicator size="small" color="#FF6A00" />
+              <ActivityIndicator size="small" color="#2F69FE" />
             </View>
           )}
         </View>
@@ -125,7 +125,7 @@ export function UserAvatar({
         {/* Nút biểu tượng camera chỉnh sửa ở góc dưới bên phải */}
         {showEditBadge && (
           <View
-            className="absolute bottom-0 right-0 rounded-full bg-primary justify-center items-center border-2 border-background shadow-lg"
+            className="absolute bottom-0 right-0 rounded-full bg-primary justify-center items-center border-2 border-white"
             style={{ width: badgeSize, height: badgeSize }}
           >
             <Ionicons name="camera" size={iconSize} color="#FFFFFF" />

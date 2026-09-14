@@ -60,7 +60,7 @@ export function TwoFactorDisableModal({
     setErrorMessage('');
 
     if (!currentPassword.trim()) {
-      setErrorMessage('Vui lòng nhập mật khẩu tài khoản để xác nhận');
+      setErrorMessage('Please enter your account password to confirm');
       return;
     }
 
@@ -81,8 +81,8 @@ export function TwoFactorDisableModal({
       } catch {}
 
       showSuccessToast(
-        'Đã Tắt 2FA',
-        'Tính năng xác thực 2 bước đã được hủy kích hoạt.',
+        '2FA Disabled',
+        'Two-Factor Authentication has been disabled.',
       );
       resetForm();
       onSuccess();
@@ -91,12 +91,12 @@ export function TwoFactorDisableModal({
       const serverMessage =
         error?.response?.data?.message ||
         error?.message ||
-        'Không thể tắt 2FA. Vui lòng kiểm tra lại mật khẩu.';
+        'Failed to disable 2FA. Please verify your password.';
       setErrorMessage(serverMessage);
       try {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
       } catch {}
-      showErrorToast('Lỗi Tắt 2FA', serverMessage);
+      showErrorToast('Disable 2FA Failed', serverMessage);
     } finally {
       setLoading(false);
     }
@@ -110,7 +110,7 @@ export function TwoFactorDisableModal({
       onRequestClose={handleClose}
     >
       <Pressable
-        className="flex-1 bg-[#0E1013]/85 justify-end"
+        className="flex-1 bg-black/60 justify-end"
         onPress={handleClose}
       >
         <KeyboardAvoidingView
@@ -118,48 +118,48 @@ export function TwoFactorDisableModal({
           keyboardVerticalOffset={Platform.OS === 'ios' ? insets.top : 0}
         >
           <Pressable
-            className="bg-surface border-t border-outline rounded-t-[28px] px-6 pt-3"
+            className="bg-white border-t border-slate-100 rounded-t-[28px] px-6 pt-3"
             style={{ paddingBottom: Math.max(insets.bottom + 16, 24) }}
             onPress={(e) => e.stopPropagation()}
           >
             {/* Thanh gạt trang trí đỉnh modal */}
             <View className="items-center pb-2">
-              <View className="w-10 h-1 rounded-full bg-outline" />
+              <View className="w-10 h-1 rounded-full bg-slate-200" />
             </View>
 
             {/* Tiêu đề dứt khoát không dùng icon tròn trang trí */}
-            <View className="flex-row items-center justify-between pt-2 pb-4 border-b border-outline/50 mb-4">
+            <View className="flex-row items-center justify-between pt-2 pb-4 border-b border-slate-100 mb-4">
               <View className="flex-1 mr-3">
-                <Text className="text-[11px] font-geist text-error uppercase tracking-wider font-semibold">
-                  Cảnh báo an toàn
+                <Text className="text-[11px] font-geist text-red-600 uppercase tracking-wider font-semibold">
+                  Security Warning
                 </Text>
-                <Text className="text-[18px] font-hanken-extrabold text-white mt-0.5">
-                  Tắt xác thực 2 bước
+                <Text className="text-[18px] font-hanken-extrabold text-slate-900 mt-0.5">
+                  Disable Two-Factor Auth
                 </Text>
               </View>
 
               <TouchableOpacity
                 onPress={handleClose}
-                className="w-8 h-8 rounded-full bg-surface-elevated items-center justify-center border border-outline"
+                className="w-8 h-8 rounded-full bg-slate-100 items-center justify-center border border-slate-200"
                 activeOpacity={0.7}
               >
-                <Ionicons name="close" size={16} color={COLORS.onSurfaceSubtle} />
+                <Ionicons name="close" size={16} color="#475569" />
               </TouchableOpacity>
             </View>
 
             {/* Khối cảnh báo dạng dải viền cơ khí sắc nét */}
-            <View className="mb-4 p-3.5 bg-error/10 border-l-2 border-l-error rounded-r-xl">
-              <Text className="text-[13px] font-geist text-[#F87171] leading-5">
-                Hủy 2FA sẽ cho phép đăng nhập và kích hoạt mở ô tủ chỉ bằng mật khẩu đơn. Bất kỳ ai biết mật khẩu đều có thể truy cập tài khoản của bạn.
+            <View className="mb-4 p-3.5 bg-red-50 border-l-4 border-l-red-500 rounded-r-xl">
+              <Text className="text-[13px] font-geist text-red-700 leading-5">
+                Disabling 2FA allows signing in and opening locker compartments with password only. Anyone with your password can access your account.
               </Text>
             </View>
 
             {/* Ô nhập mật khẩu hiện tại */}
             <View className="mb-4">
-              <Text className="text-[11px] font-geist text-on-surface-subtle mb-1.5 uppercase tracking-wider">
-                Mật khẩu tài khoản
+              <Text className="text-[11px] font-geist text-slate-500 mb-1.5 uppercase tracking-wider">
+                Account Password
               </Text>
-              <View className="flex-row items-center bg-surface-elevated rounded-xl border border-outline px-3.5 h-12">
+              <View className="flex-row items-center bg-slate-50 rounded-xl border border-slate-200 px-3.5 h-12">
                 <TextInput
                   secureTextEntry={!showPassword}
                   value={currentPassword}
@@ -167,9 +167,9 @@ export function TwoFactorDisableModal({
                     setCurrentPassword(text);
                     if (errorMessage) setErrorMessage('');
                   }}
-                  placeholder="Nhập mật khẩu để xác nhận"
-                  placeholderTextColor={COLORS.onSurfaceSubtle}
-                  className="flex-1 text-[14px] font-geist text-white h-full"
+                  placeholder="Enter password to confirm"
+                  placeholderTextColor="#94A3B8"
+                  className="flex-1 text-[14px] font-geist text-slate-900 h-full"
                   autoFocus
                 />
                 <TouchableOpacity
@@ -180,7 +180,7 @@ export function TwoFactorDisableModal({
                   <Ionicons
                     name={showPassword ? 'eye-off-outline' : 'eye-outline'}
                     size={18}
-                    color={COLORS.onSurfaceSubtle}
+                    color="#64748B"
                   />
                 </TouchableOpacity>
               </View>
@@ -195,7 +195,7 @@ export function TwoFactorDisableModal({
                   color="#EF4444"
                   style={{ marginRight: 6 }}
                 />
-                <Text className="text-[12px] font-geist text-error flex-1">
+                <Text className="text-[12px] font-geist text-red-600 flex-1">
                   {errorMessage}
                 </Text>
               </View>
@@ -206,10 +206,10 @@ export function TwoFactorDisableModal({
               <TouchableOpacity
                 activeOpacity={0.7}
                 onPress={handleClose}
-                className="flex-1 py-3.5 rounded-xl items-center justify-center bg-surface-elevated border border-outline mr-2"
+                className="flex-1 py-3.5 rounded-xl items-center justify-center bg-slate-100 border border-slate-200 mr-2"
               >
-                <Text className="text-[14px] font-hanken-bold text-white">
-                  Giữ lại 2FA
+                <Text className="text-[14px] font-hanken-bold text-slate-700">
+                  Keep 2FA Enabled
                 </Text>
               </TouchableOpacity>
 
@@ -219,15 +219,15 @@ export function TwoFactorDisableModal({
                 onPress={handleSubmitDisable}
                 className={`flex-1 py-3.5 rounded-xl items-center justify-center ml-2 ${
                   loading || !currentPassword.trim()
-                    ? 'bg-error/35'
-                    : 'bg-error'
+                    ? 'bg-red-400'
+                    : 'bg-red-600'
                 }`}
               >
                 {loading ? (
                   <ActivityIndicator size="small" color="#FFFFFF" />
                 ) : (
                   <Text className="text-[14px] font-hanken-bold text-white">
-                    Xác nhận tắt
+                    Confirm Disable
                   </Text>
                 )}
               </TouchableOpacity>

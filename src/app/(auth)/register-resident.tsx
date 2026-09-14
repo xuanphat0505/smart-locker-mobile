@@ -91,12 +91,12 @@ export default function RegisterResidentScreen() {
   const handleNextStep = () => {
     if (!name.trim() || !phone.trim() || !apartment.trim()) {
       setErrorMessage(
-        "Vui lòng nhập đầy đủ họ tên, số điện thoại và số căn hộ",
+        "Please enter full name, phone number, and apartment unit",
       );
       return;
     }
     if (!selectedBuilding) {
-      setErrorMessage("Vui lòng chọn tòa nhà / chung cư sinh sống");
+      setErrorMessage("Please select your residential building");
       return;
     }
     setErrorMessage("");
@@ -128,28 +128,28 @@ export default function RegisterResidentScreen() {
   // Kiểm tra mật khẩu và hoàn tất gửi hồ sơ đăng ký ở Bước 2
   const handleCompleteRegister = async () => {
     if (!email.trim()) {
-      setErrorMessage("Vui lòng nhập địa chỉ email");
+      setErrorMessage("Please enter your email address");
       return;
     }
     if (!selectedBuilding) {
-      setErrorMessage("Thông tin tòa nhà không hợp lệ");
+      setErrorMessage("Invalid building selection");
       return;
     }
     const evaluation = evaluatePassword(password, confirmPassword);
     if (!evaluation.hasMinLength) {
-      setErrorMessage("Mật khẩu phải có tối thiểu 8 ký tự");
+      setErrorMessage("Password must be at least 8 characters");
       return;
     }
     if (!evaluation.hasUpperAndLower) {
-      setErrorMessage("Mật khẩu phải chứa cả chữ hoa và chữ thường");
+      setErrorMessage("Password must contain both uppercase and lowercase letters");
       return;
     }
     if (!evaluation.hasNumber) {
-      setErrorMessage("Mật khẩu phải chứa ít nhất 1 chữ số");
+      setErrorMessage("Password must contain at least 1 number");
       return;
     }
     if (!evaluation.isMatching) {
-      setErrorMessage("Mật khẩu xác nhận không trùng khớp");
+      setErrorMessage("Passwords do not match");
       return;
     }
 
@@ -180,7 +180,7 @@ export default function RegisterResidentScreen() {
       if (err instanceof Error) {
         setErrorMessage(err.message);
       } else {
-        setErrorMessage("Đăng ký không thành công, vui lòng thử lại.");
+        setErrorMessage("Registration failed. Please try again.");
       }
     }
   };
@@ -206,8 +206,8 @@ export default function RegisterResidentScreen() {
           {/* Thanh Tiến Trình và Nút Quay Lại */}
           <StepProgressBar
             currentStep={currentStep}
-            step1Label="1. Thông tin cư dân"
-            step2Label="2. Thiết lập mật khẩu"
+            step1Label="1. Resident Info"
+            step2Label="2. Security Password"
             onBack={handlePrevStep}
             accentColor="primary"
           />
@@ -245,7 +245,7 @@ export default function RegisterResidentScreen() {
               setConfirmPassword={setConfirmPassword}
               errorMessage={errorMessage}
               isLoading={isLoading}
-              submitButtonTitle="HOÀN TẤT ĐĂNG KÝ"
+              submitButtonTitle="COMPLETE REGISTRATION"
               onFocusField={scrollToBottom}
               onSubmit={handleCompleteRegister}
             />

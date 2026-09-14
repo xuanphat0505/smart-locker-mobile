@@ -28,11 +28,11 @@ export const StepProgressBar: React.FC<StepProgressBarProps> = ({
       {/* Nút Quay Lại */}
       <View className="flex-row items-center justify-between mb-5">
         <TouchableOpacity
-          className="w-10 h-10 rounded-full bg-surface-elevated items-center justify-center border border-outline"
+          className="w-10 h-10 rounded-full bg-white items-center justify-center border border-slate-200"
           onPress={onBack}
           activeOpacity={0.7}
         >
-          <Ionicons name="arrow-back" size={20} color={COLORS.onBackground} />
+          <Ionicons name="arrow-back" size={20} color="#0F172A" />
         </TouchableOpacity>
       </View>
 
@@ -40,12 +40,12 @@ export const StepProgressBar: React.FC<StepProgressBarProps> = ({
       <View className="flex-row gap-2 h-1.5 mb-2">
         <View
           className={`flex-1 rounded-full ${
-            currentStep >= 1 ? activeBgClass : "bg-surface-elevated"
+            currentStep >= 1 ? activeBgClass : "bg-slate-200"
           }`}
         />
         <View
           className={`flex-1 rounded-full ${
-            currentStep === 2 ? activeBgClass : "bg-surface-elevated"
+            currentStep === 2 ? activeBgClass : "bg-slate-200"
           }`}
         />
       </View>
@@ -57,7 +57,7 @@ export const StepProgressBar: React.FC<StepProgressBarProps> = ({
         </Text>
         <Text
           className={`text-[11px] font-geist ${
-            currentStep === 2 ? activeTextClass : "text-on-surface-subtle"
+            currentStep === 2 ? activeTextClass : "text-slate-400"
           }`}
         >
           {step2Label}

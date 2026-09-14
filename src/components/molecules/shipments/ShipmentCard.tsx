@@ -3,19 +3,26 @@ import { TouchableOpacity, Text, View, ViewStyle } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { ShipmentItem } from "@/store/useLockerStore";
+import {
+  isShipmentReady,
+  isShipmentOverdue,
+  isShipmentDelivered,
+} from "@/hooks/useShipments";
 import { COLORS, SHADOW } from "@/constants/theme";
 import { formatRelativeTime } from "@/utils/format";
+
+export type ShipmentCardVariant = "pickup" | "card" | "ledger";
 
 interface ShipmentCardProps {
   item: ShipmentItem;
   onPress: (item: ShipmentItem) => void;
   onQuickAction?: (item: ShipmentItem) => void;
-  variant?: "card" | "ledger";
+  variant?: ShipmentCardVariant;
   className?: string;
   style?: ViewStyle;
 }
 
-// Thẻ bưu phẩm thiết kế phân cấp trực quan: hỗ trợ cả dạng thẻ nổi (card) và dạng sổ cái phẳng (ledger)
+// Thẻ bưu phẩm đa biến thể hỗ trợ chế độ lấy hàng nhanh chuẩn Citibox và thẻ chi tiết tra cứu quốc tế
 export const ShipmentCard: React.FC<ShipmentCardProps> = ({
   item,
   onPress,
@@ -24,13 +31,12 @@ export const ShipmentCard: React.FC<ShipmentCardProps> = ({
   className = "",
   style,
 }) => {
-  const isReady = item.status === "ready";
-  const isOverdue = item.status === "overdue";
-  const isDelivered = item.status === "delivered";
+  const isReady = isShipmentReady(item);
+  const isOverdue = isShipmentOverdue(item);
+  const isDelivered = isShipmentDelivered(item);
   const canUnlock = isReady || isOverdue;
-  const isLedger = variant === "ledger";
 
-  // Xử lý xem chi tiết bưu phẩm
+  // Xử lý xem chi tiết bưu phẩm kèm phản hồi rung xúc giác
   const handlePress = () => {
     try {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -38,7 +44,7 @@ export const ShipmentCard: React.FC<ShipmentCardProps> = ({
     onPress(item);
   };
 
-  // Xử lý mở tủ nhanh ngay trên thẻ
+  // Xử lý thao tác mở tủ nhanh ngay trên thẻ
   const handleQuickAction = (e: any) => {
     e?.stopPropagation?.();
     if (onQuickAction) {
@@ -49,96 +55,141 @@ export const ShipmentCard: React.FC<ShipmentCardProps> = ({
     }
   };
 
+  const remainingHours = Math.max(
+    1,
+    Math.round(item.expiresInMinutes / 60),
+  );
+
+  // Giao diện biến thể lấy hàng nhanh chuẩn phong cách Citibox ở trang chủ
+  if (variant === "pickup") {
+    return (
+      <TouchableOpacity
+        activeOpacity={0.88}
+        onPress={handlePress}
+        className={`bg-white rounded-[22px] p-3.5 mb-3 border border-slate-100 flex-row items-center justify-between ${className}`}
+        style={[SHADOW.card, style]}
+      >
+        {/* Khối thông tin ngăn tủ và nhà vận chuyển */}
+        <View className="flex-row items-center flex-1 mr-2">
+          <View className="w-12 h-12 rounded-2xl bg-slate-100 items-center justify-center mr-3.5 border border-slate-200/60">
+            <Ionicons name="cube-outline" size={24} color="#334155" />
+          </View>
+
+          <View className="flex-1">
+            <Text className="text-[11px] font-geist-medium text-slate-400 mb-0.5">
+              {remainingHours} hour{remainingHours > 1 ? "s" : ""} left
+            </Text>
+            <Text
+              className="text-[15px] font-hanken-extrabold text-slate-900 leading-5"
+              numberOfLines={1}
+            >
+              Pick up from Locker {item.lockerCode || "02"}
+            </Text>
+            <Text
+              className="text-[12px] font-hanken text-slate-500 mt-0.5"
+              numberOfLines={1}
+            >
+              Delivered by: {item.carrier || "Shopee Xpress"}
+            </Text>
+          </View>
+        </View>
+
+        {/* Nút mũi tên chuyển hướng mở tủ */}
+        <View className="w-9 h-9 rounded-full bg-slate-100/90 items-center justify-center">
+          <Ionicons name="arrow-forward" size={15} color="#475569" />
+        </View>
+      </TouchableOpacity>
+    );
+  }
+
+  const isLedger = variant === "ledger";
+
   return (
     <TouchableOpacity
-      activeOpacity={0.85}
+      activeOpacity={0.88}
       onPress={handlePress}
       className={
         isLedger
-          ? `py-3.5 border-b border-outline-variant/60 ${className}`
-          : `rounded-2xl p-3.5 mb-3 bg-surface-elevated border border-outline ${className}`
+          ? `py-3.5 border-b border-slate-100 ${className}`
+          : `rounded-[24px] p-4 mb-3.5 bg-white border border-slate-100/90 ${className}`
       }
       style={isLedger ? style : [SHADOW.card, style]}
     >
-      {/* Khối chính: Icon bưu kiện, Tên, Mã vận đơn, Trạng thái và Ô số ngăn */}
-      <View className="flex-row items-center justify-between mb-2.5">
+      {/* Khối chính gồm icon đồng bộ, tiêu đề ngăn tủ, mã vận đơn và nhãn kích cỡ */}
+      <View className="flex-row items-start justify-between mb-3">
         <View className="flex-row items-center flex-1 mr-2">
-          {/* Icon bưu phẩm */}
+          {/* Icon bưu phẩm phân biệt trạng thái theo tone Citibox */}
           <View
-            className={`w-9 h-9 rounded-xl justify-center items-center mr-3 border ${
+            className={`w-12 h-12 rounded-2xl justify-center items-center mr-3 border ${
               isReady
-                ? "bg-primary/12 border-primary/30"
-                : "bg-surface border-outline"
+                ? "bg-blue-50 border-blue-100"
+                : isDelivered
+                  ? "bg-emerald-50 border-emerald-100"
+                  : "bg-amber-50 border-amber-100"
             }`}
           >
             <Ionicons
-              name={isDelivered ? "checkmark-circle" : "cube"}
-              size={18}
-              color={isReady ? COLORS.primary : isDelivered ? COLORS.success : COLORS.onSurfaceVariant}
+              name={isDelivered ? "checkmark-circle" : "cube-outline"}
+              size={22}
+              color={isReady ? COLORS.primary : isDelivered ? COLORS.success : COLORS.warning}
             />
           </View>
 
-          {/* Tiêu đề & Trạng thái */}
+          {/* Tiêu đề ngăn tủ, nhà vận chuyển và mã vận đơn */}
           <View className="flex-1">
             <Text
-              className="text-[14px] font-hanken-extrabold text-white mb-0.5"
+              className="text-[15px] font-hanken-extrabold text-slate-900 leading-5 mb-0.5"
               numberOfLines={1}
             >
-              {item.title}
+              Locker #{item.lockerCode || "01"} · {item.carrier || item.title}
             </Text>
-            <Text className="text-[11px] font-geist text-on-surface-variant mb-1">
-              {item.trackingCode}
+            <Text className="text-[12px] font-geist text-slate-400 mb-1">
+              Tracking ID: {item.trackingCode}
             </Text>
+
+            {/* Nhãn trạng thái hiển thị bằng tiếng Anh */}
             <View className="flex-row items-center">
               <View
                 className={`w-1.5 h-1.5 rounded-full mr-1.5 ${
-                  isReady ? "bg-primary" : isDelivered ? "bg-success" : "bg-warning"
+                  isReady ? "bg-primary" : isDelivered ? "bg-emerald-500" : "bg-amber-500"
                 }`}
               />
               <Text
-                className={`text-[10px] font-geist-bold uppercase tracking-[0.4px] ${
-                  isReady ? "text-primary" : isDelivered ? "text-success" : "text-warning"
+                className={`text-[10px] font-geist-bold uppercase tracking-[0.5px] ${
+                  isReady ? "text-primary" : isDelivered ? "text-emerald-600" : "text-amber-600"
                 }`}
               >
-                {isReady ? "CHỜ NHẬN TẠI TỦ" : isDelivered ? "ĐÃ NHẬN" : "QUÁ HẠN LƯU TỦ"}
+                {isReady ? "READY FOR PICKUP" : isDelivered ? "PICKED UP" : "OVERDUE"}
               </Text>
             </View>
           </View>
         </View>
 
-        {/* Khối số ngăn tủ có thể bấm để mở nhanh */}
+        {/* Nhãn kích cỡ ngăn tủ dạng pill mềm mại đồng bộ Citibox */}
         <TouchableOpacity
           disabled={!canUnlock || !onQuickAction}
           onPress={handleQuickAction}
-          className="px-2.5 py-1.5 items-center justify-center min-w-[64px]"
+          className="bg-slate-100/80 px-2.5 py-1 rounded-full border border-slate-200/50 items-center justify-center self-start mt-0.5"
         >
-          <Text className="text-[8px] font-hanken text-on-surface-subtle uppercase">
-            Ngăn
+          <Text className="text-[10px] font-geist-bold uppercase text-slate-600 tracking-wider">
+            Size {item.lockerSize}
           </Text>
-          <Text className="text-[16px] font-geist-bold text-white my-0.5">
-            #{item.lockerCode}
-          </Text>
-          <View className={`px-1.5 py-0.2 bg-primary`}>
-            <Text className={`text-[8px] font-geist-bold uppercase text-white`}>
-              Cỡ {item.lockerSize}
-            </Text>
-          </View>
         </TouchableOpacity>
       </View>
 
       {/* Đường phân cách hairline nhẹ */}
-      <View className="h-[1px] bg-outline/60 my-1 mb-2" />
+      <View className="h-[1px] bg-slate-100/90 mb-2.5" />
 
-      {/* Hàng dưới: Vị trí trạm & Hạn lấy / Thời gian nhận */}
+      {/* Thông tin vị trí trạm tủ và thời gian giao nhận */}
       <View className="flex-row justify-between items-center">
         <View className="flex-row items-center flex-1 min-w-0 mr-2">
           <Ionicons
             name="business-outline"
-            size={12}
-            color={COLORS.onSurfaceSubtle}
+            size={13}
+            color="#64748B"
           />
           <Text
-            className="text-[11px] font-hanken text-on-surface-variant ml-1 flex-1"
+            className="text-[11px] font-hanken text-slate-500 ml-1.5 flex-1"
             numberOfLines={1}
             ellipsizeMode="tail"
           >
@@ -149,17 +200,17 @@ export const ShipmentCard: React.FC<ShipmentCardProps> = ({
         <View className="flex-row items-center shrink-0">
           <Ionicons
             name={isReady ? "hourglass-outline" : "time-outline"}
-            size={11}
-            color={isReady ? COLORS.warning : COLORS.onSurfaceSubtle}
+            size={12}
+            color={isReady ? COLORS.warning : "#94A3B8"}
             style={{ marginRight: 3 }}
           />
           <Text
             className={`text-[11px] font-geist ${
-              isReady ? "text-warning font-geist-medium" : "text-on-surface-subtle"
+              isReady ? "text-amber-600 font-geist-medium" : "text-slate-400"
             }`}
           >
             {isReady
-              ? `Còn ${Math.max(1, Math.round(item.expiresInMinutes / 60))}h`
+              ? `${remainingHours}h left`
               : formatRelativeTime(item.pickedUpAt || item.createdAt)}
           </Text>
         </View>

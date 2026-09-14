@@ -25,40 +25,44 @@ export const LockerStatusTerminal: React.FC<LockerStatusTerminalProps> = ({
   const isRejected = status === "REJECTED";
 
   const borderColor = isApproved
-    ? "border-[#10B981]"
+    ? "border-emerald-500"
     : isRejected
-      ? "border-[#EF4444]"
-      : "border-[#FF6B00]";
+      ? "border-red-500"
+      : "border-primary";
 
   const bgColor = isApproved
-    ? "bg-[#10B981]/20"
+    ? "bg-emerald-50"
     : isRejected
-      ? "bg-[#EF4444]/20"
-      : "bg-[#FF6B00]/20";
+      ? "bg-red-50"
+      : "bg-blue-50";
 
   const lockColor = isApproved
     ? "#10B981"
     : isRejected
       ? "#EF4444"
-      : "#FF6B00";
+      : "#2F69FE";
 
   const textColor = isApproved
-    ? "text-[#10B981]"
+    ? "text-emerald-700"
     : isRejected
-      ? "text-[#EF4444]"
-      : "text-[#FF8533]";
+      ? "text-red-700"
+      : "text-primary";
 
   return (
     <View className="items-center mb-8">
-      <Text className="text-[11px] font-geist-semibold text-[#64748B] tracking-[2px] uppercase mb-4">
+      <Text className="text-[11px] font-geist-semibold text-slate-400 tracking-[2px] uppercase mb-4">
         SMART LOCKER ACCESS TERMINAL
       </Text>
 
-      {/* Khung trạm tủ 6 ngăn (2 cột x 3 hàng) */}
-      <View className="w-[200px] h-[220px] bg-[#121419] border-[2px] border-[#222733] rounded-[18px] p-2 flex-row flex-wrap justify-between shadow-2xl relative">
+      {/* Khung trạm tủ 6 ngăn (2 cột x 3 hàng) thiết kế kim loại sáng Citibox */}
+      <View className="w-[210px] h-[230px] bg-slate-100 border-2 border-slate-200 rounded-[22px] p-2.5 flex-row flex-wrap justify-between relative">
         {/* Hàng 1 */}
-        <View className="w-[48%] h-[30%] rounded-[8px] bg-[#0E1015] border border-[#1A1D24] mb-2" />
-        <View className="w-[48%] h-[30%] rounded-[8px] bg-[#0E1015] border border-[#1A1D24] mb-2" />
+        <View className="w-[48%] h-[30%] rounded-[10px] bg-white border border-slate-200/80 mb-2 justify-center items-center">
+          <View className="w-1.5 h-1.5 rounded-full bg-slate-200" />
+        </View>
+        <View className="w-[48%] h-[30%] rounded-[10px] bg-white border border-slate-200/80 mb-2 justify-center items-center">
+          <View className="w-1.5 h-1.5 rounded-full bg-slate-200" />
+        </View>
 
         {/* Hàng 2: Ngăn tủ của cư dân */}
         <Animated.View
@@ -105,11 +109,17 @@ export const LockerStatusTerminal: React.FC<LockerStatusTerminalProps> = ({
           </View>
         </Animated.View>
 
-        <View className="w-[48%] h-[30%] rounded-[8px] bg-[#0E1015] border border-[#1A1D24] mb-2" />
+        <View className="w-[48%] h-[30%] rounded-[10px] bg-white border border-slate-200/80 mb-2 justify-center items-center">
+          <View className="w-1.5 h-1.5 rounded-full bg-slate-200" />
+        </View>
 
         {/* Hàng 3 */}
-        <View className="w-[48%] h-[30%] rounded-[8px] bg-[#0E1015] border border-[#1A1D24]" />
-        <View className="w-[48%] h-[30%] rounded-[8px] bg-[#0E1015] border border-[#1A1D24]" />
+        <View className="w-[48%] h-[30%] rounded-[10px] bg-white border border-slate-200/80 justify-center items-center">
+          <View className="w-1.5 h-1.5 rounded-full bg-slate-200" />
+        </View>
+        <View className="w-[48%] h-[30%] rounded-[10px] bg-white border border-slate-200/80 justify-center items-center">
+          <View className="w-1.5 h-1.5 rounded-full bg-slate-200" />
+        </View>
       </View>
     </View>
   );

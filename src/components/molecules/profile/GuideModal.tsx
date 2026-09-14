@@ -26,70 +26,70 @@ interface StepItem {
 }
 
 const GUIDE_TABS: { id: GuideTabType; label: string }[] = [
-  { id: "otp", label: "Mã OTP" },
-  { id: "qr", label: "Quét QR" },
-  { id: "remote", label: "Mở từ xa" },
-  { id: "share", label: "Ủy quyền" },
+  { id: "otp", label: "OTP Code" },
+  { id: "qr", label: "QR Scan" },
+  { id: "remote", label: "Remote Unlock" },
+  { id: "share", label: "Share Access" },
 ];
 
 const GUIDE_STEPS: Record<GuideTabType, StepItem[]> = {
   otp: [
     {
       num: "01",
-      action: "Lấy mã nhận hàng 6 số",
+      action: "Get 6-Digit Pickup Code",
       detail:
-        "Xem mã OTP trong chi tiết đơn hàng hoặc thông báo gửi tới điện thoại.",
+        "View the OTP in your shipment details or notifications sent to your phone.",
     },
     {
       num: "02",
-      action: "Nhập mã tại màn hình Kiosk",
-      detail: "Chạm màn hình trạm tủ, chọn Nhận Hàng và nhập chính xác mã OTP.",
+      action: "Enter Code on Kiosk Screen",
+      detail: "Tap the station screen, select Pickup, and accurately enter your OTP.",
     },
     {
       num: "03",
-      action: "Nhận kiện hàng và đóng cửa tủ",
+      action: "Retrieve Parcel & Close Door",
       detail:
-        "Ô tủ tự bung chốt khóa. Lấy đồ và dùng tay đẩy chặt cửa ngăn tủ để hoàn tất.",
+        "The locker door pops open automatically. Collect your parcel and firmly push the door shut.",
     },
   ],
   qr: [
     {
       num: "01",
-      action: "Mở tính năng Quét QR trên ứng dụng",
+      action: "Open QR Scanner in App",
       detail:
-        "Nhấn vào biểu tượng camera quét mã QR tại thanh công cụ nhanh màn hình chính.",
+        "Tap the camera QR scanner shortcut icon on the app home screen.",
     },
     {
       num: "02",
-      action: "Hướng ống kính về mã QR tại Kiosk",
+      action: "Point Camera at Kiosk Screen",
       detail:
-        "Quét mã hiển thị trên màn hình trạm tủ để hệ thống tự động mở đúng ô chứa hàng.",
+        "Scan the dynamic QR code displayed on the station screen to unlock your locker slot.",
     },
   ],
   remote: [
     {
       num: "01",
-      action: "Đứng gần trạm tủ",
-      detail: "Bật Bluetooth và đứng trong phạm vi kết nối của trạm.",
+      action: "Stand Near Locker Station",
+      detail: "Enable Bluetooth and stay within 5 meters of the smart locker station.",
     },
     {
       num: "02",
-      action: "Nhấn nút Mở Tủ trong chi tiết đơn",
+      action: "Tap Unlock in Shipment Details",
       detail:
-        "Hệ thống truyền lệnh mở khóa trực tiếp tới ô tủ mà không cần chạm vào Kiosk.",
+        "The system sends a direct Bluetooth unlock command to open your compartment.",
     },
   ],
   share: [
     {
       num: "01",
-      action: "Chọn tính năng Chia sẻ mã nhận hàng",
-      detail: "Mở đơn hàng cần lấy hộ và tạo mã nhận hàng dùng một lần.",
+      action: "Share Pickup Access",
+      detail: "Open the required shipment and generate a secure one-time pickup pass.",
     },
     {
       num: "02",
-      action: "Gửi mã an toàn cho người nhận hộ",
+      action: "Send Pass to Contact",
       detail:
-        "Người thân sử dụng mã được chia sẻ để nhập tại trạm tủ và lấy đồ thay bạn.",
+        "Your representative enters the shared code at the kiosk to collect the parcel on your behalf.",
     },
   ],
 };
@@ -118,34 +118,34 @@ export function GuideModal({ visible, onClose }: GuideModalProps) {
     >
       <Pressable className="flex-1 bg-black/60 justify-end" onPress={onClose}>
         <Pressable
-          className="bg-surface-elevated rounded-t-3xl border-t border-outline px-5 pt-3 max-h-[85%]"
+          className="bg-white rounded-t-[28px] border-t border-slate-100 px-5 pt-3 max-h-[85%]"
           style={{ paddingBottom: Math.max(insets.bottom, 24) }}
           onPress={(e) => e.stopPropagation()}
         >
           {/* Thanh gạt trang trí */}
-          <View className="w-10 h-1 bg-outline rounded-full mx-auto mb-4" />
+          <View className="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-4" />
 
           {/* Header tiêu đề và nút đóng */}
           <View className="flex-row items-center justify-between mb-4">
-            <Text className="text-[18px] font-hanken-extrabold text-white">
-              Hướng dẫn nhận hàng
+            <Text className="text-[18px] font-hanken-extrabold text-slate-900">
+              Pickup User Guide
             </Text>
 
             <TouchableOpacity
               activeOpacity={0.7}
               onPress={onClose}
-              className="w-8 h-8 rounded-full bg-surface items-center justify-center border border-outline"
+              className="w-8 h-8 rounded-full bg-slate-100 items-center justify-center border border-slate-200"
             >
               <Ionicons
                 name="close"
                 size={16}
-                color={COLORS.onSurfaceVariant}
+                color="#475569"
               />
             </TouchableOpacity>
           </View>
 
           {/* Thanh chuyển Tab phương thức dạng segmented control */}
-          <View className="flex-row bg-surface rounded-xl p-1 border border-outline mb-5">
+          <View className="flex-row bg-slate-100 rounded-xl p-1 mb-4">
             {GUIDE_TABS.map((tab) => {
               const isActive = activeTab === tab.id;
               return (
@@ -153,15 +153,15 @@ export function GuideModal({ visible, onClose }: GuideModalProps) {
                   key={tab.id}
                   activeOpacity={0.7}
                   onPress={() => handleSelectTab(tab.id)}
-                  className={`flex-1 items-center justify-center py-2 rounded-lg ${
+                  className={`flex-1 items-center justify-center py-2 rounded-lg border ${
                     isActive
-                      ? "bg-surface-highlight border border-outline"
-                      : "bg-transparent"
+                      ? "bg-white border-slate-200/80"
+                      : "bg-transparent border-transparent"
                   }`}
                 >
                   <Text
                     className={`text-[12px] font-hanken-bold ${
-                      isActive ? "text-primary" : "text-on-surface-subtle"
+                      isActive ? "text-primary" : "text-slate-500"
                     }`}
                   >
                     {tab.label}
@@ -174,17 +174,17 @@ export function GuideModal({ visible, onClose }: GuideModalProps) {
           <ScrollView showsVerticalScrollIndicator={false}>
             {/* Mô phỏng trực quan theo từng tab */}
             {activeTab === "otp" && (
-              <View className="bg-surface rounded-2xl p-4 border border-outline mb-4 items-center">
-                <Text className="text-[11px] font-geist text-on-surface-subtle uppercase tracking-widest mb-2.5">
-                  Mã mở tủ gồm 6 chữ số
+              <View className="bg-slate-50 rounded-2xl p-4 border border-slate-100 mb-4 items-center">
+                <Text className="text-[11px] font-geist text-slate-400 uppercase tracking-widest mb-2.5">
+                  6-Digit Locker Access Code
                 </Text>
                 <View className="flex-row gap-2">
                   {["8", "4", "2", "0", "9", "1"].map((char, i) => (
                     <View
                       key={i}
-                      className="w-9 h-11 rounded-lg bg-surface-elevated border border-outline items-center justify-center"
+                      className="w-9 h-11 rounded-lg bg-white border border-slate-200 items-center justify-center"
                     >
-                      <Text className="text-[16px] font-geist-bold text-white">
+                      <Text className="text-[16px] font-geist-bold text-slate-900">
                         {char}
                       </Text>
                     </View>
@@ -194,22 +194,22 @@ export function GuideModal({ visible, onClose }: GuideModalProps) {
             )}
 
             {activeTab === "qr" && (
-              <View className="bg-surface rounded-2xl p-4 border border-outline mb-4 items-center">
-                <View className="w-14 h-14 rounded-2xl border-2 border-dashed border-primary/60 items-center justify-center mb-2">
+              <View className="bg-slate-50 rounded-2xl p-4 border border-slate-100 mb-4 items-center">
+                <View className="w-14 h-14 rounded-2xl border-2 border-dashed border-primary/60 items-center justify-center mb-2 bg-blue-50/50">
                   <Ionicons
                     name="qr-code-outline"
                     size={26}
                     color={COLORS.primary}
                   />
                 </View>
-                <Text className="text-[12px] font-geist text-on-surface-variant">
-                  Camera nhận diện mã QR tự động trong 1 giây
+                <Text className="text-[12px] font-geist text-slate-600">
+                  Instant camera auto-recognition within 1 second
                 </Text>
               </View>
             )}
 
             {activeTab === "remote" && (
-              <View className="bg-surface rounded-2xl p-4 border border-outline mb-4 items-center">
+              <View className="bg-slate-50 rounded-2xl p-4 border border-slate-100 mb-4 items-center">
                 <View className="flex-row items-center mb-1.5">
                   <Ionicons
                     name="bluetooth"
@@ -217,18 +217,18 @@ export function GuideModal({ visible, onClose }: GuideModalProps) {
                     color={COLORS.primary}
                     style={{ marginRight: 6 }}
                   />
-                  <Text className="text-[13px] font-hanken-bold text-white">
-                    Kết nối tầm gần
+                  <Text className="text-[14px] font-hanken-bold text-slate-900">
+                    Proximity Connection
                   </Text>
                 </View>
-                <Text className="text-[12px] font-geist text-on-surface-subtle text-center">
-                  Khoảng cách hoạt động tối ưu dưới 5m so với trạm tủ
+                <Text className="text-[12px] font-geist text-slate-500 text-center">
+                  Optimal operating range within 5 meters of the locker station
                 </Text>
               </View>
             )}
 
             {activeTab === "share" && (
-              <View className="bg-surface rounded-2xl p-4 border border-outline mb-4 items-center">
+              <View className="bg-slate-50 rounded-2xl p-4 border border-slate-100 mb-4 items-center">
                 <View className="flex-row items-center mb-1.5">
                   <Ionicons
                     name="shield-checkmark-outline"
@@ -236,12 +236,12 @@ export function GuideModal({ visible, onClose }: GuideModalProps) {
                     color={COLORS.primary}
                     style={{ marginRight: 6 }}
                   />
-                  <Text className="text-[13px] font-hanken-bold text-white">
-                    Gửi mã cho người nhận hộ
+                  <Text className="text-[14px] font-hanken-bold text-slate-900">
+                    Authorized Representative Pickup
                   </Text>
                 </View>
-                <Text className="text-[12px] font-geist text-on-surface-subtle text-center">
-                  Chia sẻ mã và không chia sẻ thông tin đăng nhập tài khoản.
+                <Text className="text-[12px] font-geist text-slate-500 text-center">
+                  Share access codes securely without sharing account login credentials.
                 </Text>
               </View>
             )}
@@ -253,7 +253,7 @@ export function GuideModal({ visible, onClose }: GuideModalProps) {
                   key={step.num}
                   className={`flex-row items-start py-3 ${
                     index < steps.length - 1
-                      ? "border-b border-outlineVariant"
+                      ? "border-b border-slate-100"
                       : ""
                   }`}
                 >
@@ -261,10 +261,10 @@ export function GuideModal({ visible, onClose }: GuideModalProps) {
                     {step.num}
                   </Text>
                   <View className="flex-1">
-                    <Text className="text-[13px] font-hanken-bold text-white mb-0.5">
+                    <Text className="text-[14px] font-hanken-bold text-slate-900 mb-0.5">
                       {step.action}
                     </Text>
-                    <Text className="text-[12px] font-geist text-on-surface-variant leading-[17px]">
+                    <Text className="text-[12px] font-geist text-slate-500 leading-[18px]">
                       {step.detail}
                     </Text>
                   </View>
@@ -277,11 +277,11 @@ export function GuideModal({ visible, onClose }: GuideModalProps) {
               <Ionicons
                 name="time-outline"
                 size={14}
-                color={COLORS.onSurfaceSubtle}
+                color="#94A3B8"
                 style={{ marginRight: 6 }}
               />
-              <Text className="text-[11px] font-geist text-on-surface-subtle flex-1">
-                Lưu kho miễn phí 48 giờ · Đóng chặt cửa tủ sau khi lấy đồ
+              <Text className="text-[11px] font-geist text-slate-400 flex-1">
+                Free 48-hour storage · Firmly close locker door after collecting parcel
               </Text>
             </View>
           </ScrollView>

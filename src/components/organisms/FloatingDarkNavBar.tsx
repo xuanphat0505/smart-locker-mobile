@@ -1,10 +1,9 @@
 import React from "react";
-import { View, Text, TouchableOpacity, Platform } from "react-native";
+import { View, TouchableOpacity, Platform } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useAuthStore } from "@/store/useAuthStore";
-import { COLORS, SHADOW } from "@/constants/theme";
+import { SHADOW } from "@/constants/theme";
 
 export type TabName = "index" | "shipments" | "scan" | "history" | "profile";
 
@@ -14,16 +13,15 @@ interface FloatingDarkNavBarProps {
   className?: string;
 }
 
-// Thanh điều hướng đáy nổi bo cong 5 vị trí cân đối đối xứng 50% hoàn hảo
+// Thanh điều hướng đáy nổi bo cong chuẩn phong cách Citibox với nền trắng, nút home xanh và nút quét mã than chì
 export const FloatingDarkNavBar: React.FC<FloatingDarkNavBarProps> = ({
   currentTab,
   onTabPress,
   className = "",
 }) => {
   const insets = useSafeAreaInsets();
-  const { currentRole } = useAuthStore();
-  const isResident = currentRole === "RESIDENT";
 
+  // Xử lý rung xúc giác và chuyển đổi tab
   const handlePress = (tab: TabName) => {
     try {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -33,155 +31,83 @@ export const FloatingDarkNavBar: React.FC<FloatingDarkNavBarProps> = ({
 
   return (
     <View
-      className={`absolute left-4 right-4 items-center ${className}`}
+      className={`absolute left-5 right-5 items-center ${className}`}
       style={{
-        bottom: Platform.OS === "ios" ? Math.max(insets.bottom, 12) : 16,
+        bottom: Platform.OS === "ios" ? Math.max(insets.bottom, 12) : 18,
       }}
     >
       <View
-        className="flex-row items-center justify-between bg-surface rounded-full py-2 px-2 border-[1.5px] border-outline w-full"
-        style={SHADOW.card}
+        className="flex-row items-center justify-around bg-white rounded-full py-2 px-3 border border-slate-200/80 w-full shadow-lg"
+        style={SHADOW.cardHover}
       >
-        {/* Tab 1: Trang chủ / Ca giao */}
+        {/* Tab 1: Trang chủ - Nút tròn màu xanh cobalt khi active */}
         <TouchableOpacity
-          activeOpacity={0.75}
+          activeOpacity={0.8}
           onPress={() => handlePress("index")}
-          className="items-center justify-center flex-1 py-1 px-0.5"
+          className={`w-11 h-11 rounded-full items-center justify-center ${
+            currentTab === "index" ? "bg-primary" : "bg-transparent"
+          }`}
         >
           <Ionicons
-            name={
-              isResident
-                ? currentTab === "index"
-                  ? "home"
-                  : "home-outline"
-                : currentTab === "index"
-                  ? "clipboard"
-                  : "clipboard-outline"
-            }
+            name={currentTab === "index" ? "grid" : "grid-outline"}
             size={20}
-            color={
-              currentTab === "index" ? COLORS.primary : COLORS.onSurfaceSubtle
-            }
+            color={currentTab === "index" ? "#FFFFFF" : "#64748B"}
           />
-          <Text
-            className={`text-[9px] font-hanken-bold mt-0.5 text-center ${
-              currentTab === "index" ? "text-primary" : "text-on-surface-subtle"
-            }`}
-            numberOfLines={1}
-          >
-            {isResident ? "Trang chủ" : "Ca giao"}
-          </Text>
         </TouchableOpacity>
 
-        {/* Tab 2: Bưu phẩm / Trạm tủ */}
+        {/* Tab 2: Lịch sử nhận hàng */}
         <TouchableOpacity
-          activeOpacity={0.75}
-          onPress={() => handlePress("shipments")}
-          className="items-center justify-center flex-1 py-1 px-0.5"
-        >
-          <Ionicons
-            name={
-              isResident
-                ? currentTab === "shipments"
-                  ? "cube"
-                  : "cube-outline"
-                : currentTab === "shipments"
-                  ? "business"
-                  : "business-outline"
-            }
-            size={20}
-            color={
-              currentTab === "shipments"
-                ? COLORS.primary
-                : COLORS.onSurfaceSubtle
-            }
-          />
-          <Text
-            className={`text-[9px] font-hanken-bold mt-0.5 text-center ${
-              currentTab === "shipments"
-                ? "text-primary"
-                : "text-on-surface-subtle"
-            }`}
-            numberOfLines={1}
-          >
-            {isResident ? "Bưu phẩm" : "Trạm tủ"}
-          </Text>
-        </TouchableOpacity>
-
-        {/* Phím quét mã trung tâm cân bằng đối xứng hoàn hảo */}
-        <TouchableOpacity
-          activeOpacity={0.85}
-          onPress={() => handlePress("scan")}
-          className="-top-6 items-center justify-center flex-1"
-        >
-          <View
-            className="w-14 h-14 rounded-full justify-center items-center bg-primary"
-            style={SHADOW.tactile}
-          >
-            <Ionicons
-              name={isResident ? "qr-code" : "barcode-outline"}
-              size={22}
-              color="#FFFFFF"
-            />
-          </View>
-        </TouchableOpacity>
-
-        {/* Tab 4: Lịch sử / Nhật ký */}
-        <TouchableOpacity
-          activeOpacity={0.75}
+          activeOpacity={0.8}
           onPress={() => handlePress("history")}
-          className="items-center justify-center flex-1 py-1 px-0.5"
+          className={`w-11 h-11 rounded-full items-center justify-center ${
+            currentTab === "history" ? "bg-primary" : "bg-transparent"
+          }`}
         >
           <Ionicons
             name={currentTab === "history" ? "time" : "time-outline"}
-            size={20}
-            color={
-              currentTab === "history" ? COLORS.primary : COLORS.onSurfaceSubtle
-            }
+            size={22}
+            color={currentTab === "history" ? "#FFFFFF" : "#64748B"}
           />
-          <Text
-            className={`text-[9px] font-hanken-bold mt-0.5 text-center ${
-              currentTab === "history"
-                ? "text-primary"
-                : "text-on-surface-subtle"
-            }`}
-            numberOfLines={1}
-          >
-            Lịch sử
-          </Text>
         </TouchableOpacity>
 
-        {/* Tab 5: Cá nhân / Hiệu suất */}
+        {/* Nút trung tâm: Quét mã QR trạm tủ màu đen than chì nổi bật */}
         <TouchableOpacity
-          activeOpacity={0.75}
-          onPress={() => handlePress("profile")}
-          className="items-center justify-center flex-1 py-1 px-0.5"
+          activeOpacity={0.85}
+          onPress={() => handlePress("scan")}
+          className="w-13 h-13 rounded-full bg-[#111315] items-center justify-center shadow-md p-3"
+          style={SHADOW.darkCard}
+        >
+          <Ionicons name="scan-outline" size={24} color="#FFFFFF" />
+        </TouchableOpacity>
+
+        {/* Tab 4: Danh sách bưu phẩm */}
+        <TouchableOpacity
+          activeOpacity={0.8}
+          onPress={() => handlePress("shipments")}
+          className={`w-11 h-11 rounded-full items-center justify-center ${
+            currentTab === "shipments" ? "bg-primary" : "bg-transparent"
+          }`}
         >
           <Ionicons
-            name={
-              isResident
-                ? currentTab === "profile"
-                  ? "person"
-                  : "person-outline"
-                : currentTab === "profile"
-                  ? "stats-chart"
-                  : "stats-chart-outline"
-            }
+            name={currentTab === "shipments" ? "paper-plane" : "paper-plane-outline"}
             size={20}
-            color={
-              currentTab === "profile" ? COLORS.primary : COLORS.onSurfaceSubtle
-            }
+            color={currentTab === "shipments" ? "#FFFFFF" : "#64748B"}
           />
-          <Text
-            className={`text-[9px] font-hanken-bold mt-0.5 text-center ${
-              currentTab === "profile"
-                ? "text-primary"
-                : "text-on-surface-subtle"
-            }`}
-            numberOfLines={1}
-          >
-            {isResident ? "Cá nhân" : "Hiệu suất"}
-          </Text>
+        </TouchableOpacity>
+
+        {/* Tab 5: Trang tài khoản cá nhân */}
+        <TouchableOpacity
+          activeOpacity={0.8}
+          onPress={() => handlePress("profile")}
+          className={`w-11 h-11 rounded-full items-center justify-center ${
+            currentTab === "profile" ? "bg-primary" : "bg-transparent"
+          }`}
+        >
+          <Ionicons
+            name={currentTab === "profile" ? "person" : "person-outline"}
+            size={20}
+            color={currentTab === "profile" ? "#FFFFFF" : "#64748B"}
+          />
         </TouchableOpacity>
       </View>
     </View>

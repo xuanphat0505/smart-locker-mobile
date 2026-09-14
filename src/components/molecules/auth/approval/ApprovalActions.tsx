@@ -24,7 +24,7 @@ export const ApprovalActions: React.FC<ApprovalActionsProps> = ({
           onPress={onCheckStatus}
           disabled={isChecking}
           activeOpacity={0.8}
-          className="h-[52px] bg-[#FF6B00] rounded-[16px] justify-center items-center flex-row shadow-lg mb-3"
+          className="h-[52px] bg-primary rounded-2xl justify-center items-center flex-row mb-3"
         >
           <Ionicons
             name="refresh-outline"
@@ -35,7 +35,7 @@ export const ApprovalActions: React.FC<ApprovalActionsProps> = ({
             }}
           />
           <Text className="text-[13px] font-geist-semibold text-white tracking-[0.5px] ml-2">
-            {isChecking ? "ĐANG ĐỒNG BỘ..." : "KIỂM TRA LẠI TRẠNG THÁI"}
+            {isChecking ? "SYNCING STATUS..." : "CHECK APPROVAL STATUS"}
           </Text>
         </TouchableOpacity>
       )}
@@ -43,11 +43,11 @@ export const ApprovalActions: React.FC<ApprovalActionsProps> = ({
       <TouchableOpacity
         onPress={onCallHotline}
         activeOpacity={0.7}
-        className="h-[50px] bg-[#14161B] rounded-[16px] justify-center items-center flex-row border border-[#262D3D]"
+        className="h-[50px] bg-white rounded-2xl justify-center items-center flex-row border border-slate-200"
       >
-        <Ionicons name="call-outline" size={16} color="#CBD5E1" />
-        <Text className="text-[13px] font-geist-semibold text-[#CBD5E1] ml-2">
-          Hotline Ban Quản Lý Sảnh: 1900 8888
+        <Ionicons name="call-outline" size={16} color="#0F172A" />
+        <Text className="text-[13px] font-geist-semibold text-slate-700 ml-2">
+          Management Office Hotline: 1900 8888
         </Text>
       </TouchableOpacity>
     </View>

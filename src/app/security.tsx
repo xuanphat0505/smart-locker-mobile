@@ -102,13 +102,13 @@ export default function SecurityScreen() {
         <TouchableOpacity
           activeOpacity={0.7}
           onPress={handleBack}
-          className="w-10 h-10 rounded-full bg-surface items-center justify-center border border-outline mr-3"
+          className="w-10 h-10 rounded-full bg-white items-center justify-center border border-slate-200 mr-3"
         >
-          <Ionicons name="arrow-back" size={20} color="#FFFFFF" />
+          <Ionicons name="arrow-back" size={20} color="#0F172A" />
         </TouchableOpacity>
 
-        <Text className="text-[20px] font-hanken-extrabold text-white">
-          Bảo mật tài khoản
+        <Text className="text-[20px] font-hanken-extrabold text-slate-900">
+          Account Security
         </Text>
       </View>
 
@@ -121,11 +121,11 @@ export default function SecurityScreen() {
       >
         {/* Nhóm 1: Mật khẩu đăng nhập */}
         <View className="mb-6">
-          <Text className="text-[12px] font-geist text-on-surface-subtle uppercase tracking-wider mb-2.5 px-1">
-            Mật khẩu đăng nhập
+          <Text className="text-[12px] font-geist text-slate-400 uppercase tracking-wider mb-2.5 px-1">
+            Login Credentials
           </Text>
 
-          <View className="bg-surface-elevated rounded-2xl border border-outline overflow-hidden">
+          <View className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
             <TouchableOpacity
               activeOpacity={0.75}
               onPress={handleOpenChangePassword}
@@ -136,11 +136,11 @@ export default function SecurityScreen() {
                   <Ionicons name="key-outline" size={17} color={COLORS.primary} />
                 </View>
                 <View className="flex-1">
-                  <Text className="text-[14px] font-hanken-bold text-white">
-                    Đổi mật khẩu
+                  <Text className="text-[14px] font-hanken-bold text-slate-900">
+                    Change Password
                   </Text>
-                  <Text className="text-[12px] font-geist text-on-surface-variant mt-0.5">
-                    Cập nhật định kỳ để bảo vệ tài khoản và ô tủ
+                  <Text className="text-[12px] font-geist text-slate-500 mt-0.5">
+                    Update periodically to protect your account and lockers
                   </Text>
                 </View>
               </View>
@@ -148,7 +148,7 @@ export default function SecurityScreen() {
               <Ionicons
                 name="chevron-forward"
                 size={16}
-                color={COLORS.onSurfaceSubtle}
+                color="#64748B"
               />
             </TouchableOpacity>
           </View>
@@ -156,16 +156,16 @@ export default function SecurityScreen() {
 
         {/* Nhóm 2: Phương thức xác thực & Bảo vệ */}
         <View className="mb-6">
-          <Text className="text-[12px] font-geist text-on-surface-subtle uppercase tracking-wider mb-2.5 px-1">
-            Phương thức bảo vệ
+          <Text className="text-[12px] font-geist text-slate-400 uppercase tracking-wider mb-2.5 px-1">
+            Security & Protection
           </Text>
 
-          <View className="bg-surface-elevated rounded-2xl border border-outline overflow-hidden">
+          <View className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
             {/* Hàng cấu hình Xác thực 2 bước (2FA) */}
             <TouchableOpacity
               activeOpacity={0.75}
               onPress={() => handleToggle2FA(!twoFactorEnabled)}
-              className="flex-row items-center justify-between p-4 border-b border-outline/50"
+              className="flex-row items-center justify-between p-4 border-b border-slate-100"
             >
               <View className="flex-1 mr-3">
                 <View className="flex-row items-center mb-1">
@@ -175,12 +175,12 @@ export default function SecurityScreen() {
                     color={COLORS.primary}
                     style={{ marginRight: 8 }}
                   />
-                  <Text className="text-[14px] font-hanken-bold text-white">
-                    Xác thực 2 bước (2FA)
+                  <Text className="text-[14px] font-hanken-bold text-slate-900">
+                    Two-Factor Authentication (2FA)
                   </Text>
                 </View>
-                <Text className="text-[12px] font-geist text-on-surface-variant leading-[16px]">
-                  Yêu cầu mã OTP xác thực khi đăng nhập trên thiết bị mới
+                <Text className="text-[12px] font-geist text-slate-500 leading-[16px]">
+                  Require verification code when signing in on a new device
                 </Text>
               </View>
 
@@ -188,7 +188,7 @@ export default function SecurityScreen() {
                 <Switch
                   value={twoFactorEnabled}
                   trackColor={{
-                    false: COLORS.surfaceHighlight,
+                    false: "#E2E8F0",
                     true: COLORS.primary,
                   }}
                   thumbColor="#FFFFFF"
@@ -206,12 +206,12 @@ export default function SecurityScreen() {
                     color={COLORS.primary}
                     style={{ marginRight: 8 }}
                   />
-                  <Text className="text-[14px] font-hanken-bold text-white">
-                    Bảo vệ khi mở tủ
+                  <Text className="text-[14px] font-hanken-bold text-slate-900">
+                    Remote Unlock Protection
                   </Text>
                 </View>
-                <Text className="text-[12px] font-geist text-on-surface-variant leading-[16px]">
-                  Xác nhận an toàn trước khi kích hoạt lệnh mở chốt từ xa
+                <Text className="text-[12px] font-geist text-slate-500 leading-[16px]">
+                  Require security confirmation before remote locker unlock
                 </Text>
               </View>
 
@@ -219,7 +219,7 @@ export default function SecurityScreen() {
                 value={biometricLockerEnabled}
                 onValueChange={handleToggleBiometricLocker}
                 trackColor={{
-                  false: COLORS.surfaceHighlight,
+                  false: "#E2E8F0",
                   true: COLORS.primary,
                 }}
                 thumbColor="#FFFFFF"
@@ -229,19 +229,19 @@ export default function SecurityScreen() {
         </View>
 
         {/* Nhóm 3: Thông tin an toàn phiên làm việc */}
-        <View className="bg-surface-elevated/60 rounded-2xl border border-outline/50 p-4 flex-row items-start">
+        <View className="bg-white rounded-2xl border border-slate-200 p-4 flex-row items-start">
           <Ionicons
             name="phone-portrait-outline"
             size={18}
-            color={COLORS.onSurfaceSubtle}
+            color="#64748B"
             style={{ marginTop: 2, marginRight: 10 }}
           />
           <View className="flex-1">
-            <Text className="text-[13px] font-hanken-bold text-white mb-1">
-              Thiết bị này đang hoạt động
+            <Text className="text-[13px] font-hanken-bold text-slate-900 mb-1">
+              This Device is Active
             </Text>
-            <Text className="text-[11px] font-geist text-on-surface-variant leading-[16px]">
-              Phiên làm việc được bảo vệ bằng mã hóa JWT. Khi bạn đổi mật khẩu, hệ thống sẽ tự động thu hồi phiên đăng nhập trên các thiết bị khác.
+            <Text className="text-[11px] font-geist text-slate-500 leading-[16px]">
+              Your session is secured with JWT encryption. When you change your password, sessions on other devices are automatically revoked.
             </Text>
           </View>
         </View>

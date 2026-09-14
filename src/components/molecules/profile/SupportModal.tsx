@@ -45,14 +45,14 @@ export function SupportModal({
         await Linking.openURL(url);
       } else {
         Alert.alert(
-          "Không thể gọi điện",
-          `Thiết bị không hỗ trợ tính năng gọi điện thoại tới số ${phoneNumber}`,
+          "Unable to Call",
+          `This device does not support phone calls to ${phoneNumber}`,
         );
       }
     } catch {
       Alert.alert(
-        "Lỗi cuộc gọi",
-        "Đã xảy ra sự cố khi kết nối tới ứng dụng gọi điện thoại",
+        "Call Error",
+        "An error occurred while connecting to the phone application",
       );
     }
   };
@@ -63,7 +63,7 @@ export function SupportModal({
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       const targetEmail = email || DEFAULT_SUPPORT_EMAIL;
       const subject = encodeURIComponent(
-        `[Smart Locker] Hỗ trợ cư dân - ${buildingName || "Căn hộ"}`,
+        `[Smart Locker] Resident Support - ${buildingName || "Apartment"}`,
       );
       const url = `mailto:${targetEmail}?subject=${subject}`;
       const canOpen = await Linking.canOpenURL(url);
@@ -71,14 +71,14 @@ export function SupportModal({
         await Linking.openURL(url);
       } else {
         Alert.alert(
-          "Không thể gửi email",
-          `Không tìm thấy ứng dụng email để gửi thư đến ${targetEmail}`,
+          "Unable to Send Email",
+          `No email client found to send to ${targetEmail}`,
         );
       }
     } catch {
       Alert.alert(
-        "Lỗi email",
-        "Đã xảy ra sự cố khi kết nối tới ứng dụng thư điện tử",
+        "Email Error",
+        "An error occurred while connecting to the email application",
       );
     }
   };
@@ -92,46 +92,46 @@ export function SupportModal({
     >
       <Pressable className="flex-1 bg-black/60 justify-end" onPress={onClose}>
         <Pressable
-          className="bg-surface-elevated rounded-t-3xl border-t border-outline px-5 pt-3"
+          className="bg-white rounded-t-[28px] border-t border-slate-100 px-5 pt-3"
           style={{ paddingBottom: Math.max(insets.bottom, 24) }}
           onPress={(e) => e.stopPropagation()}
         >
           {/* Thanh gạt trang trí */}
-          <View className="w-10 h-1 bg-outline rounded-full mx-auto mb-4" />
+          <View className="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-4" />
 
           {/* Header tiêu đề và nút đóng */}
           <View className="flex-row items-center justify-between mb-5">
             <View className="flex-1 mr-3">
-              <Text className="text-[18px] font-hanken-extrabold text-white">
-                Liên hệ Ban Quản Lý
+              <Text className="text-[18px] font-hanken-extrabold text-slate-900">
+                Contact Management
               </Text>
-              <Text className="text-[12px] font-geist text-on-surface-variant mt-0.5">
-                {buildingName || "Tòa nhà cư dân"}
+              <Text className="text-[12px] font-geist text-slate-500 mt-0.5">
+                {buildingName || "Resident Building"}
               </Text>
             </View>
 
             <TouchableOpacity
               activeOpacity={0.7}
               onPress={onClose}
-              className="w-8 h-8 rounded-full bg-surface items-center justify-center border border-outline"
+              className="w-8 h-8 rounded-full bg-slate-100 items-center justify-center border border-slate-200"
             >
-              <Ionicons name="close" size={16} color={COLORS.onSurfaceVariant} />
+              <Ionicons name="close" size={16} color="#475569" />
             </TouchableOpacity>
           </View>
 
           {/* Danh sách kênh liên hệ dạng hàng phẳng */}
-          <View className="bg-surface rounded-2xl border border-outline overflow-hidden mb-4">
+          <View className="bg-slate-50 rounded-2xl border border-slate-200 overflow-hidden mb-4">
             {/* Hàng Hotline */}
-            <View className="flex-row items-center justify-between p-4 border-b border-outline">
+            <View className="flex-row items-center justify-between p-4 border-b border-slate-200">
               <View className="flex-1 mr-3">
-                <Text className="text-[11px] font-geist text-on-surface-subtle uppercase tracking-wider mb-1">
-                  Hotline Lễ Tân & BQL
+                <Text className="text-[11px] font-geist text-slate-500 uppercase tracking-wider mb-1">
+                  Reception & Management Hotline
                 </Text>
-                <Text className="text-[16px] font-hanken-extrabold text-white">
+                <Text className="text-[16px] font-hanken-extrabold text-slate-900">
                   {hotline}
                 </Text>
-                <Text className="text-[11px] font-geist text-on-surface-variant mt-0.5">
-                  07:30 – 21:00 (Hàng ngày)
+                <Text className="text-[11px] font-geist text-slate-500 mt-0.5">
+                  07:30 – 21:00 (Daily)
                 </Text>
               </View>
 
@@ -147,29 +147,29 @@ export function SupportModal({
             {/* Hàng Email */}
             <View className="flex-row items-center justify-between p-4">
               <View className="flex-1 mr-3">
-                <Text className="text-[11px] font-geist text-on-surface-subtle uppercase tracking-wider mb-1">
-                  Hòm thư điện tử BQL
+                <Text className="text-[11px] font-geist text-slate-500 uppercase tracking-wider mb-1">
+                  Management Support Email
                 </Text>
                 <Text
-                  className="text-[14px] font-geist text-white"
+                  className="text-[14px] font-geist text-slate-900"
                   numberOfLines={1}
                 >
                   {email}
                 </Text>
-                <Text className="text-[11px] font-geist text-on-surface-variant mt-0.5">
-                  Phản hồi trong 24 giờ
+                <Text className="text-[11px] font-geist text-slate-500 mt-0.5">
+                  Response within 24 hours
                 </Text>
               </View>
 
               <TouchableOpacity
                 activeOpacity={0.8}
                 onPress={handleSendEmail}
-                className="w-10 h-10 rounded-full bg-surface-elevated border border-outline items-center justify-center"
+                className="w-10 h-10 rounded-full bg-white border border-slate-200 items-center justify-center"
               >
                 <Ionicons
                   name="mail-outline"
                   size={17}
-                  color={COLORS.onSurface}
+                  color="#0F172A"
                 />
               </TouchableOpacity>
             </View>
@@ -180,11 +180,11 @@ export function SupportModal({
             <Ionicons
               name="location-outline"
               size={14}
-              color={COLORS.onSurfaceSubtle}
+              color="#64748B"
               style={{ marginRight: 6 }}
             />
-            <Text className="text-[11px] font-geist text-on-surface-subtle flex-1">
-              Hỗ trợ trực tiếp tại Quầy Lễ Tân tầng 1 sảnh đón tòa nhà
+            <Text className="text-[11px] font-geist text-slate-500 flex-1">
+              In-person assistance available at 1st floor reception lobby
             </Text>
           </View>
         </Pressable>

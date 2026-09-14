@@ -6,7 +6,7 @@ export interface PasswordValidationResult {
   isMatching: boolean;
   score: number;
   percent: number;
-  strengthLabel: 'Rất yếu' | 'Yếu' | 'Trung bình' | 'Mạnh';
+  strengthLabel: 'Very Weak' | 'Weak' | 'Medium' | 'Strong';
   strengthColor: string;
   isValid: boolean;
 }
@@ -26,7 +26,7 @@ export const evaluatePassword = (
   if (hasUpperAndLower) score += 1;
   if (hasNumber) score += 1;
 
-  let strengthLabel: 'Rất yếu' | 'Yếu' | 'Trung bình' | 'Mạnh' = 'Rất yếu';
+  let strengthLabel: 'Very Weak' | 'Weak' | 'Medium' | 'Strong' = 'Very Weak';
   let strengthColor = '#EF4444'; // Đỏ
   let percent = 0;
 
@@ -34,23 +34,23 @@ export const evaluatePassword = (
     percent = 0;
   } else if (password.length < 4) {
     percent = 15;
-    strengthLabel = 'Rất yếu';
+    strengthLabel = 'Very Weak';
     strengthColor = '#EF4444';
   } else if (score === 0) {
     percent = 35;
-    strengthLabel = 'Rất yếu';
+    strengthLabel = 'Very Weak';
     strengthColor = '#EF4444';
   } else if (score === 1) {
     percent = 55;
-    strengthLabel = 'Yếu';
+    strengthLabel = 'Weak';
     strengthColor = '#F97316'; // Cam
   } else if (score === 2) {
     percent = 75;
-    strengthLabel = 'Trung bình';
+    strengthLabel = 'Medium';
     strengthColor = '#EAB308'; // Vàng
   } else if (score === 3) {
     percent = 100;
-    strengthLabel = 'Mạnh';
+    strengthLabel = 'Strong';
     strengthColor = '#10B981'; // Xanh lá
   }
 

@@ -14,10 +14,11 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Haptics from "expo-haptics";
 
 import { useLockerStore } from "@/store/useLockerStore";
-import { COLORS } from "@/constants/theme";
+import { COLORS, SHADOW } from "@/constants/theme";
 
 type LockerStep = "verifying" | "unlocked";
 
+// Màn hình xử lý mở tủ nhận hàng thông minh với luồng xác thực và hiệu ứng mô phỏng khoang tủ 3D
 export default function LockerPickupScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
@@ -37,18 +38,18 @@ export default function LockerPickupScreen() {
   const targetStation = params.stationCode || "LK-S101-01";
   const otpCode = params.otp || "788011";
 
-  // Animation cửa tủ xoay theo trục Y (perspective flip)
+  // Hoạt ảnh cửa tủ xoay theo trục Y theo phối cảnh 3D
   const doorProgress = useRef(new Animated.Value(0)).current;
 
-  // Animation fade + slide cho status text khi chuyển trạng thái
+  // Hoạt ảnh chuyển đổi độ mờ và vị trí trượt của văn bản trạng thái
   const statusSlide = useRef(new Animated.Value(0)).current;
   const statusOpacity = useRef(new Animated.Value(1)).current;
 
-  // Animation slide-up cho CTA button khi unlock xong
+  // Hoạt ảnh trượt lên mượt mà của nút hoàn tất nhận hàng
   const ctaTranslate = useRef(new Animated.Value(24)).current;
   const ctaOpacity = useRef(new Animated.Value(0)).current;
 
-  // Animation stagger cho từng AccessRow
+  // Hoạt ảnh xuất hiện tuần tự cho các dòng kiểm tra bảo mật
   const row1Opacity = useRef(new Animated.Value(0)).current;
   const row1Translate = useRef(new Animated.Value(8)).current;
   const row2Opacity = useRef(new Animated.Value(0)).current;
@@ -56,11 +57,11 @@ export default function LockerPickupScreen() {
   const row3Opacity = useRef(new Animated.Value(0)).current;
   const row3Translate = useRef(new Animated.Value(8)).current;
 
-  // Animation pulse cho status dot khi verifying
+  // Hoạt ảnh xung nhịp cho chấm trạng thái kết nối
   const pulseScale = useRef(new Animated.Value(1)).current;
 
-  // Khởi động stagger reveal cho AccessRow ngay khi mount
   useEffect(() => {
+    // Tạo hiệu ứng xuất hiện tuần tự cho các dòng kiểm tra bảo mật
     const staggerRow = (
       opacity: Animated.Value,
       translate: Animated.Value,
@@ -90,7 +91,6 @@ export default function LockerPickupScreen() {
     ]).start();
   }, [row1Opacity, row1Translate, row2Opacity, row2Translate, row3Opacity, row3Translate]);
 
-  // Vòng lặp pulse nhẹ trên dot status khi đang verifying
   useEffect(() => {
     if (step !== "verifying") return;
     const loop = Animated.loop(
@@ -125,7 +125,6 @@ export default function LockerPickupScreen() {
         );
       } catch {}
 
-      // Fade out status text rồi slide lên text mới
       Animated.parallel([
         Animated.timing(statusOpacity, {
           toValue: 0,
@@ -140,7 +139,6 @@ export default function LockerPickupScreen() {
       ]).start(() => {
         setStep("unlocked");
 
-        // Reset và slide-in text mới từ dưới lên
         statusSlide.setValue(10);
         Animated.parallel([
           Animated.timing(statusOpacity, {
@@ -157,7 +155,6 @@ export default function LockerPickupScreen() {
           }),
         ]).start();
 
-        // Mở cửa tủ
         Animated.timing(doorProgress, {
           toValue: 1,
           duration: 700,
@@ -166,7 +163,6 @@ export default function LockerPickupScreen() {
           useNativeDriver: true,
         }).start();
 
-        // Slide-up CTA button
         Animated.parallel([
           Animated.timing(ctaOpacity, {
             toValue: 1,
@@ -198,6 +194,7 @@ export default function LockerPickupScreen() {
     ctaTranslate,
   ]);
 
+  // Xử lý sự kiện khi người dùng hoàn tất nhận hàng và quay trở về màn hình chính
   const handleDone = () => {
     try {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -207,7 +204,6 @@ export default function LockerPickupScreen() {
 
   const isUnlocked = step === "unlocked";
 
-  // Cửa locker xoay từ 0deg (đóng) sang -58deg (mở) quanh trục Y
   const doorRotate = doorProgress.interpolate({
     inputRange: [0, 1],
     outputRange: ["0deg", "-58deg"],
@@ -220,7 +216,7 @@ export default function LockerPickupScreen() {
 
   const doorOpacity = doorProgress.interpolate({
     inputRange: [0, 0.55, 1],
-    outputRange: [1, 0.9, 0.65],
+    outputRange: [1, 0.95, 0.75],
   });
 
   return (
@@ -228,55 +224,50 @@ export default function LockerPickupScreen() {
       className="flex-1 bg-background"
       style={{ paddingTop: insets.top + 8 }}
     >
-      {/* =====================================================
-          HEADER
-      ====================================================== */}
-      <View className="flex-row items-start justify-start px-5 mb-3">
+      {/* Header đỉnh: Nút quay lại và tiêu đề ngăn tủ */}
+      <View className="flex-row justify-between items-center px-5 mb-4">
         <TouchableOpacity
           activeOpacity={0.8}
           onPress={() => router.back()}
-          className="w-10 h-10 rounded-full bg-surface-elevated border border-outline items-center justify-center"
+          className="w-10 h-10 rounded-full bg-white justify-center items-center border border-slate-200"
         >
-          <Ionicons name="arrow-back" size={20} color="#FFFFFF" />
+          <Ionicons name="arrow-back" size={20} color="#0F172A" />
         </TouchableOpacity>
 
-        <View className="items-center ml-5">
-          <Text className="text-[17px] font-hanken-extrabold text-white">
-            Ngăn #{lockerCode}
+        <View className="items-center">
+          <Text className="text-[17px] font-hanken-extrabold text-slate-900">
+            Locker #{lockerCode}
           </Text>
 
-          <Text className="text-[11px] font-geist text-on-surface-variant">
-            {isUnlocked ? "Cửa đang mở" : "Cửa đang khóa"}
+          <Text className="text-[11px] font-geist text-slate-500">
+            {isUnlocked ? "Door unlocked" : "Door locked"}
           </Text>
         </View>
 
-       
+        <View className="w-10" />
       </View>
 
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{
           paddingHorizontal: 20,
-          paddingBottom: insets.bottom + 32,
+          paddingBottom: insets.bottom + 36,
         }}
       >
-        {/* =====================================================
-            STATION INFO
-        ====================================================== */}
+        {/* Thông tin mã trạm tủ và trạng thái kết nối */}
         <View className="flex-row items-center justify-between mb-4 px-1">
           <View>
-            <Text className="text-[10px] font-geist-bold text-on-surface-subtle tracking-[1.2px]">
+            <Text className="text-[10px] font-geist-bold text-slate-400 tracking-[1.2px]">
               LOCKER STATION
             </Text>
 
-            <Text className="text-[13px] font-hanken-bold text-white mt-0.5">
+            <Text className="text-[14px] font-hanken-bold text-slate-900 mt-0.5">
               {targetStation}
             </Text>
           </View>
 
-          {/* Status dot với pulse animation khi verifying */}
-          <View className="flex-row items-center">
-            <View className="relative mr-1.5 w-3.5 h-3.5 items-center justify-center">
+          <View className="flex-row items-center bg-white px-3 py-1.5 rounded-full border border-slate-200/80">
+            <View className="relative mr-1.5 w-3 h-3 items-center justify-center">
               {!isUnlocked && (
                 <Animated.View
                   style={{
@@ -292,234 +283,212 @@ export default function LockerPickupScreen() {
               )}
               <View
                 className={`w-2 h-2 rounded-full ${
-                  isUnlocked ? "bg-success" : "bg-primary"
+                  isUnlocked ? "bg-emerald-500" : "bg-primary"
                 }`}
               />
             </View>
 
-            <Text className="text-[10px] font-geist-bold text-on-surface-variant">
+            <Text
+              className={`text-[10px] font-geist-bold ${
+                isUnlocked ? "text-emerald-600" : "text-primary"
+              }`}
+            >
               {isUnlocked ? "OPEN" : "READY"}
             </Text>
           </View>
         </View>
 
-        {/* =====================================================
-            PHYSICAL LOCKER
-        ====================================================== */}
-        <View className="mb-7">
-          <View className="bg-surface-elevated border border-outline rounded-[24px] overflow-hidden">
-            {/* Carrier header — label + divider, không dùng icon trong square badge (Hallmark) */}
-            <View className="flex-row items-center justify-between px-4 py-3.5 border-b border-outline/60">
-              <View>
-                <Text className="text-[10px] font-geist-bold text-on-surface-subtle tracking-[1px]">
-                  CARRIER
-                </Text>
-                <Text className="text-[13px] font-hanken-bold text-white mt-0.5">
-                  Shopee Express
-                </Text>
-              </View>
+        {/* Khối mô phỏng trạm tủ thực tế và khoang mục tiêu 3D */}
+        <View
+          className="bg-white rounded-[26px] border border-slate-100 p-4 mb-6"
+          style={SHADOW.card}
+        >
+          {/* Thông tin đơn vị vận chuyển */}
+          <View className="flex-row items-center justify-between pb-3.5 mb-3.5 border-b border-slate-100">
+            <View>
+              <Text className="text-[10px] font-geist-bold text-slate-400 tracking-[1.2px]">
+                CARRIER
+              </Text>
+              <Text className="text-[14px] font-hanken-bold text-slate-900 mt-0.5">
+                Shopee Express
+              </Text>
+            </View>
 
-              <View className="px-2.5 py-1 rounded-md bg-background border border-outline">
-                <Text className="text-[10px] font-geist-bold text-primary">
-                  #{lockerCode}
-                </Text>
+            <View className="px-3 py-1 rounded-full bg-blue-50 border border-blue-100">
+              <Text className="text-[11px] font-geist-bold text-primary">
+                Locker #{lockerCode}
+              </Text>
+            </View>
+          </View>
+
+          {/* Sơ đồ trực quan */}
+          <View className="flex-row">
+            {/* Sơ đồ 2D trạm tủ */}
+            <View className="flex-1">
+              <View className="flex-row">
+                {/* Cột trái: 11, 13, 15 */}
+                <View className="flex-1 mr-1.5">
+                  <LockerSlot code="11" active={lockerCode === "11"} />
+                  <LockerSlot code="13" active={lockerCode === "13"} className="mt-1.5" />
+                  <LockerSlot code="15" active={lockerCode === "15"} className="mt-1.5" />
+                </View>
+
+                {/* Cột phải: 12, 14, 16 */}
+                <View className="flex-1 ml-1.5">
+                  <LockerSlot code="12" active={lockerCode === "12"} />
+                  <LockerSlot code="14" active={lockerCode === "14"} className="mt-1.5" />
+                  <LockerSlot code="16" active={lockerCode === "16"} className="mt-1.5" />
+                </View>
               </View>
             </View>
 
-            {/* Locker body */}
-            <View className="px-5 pt-5 pb-6">
-              <View className="flex-row">
-                {/* Main locker */}
-                <View className="flex-1">
-                  <View className="bg-background rounded-2xl border border-outline p-2.5">
-                    <View className="flex-row">
-                      {/* LEFT COLUMN */}
-                      <View className="flex-1 mr-1.5">
-                        <LockerSlot
-                          code="11"
-                          active={lockerCode === "11"}
-                        />
+            {/* Khoang mục tiêu mô phỏng 3D */}
+            <View className="w-[104px] ml-3">
+              <View className="flex-row items-center justify-between mb-1.5">
+                <Text className="text-[9px] font-geist-bold text-slate-400 tracking-[1px]">
+                  TARGET
+                </Text>
+                <Text className="text-[9px] font-geist-bold text-primary">
+                  #{lockerCode}
+                </Text>
+              </View>
 
-                        <LockerSlot
-                          code="13"
-                          active={lockerCode === "13"}
-                          className="mt-1.5"
-                        />
-
-                        <LockerSlot
-                          code="15"
-                          active={lockerCode === "15"}
-                          className="mt-1.5"
-                        />
-                      </View>
-
-                      {/* RIGHT COLUMN */}
-                      <View className="flex-1 ml-1.5">
-                        <LockerSlot
-                          code="12"
-                          active={lockerCode === "12"}
-                        />
-
-                        <LockerSlot
-                          code="14"
-                          active={lockerCode === "14"}
-                          className="mt-1.5"
-                        />
-
-                        <LockerSlot
-                          code="16"
-                          active={lockerCode === "16"}
-                          className="mt-1.5"
-                        />
-                      </View>
-                    </View>
+              <View className="flex-1 min-h-[160px] rounded-2xl bg-slate-900 border border-slate-700/60 p-2 items-center justify-center relative overflow-hidden">
+                {/* Khoang bên trong chứa gói hàng */}
+                <View className="items-center justify-center">
+                  <View
+                    className={`w-14 h-12 rounded-xl border items-center justify-center ${
+                      isUnlocked
+                        ? "bg-blue-500/20 border-blue-400/50"
+                        : "bg-slate-800 border-slate-700"
+                    }`}
+                  >
+                    <Ionicons
+                      name="cube-outline"
+                      size={22}
+                      color={isUnlocked ? "#60A5FA" : "#94A3B8"}
+                    />
+                    <Text className="text-[7px] font-geist-bold text-slate-300 mt-0.5">
+                      PARCEL
+                    </Text>
                   </View>
+                  <Text className="text-[10px] font-geist-bold text-slate-400 mt-2">
+                    Locker #{lockerCode}
+                  </Text>
                 </View>
 
-                {/* Active compartment enlarged */}
-                <View className="w-[96px] ml-3">
-                  <Text className="text-[9px] font-geist-bold text-on-surface-subtle tracking-[1px] mb-2">
-                    TARGET
-                  </Text>
-
-                  <View className="flex-1 bg-background rounded-xl border border-primary/40 overflow-hidden">
-                    {/* Inner compartment */}
-                    <View className="absolute inset-[7px] rounded-lg bg-[#0B0D0F] border border-outline/70 items-center justify-center">
-                      {/* Package */}
-                      <View
-                        className={`w-12 h-10 rounded-md border items-center justify-center ${
-                          isUnlocked
-                            ? "bg-primary/10 border-primary/30"
-                            : "bg-surface border-outline"
-                        }`}
-                      >
-                        <Ionicons
-                          name="cube-outline"
-                          size={20}
-                          color={
-                            isUnlocked
-                              ? COLORS.primary
-                              : COLORS.onSurfaceSubtle
-                          }
-                        />
-
-                        <Text className="absolute bottom-0.5 text-[6px] font-geist-bold text-on-surface-subtle">
-                          PARCEL
-                        </Text>
-                      </View>
-
-                      <Text className="text-[9px] font-geist-bold text-on-surface-variant mt-2">
-                        #{lockerCode}
-                      </Text>
-                    </View>
-
-                    {/* Cửa tủ xoay 3D khi mở — bỏ icon-trong-circle (Hallmark) */}
-                    <Animated.View
-                      style={{
-                        position: "absolute",
-                        top: 7,
-                        left: 7,
-                        right: 7,
-                        bottom: 7,
-                        opacity: doorOpacity,
-                        transform: [
-                          { perspective: 500 },
-                          { translateX: doorTranslateX },
-                          { rotateY: doorRotate },
-                        ],
-                      }}
-                      className={`rounded-lg border items-center justify-center ${
-                        isUnlocked
-                          ? "bg-surface border-primary/50"
-                          : "bg-surface-elevated border-outline"
+                {/* Cánh cửa tủ xoay theo phối cảnh 3D tách biệt khỏi NativeWind styling */}
+                <Animated.View
+                  style={{
+                    position: "absolute",
+                    top: 6,
+                    left: 6,
+                    right: 6,
+                    bottom: 6,
+                    opacity: doorOpacity,
+                    transform: [
+                      { perspective: 500 },
+                      { translateX: doorTranslateX },
+                      { rotateY: doorRotate },
+                    ],
+                  }}
+                >
+                  <View
+                    className={`w-full h-full rounded-xl border items-center justify-center ${
+                      isUnlocked
+                        ? "bg-white border-2 border-primary"
+                        : "bg-slate-100 border border-slate-300"
+                    }`}
+                  >
+                    <View
+                      className={`px-2 py-0.5 rounded-full ${
+                        isUnlocked ? "bg-emerald-50" : "bg-blue-50"
                       }`}
                     >
-                      {/* Text label thay vì icon trong badge tròn */}
                       <Text
                         className={`text-[8px] font-geist-bold tracking-[0.5px] ${
-                          isUnlocked ? "text-success" : "text-primary"
+                          isUnlocked ? "text-emerald-600" : "text-primary"
                         }`}
                       >
-                        {isUnlocked ? "OPEN" : "LOCK"}
+                        {isUnlocked ? "OPEN" : "LOCKED"}
                       </Text>
+                    </View>
 
-                      <Text className="text-[8px] font-geist-bold text-on-surface-variant mt-1.5">
-                        #{lockerCode}
-                      </Text>
-                    </Animated.View>
+                    <Text className="text-[12px] font-hanken-extrabold text-slate-900 mt-1.5">
+                      #{lockerCode}
+                    </Text>
                   </View>
-                </View>
+                </Animated.View>
               </View>
-              
             </View>
           </View>
         </View>
 
-        {/* =====================================================
-            STATUS / MESSAGE — fade + slide transition khi unlock
-        ====================================================== */}
+        {/* Khối thông điệp trạng thái mở khóa với hoạt ảnh chuyển động */}
         <Animated.View
           style={{
             opacity: statusOpacity,
             transform: [{ translateY: statusSlide }],
           }}
-          className="mb-6"
         >
-          {isUnlocked ? (
-            <>
-              <View className="flex-row items-center mb-1">
-                <View className="w-2 h-2 rounded-full bg-success mr-2" />
-                <Text className="text-[11px] font-geist-bold text-success tracking-[1px]">
-                  ACCESS GRANTED
+          <View className="mb-6 px-1">
+            {isUnlocked ? (
+              <>
+                <View className="flex-row items-center mb-1.5">
+                  <View className="w-2 h-2 rounded-full bg-emerald-500 mr-2" />
+                  <Text className="text-[11px] font-geist-bold text-emerald-600 tracking-[1.2px]">
+                    ACCESS GRANTED
+                  </Text>
+                </View>
+
+                <Text className="text-[24px] font-hanken-extrabold text-slate-900">
+                  Locker Door Opened
                 </Text>
-              </View>
 
-              <Text className="text-[23px] font-hanken-extrabold text-white">
-                Cửa tủ đã mở
-              </Text>
-
-              <Text className="text-[12px] font-geist text-on-surface-variant mt-1">
-                Lấy bưu phẩm của bạn và đóng cửa sau khi nhận hàng.
-              </Text>
-            </>
-          ) : (
-            <>
-              <View className="flex-row items-center mb-1">
-                <View className="w-2 h-2 rounded-full bg-primary mr-2" />
-                <Text className="text-[11px] font-geist-bold text-primary tracking-[1px]">
-                  AUTHORIZING ACCESS
+                <Text className="text-[13px] font-geist text-slate-600 mt-1 leading-[18px]">
+                  Collect your parcel and please close the door after pickup.
                 </Text>
-              </View>
+              </>
+            ) : (
+              <>
+                <View className="flex-row items-center mb-1.5">
+                  <View className="w-2 h-2 rounded-full bg-primary mr-2" />
+                  <Text className="text-[11px] font-geist-bold text-primary tracking-[1.2px]">
+                    AUTHORIZING ACCESS
+                  </Text>
+                </View>
 
-              <Text className="text-[23px] font-hanken-extrabold text-white">
-                Đang xác thực
-              </Text>
+                <Text className="text-[24px] font-hanken-extrabold text-slate-900">
+                  Verifying Access
+                </Text>
 
-              <Text className="text-[12px] font-geist text-on-surface-variant mt-1">
-                Kiểm tra quyền truy cập ngăn #{lockerCode}...
-              </Text>
-            </>
-          )}
+                <Text className="text-[13px] font-geist text-slate-600 mt-1 leading-[18px]">
+                  Verifying access rights and unlocking locker #{lockerCode}...
+                </Text>
+              </>
+            )}
+          </View>
         </Animated.View>
 
-        {/* =====================================================
-            ACCESS CHECK
-        ====================================================== */}
+        {/* Danh sách các bước kiểm tra xác thực an toàn */}
         <View className="mb-7">
-          <View className="flex-row items-center justify-between mb-3">
-            <Text className="text-[10px] font-geist-bold text-on-surface-subtle tracking-[1.2px]">
+          <View className="flex-row items-center justify-between mb-3 px-1">
+            <Text className="text-[10px] font-geist-bold text-slate-400 tracking-[1.2px]">
               ACCESS CHECK
             </Text>
 
-            <Text className="text-[9px] font-geist text-on-surface-subtle">
+            <Text className="text-[11px] font-geist-bold text-slate-500">
               {isUnlocked ? "3 / 3 PASS" : "2 / 3"}
             </Text>
           </View>
 
-          <View className="bg-surface-elevated border border-outline rounded-2xl overflow-hidden">
+          <View
+            className="bg-white border border-slate-100 rounded-[22px] overflow-hidden"
+            style={SHADOW.card}
+          >
             <AccessRow
               number="01"
-              label="Kết nối trạm tủ"
+              label="Station Connection"
               status="passed"
               animOpacity={row1Opacity}
               animTranslate={row1Translate}
@@ -527,7 +496,7 @@ export default function LockerPickupScreen() {
 
             <AccessRow
               number="02"
-              label="Xác thực người dùng"
+              label="User Authentication"
               status="passed"
               animOpacity={row2Opacity}
               animTranslate={row2Translate}
@@ -535,7 +504,7 @@ export default function LockerPickupScreen() {
 
             <AccessRow
               number="03"
-              label="Lock actuator"
+              label="Lock Actuator Release"
               status={isUnlocked ? "passed" : "checking"}
               animOpacity={row3Opacity}
               animTranslate={row3Translate}
@@ -544,11 +513,8 @@ export default function LockerPickupScreen() {
           </View>
         </View>
 
-        {/* =====================================================
-            ACTION
-        ====================================================== */}
+        {/* Khối nút hành động hoàn tất hoặc trạng thái chờ */}
         {isUnlocked ? (
-          // CTA slide-up vào khi unlock, bỏ icon kèm text (Hallmark: CTA đơn giản)
           <Animated.View
             style={{
               opacity: ctaOpacity,
@@ -556,39 +522,38 @@ export default function LockerPickupScreen() {
             }}
           >
             <TouchableOpacity
-              activeOpacity={0.85}
+              activeOpacity={0.88}
               onPress={handleDone}
-              className="h-[52px] rounded-xl bg-primary items-center justify-center"
+              className="h-[54px] rounded-full bg-primary items-center justify-center flex-row"
+              style={SHADOW.tactile}
             >
-              <Text className="text-[14px] font-hanken-bold text-black uppercase tracking-wider">
-                Hoàn tất
+              <Ionicons name="checkmark" size={18} color="#FFFFFF" className="mr-1.5" />
+              <Text className="text-[15px] font-hanken-extrabold text-white tracking-wide ml-1.5">
+                Collected & Done
               </Text>
             </TouchableOpacity>
           </Animated.View>
         ) : (
-          <View className="h-[52px] rounded-xl bg-surface-elevated border border-outline items-center justify-center">
+          <View className="h-[54px] rounded-full bg-white border border-slate-200 items-center justify-center">
             <View className="flex-row items-center">
               <ActivityIndicator size="small" color={COLORS.primary} />
-              <Text className="text-[13px] font-hanken text-on-surface-variant ml-2.5">
-                Đang kiểm tra quyền truy cập
+              <Text className="text-[13px] font-hanken-bold text-slate-600 ml-2.5">
+                Verifying access permissions...
               </Text>
             </View>
           </View>
         )}
 
-        {/* Station ID */}
-        <Text className="text-center text-[9px] font-geist text-on-surface-subtle mt-4">
-          {targetStation} · Secure locker connection
+        {/* Thông tin định danh trạm tủ dưới chân trang */}
+        <Text className="text-center text-[10px] font-geist text-slate-400 mt-5">
+          {targetStation} · Secure smart locker connection
         </Text>
       </ScrollView>
     </View>
   );
 }
 
-/* ============================================================
-   LOCKER SLOT
-============================================================ */
-
+// Thành phần hiển thị ô ngăn tủ trong sơ đồ trực quan của trạm tủ
 function LockerSlot({
   code,
   active,
@@ -600,30 +565,30 @@ function LockerSlot({
 }) {
   return (
     <View
-      className={`h-[54px] rounded-lg border items-center justify-center ${
+      className={`h-[52px] rounded-xl border items-center justify-center ${
         active
-          ? "bg-primary/10 border-primary/50"
-          : "bg-surface-elevated border-outline/80"
+          ? "bg-blue-50 border-2 border-primary"
+          : "bg-slate-50 border border-slate-200/80"
       } ${className}`}
     >
       <View className="flex-row items-center">
         <View
           className={`w-1.5 h-1.5 rounded-full mr-1.5 ${
-            active ? "bg-primary" : "bg-on-surface-subtle"
+            active ? "bg-primary" : "bg-slate-400"
           }`}
         />
 
         <Text
-          className={`text-[10px] font-geist-bold ${
-            active ? "text-primary" : "text-on-surface-subtle"
-          }`}   
+          className={`text-[11px] font-geist-bold ${
+            active ? "text-primary" : "text-slate-600"
+          }`}
         >
           #{code}
         </Text>
       </View>
 
       {active && (
-        <Text className="text-[7px] font-geist-bold text-primary mt-1 tracking-[0.8px]">
+        <Text className="text-[8px] font-geist-bold text-primary mt-0.5 tracking-wider">
           YOUR PARCEL
         </Text>
       )}
@@ -631,11 +596,7 @@ function LockerSlot({
   );
 }
 
-/* ============================================================
-   ACCESS ROW
-============================================================ */
-
-// Mỗi bước kiểm tra xác thực với stagger reveal animation
+// Dòng hiển thị một bước kiểm tra xác thực bảo mật kèm hiệu ứng xuất hiện
 function AccessRow({
   number,
   label,
@@ -659,33 +620,36 @@ function AccessRow({
         opacity: animOpacity,
         transform: [{ translateY: animTranslate }],
       }}
-      className={`flex-row items-center px-4 py-3.5 ${
-        !last ? "border-b border-outline/50" : ""
-      }`}
     >
-      <Text className="w-7 text-[9px] font-geist-bold text-on-surface-subtle">
-        {number}
-      </Text>
+      <View
+        className={`flex-row items-center px-4 py-3.5 ${
+          !last ? "border-b border-slate-100" : ""
+        }`}
+      >
+        <Text className="w-7 text-[10px] font-geist-bold text-slate-400">
+          {number}
+        </Text>
 
-      <Text className="flex-1 text-[12px] font-hanken text-white">
-        {label}
-      </Text>
+        <Text className="flex-1 text-[13px] font-hanken-bold text-slate-800">
+          {label}
+        </Text>
 
-      {passed ? (
-        <View className="flex-row items-center">
-          <Text className="text-[9px] font-geist-bold text-success mr-2">
-            PASS
-          </Text>
-          <Ionicons name="checkmark-circle" size={17} color={COLORS.success} />
-        </View>
-      ) : (
-        <View className="flex-row items-center">
-          <Text className="text-[9px] font-geist-bold text-primary mr-2">
-            CHECK
-          </Text>
-          <ActivityIndicator size="small" color={COLORS.primary} />
-        </View>
-      )}
+        {passed ? (
+          <View className="flex-row items-center bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-100">
+            <Text className="text-[10px] font-geist-bold text-emerald-600 mr-1.5">
+              PASS
+            </Text>
+            <Ionicons name="checkmark-circle" size={15} color={COLORS.success} />
+          </View>
+        ) : (
+          <View className="flex-row items-center bg-blue-50 px-2.5 py-1 rounded-full border border-blue-100">
+            <Text className="text-[10px] font-geist-bold text-primary mr-1.5">
+              CHECK
+            </Text>
+            <ActivityIndicator size="small" color={COLORS.primary} />
+          </View>
+        )}
+      </View>
     </Animated.View>
   );
 }

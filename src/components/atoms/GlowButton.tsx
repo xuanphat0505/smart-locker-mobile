@@ -70,34 +70,44 @@ export const GlowButton: React.FC<GlowButtonProps> = ({
 
   // Lớp biến thể giao diện
   const variantClasses = {
-    secondary: 'bg-surface-elevated border border-outline',
+    secondary: 'bg-white border border-slate-200',
     outline: 'bg-transparent border-[1.5px] border-primary',
     ghost: 'bg-transparent',
-    danger: 'bg-error/15 border border-error/40',
+    danger: 'bg-red-50 border border-error/30',
   }[variant as 'secondary' | 'outline' | 'ghost' | 'danger'] || '';
 
   // Lớp màu chữ theo biến thể
   const textVariantClasses = {
-    secondary: 'text-white',
+    secondary: 'text-slate-800',
     outline: 'text-primary',
-    ghost: 'text-on-surface-variant',
+    ghost: 'text-slate-600',
     danger: 'text-error',
-  }[variant as 'secondary' | 'outline' | 'ghost' | 'danger'] || 'text-white';
+  }[variant as 'secondary' | 'outline' | 'ghost' | 'danger'] || 'text-slate-900';
+
+  const isInactive = disabled && !loading;
 
   return (
     <TouchableOpacity
       activeOpacity={0.88}
       onPress={handlePress}
       disabled={disabled || loading}
-      className={`rounded-lg overflow-hidden ${fullWidth ? 'w-full' : ''} ${disabled ? 'opacity-50' : ''} ${className}`}
-      style={[isPrimary && !disabled && SHADOW.tactile, style]}
+      className={`rounded-xl overflow-hidden ${fullWidth ? 'w-full' : ''} ${isInactive ? 'opacity-50' : ''} ${className}`}
+      style={[isPrimary && !isInactive && SHADOW.tactile, style]}
     >
       {isPrimary ? (
         <View
-          className={`rounded-lg items-center justify-center border border-[#FF7A29]/30 ${disabled ? 'bg-[#22262E] border-outline' : 'bg-primary'} ${sizeClasses}`}
+          className={`rounded-xl items-center justify-center ${isInactive ? 'bg-slate-200 border border-slate-300' : 'bg-primary'} ${sizeClasses}`}
         >
           {loading ? (
-            <ActivityIndicator color="#FFFFFF" size="small" />
+            <View className="flex-row items-center justify-center">
+              <ActivityIndicator color="#FFFFFF" size="small" style={{ marginRight: 8 }} />
+              <Text
+                className={`text-white font-hanken-bold tracking-[0.3px] ${textSizeClasses}`}
+                style={textStyle}
+              >
+                {title}
+              </Text>
+            </View>
           ) : (
             <View className="flex-row items-center justify-center">
               {icon && <View className="mr-2">{icon}</View>}
@@ -112,12 +122,21 @@ export const GlowButton: React.FC<GlowButtonProps> = ({
           )}
         </View>
       ) : (
-        <View className={`rounded-lg items-center justify-center border border-outline ${sizeClasses} ${variantClasses}`}>
+        <View className={`rounded-xl items-center justify-center border border-slate-200 ${sizeClasses} ${variantClasses}`}>
           {loading ? (
-            <ActivityIndicator
-              color={variant === 'outline' ? COLORS.primary : '#FFFFFF'}
-              size="small"
-            />
+            <View className="flex-row items-center justify-center">
+              <ActivityIndicator
+                color={variant === 'outline' ? COLORS.primary : '#FFFFFF'}
+                size="small"
+                style={{ marginRight: 8 }}
+              />
+              <Text
+                className={`font-hanken-bold tracking-[0.2px] ${textSizeClasses} ${textVariantClasses}`}
+                style={textStyle}
+              >
+                {title}
+              </Text>
+            </View>
           ) : (
             <View className="flex-row items-center justify-center">
               {icon && <View className="mr-2">{icon}</View>}

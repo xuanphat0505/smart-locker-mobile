@@ -9,31 +9,31 @@ interface ApprovalInfoCardProps {
 // Thẻ tổng hợp thông tin hồ sơ định danh của cư dân
 export const ApprovalInfoCard: React.FC<ApprovalInfoCardProps> = ({ user }) => {
   return (
-    <View className="bg-[#121419] border border-[#222733] rounded-[18px] p-4 mb-6">
+    <View className="bg-white border border-slate-200 rounded-2xl p-4 mb-6">
       <View className="flex-row justify-between items-center mb-2.5">
-        <Text className="text-[11px] font-geist text-[#64748B] uppercase">
-          Cư dân đăng ký
+        <Text className="text-[11px] font-geist text-slate-400 uppercase">
+          Registered Resident
         </Text>
-        <Text className="text-[13px] font-hanken-bold text-white">
-          {user.name || "Cư dân"}
+        <Text className="text-[13px] font-hanken-bold text-slate-900">
+          {user.name || "Resident"}
         </Text>
       </View>
-      <View className="h-[1px] bg-[#1A1E26] my-1" />
+      <View className="h-[1px] bg-slate-100 my-1" />
       <View className="flex-row justify-between items-center my-1.5">
-        <Text className="text-[11px] font-geist text-[#64748B] uppercase">
-          Căn hộ chỉ định
+        <Text className="text-[11px] font-geist text-slate-400 uppercase">
+          Assigned Apartment
         </Text>
-        <Text className="text-[13px] font-geist-semibold text-[#FF8533]">
-          {user.apartment || "Căn hộ"}
+        <Text className="text-[13px] font-geist-semibold text-primary">
+          {user.apartment || "Unit"}
         </Text>
       </View>
-      <View className="h-[1px] bg-[#1A1E26] my-1" />
+      <View className="h-[1px] bg-slate-100 my-1" />
       <View className="flex-row justify-between items-center mt-2.5">
-        <Text className="text-[11px] font-geist text-[#64748B] uppercase">
-          Số điện thoại
+        <Text className="text-[11px] font-geist text-slate-400 uppercase">
+          Phone Number
         </Text>
-        <Text className="text-[12px] font-geist text-[#CBD5E1]">
-          {user.phone || "Chưa cập nhật"}
+        <Text className="text-[12px] font-geist text-slate-700">
+          {user.phone || "Not provided"}
         </Text>
       </View>
     </View>

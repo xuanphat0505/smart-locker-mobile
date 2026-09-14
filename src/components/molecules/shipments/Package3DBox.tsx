@@ -9,10 +9,15 @@ import defaultPackageModel from "../../../../assets/models/package-2.glb";
 // Nạp trước mô hình 3D vào bộ nhớ đệm RAM ngay khi ứng dụng nạp module
 useGLTF.preload(defaultPackageModel as unknown as string);
 
-interface Package3DBoxProps {
+export type PackageViewAngle = "auto" | "iso" | "front" | "top";
+
+export interface Package3DBoxProps {
   carrier?: string;
   trackingCode?: string;
   modelSource?: any;
+  autoRotate?: boolean;
+  viewAngle?: PackageViewAngle;
+  height?: number;
 }
 
 interface ModelErrorBoundaryProps {
@@ -78,7 +83,15 @@ function StudioLighting() {
 }
 
 // Component hiển thị mô hình 3D thực tế từ file .glb được tải về
-function ModelPackage({ modelSource }: { modelSource: any }) {
+function ModelPackage({
+  modelSource,
+  autoRotate = true,
+  viewAngle = "auto",
+}: {
+  modelSource: any;
+  autoRotate?: boolean;
+  viewAngle?: PackageViewAngle;
+}) {
   const gltf = useGLTF(modelSource) as unknown as { scene: THREE.Group };
   const groupRef = useRef<THREE.Group>(null);
 
@@ -161,11 +174,28 @@ function ModelPackage({ modelSource }: { modelSource: any }) {
   // Cập nhật góc xoay và độ lơ lửng của hộp theo từng khung hình
   useFrame((state) => {
     if (!groupRef.current) return;
-    const elapsedTime = state.clock.getElapsedTime();
-    groupRef.current.rotation.y = elapsedTime * 0.7;
-    // Đẩy cao tâm hộp lên trên để tránh bị che bởi badge ở góc dưới khi xoay
-    groupRef.current.position.y = 0.28 + Math.sin(elapsedTime * 2) * 0.05;
-    groupRef.current.rotation.x = 0.25 + Math.sin(elapsedTime * 1.2) * 0.04;
+    if (autoRotate && viewAngle === "auto") {
+      const elapsedTime = state.clock.getElapsedTime();
+      groupRef.current.rotation.y = elapsedTime * 0.7;
+      groupRef.current.position.y = 0.28 + Math.sin(elapsedTime * 2) * 0.05;
+      groupRef.current.rotation.x = 0.25 + Math.sin(elapsedTime * 1.2) * 0.04;
+      groupRef.current.rotation.z = 0;
+    } else if (viewAngle === "front") {
+      groupRef.current.rotation.x = THREE.MathUtils.lerp(groupRef.current.rotation.x, 0, 0.1);
+      groupRef.current.rotation.y = THREE.MathUtils.lerp(groupRef.current.rotation.y, 0, 0.1);
+      groupRef.current.rotation.z = THREE.MathUtils.lerp(groupRef.current.rotation.z, 0, 0.1);
+      groupRef.current.position.y = THREE.MathUtils.lerp(groupRef.current.position.y, 0.2, 0.1);
+    } else if (viewAngle === "top") {
+      groupRef.current.rotation.x = THREE.MathUtils.lerp(groupRef.current.rotation.x, 1.35, 0.1);
+      groupRef.current.rotation.y = THREE.MathUtils.lerp(groupRef.current.rotation.y, 0, 0.1);
+      groupRef.current.rotation.z = THREE.MathUtils.lerp(groupRef.current.rotation.z, 0, 0.1);
+      groupRef.current.position.y = THREE.MathUtils.lerp(groupRef.current.position.y, 0.15, 0.1);
+    } else {
+      groupRef.current.rotation.x = THREE.MathUtils.lerp(groupRef.current.rotation.x, 0.35, 0.1);
+      groupRef.current.rotation.y = THREE.MathUtils.lerp(groupRef.current.rotation.y, 0.75, 0.1);
+      groupRef.current.rotation.z = THREE.MathUtils.lerp(groupRef.current.rotation.z, 0, 0.1);
+      groupRef.current.position.y = THREE.MathUtils.lerp(groupRef.current.position.y, 0.2, 0.1);
+    }
   });
 
   if (!normalizedScene) return null;
@@ -180,20 +210,40 @@ function ModelPackage({ modelSource }: { modelSource: any }) {
 // Component mô phỏng khối bưu phẩm dạng hộp carton 3D dự phòng khi file glb chưa sẵn sàng
 function ProceduralPackage({
   carrier = "SHOPEE EXPRESS",
+  autoRotate = true,
+  viewAngle = "auto",
 }: {
   carrier?: string;
+  autoRotate?: boolean;
+  viewAngle?: PackageViewAngle;
 }) {
   const groupRef = useRef<THREE.Group>(null);
 
   // Cập nhật góc xoay và độ lơ lửng của hộp theo từng khung hình
   useFrame((state) => {
     if (!groupRef.current) return;
-    const elapsedTime = state.clock.getElapsedTime();
-    groupRef.current.rotation.y = elapsedTime * 0.7;
-    // Đẩy cao tâm hộp lên trên tương tự mô hình chính
-    groupRef.current.position.y = 0.28 + Math.sin(elapsedTime * 2) * 0.05;
-    groupRef.current.rotation.x = 0.25 + Math.sin(elapsedTime * 1.2) * 0.05;
-    groupRef.current.rotation.z = Math.cos(elapsedTime * 1.2) * 0.03;
+    if (autoRotate && viewAngle === "auto") {
+      const elapsedTime = state.clock.getElapsedTime();
+      groupRef.current.rotation.y = elapsedTime * 0.7;
+      groupRef.current.position.y = 0.28 + Math.sin(elapsedTime * 2) * 0.05;
+      groupRef.current.rotation.x = 0.25 + Math.sin(elapsedTime * 1.2) * 0.05;
+      groupRef.current.rotation.z = Math.cos(elapsedTime * 1.2) * 0.03;
+    } else if (viewAngle === "front") {
+      groupRef.current.rotation.x = THREE.MathUtils.lerp(groupRef.current.rotation.x, 0, 0.1);
+      groupRef.current.rotation.y = THREE.MathUtils.lerp(groupRef.current.rotation.y, 0, 0.1);
+      groupRef.current.rotation.z = THREE.MathUtils.lerp(groupRef.current.rotation.z, 0, 0.1);
+      groupRef.current.position.y = THREE.MathUtils.lerp(groupRef.current.position.y, 0.2, 0.1);
+    } else if (viewAngle === "top") {
+      groupRef.current.rotation.x = THREE.MathUtils.lerp(groupRef.current.rotation.x, 1.35, 0.1);
+      groupRef.current.rotation.y = THREE.MathUtils.lerp(groupRef.current.rotation.y, 0, 0.1);
+      groupRef.current.rotation.z = THREE.MathUtils.lerp(groupRef.current.rotation.z, 0, 0.1);
+      groupRef.current.position.y = THREE.MathUtils.lerp(groupRef.current.position.y, 0.15, 0.1);
+    } else {
+      groupRef.current.rotation.x = THREE.MathUtils.lerp(groupRef.current.rotation.x, 0.35, 0.1);
+      groupRef.current.rotation.y = THREE.MathUtils.lerp(groupRef.current.rotation.y, 0.75, 0.1);
+      groupRef.current.rotation.z = THREE.MathUtils.lerp(groupRef.current.rotation.z, 0, 0.1);
+      groupRef.current.position.y = THREE.MathUtils.lerp(groupRef.current.position.y, 0.2, 0.1);
+    }
   });
 
   return (
@@ -246,34 +296,64 @@ export function Package3DBox({
   carrier = "Shopee Express",
   trackingCode,
   modelSource = defaultPackageModel,
+  autoRotate = true,
+  viewAngle = "auto",
+  height = 240,
 }: Package3DBoxProps) {
   return (
-    <View className="my-4 rounded-3xl bg-surface-elevated/40 border border-outline/50 overflow-hidden relative">
+    <View
+      className="w-full rounded-2xl bg-[#090D16] border border-slate-800 overflow-hidden relative"
+      style={{ height }}
+    >
       {/* Vùng vẽ đồ họa 3D React Three Fiber hiển thị tức thời không có độ trễ */}
-      <View className="h-[225px] w-full items-center justify-center">
-        <Canvas
-          camera={{ position: [0, 0.7, 3.8], fov: 40, near: 0.1, far: 50 }}
-          style={{ width: "100%", height: "100%" }}
+      <Canvas
+        camera={{ position: [0, 0.7, 3.8], fov: 40, near: 0.1, far: 50 }}
+        style={{ width: "100%", height: "100%" }}
+      >
+        <StudioLighting />
+        <Suspense
+          fallback={
+            <ProceduralPackage
+              carrier={carrier}
+              autoRotate={autoRotate}
+              viewAngle={viewAngle}
+            />
+          }
         >
-          <StudioLighting />
-          <Suspense fallback={<ProceduralPackage carrier={carrier} />}>
-            <ModelErrorBoundary
-              fallback={<ProceduralPackage carrier={carrier} />}
-            >
-              <ModelPackage modelSource={modelSource} />
-            </ModelErrorBoundary>
-          </Suspense>
-        </Canvas>
-      </View>
+          <ModelErrorBoundary
+            fallback={
+              <ProceduralPackage
+                carrier={carrier}
+                autoRotate={autoRotate}
+                viewAngle={viewAngle}
+              />
+            }
+          >
+            <ModelPackage
+              modelSource={modelSource}
+              autoRotate={autoRotate}
+              viewAngle={viewAngle}
+            />
+          </ModelErrorBoundary>
+        </Suspense>
+      </Canvas>
 
       {/* Nhãn đơn vị vận chuyển đính kèm ở góc dưới thẻ */}
-      <View className="absolute bottom-3 left-4 right-4 flex-row items-center justify-between pointer-events-none">
-        <View className="flex-row items-center bg-surface/80 border border-outline/40 px-2.5 py-1 rounded-full backdrop-blur-sm">
+      <View className="absolute bottom-3 left-3 right-3 flex-row items-center justify-between pointer-events-none">
+        <View className="flex-row items-center bg-slate-900/90 border border-slate-700/80 px-2.5 py-1 rounded-full">
           <View className="w-1.5 h-1.5 rounded-full bg-primary mr-1.5" />
           <Text className="text-[11px] font-hanken-bold text-white uppercase tracking-wider">
             {carrier}
           </Text>
         </View>
+
+        {trackingCode ? (
+          <View className="bg-slate-900/90 border border-slate-700/80 px-2.5 py-1 rounded-full">
+            <Text className="text-[10px] font-geist text-slate-300">
+              {trackingCode}
+            </Text>
+          </View>
+        ) : null}
       </View>
     </View>
   );

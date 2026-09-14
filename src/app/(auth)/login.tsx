@@ -7,7 +7,6 @@ import {
   KeyboardAvoidingView,
   Platform,
   TextInput,
-  ActivityIndicator,
 } from "react-native";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -47,8 +46,8 @@ export default function LoginScreen() {
       if (params.justRegistered === "true") {
         toastTimer = setTimeout(() => {
           showSuccessToast(
-            "Đăng Ký Hồ Sơ Thành Công!",
-            `Hồ sơ căn hộ ${params.apartment || ""} đã được gửi tới Ban Quản Lý.`,
+            "Application Submitted!",
+            `Apartment ${params.apartment || ""} profile sent to Management Office.`,
           );
           router.setParams({ justRegistered: undefined });
         }, 400);
@@ -63,7 +62,7 @@ export default function LoginScreen() {
   // Xử lý sự kiện đăng nhập và chuyển hướng vào ứng dụng
   const handleLogin = async () => {
     if (!email.trim() || !password.trim()) {
-      setErrorMessage("Vui lòng nhập Email và Mật khẩu");
+      setErrorMessage("Please enter both email and password");
       return;
     }
     setErrorMessage("");
@@ -84,7 +83,7 @@ export default function LoginScreen() {
       if (err instanceof Error) {
         setErrorMessage(err.message);
       } else {
-        setErrorMessage("Đăng nhập thất bại. Vui lòng kiểm tra lại tài khoản.");
+        setErrorMessage("Login failed. Please verify your credentials.");
       }
     }
   };
@@ -102,7 +101,6 @@ export default function LoginScreen() {
             paddingHorizontal: 24,
             paddingVertical: 32,
           }}
-          automaticallyAdjustKeyboardInsets={true}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
@@ -112,9 +110,9 @@ export default function LoginScreen() {
           {/* Form Nhập Liệu Cư Dân */}
           <View className="mb-4">
             <AppTextInput
-              label="Email"
-              leftIcon="person-outline"
-              placeholder="Nhập địa chỉ email..."
+              label="Email Address"
+              leftIcon="mail-outline"
+              placeholder="name@example.com"
               value={email}
               onChangeText={setEmail}
               keyboardType="email-address"
@@ -126,9 +124,9 @@ export default function LoginScreen() {
 
             <AppTextInput
               ref={passwordInputRef}
-              label="Mật khẩu"
+              label="Password"
               leftIcon="lock-closed-outline"
-              placeholder="Nhập mật khẩu..."
+              placeholder="Enter your password"
               value={password}
               onChangeText={setPassword}
               isPassword
@@ -144,18 +142,18 @@ export default function LoginScreen() {
                 activeOpacity={0.7}
               >
                 <View
-                  className={`w-4 h-4 rounded-[4px] border-[1px] items-center justify-center mr-2 ${
+                  className={`w-4 h-4 rounded-[4px] border items-center justify-center mr-2 ${
                     rememberMe
                       ? "bg-primary border-primary"
-                      : "bg-surface-elevated border-outline"
+                      : "bg-white border-slate-300"
                   }`}
                 >
                   {rememberMe && (
                     <Ionicons name="checkmark" size={12} color="#FFF" />
                   )}
                 </View>
-                <Text className="text-[13px] font-hanken text-on-surface-variant">
-                  Ghi nhớ đăng nhập
+                <Text className="text-[13px] font-hanken text-slate-500">
+                  Remember me
                 </Text>
               </TouchableOpacity>
 
@@ -163,21 +161,21 @@ export default function LoginScreen() {
                 activeOpacity={0.7}
                 onPress={() => router.push("/(auth)/forgot-password")}
               >
-                <Text className="text-[13px] font-geist text-primary">
-                  Quên mật khẩu?
+                <Text className="text-[13px] font-geist-semibold text-primary">
+                  Forgot password?
                 </Text>
               </TouchableOpacity>
             </View>
 
             {/* Thông báo lỗi nếu có */}
             {!!errorMessage && (
-              <View className="flex-row items-center bg-error-container p-3 rounded-md mb-4 border border-error/20">
+              <View className="flex-row items-center bg-red-50 p-3 rounded-xl mb-4 border border-red-200">
                 <Ionicons
                   name="alert-circle-outline"
                   size={18}
                   color={COLORS.error}
                 />
-                <Text className="text-[13px] font-hanken text-error ml-2 flex-1">
+                <Text className="text-[13px] font-hanken text-red-600 ml-2 flex-1">
                   {errorMessage}
                 </Text>
               </View>
@@ -185,16 +183,12 @@ export default function LoginScreen() {
 
             {/* Nút Đăng Nhập */}
             <GlowButton
-              title={isLoading ? "ĐANG ĐĂNG NHẬP..." : "ĐĂNG NHẬP"}
+              title={isLoading ? "SIGNING IN..." : "SIGN IN"}
+              loading={isLoading}
               rightIcon={
-                isLoading ? (
-                  <ActivityIndicator size="small" color="#FFF" />
-                ) : (
-                  <Ionicons name="arrow-forward" size={18} color="#FFF" />
-                )
+                <Ionicons name="arrow-forward" size={18} color="#FFF" />
               }
               onPress={handleLogin}
-              disabled={isLoading}
             />
           </View>
 
@@ -205,8 +199,8 @@ export default function LoginScreen() {
 
           {/* Footer Đăng Ký Cư Dân */}
           <View className="flex-row justify-center items-center pt-6">
-            <Text className="text-[14px] font-hanken text-on-surface-variant mr-1.5">
-              Cư dân chưa có tài khoản?
+            <Text className="text-[14px] font-hanken text-slate-500 mr-1.5">
+              New resident?
             </Text>
             <TouchableOpacity
               onPress={() => router.push("/(auth)/register-resident" as any)}
@@ -214,7 +208,7 @@ export default function LoginScreen() {
               className="flex-row items-center"
             >
               <Text className="text-[14px] font-geist-semibold text-primary">
-                Đăng ký ngay
+                Register now
               </Text>
               <Ionicons
                 name="chevron-forward"
