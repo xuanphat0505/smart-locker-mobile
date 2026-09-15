@@ -198,6 +198,15 @@ interface LockerStoreState {
     otp: string,
     lockerCode?: string,
   ) => Promise<ShipmentItem | null>;
+  checkStationHealth: (code: string) => Promise<{
+    code?: string;
+    name?: string;
+    status: 'ONLINE' | 'OFFLINE' | 'MAINTENANCE';
+    isOnline: boolean;
+    lastHeartbeatAt?: string | null;
+    latencySeconds?: number | null;
+    error?: string;
+  }>;
 
   // Trạng thái và thao tác xác thực số điện thoại tài xế giao hàng
   shipperPhone: string;
@@ -520,6 +529,24 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
     }
   },
 
+  // Kiểm tra tình trạng kết nối phần cứng thời gian thực của trạm tủ
+  checkStationHealth: async (code: string) => {
+    try {
+      const health = await lockerApi.getLockerHealth(code);
+      return health;
+    } catch (err: any) {
+      return {
+        code,
+        name: code,
+        status: 'OFFLINE' as const,
+        isOnline: false,
+        error:
+          err?.response?.data?.message ||
+          'Không thể kiểm tra tình trạng trạm tủ',
+      };
+    }
+  },
+
   // Xác thực mã OTP nhận hàng tại trạm tủ
   verifyOtpAndUnlock: async (otp: string, lockerCode?: string) => {
     const targetCode = lockerCode || get().activeDraft.lockerCode || "LK-S101-01";
@@ -568,7 +595,7 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
           }
         );
       }
-    } catch {
+    } catch (err: any) {
       // Fallback kiểm tra trong state cục bộ nếu ngoại tuyến
       const found = get().shipments.find((s) => s.otpCode === otp);
       if (found) {
@@ -585,6 +612,12 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
         }));
         return found;
       }
+      const errorMessage =
+        err?.response?.data?.message ||
+        err?.message ||
+        "Mã OTP không chính xác hoặc bưu kiện đã được lấy trước đó";
+      set({ error: errorMessage });
+      throw new Error(errorMessage);
     }
     return null;
   },

@@ -92,7 +92,7 @@ export default function ShipperScanLockerScreen() {
         onRequestClose={() => setManualModalVisible(false)}
       >
         <View className="flex-1 bg-black/80 justify-center items-center p-5">
-          <View className="bg-surface rounded-xl p-5.5 w-full max-w-[380px] border border-outline">
+          <View className="bg-surface rounded-xl p-5 w-full max-w-[380px] border border-outline">
             <View className="flex-row justify-between items-center mb-2">
               <Text className="text-[17px] font-hanken-bold text-white">
                 Nhập Mã Trạm Tủ Thủ Công

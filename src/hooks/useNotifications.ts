@@ -169,12 +169,13 @@ export const useNotifications = () => {
         type: "PACKAGE_ARRIVED",
         priority: "HIGH",
         isRead: false,
-        actionUrl: `/locker/pickup?box=${payload.boxNumber}&otp=${payload.pinCode}`,
+        actionUrl: `/locker/pickup?box=${payload.boxNumber}&locker=${payload.boxNumber}&otp=${payload.pinCode}&stationCode=${payload.lockerCode || "LK-S101-01"}`,
         metadata: {
           boxNumber: payload.boxNumber,
           trackingNumber: payload.trackingNumber,
           pinCode: payload.pinCode,
           carrierName: payload.carrierName,
+          lockerCode: payload.lockerCode,
         },
         createdAt: new Date().toISOString(),
       };

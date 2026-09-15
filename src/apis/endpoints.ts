@@ -31,6 +31,7 @@ export const ENDPOINTS = {
   LOCKERS: {
     LIST: '/lockers',
     DETAIL: (code: string) => `/lockers/${code}`,
+    HEALTH: (code: string) => `/lockers/${code}/health`,
     BOXES: (code: string) => `/lockers/${code}/boxes`,
     LOOKUP_RECEIVER: '/lockers/lookup-receiver',
   },

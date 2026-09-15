@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, useCallback } from "react";
 import {
   View,
   Text,
@@ -16,7 +16,8 @@ import * as Haptics from "expo-haptics";
 import { useLockerStore } from "@/store/useLockerStore";
 import { COLORS, SHADOW } from "@/constants/theme";
 
-type LockerStep = "verifying" | "unlocked";
+type LockerStep = "verifying" | "unlocked" | "error";
+type AccessRowStatus = "passed" | "checking" | "failed" | "waiting" | "blocked";
 
 // Màn hình xử lý mở tủ nhận hàng thông minh với luồng xác thực và hiệu ứng mô phỏng khoang tủ 3D
 export default function LockerPickupScreen() {
@@ -27,16 +28,23 @@ export default function LockerPickupScreen() {
     id?: string;
     otp?: string;
     locker?: string;
+    box?: string;
     stationCode?: string;
   }>();
 
-  const { verifyOtpAndUnlock } = useLockerStore();
+  const { verifyOtpAndUnlock, checkStationHealth, shipments } = useLockerStore();
 
   const [step, setStep] = useState<LockerStep>("verifying");
+  const [errorMessage, setErrorMessage] = useState<string>("");
+  const [stationCheck, setStationCheck] = useState<AccessRowStatus>("checking");
+  const [authCheck, setAuthCheck] = useState<AccessRowStatus>("waiting");
+  const [actuatorCheck, setActuatorCheck] = useState<AccessRowStatus>("waiting");
+  const [stationLatency, setStationLatency] = useState<number | null>(null);
 
-  const lockerCode = params.locker || "14";
-  const targetStation = params.stationCode || "LK-S101-01";
-  const otpCode = params.otp || "788011";
+  const currentShipment = shipments.find((s) => s.id === params.id);
+  const lockerCode = params.locker || params.box || currentShipment?.lockerCode || "14";
+  const targetStation = params.stationCode || currentShipment?.stationCode || "LK-S101-01";
+  const otpCode = params.otp || currentShipment?.otpCode || "788011";
 
   // Hoạt ảnh cửa tủ xoay theo trục Y theo phối cảnh 3D
   const doorProgress = useRef(new Animated.Value(0)).current;
@@ -113,11 +121,59 @@ export default function LockerPickupScreen() {
     return () => loop.stop();
   }, [step, pulseScale]);
 
-  useEffect(() => {
-    const timer = setTimeout(async () => {
-      try {
-        await verifyOtpAndUnlock(otpCode, targetStation);
-      } catch {}
+  // Thực hiện gọi API xác thực mã OTP và kích hoạt chuỗi hoạt ảnh mở cửa tủ theo từng nhịp tuần tự
+  const handleVerifyAndUnlock = useCallback(async () => {
+    setStep("verifying");
+    setErrorMessage("");
+    setStationCheck("checking");
+    setAuthCheck("waiting");
+    setActuatorCheck("waiting");
+
+    doorProgress.setValue(0);
+    statusOpacity.setValue(1);
+    statusSlide.setValue(0);
+    ctaOpacity.setValue(0);
+    ctaTranslate.setValue(24);
+
+    try {
+      if (!otpCode) {
+        setStationCheck("blocked");
+        setAuthCheck("failed");
+        setActuatorCheck("blocked");
+        throw new Error("Missing pickup OTP code");
+      }
+
+      // Nhịp 1: Kiểm tra tình trạng kết nối phần cứng thời gian thực của trạm tủ
+      const health = await checkStationHealth(targetStation);
+      if (!health.isOnline) {
+        setStationCheck("failed");
+        setAuthCheck("blocked");
+        setActuatorCheck("blocked");
+        throw new Error(
+          `Locker station ${targetStation} is currently offline or unreachable. Please check the hardware connection.`
+        );
+      }
+      setStationCheck("passed");
+      if (typeof health.latencySeconds === "number") {
+        setStationLatency(health.latencySeconds);
+      }
+
+      // Nhịp 2: Chuyển sang kiểm tra xác thực người dùng và mã OTP
+      setAuthCheck("checking");
+      await new Promise((resolve) => setTimeout(resolve, 350));
+
+      const res = await verifyOtpAndUnlock(otpCode, targetStation);
+      if (!res) {
+        setAuthCheck("failed");
+        setActuatorCheck("blocked");
+        throw new Error("Invalid OTP code or parcel has already been collected");
+      }
+      setAuthCheck("passed");
+
+      // Nhịp 3: Chuyển sang kích hoạt chốt khóa vật lý
+      setActuatorCheck("checking");
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      setActuatorCheck("passed");
 
       try {
         await Haptics.notificationAsync(
@@ -180,12 +236,24 @@ export default function LockerPickupScreen() {
           }),
         ]).start();
       });
-    }, 1800);
+    } catch (err: any) {
+      try {
+        await Haptics.notificationAsync(
+          Haptics.NotificationFeedbackType.Error
+        );
+      } catch {}
 
-    return () => clearTimeout(timer);
+      const msg =
+        err?.response?.data?.message ||
+        err?.message ||
+        "Invalid OTP code or parcel has already been collected";
+      setErrorMessage(msg);
+      setStep("error");
+    }
   }, [
     otpCode,
     targetStation,
+    checkStationHealth,
     verifyOtpAndUnlock,
     doorProgress,
     statusOpacity,
@@ -193,6 +261,14 @@ export default function LockerPickupScreen() {
     ctaOpacity,
     ctaTranslate,
   ]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      handleVerifyAndUnlock();
+    }, 1800);
+
+    return () => clearTimeout(timer);
+  }, [handleVerifyAndUnlock]);
 
   // Xử lý sự kiện khi người dùng hoàn tất nhận hàng và quay trở về màn hình chính
   const handleDone = () => {
@@ -203,6 +279,7 @@ export default function LockerPickupScreen() {
   };
 
   const isUnlocked = step === "unlocked";
+  const isError = step === "error";
 
   const doorRotate = doorProgress.interpolate({
     inputRange: [0, 1],
@@ -240,7 +317,7 @@ export default function LockerPickupScreen() {
           </Text>
 
           <Text className="text-[11px] font-geist text-slate-500">
-            {isUnlocked ? "Door unlocked" : "Door locked"}
+            {isUnlocked ? "Door unlocked" : isError ? "Unlock failed" : "Door locked"}
           </Text>
         </View>
 
@@ -268,7 +345,7 @@ export default function LockerPickupScreen() {
 
           <View className="flex-row items-center bg-white px-3 py-1.5 rounded-full border border-slate-200/80">
             <View className="relative mr-1.5 w-3 h-3 items-center justify-center">
-              {!isUnlocked && (
+              {step === "verifying" && (
                 <Animated.View
                   style={{
                     position: "absolute",
@@ -283,17 +360,25 @@ export default function LockerPickupScreen() {
               )}
               <View
                 className={`w-2 h-2 rounded-full ${
-                  isUnlocked ? "bg-emerald-500" : "bg-primary"
+                  isUnlocked
+                    ? "bg-emerald-500"
+                    : isError
+                    ? "bg-rose-500"
+                    : "bg-primary"
                 }`}
               />
             </View>
 
             <Text
               className={`text-[10px] font-geist-bold ${
-                isUnlocked ? "text-emerald-600" : "text-primary"
+                isUnlocked
+                  ? "text-emerald-600"
+                  : isError
+                  ? "text-rose-600"
+                  : "text-primary"
               }`}
             >
-              {isUnlocked ? "OPEN" : "READY"}
+              {isUnlocked ? "OPEN" : isError ? "ERROR" : "READY"}
             </Text>
           </View>
         </View>
@@ -402,15 +487,23 @@ export default function LockerPickupScreen() {
                   >
                     <View
                       className={`px-2 py-0.5 rounded-full ${
-                        isUnlocked ? "bg-emerald-50" : "bg-blue-50"
+                        isUnlocked
+                          ? "bg-emerald-50"
+                          : isError
+                          ? "bg-rose-50"
+                          : "bg-blue-50"
                       }`}
                     >
                       <Text
                         className={`text-[8px] font-geist-bold tracking-[0.5px] ${
-                          isUnlocked ? "text-emerald-600" : "text-primary"
+                          isUnlocked
+                            ? "text-emerald-600"
+                            : isError
+                            ? "text-rose-600"
+                            : "text-primary"
                         }`}
                       >
-                        {isUnlocked ? "OPEN" : "LOCKED"}
+                        {isUnlocked ? "OPEN" : isError ? "FAILED" : "LOCKED"}
                       </Text>
                     </View>
 
@@ -449,6 +542,34 @@ export default function LockerPickupScreen() {
                   Collect your parcel and please close the door after pickup.
                 </Text>
               </>
+            ) : isError ? (
+              <>
+                <View className="flex-row items-center mb-1.5">
+                  <View className="w-2 h-2 rounded-full bg-rose-500 mr-2" />
+                  <Text className="text-[11px] font-geist-bold text-rose-600 tracking-[1.2px]">
+                    {stationCheck === "failed"
+                      ? "STATION OFFLINE"
+                      : authCheck === "failed"
+                      ? "AUTHENTICATION FAILED"
+                      : "UNLOCK FAILED"}
+                  </Text>
+                </View>
+
+                <Text className="text-[24px] font-hanken-extrabold text-slate-900">
+                  {stationCheck === "failed"
+                    ? "Station Connection Failed"
+                    : authCheck === "failed"
+                    ? "Invalid Access Code"
+                    : "Unlock Failed"}
+                </Text>
+
+                <Text className="text-[13px] font-geist text-rose-600 mt-1 leading-[18px]">
+                  {errorMessage ||
+                    (stationCheck === "failed"
+                      ? `Locker station ${targetStation} is currently offline or unreachable. Please check the hardware connection.`
+                      : "Invalid OTP code or parcel has already been collected.")}
+                </Text>
+              </>
             ) : (
               <>
                 <View className="flex-row items-center mb-1.5">
@@ -478,7 +599,15 @@ export default function LockerPickupScreen() {
             </Text>
 
             <Text className="text-[11px] font-geist-bold text-slate-500">
-              {isUnlocked ? "3 / 3 PASS" : "2 / 3"}
+              {isUnlocked
+                ? "3 / 3 PASS"
+                : stationCheck === "failed"
+                ? "0 / 3 FAIL"
+                : authCheck === "failed"
+                ? "1 / 3 FAIL"
+                : actuatorCheck === "failed"
+                ? "2 / 3 FAIL"
+                : "2 / 3"}
             </Text>
           </View>
 
@@ -488,8 +617,12 @@ export default function LockerPickupScreen() {
           >
             <AccessRow
               number="01"
-              label="Station Connection"
-              status="passed"
+              label={
+                stationCheck === "passed" && stationLatency !== null
+                  ? `Station Connection (${stationLatency}s)`
+                  : "Station Connection"
+              }
+              status={stationCheck}
               animOpacity={row1Opacity}
               animTranslate={row1Translate}
             />
@@ -497,7 +630,7 @@ export default function LockerPickupScreen() {
             <AccessRow
               number="02"
               label="User Authentication"
-              status="passed"
+              status={authCheck}
               animOpacity={row2Opacity}
               animTranslate={row2Translate}
             />
@@ -505,7 +638,7 @@ export default function LockerPickupScreen() {
             <AccessRow
               number="03"
               label="Lock Actuator Release"
-              status={isUnlocked ? "passed" : "checking"}
+              status={actuatorCheck}
               animOpacity={row3Opacity}
               animTranslate={row3Translate}
               last
@@ -513,7 +646,7 @@ export default function LockerPickupScreen() {
           </View>
         </View>
 
-        {/* Khối nút hành động hoàn tất hoặc trạng thái chờ */}
+        {/* Khối nút hành động hoàn tất hoặc trạng thái chờ hoặc thử lại */}
         {isUnlocked ? (
           <Animated.View
             style={{
@@ -533,6 +666,30 @@ export default function LockerPickupScreen() {
               </Text>
             </TouchableOpacity>
           </Animated.View>
+        ) : isError ? (
+          <View className="gap-2.5">
+            <TouchableOpacity
+              activeOpacity={0.88}
+              onPress={handleVerifyAndUnlock}
+              className="h-[54px] rounded-full bg-primary items-center justify-center flex-row"
+              style={SHADOW.tactile}
+            >
+              <Ionicons name="refresh" size={18} color="#FFFFFF" />
+              <Text className="text-[15px] font-hanken-extrabold text-white ml-2">
+                Retry Unlock
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              activeOpacity={0.8}
+              onPress={() => router.back()}
+              className="h-[48px] rounded-full bg-white border border-slate-200 items-center justify-center"
+            >
+              <Text className="text-[14px] font-geist-bold text-slate-600">
+                Go Back
+              </Text>
+            </TouchableOpacity>
+          </View>
         ) : (
           <View className="h-[54px] rounded-full bg-white border border-slate-200 items-center justify-center">
             <View className="flex-row items-center">
@@ -607,12 +764,16 @@ function AccessRow({
 }: {
   number: string;
   label: string;
-  status: "passed" | "checking";
+  status: AccessRowStatus;
   last?: boolean;
   animOpacity: Animated.Value;
   animTranslate: Animated.Value;
 }) {
   const passed = status === "passed";
+  const failed = status === "failed";
+  const checking = status === "checking";
+  const blocked = status === "blocked";
+  const waiting = status === "waiting";
 
   return (
     <Animated.View
@@ -626,11 +787,23 @@ function AccessRow({
           !last ? "border-b border-slate-100" : ""
         }`}
       >
-        <Text className="w-7 text-[10px] font-geist-bold text-slate-400">
+        <Text
+          className={`w-7 text-[10px] font-geist-bold ${
+            blocked || waiting ? "text-slate-300" : "text-slate-400"
+          }`}
+        >
           {number}
         </Text>
 
-        <Text className="flex-1 text-[13px] font-hanken-bold text-slate-800">
+        <Text
+          className={`flex-1 text-[13px] font-hanken-bold ${
+            blocked
+              ? "text-slate-400"
+              : waiting
+              ? "text-slate-400"
+              : "text-slate-800"
+          }`}
+        >
           {label}
         </Text>
 
@@ -641,12 +814,33 @@ function AccessRow({
             </Text>
             <Ionicons name="checkmark-circle" size={15} color={COLORS.success} />
           </View>
-        ) : (
+        ) : failed ? (
+          <View className="flex-row items-center bg-rose-50 px-2.5 py-1 rounded-full border border-rose-100">
+            <Text className="text-[10px] font-geist-bold text-rose-600 mr-1.5">
+              FAIL
+            </Text>
+            <Ionicons name="close-circle" size={15} color="#EF4444" />
+          </View>
+        ) : checking ? (
           <View className="flex-row items-center bg-blue-50 px-2.5 py-1 rounded-full border border-blue-100">
             <Text className="text-[10px] font-geist-bold text-primary mr-1.5">
               CHECK
             </Text>
             <ActivityIndicator size="small" color={COLORS.primary} />
+          </View>
+        ) : blocked ? (
+          <View className="flex-row items-center bg-slate-100 px-2 py-1 rounded-full border border-slate-200">
+            <Text className="text-[9px] font-geist-bold text-slate-400 mr-1">
+              BLOCKED
+            </Text>
+            <Ionicons name="remove-circle-outline" size={13} color="#94A3B8" />
+          </View>
+        ) : (
+          <View className="flex-row items-center bg-slate-50 px-2.5 py-1 rounded-full border border-slate-200/80">
+            <Text className="text-[9px] font-geist-bold text-slate-400 mr-1">
+              WAIT
+            </Text>
+            <Ionicons name="ellipsis-horizontal" size={13} color="#94A3B8" />
           </View>
         )}
       </View>
