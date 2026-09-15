@@ -111,8 +111,8 @@ export default function NotificationBottomSheet({
         onPress={() => markAsRead(item.id)}
         className={`mb-3 p-4 rounded-2xl border ${
           item.isRead
-            ? "bg-surface border-outline"
-            : "bg-surface-elevated border-outline-focus"
+            ? "bg-white border-slate-200"
+            : "bg-white border-blue-200"
         }`}
         style={SHADOW.card}
       >
@@ -143,7 +143,7 @@ export default function NotificationBottomSheet({
             </View>
 
             {!item.isRead && (
-              <View className="flex-row items-center bg-primary/20 px-1.5 py-0.5 rounded-full border border-primary/40">
+              <View className="flex-row items-center bg-primary/15 px-1.5 py-0.5 rounded-full border border-primary/30">
                 <View className="w-1.5 h-1.5 rounded-full bg-primary mr-1" />
                 <Text className="text-[9px] font-geist-semibold text-primary">
                   MỚI
@@ -153,7 +153,7 @@ export default function NotificationBottomSheet({
           </View>
 
           <View className="flex-row items-center">
-            <Text className="text-[11px] font-geist text-on-surface-subtle mr-2">
+            <Text className="text-[11px] font-geist text-slate-400 mr-2">
               {formatRelativeTime(item.createdAt)}
             </Text>
             <TouchableOpacity
@@ -164,43 +164,45 @@ export default function NotificationBottomSheet({
               <Ionicons
                 name="trash-outline"
                 size={14}
-                color={COLORS.onSurfaceSubtle}
+                color="#94A3B8"
               />
             </TouchableOpacity>
           </View>
         </View>
 
         {/* Tiêu đề và nội dung thông báo */}
-        <Text
-          className={`text-[14px] font-hanken-extrabold mb-1 ${
-            item.isRead ? "text-white/90" : "text-white"
-          }`}
-        >
-          {item.title}
-        </Text>
-        <Text className="text-[12px] font-hanken text-on-surface-variant leading-5">
+        {item.title ? (
+          <Text
+            className={`text-[14px] font-hanken-extrabold mb-1 ${
+              item.isRead ? "text-slate-700" : "text-slate-900"
+            }`}
+          >
+            {item.title}
+          </Text>
+        ) : null}
+        <Text className="text-[13px] font-hanken text-slate-700 leading-5">
           {item.message}
         </Text>
 
         {/* Thanh hành động nhanh vật lý dành cho bưu kiện có mã OTP */}
         {isPackage && pinCode && (
-          <View className="flex-row items-center justify-between mt-3 pt-2.5 border-t border-outline-variant">
+          <View className="flex-row items-center justify-between mt-3 pt-2.5 border-t border-slate-100">
             {/* Chip hiển thị mã OTP kèm nút bấm sao chép */}
             <TouchableOpacity
               activeOpacity={0.8}
               onPress={() => handleCopyOtp(pinCode)}
-              className="flex-row items-center bg-surface-highlight px-3 py-1.5 rounded-lg border border-outline"
+              className="flex-row items-center bg-slate-100 px-3 py-2 rounded-xl border border-slate-200"
             >
-              <Text className="text-[11px] font-geist text-on-surface-variant mr-1.5">
+              <Text className="text-[11px] font-geist-bold text-slate-500 mr-1.5">
                 MÃ OTP:
               </Text>
-              <Text className="text-[13px] font-geist-bold text-white tracking-[1.5px] mr-1.5">
+              <Text className="text-[14px] font-geist-bold text-slate-900 tracking-[1.5px] mr-1.5">
                 {pinCode}
               </Text>
               <Ionicons
                 name="copy-outline"
-                size={12}
-                color={COLORS.onSurfaceVariant}
+                size={13}
+                color="#64748B"
               />
             </TouchableOpacity>
 
@@ -208,10 +210,9 @@ export default function NotificationBottomSheet({
             <TouchableOpacity
               activeOpacity={0.85}
               onPress={() => handleQuickPickup(item)}
-              className="flex-row items-center bg-primary px-3 py-1.5 rounded-lg border border-primaryHover"
-              style={SHADOW.tactile}
+              className="flex-row items-center bg-primary px-3.5 py-2 rounded-xl"
             >
-              <Ionicons name="flash" size={12} color="#FFFFFF" />
+              <Ionicons name="flash" size={13} color="#FFFFFF" />
               <Text className="text-[12px] font-hanken-bold text-white ml-1">
                 {boxNumber ? `Mở Ngăn #${boxNumber}` : "Mở Ngăn Tủ"}
               </Text>
@@ -248,25 +249,25 @@ export default function NotificationBottomSheet({
 
         {/* Khung Bottom Sheet chính */}
         <View
-          className="h-[84%] bg-background-elevated rounded-t-3xl border-t border-x border-outline overflow-hidden flex-col"
+          className="h-[84%] bg-white rounded-t-3xl border-t border-x border-slate-200 overflow-hidden flex-col"
           style={SHADOW.card}
         >
           {/* Vùng thanh cầm kéo hỗ trợ vuốt xuống để đóng */}
           <View
             {...panResponder.panHandlers}
-            className="w-full pt-3 pb-2 items-center bg-background-elevated"
+            className="w-full pt-3 pb-2 items-center bg-white"
           >
-            <View className="w-12 h-1 bg-outline rounded-full" />
+            <View className="w-12 h-1 bg-slate-300 rounded-full" />
           </View>
 
           {/* Thanh tiêu đề đỉnh của Bottom Sheet */}
-          <View className="flex-row items-center justify-between px-5 pb-3 border-b border-outline">
+          <View className="flex-row items-center justify-between px-5 pb-3 border-b border-slate-100">
             <View className="flex-row items-center">
-              <Text className="text-[20px] font-hanken-extrabold text-white mr-2">
+              <Text className="text-[20px] font-hanken-extrabold text-slate-900 mr-2">
                 Thông Báo
               </Text>
               {unreadCount > 0 && (
-                <View className="bg-primary/15 border border-primary/40 px-2 py-0.5 rounded-full">
+                <View className="bg-primary/10 border border-primary/25 px-2 py-0.5 rounded-full">
                   <Text className="text-[11px] font-geist-semibold text-primary">
                     {unreadCount} mới
                   </Text>
@@ -279,7 +280,7 @@ export default function NotificationBottomSheet({
                 <TouchableOpacity
                   activeOpacity={0.8}
                   onPress={markAllAsRead}
-                  className="flex-row items-center bg-surface px-2.5 py-1.5 rounded-lg border border-outline"
+                  className="flex-row items-center bg-slate-100 px-2.5 py-1.5 rounded-lg border border-slate-200"
                 >
                   <Ionicons
                     name="checkmark-done-outline"
@@ -295,15 +296,15 @@ export default function NotificationBottomSheet({
               <TouchableOpacity
                 activeOpacity={0.8}
                 onPress={onClose}
-                className="w-8 h-8 rounded-full bg-surface justify-center items-center border border-outline"
+                className="w-8 h-8 rounded-full bg-slate-100 justify-center items-center border border-slate-200"
               >
-                <Ionicons name="close" size={16} color="#FFFFFF" />
+                <Ionicons name="close" size={16} color="#334155" />
               </TouchableOpacity>
             </View>
           </View>
 
           {/* Thanh nút lọc danh mục dạng trượt ngang */}
-          <View className="flex-row px-5 py-3 border-b border-outline gap-2 bg-background">
+          <View className="flex-row px-5 py-3 border-b border-slate-100 gap-2 bg-slate-50">
             {filterTabs.map((tab) => {
               const isActive = activeFilter === tab.id;
               return (
@@ -319,14 +320,14 @@ export default function NotificationBottomSheet({
                   className={`px-3 py-1.5 rounded-lg border ${
                     isActive
                       ? "bg-primary border-primary"
-                      : "bg-surface border-outline"
+                      : "bg-white border-slate-200"
                   }`}
                 >
                   <Text
                     className={`text-[11px] ${
                       isActive
                         ? "font-hanken-bold text-white"
-                        : "font-hanken text-on-surface-variant"
+                        : "font-hanken-semibold text-slate-600"
                     }`}
                   >
                     {tab.label}
@@ -341,7 +342,7 @@ export default function NotificationBottomSheet({
             {isLoading ? (
               <View className="flex-1 justify-center items-center">
                 <ActivityIndicator size="small" color={COLORS.primary} />
-                <Text className="text-[12px] font-hanken text-on-surface-variant mt-2">
+                <Text className="text-[12px] font-hanken text-slate-500 mt-2">
                   Đang tải thông báo...
                 </Text>
               </View>
@@ -362,17 +363,17 @@ export default function NotificationBottomSheet({
                 }
                 ListEmptyComponent={
                   <View className="py-14 items-center justify-center">
-                    <View className="w-14 h-14 rounded-2xl bg-surface justify-center items-center mb-3 border border-outline">
+                    <View className="w-14 h-14 rounded-2xl bg-slate-100 justify-center items-center mb-3 border border-slate-200">
                       <Ionicons
                         name="mail-open-outline"
                         size={28}
-                        color={COLORS.onSurfaceSubtle}
+                        color="#94A3B8"
                       />
                     </View>
-                    <Text className="text-[15px] font-hanken-bold text-white mb-1">
+                    <Text className="text-[15px] font-hanken-bold text-slate-900 mb-1">
                       Hộp Thư Sạch Sẽ
                     </Text>
-                    <Text className="text-[12px] font-hanken text-on-surface-variant text-center max-w-[240px]">
+                    <Text className="text-[12px] font-hanken text-slate-500 text-center max-w-[240px]">
                       {activeFilter === "UNREAD"
                         ? "Bạn không có thông báo chưa đọc nào."
                         : "Hiện tại bạn không có thông báo nào cần xử lý."}

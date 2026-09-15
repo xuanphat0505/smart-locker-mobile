@@ -18,6 +18,23 @@ export const lockerApi = {
     return response.data;
   },
 
+  // Kiểm tra tình trạng kết nối phần cứng thời gian thực của trạm tủ
+  getLockerHealth: async (
+    code: string,
+  ): Promise<{
+    code: string;
+    name: string;
+    status: 'ONLINE' | 'OFFLINE' | 'MAINTENANCE';
+    isOnline: boolean;
+    lastHeartbeatAt?: string;
+    latencySeconds?: number;
+  }> => {
+    const response = await apiClient.get(
+      ENDPOINTS.LOCKERS.HEALTH(code.trim().toUpperCase()),
+    );
+    return response.data;
+  },
+
   // Lấy danh sách toàn bộ các ngăn tủ con và trạng thái thời gian thực
   getLockerBoxes: async (code: string): Promise<Box[]> => {
     const response = await apiClient.get<
