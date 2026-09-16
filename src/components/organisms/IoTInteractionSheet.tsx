@@ -1,5 +1,5 @@
 import React from "react";
-import { View, Text, ViewStyle } from "react-native";
+import { View, Text, ViewStyle, TouchableOpacity } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { HardwareStepNode } from "../molecules";
 import { GlowButton } from "../atoms/GlowButton";
@@ -10,11 +10,64 @@ interface IoTInteractionSheetProps {
   currentStep: 1 | 2 | 3 | 4;
   isDoorOpen: boolean;
   isPackageDetected: boolean;
+  isSocketConnected?: boolean;
+  isDevMode?: boolean;
   onSimulateNextStep?: () => void;
   onFinish?: () => void;
   className?: string;
   style?: ViewStyle;
 }
+
+// Cấu hình nội dung chỉ dẫn người dùng theo từng bước cảm biến phần cứng
+const STEP_GUIDANCE: Record<
+  number,
+  {
+    icon: keyof typeof Ionicons.glyphMap;
+    iconColor: string;
+    bgColor: string;
+    borderColor: string;
+    title: string;
+    description: string;
+    badgeText: string;
+  }
+> = {
+  1: {
+    icon: "flash-outline",
+    iconColor: COLORS.primary,
+    bgColor: "bg-blue-50/60",
+    borderColor: "border-blue-200",
+    title: "Unlocking Solenoid...",
+    description: "Powering 12V relay to unlock compartment latch...",
+    badgeText: "AWAITING SIGNAL",
+  },
+  2: {
+    icon: "cube-outline",
+    iconColor: COLORS.primary,
+    bgColor: "bg-blue-50/70",
+    borderColor: "border-primary/30",
+    title: "Please place package into locker",
+    description: "Door is opened. Place the package neatly inside the compartment.",
+    badgeText: "MANUAL ACTION",
+  },
+  3: {
+    icon: "lock-closed-outline",
+    iconColor: "#D97706",
+    bgColor: "bg-amber-50/70",
+    borderColor: "border-amber-200",
+    title: "Package detected - Please close door",
+    description: "IR sensor detected package. Push door firmly to lock.",
+    badgeText: "CLOSE DOOR",
+  },
+  4: {
+    icon: "checkmark-circle",
+    iconColor: COLORS.success,
+    bgColor: "bg-emerald-50/70",
+    borderColor: "border-emerald-200",
+    title: "Locker locked safely",
+    description: "Delivery completed. Redirecting to confirmation screen...",
+    badgeText: "COMPLETED",
+  },
+};
 
 // Bảng theo dõi tương tác phần cứng IoT và trạng thái cảm biến thời gian thực
 export const IoTInteractionSheet: React.FC<IoTInteractionSheetProps> = ({
@@ -22,19 +75,22 @@ export const IoTInteractionSheet: React.FC<IoTInteractionSheetProps> = ({
   currentStep,
   isDoorOpen,
   isPackageDetected,
+  isSocketConnected = false,
+  isDevMode = false,
   onSimulateNextStep,
   onFinish,
   className = "",
   style,
 }) => {
   const isFinished = currentStep === 4;
+  const guidance = STEP_GUIDANCE[currentStep] || STEP_GUIDANCE[1];
 
   return (
     <View className={`w-full ${className}`} style={style}>
       {/* Khung mô phỏng trực quan trạng thái tủ đồ IoT */}
       <View
         className="bg-surface rounded-xl p-5 border border-outline items-center mb-5"
-        style={isDoorOpen ? SHADOW.glowOrange : undefined}
+        style={isDoorOpen ? SHADOW.tactile : undefined}
       >
         <View className="w-full items-center py-2.5">
           <View
@@ -45,7 +101,11 @@ export const IoTInteractionSheet: React.FC<IoTInteractionSheetProps> = ({
             }`}
           >
             <View className="flex-row justify-between items-center mb-2">
-              <Text className="text-[18px] font-hanken-extrabold text-white">
+              <Text
+                className={`text-[18px] font-hanken-extrabold ${
+                  isDoorOpen ? "text-white" : "text-on-surface"
+                }`}
+              >
                 {lockerCode}
               </Text>
               <Ionicons
@@ -58,14 +118,14 @@ export const IoTInteractionSheet: React.FC<IoTInteractionSheetProps> = ({
             {/* Khoang bên trong tủ */}
             <View
               className={`flex-1 rounded-md justify-center items-center border border-outline-variant ${
-                isDoorOpen ? "border-primary/30 bg-[#14161E]" : "bg-[#0F1115]"
+                isDoorOpen ? "border-primary/30 bg-[#14161E]" : "bg-slate-50"
               }`}
             >
               {isPackageDetected ? (
                 <View className="items-center">
                   <Ionicons name="cube" size={32} color={COLORS.primary} />
                   <Text className="text-[11px] font-geist-semibold text-primary mt-1">
-                    Đã có bưu phẩm
+                    Package detected
                   </Text>
                 </View>
               ) : isDoorOpen ? (
@@ -76,24 +136,28 @@ export const IoTInteractionSheet: React.FC<IoTInteractionSheetProps> = ({
                     color="#94A3B8"
                   />
                   <Text className="text-[11px] font-hanken text-[#94A3B8] mt-1">
-                    Vui lòng đặt hàng vào
+                    Please place package inside
                   </Text>
                 </View>
               ) : (
                 <Text className="text-[12px] font-hanken text-on-surface-subtle">
-                  Cửa đã khóa
+                  Door locked
                 </Text>
               )}
             </View>
           </View>
         </View>
 
-        {/* Trạng thái kết nối MQTT */}
-        <View className="flex-row justify-between w-full bg-surface-elevated rounded-md px-3 py-2 mt-2.5">
+        {/* Trạng thái kết nối cảm biến phần cứng thời gian thực */}
+        <View className="flex-row justify-between w-full bg-surface-elevated rounded-md px-3 py-2 mt-2.5 border border-outline">
           <View className="flex-row items-center">
-            <View className="w-1.5 h-1.5 rounded-full bg-success mr-1.5" />
+            <View
+              className={`w-2 h-2 rounded-full mr-1.5 ${
+                isSocketConnected ? "bg-success" : "bg-warning"
+              }`}
+            />
             <Text className="text-[11px] font-geist text-on-surface-variant ml-1">
-              MQTT: Mosquitto TLS Online
+              {isSocketConnected ? "Sensor: Online" : "Reconnecting..."}
             </Text>
           </View>
           <View className="flex-row items-center">
@@ -103,7 +167,7 @@ export const IoTInteractionSheet: React.FC<IoTInteractionSheetProps> = ({
               color={COLORS.primary}
             />
             <Text className="text-[11px] font-geist text-on-surface-variant ml-1">
-              ESP32: Node #{lockerCode}
+              ESP32: Box #{lockerCode}
             </Text>
           </View>
         </View>
@@ -111,17 +175,17 @@ export const IoTInteractionSheet: React.FC<IoTInteractionSheetProps> = ({
 
       {/* Dòng tiến trình 4 bước tương tác phần cứng */}
       <View className="bg-surface rounded-xl p-4 border border-outline mb-5">
-        <Text className="text-[15px] font-hanken-bold text-white mb-3">
-          Tiến Trình Tương Tác Phần Cứng
+        <Text className="text-[15px] font-hanken-bold text-on-surface mb-3">
+          Hardware Interaction Progress
         </Text>
         <HardwareStepNode currentStep={currentStep} />
       </View>
 
-      {/* Nút thao tác mô phỏng hoặc hoàn tất */}
+      {/* Khối hướng dẫn hành động thời gian thực hoặc nút hoàn tất */}
       <View className="mb-6">
         {isFinished ? (
           <GlowButton
-            title="HOÀN TẤT & XÁC NHẬN"
+            title="COMPLETE & CONFIRM"
             onPress={onFinish || (() => {})}
             variant="primary"
             size="lg"
@@ -129,17 +193,57 @@ export const IoTInteractionSheet: React.FC<IoTInteractionSheetProps> = ({
               <Ionicons name="checkmark-done" size={20} color="#FFFFFF" />
             }
           />
-        ) : onSimulateNextStep ? (
-          <GlowButton
-            title={`MÔ PHỎNG BƯỚC TIẾP THEO (${currentStep}/4)`}
-            onPress={onSimulateNextStep}
-            variant="secondary"
-            size="md"
-            rightIcon={
-              <Ionicons name="play-forward" size={18} color="#FFFFFF" />
-            }
-          />
-        ) : null}
+        ) : (
+          <View
+            className={`rounded-xl p-4 border ${guidance.bgColor} ${guidance.borderColor}`}
+          >
+            <View className="flex-row items-center justify-between mb-2">
+              <View className="flex-row items-center flex-1 mr-2">
+                <View className="w-8 h-8 rounded-full bg-white justify-center items-center mr-2.5 border border-outline">
+                  <Ionicons
+                    name={guidance.icon}
+                    size={18}
+                    color={guidance.iconColor}
+                  />
+                </View>
+                <Text className="text-[14px] font-hanken-bold text-on-surface flex-1">
+                  {guidance.title}
+                </Text>
+              </View>
+              <View className="bg-white/90 px-2.5 py-0.5 rounded-full border border-outline">
+                <Text className="text-[10px] font-geist-bold text-on-surface-variant">
+                  {guidance.badgeText}
+                </Text>
+              </View>
+            </View>
+            <Text className="text-[13px] font-hanken text-on-surface-variant leading-[19px]">
+              {guidance.description}
+            </Text>
+          </View>
+        )}
+
+        {/* Khung điều khiển kiểm thử dự phòng chỉ hiển thị khi kích hoạt Test Mode */}
+        {isDevMode && onSimulateNextStep && !isFinished && (
+          <View className="mt-3.5 p-3.5 bg-amber-50 rounded-xl border border-amber-200">
+            <View className="flex-row items-center justify-between mb-2">
+              <Text className="text-[11px] font-geist-semibold text-amber-800">
+                TEST MODE (PROJECT DEMO)
+              </Text>
+              <Text className="text-[11px] font-geist text-amber-700">
+                Step {currentStep}/4
+              </Text>
+            </View>
+            <TouchableOpacity
+              onPress={onSimulateNextStep}
+              className="bg-amber-500 py-2.5 px-4 rounded-lg flex-row items-center justify-center active:opacity-80"
+            >
+              <Ionicons name="play-forward" size={16} color="#FFFFFF" />
+              <Text className="text-white font-geist-semibold text-[13px] ml-1.5">
+                Simulate next sensor step
+              </Text>
+            </TouchableOpacity>
+          </View>
+        )}
       </View>
     </View>
   );

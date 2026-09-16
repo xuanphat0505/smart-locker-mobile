@@ -177,7 +177,13 @@ interface LockerStoreState {
   // Actions quản lý dữ liệu tĩnh & UI
   selectLocker: (code: string) => void;
   setPackageSize: (size: LockerSize) => void;
+  lastCreatedPackage: any | null;
   setHardwareStep: (step: 1 | 2 | 3 | 4) => void;
+  setHardwareStepBySensor: (
+    step: 1 | 2 | 3 | 4,
+    isDoorOpen?: boolean,
+    isPackageDetected?: boolean,
+  ) => void;
   updateDraft: (data: Partial<ActiveDeliveryDraft>) => void;
   simulateHardwareNextStep: () => void;
   resetActiveDraft: () => void;
@@ -254,6 +260,7 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
   activeDraft: DEFAULT_ACTIVE_DRAFT,
   sessionDropOffHistory: [],
   currentLocker: null,
+  lastCreatedPackage: null,
   isLoading: false,
   error: null,
 
@@ -297,6 +304,23 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
       activeDraft: {
         ...state.activeDraft,
         ...data,
+      },
+    })),
+
+  // Cập nhật bước tương tác phần cứng tự động theo cảm biến Socket
+  setHardwareStepBySensor: (step, isDoorOpen, isPackageDetected) =>
+    set((state) => ({
+      activeDraft: {
+        ...state.activeDraft,
+        hardwareStep: step,
+        isDoorOpen:
+          typeof isDoorOpen === "boolean"
+            ? isDoorOpen
+            : step === 2 || step === 3,
+        isPackageDetected:
+          typeof isPackageDetected === "boolean"
+            ? isPackageDetected
+            : step >= 3,
       },
     })),
 
@@ -349,22 +373,31 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
       activeDraft: DEFAULT_ACTIVE_DRAFT,
     }),
 
-  // Hoàn tất đơn gửi hàng nội bộ trong phiên
+  // Hoàn tất đơn gửi hàng nội bộ trong phiên sử dụng dữ liệu bưu phẩm thực tế từ Backend
   completeCurrentDelivery: () => {
     const draft = get().activeDraft;
+    const realPkg = get().lastCreatedPackage;
+
     const newShipment: ShipmentItem = {
-      id: `shp-${Date.now()}`,
+      id: realPkg?._id || `shp-${Date.now()}`,
       trackingCode:
-        draft.trackingId || `PKG-${Math.floor(10000 + Math.random() * 90000)}`,
+        realPkg?.trackingNumber ||
+        draft.trackingId ||
+        `PKG-${Math.floor(10000 + Math.random() * 90000)}`,
       title: "Bưu phẩm tiêu chuẩn",
-      senderName: "Shipper Giao Hàng",
-      receiverName: draft.receiverName || "Cư dân",
-      receiverPhone: draft.receiverPhone || "+84 987 654 321",
+      senderName: realPkg?.shipperName || "Shipper Giao Hàng",
+      receiverName: realPkg?.receiverName || draft.receiverName || "Cư dân",
+      receiverPhone:
+        realPkg?.receiverPhone || draft.receiverPhone || "+84 987 654 321",
       buildingName: get().currentLocker?.name || "Chung cư Green Park",
       tower: get().currentLocker?.locationDescription || "Sảnh chính",
-      lockerCode: draft.selectedLockerCode || "04",
+      lockerCode: String(
+        realPkg?.boxNumber || draft.selectedLockerCode || "04",
+      ),
       lockerSize: draft.packageSize,
-      otpCode: `${Math.floor(100000 + Math.random() * 900000)}`,
+      otpCode:
+        realPkg?.pinCode ||
+        `${Math.floor(100000 + Math.random() * 900000)}`,
       status: "WAITING_FOR_PICKUP",
       createdAt: "Vừa xong",
       expiresInMinutes: 2880,
@@ -494,9 +527,10 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
         note: draft.note,
       });
 
-      // Cập nhật ngăn tủ vừa gửi thành OCCUPIED
+      // Cập nhật ngăn tủ vừa gửi thành OCCUPIED và lưu kiện hàng thực tế từ Backend
       set((state) => ({
         isLoading: false,
+        lastCreatedPackage: response?.package || null,
         lockers: state.lockers.map((l) =>
           l.code === draft.selectedLockerCode
             ? { ...l, status: "OCCUPIED", hasPackage: true }

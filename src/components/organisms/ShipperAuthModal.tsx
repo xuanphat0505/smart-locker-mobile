@@ -135,7 +135,7 @@ export default function ShipperAuthModal({
               <View className="w-9 h-9 rounded-full bg-primary/15 items-center justify-center">
                 <Ionicons name="shield-checkmark" size={20} color={COLORS.primary} />
               </View>
-              <Text className="text-[17px] font-hanken-bold text-white">
+              <Text className="text-[17px] font-hanken-bold text-on-surface">
                 Xác Thực Tài Xế Giao Hàng
               </Text>
             </View>
@@ -166,7 +166,7 @@ export default function ShipperAuthModal({
                   placeholderTextColor="#71717A"
                   keyboardType="phone-pad"
                   maxLength={10}
-                  className="flex-1 ml-2.5 text-white font-hanken-medium text-[15px]"
+                  className="flex-1 ml-2.5 text-on-surface font-hanken-medium text-[15px]"
                 />
               </View>
 
@@ -180,11 +180,11 @@ export default function ShipperAuthModal({
                 }`}
               >
                 {isSending ? (
-                  <ActivityIndicator size="small" color="#000000" />
+                  <ActivityIndicator size="small" color="#FFFFFF" />
                 ) : (
                   <>
-                    <Ionicons name="send-outline" size={18} color="#000000" />
-                    <Text className="text-[15px] font-hanken-bold text-black">
+                    <Ionicons name="send-outline" size={18} color="#FFFFFF" />
+                    <Text className="text-[15px] font-hanken-bold text-white">
                       Gửi Mã Xác Thực OTP
                     </Text>
                   </>
@@ -196,7 +196,7 @@ export default function ShipperAuthModal({
             <View>
               <Text className="text-[13px] font-hanken text-on-surface-variant mb-3 leading-5">
                 Mã OTP 6 chữ số đã được gửi tới số{" "}
-                <Text className="text-white font-hanken-bold">{phone}</Text>.
+                <Text className="text-on-surface font-hanken-bold">{phone}</Text>.
               </Text>
 
               {/* Banner trợ giúp mã mẫu trong môi trường thử nghiệm */}
@@ -230,7 +230,7 @@ export default function ShipperAuthModal({
                   keyboardType="number-pad"
                   maxLength={6}
                   autoFocus
-                  className="flex-1 ml-2.5 text-white font-hanken-bold text-[18px] tracking-[6px]"
+                  className="flex-1 ml-2.5 text-on-surface font-hanken-bold text-[18px] tracking-[6px]"
                 />
               </View>
 
@@ -264,11 +264,11 @@ export default function ShipperAuthModal({
                 }`}
               >
                 {isVerifying ? (
-                  <ActivityIndicator size="small" color="#000000" />
+                  <ActivityIndicator size="small" color="#FFFFFF" />
                 ) : (
                   <>
-                    <Ionicons name="checkmark-circle-outline" size={18} color="#000000" />
-                    <Text className="text-[15px] font-hanken-bold text-black">
+                    <Ionicons name="checkmark-circle-outline" size={18} color="#FFFFFF" />
+                    <Text className="text-[15px] font-hanken-bold text-white">
                       Xác Thực & Kích Hoạt Phiên
                     </Text>
                   </>

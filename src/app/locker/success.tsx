@@ -54,7 +54,7 @@ export default function LockerSuccessScreen() {
         </View>
 
         {/* Tiêu đề trạng thái */}
-        <Text className="text-[22px] font-hanken-extrabold text-white text-center mb-2">
+        <Text className="text-[22px] font-hanken-extrabold text-on-surface text-center mb-2">
           {isShipper
             ? "Gửi Hàng Vào Tủ Thành Công!"
             : "Nhận Bưu Phẩm Thành Công!"}
@@ -81,7 +81,7 @@ export default function LockerSuccessScreen() {
             <Text className="text-[13px] font-hanken text-on-surface-variant">
               Mã vận đơn bưu phẩm
             </Text>
-            <Text className="text-[13px] font-geist-semibold text-white">
+            <Text className="text-[13px] font-geist-semibold text-on-surface">
               {params.trackingCode || "SPX-539654"}
             </Text>
           </View>
@@ -92,7 +92,7 @@ export default function LockerSuccessScreen() {
             <Text className="text-[13px] font-hanken text-on-surface-variant">
               Vị trí trạm tủ
             </Text>
-            <Text className="text-[13px] font-geist-semibold text-white">
+            <Text className="text-[13px] font-geist-semibold text-on-surface">
               Chung cư Green Park — Tòa A
             </Text>
           </View>
@@ -103,7 +103,7 @@ export default function LockerSuccessScreen() {
             <Text className="text-[13px] font-hanken text-on-surface-variant">
               Ngăn tủ đã thao tác
             </Text>
-            <Text className="text-[13px] font-geist-semibold text-white">
+            <Text className="text-[13px] font-geist-semibold text-on-surface">
               Ngăn #{params.lockerCode || "04"}
             </Text>
           </View>
@@ -143,7 +143,7 @@ export default function LockerSuccessScreen() {
                 onPress={handleViewSessionSummary}
                 variant="secondary"
                 size="md"
-                icon={<Ionicons name="clipboard-outline" size={18} color="#FFFFFF" />}
+                icon={<Ionicons name="clipboard-outline" size={18} color={COLORS.onSurface} />}
               />
             </>
           ) : (

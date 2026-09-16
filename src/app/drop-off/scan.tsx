@@ -94,7 +94,7 @@ export default function ShipperScanLockerScreen() {
         <View className="flex-1 bg-black/80 justify-center items-center p-5">
           <View className="bg-surface rounded-xl p-5 w-full max-w-[380px] border border-outline">
             <View className="flex-row justify-between items-center mb-2">
-              <Text className="text-[17px] font-hanken-bold text-white">
+              <Text className="text-[17px] font-hanken-bold text-on-surface">
                 Nhập Mã Trạm Tủ Thủ Công
               </Text>
               <TouchableOpacity
@@ -118,7 +118,7 @@ export default function ShipperScanLockerScreen() {
               onChangeText={setManualCode}
               placeholder="Ví dụ: LK-S101-01..."
               placeholderTextColor={COLORS.onSurfaceSubtle}
-              className="bg-surface-elevated rounded-md px-4 py-3.5 text-[15px] font-geist-semibold text-white border border-outline mb-3.5"
+              className="bg-slate-50 rounded-md px-4 py-3.5 text-[15px] font-geist-semibold text-on-surface border border-slate-200 mb-3.5"
               autoCapitalize="characters"
               autoFocus
               cursorColor={COLORS.primary}
@@ -132,17 +132,17 @@ export default function ShipperScanLockerScreen() {
               <View className="flex-row gap-2">
                 <TouchableOpacity
                   onPress={() => setManualCode("LK-S101-01")}
-                  className="bg-surface-elevated px-2.5 py-1.5 rounded-sm border border-outline"
+                  className="bg-blue-50 px-2.5 py-1.5 rounded-md border border-blue-200"
                 >
-                  <Text className="text-[11px] font-geist text-primary">
+                  <Text className="text-[11px] font-geist-semibold text-primary">
                     LK-S101-01 (Tòa S1.01)
                   </Text>
                 </TouchableOpacity>
                 <TouchableOpacity
                   onPress={() => setManualCode("LK-TECCO-01")}
-                  className="bg-surface-elevated px-2.5 py-1.5 rounded-sm border border-outline"
+                  className="bg-blue-50 px-2.5 py-1.5 rounded-md border border-blue-200"
                 >
-                  <Text className="text-[11px] font-geist text-primary">
+                  <Text className="text-[11px] font-geist-semibold text-primary">
                     LK-TECCO-01
                   </Text>
                 </TouchableOpacity>

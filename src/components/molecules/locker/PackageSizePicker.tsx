@@ -73,15 +73,15 @@ export const PackageSizePicker: React.FC<PackageSizePickerProps> = ({
             activeOpacity={0.8}
             onPress={() => handleSelect(item.key)}
             className={`flex-row items-center justify-between bg-surface rounded-lg p-3.5 mb-2.5 border-[1.5px] ${
-              isSelected ? "border-primary bg-[#1E212A]" : "border-outline"
+              isSelected ? "border-primary bg-primary/5" : "border-outline"
             }`}
-            style={isSelected ? SHADOW.glowOrange : undefined}
+            style={isSelected ? SHADOW.cardHover : undefined}
           >
             {/* Cột trái: Icon hộp và thông tin */}
             <View className="flex-row items-center flex-1">
               <View
                 className={`w-12 h-12 rounded-md justify-center items-center mr-3 ${
-                  isSelected ? "bg-primary" : "bg-surface-elevated"
+                  isSelected ? "bg-primary" : "bg-primary/10"
                 }`}
               >
                 <Ionicons
@@ -92,7 +92,11 @@ export const PackageSizePicker: React.FC<PackageSizePickerProps> = ({
               </View>
 
               <View className="flex-1">
-                <Text className="text-[15px] font-hanken-bold text-white mb-0.5">
+                <Text
+                  className={`text-[15px] font-hanken-bold mb-0.5 ${
+                    isSelected ? "text-primary" : "text-on-surface"
+                  }`}
+                >
                   {item.title}
                 </Text>
                 <Text className="text-[12px] font-hanken text-on-surface-variant mb-0.5">

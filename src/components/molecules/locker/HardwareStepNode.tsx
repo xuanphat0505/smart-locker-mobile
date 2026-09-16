@@ -19,27 +19,27 @@ interface HardwareStepNodeProps {
 const DEFAULT_STEPS: StepData[] = [
   {
     step: 1,
-    title: "Kích hoạt mở khóa Solenoid",
-    subtitle: "Đang gửi lệnh MQTT mở chốt điện từ 12V...",
-    sensorInfo: "Relay đóng nguồn 12V",
+    title: "Activate Solenoid Unlock",
+    subtitle: "Sending MQTT command to trigger 12V solenoid latch...",
+    sensorInfo: "Relay: 12V Power Closed",
   },
   {
     step: 2,
-    title: "Cửa ngăn tủ đã bật mở",
-    subtitle: "Vui lòng đặt gói hàng ngay ngắn vào trong ngăn.",
-    sensorInfo: "Reed Switch: Cửa Đang Mở",
+    title: "Locker Door Opened",
+    subtitle: "Please place the package neatly inside the compartment.",
+    sensorInfo: "Reed Switch: Door Open",
   },
   {
     step: 3,
-    title: "Cảm biến phát hiện gói hàng",
-    subtitle: "Hệ thống đã nhận diện bưu phẩm bên trong ngăn.",
-    sensorInfo: "Cảm biến hồng ngoại IR: Có hàng",
+    title: "Package Detected",
+    subtitle: "System has detected the parcel inside the locker.",
+    sensorInfo: "IR Sensor: Item Present",
   },
   {
     step: 4,
-    title: "Đóng cửa và khóa an toàn",
-    subtitle: "Vui lòng ấn nhẹ để chốt khóa tự động đóng lại.",
-    sensorInfo: "Reed Switch: Cửa Đã Khóa Kín",
+    title: "Close & Lock Safely",
+    subtitle: "Please push gently to lock the door securely.",
+    sensorInfo: "Reed Switch: Door Locked",
   },
 ];
 
@@ -60,7 +60,7 @@ export const HardwareStepNode: React.FC<HardwareStepNodeProps> = ({
         const nodeClasses = isCompleted
           ? "bg-success"
           : isActive
-            ? "bg-primary border-2 border-[#FFA05C]"
+            ? "bg-primary border-2 border-blue-200"
             : "bg-surface-elevated border-[1.5px] border-outline";
 
         return (
@@ -98,9 +98,11 @@ export const HardwareStepNode: React.FC<HardwareStepNodeProps> = ({
               <View className="flex-row items-center justify-between mb-1">
                 <Text
                   className={`text-[15px] font-hanken-bold flex-1 ${
-                    isActive || isCompleted
-                      ? "text-white"
-                      : "text-on-surface-variant"
+                    isActive
+                      ? "text-primary"
+                      : isCompleted
+                        ? "text-on-surface"
+                        : "text-on-surface-variant"
                   }`}
                 >
                   {item.title}
@@ -109,7 +111,7 @@ export const HardwareStepNode: React.FC<HardwareStepNodeProps> = ({
                   <View className="flex-row items-center bg-primary/15 px-2 py-0.5 rounded-full">
                     <View className="w-1.5 h-1.5 rounded-full bg-primary mr-1" />
                     <Text className="text-[9px] font-geist-semibold text-primary tracking-[0.5px]">
-                      ĐANG XỬ LÝ
+                      PROCESSING
                     </Text>
                   </View>
                 )}
