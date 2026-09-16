@@ -87,7 +87,7 @@ export default function DropOffSessionSummaryScreen() {
           <View className="w-16 h-16 rounded-full bg-success/20 justify-center items-center border-2 border-success mb-3">
             <Ionicons name="checkmark-done" size={32} color={COLORS.success} />
           </View>
-          <Text className="text-[22px] font-hanken-extrabold text-white text-center">
+          <Text className="text-[22px] font-hanken-extrabold text-on-surface text-center">
             Tổng Kết Phiên Giao Hàng
           </Text>
           <Text className="text-[13px] font-hanken text-on-surface-variant text-center mt-1">
@@ -103,7 +103,7 @@ export default function DropOffSessionSummaryScreen() {
           <View className="flex-row items-center justify-between mb-3">
             <View className="flex-row items-center">
               <Ionicons name="business" size={18} color={COLORS.primary} />
-              <Text className="text-[14px] font-hanken-bold text-white ml-2">
+              <Text className="text-[14px] font-hanken-bold text-on-surface ml-2">
                 Trạm Tủ Green Park (Tòa A)
               </Text>
             </View>
@@ -120,7 +120,7 @@ export default function DropOffSessionSummaryScreen() {
             <Text className="text-[12px] font-hanken text-on-surface-variant">
               Đơn vị vận chuyển:
             </Text>
-            <Text className="text-[12px] font-geist-semibold text-white">
+            <Text className="text-[12px] font-geist-semibold text-on-surface">
               {items[0]?.carrier || "Shopee Xpress"}
             </Text>
           </View>
@@ -146,7 +146,7 @@ export default function DropOffSessionSummaryScreen() {
 
         {/* Danh sách các kiện hàng đã gửi trong phiên */}
         <View className="mb-6">
-          <Text className="text-[15px] font-hanken-bold text-white mb-3">
+          <Text className="text-[15px] font-hanken-bold text-on-surface mb-3">
             Danh Sách Bưu Kiện Đã Giao ({items.length})
           </Text>
 
@@ -165,7 +165,7 @@ export default function DropOffSessionSummaryScreen() {
                       </Text>
                     </View>
                     <Text
-                      className="text-[13px] font-geist-semibold text-white"
+                      className="text-[13px] font-geist-semibold text-on-surface"
                       numberOfLines={1}
                     >
                       {pkg.trackingCode}

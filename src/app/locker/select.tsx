@@ -212,9 +212,9 @@ export default function SelectLockerScreen() {
           onPress={() => router.back()}
           className="w-10 h-10 rounded-full bg-surface-elevated justify-center items-center border border-outline"
         >
-          <Ionicons name="arrow-back" size={22} color="#FFFFFF" />
+          <Ionicons name="arrow-back" size={22} color={COLORS.onSurface} />
         </TouchableOpacity>
-        <Text className="text-[17px] font-hanken-bold text-white">
+        <Text className="text-[17px] font-hanken-bold text-on-surface">
           Gửi Hàng Vào Trạm Tủ
         </Text>
         <View className="w-10" />
@@ -236,11 +236,11 @@ export default function SelectLockerScreen() {
               </View>
               <View className="flex-1">
                 <View className="flex-row items-center gap-1.5">
-                  <Text className="text-[14px] font-hanken-bold text-white">
+                  <Text className="text-[14px] font-hanken-bold text-on-surface">
                     Tài Xế: {shipperPhone}
                   </Text>
-                  <View className="bg-emerald-500/20 px-1.5 py-0.5 rounded">
-                    <Text className="text-[10px] font-geist-bold text-emerald-400">
+                  <View className="bg-emerald-500/15 px-1.5 py-0.5 rounded">
+                    <Text className="text-[10px] font-geist-bold text-emerald-600">
                       ĐÃ XÁC THỰC
                     </Text>
                   </View>
@@ -314,7 +314,7 @@ export default function SelectLockerScreen() {
               placeholder="Nhập 10 số (VD: 0912345678)..."
               placeholderTextColor={COLORS.onSurfaceSubtle}
               keyboardType="phone-pad"
-              className="flex-1 text-[15px] font-geist-semibold text-white ml-2"
+              className="flex-1 text-[13px] font-geist-semibold text-on-surface ml-2"
               maxLength={11}
             />
             {isLookingUp && (
@@ -371,7 +371,7 @@ export default function SelectLockerScreen() {
               placeholder="VD: SPX839201948..."
               placeholderTextColor={COLORS.onSurfaceSubtle}
               autoCapitalize="characters"
-              className="flex-1 text-[15px] font-geist-semibold text-white ml-2"
+              className="flex-1 text-[13px] font-geist-semibold text-on-surface ml-2"
             />
             <TouchableOpacity
               onPress={() =>
@@ -419,7 +419,7 @@ export default function SelectLockerScreen() {
         </View>
 
         {/* Bộ chọn kích thước gói hàng */}
-        <Text className="text-[15px] font-hanken-bold text-white mb-3">
+        <Text className="text-[15px] font-hanken-bold text-on-surface mb-3">
           2. Chọn Kích Thước Bưu Phẩm
         </Text>
         <PackageSizePicker
@@ -430,7 +430,7 @@ export default function SelectLockerScreen() {
 
         {/* Sơ đồ bàn cờ ngăn tủ 2D thời gian thực */}
         <View className="flex-row justify-between items-center mb-3">
-          <Text className="text-[15px] font-hanken-bold text-white">
+          <Text className="text-[15px] font-hanken-bold text-on-surface">
             3. Chọn Ngăn Tủ Trống
           </Text>
           {isLoading && (

@@ -43,7 +43,7 @@ export const LockerGrid2D: React.FC<LockerGrid2DProps> = ({
           color={COLORS.primary}
           className="mr-2"
         />
-        <Text className="text-[15px] font-hanken-bold text-white ml-2">
+        <Text className="text-[15px] font-hanken-bold text-on-surface ml-2">
           {locationName}
         </Text>
       </View>
@@ -90,7 +90,7 @@ export const LockerGrid2D: React.FC<LockerGrid2DProps> = ({
       {selectedCode && (
         <View className="flex-row items-center bg-primary/15 rounded-md p-2.5 mt-1 border border-primary/30">
           <Ionicons name="checkmark-circle" size={18} color={COLORS.primary} />
-          <Text className="text-[13px] font-hanken text-white ml-2">
+          <Text className="text-[13px] font-hanken text-on-surface ml-2">
             Đã chọn ngăn{" "}
             <Text className="font-hanken-bold text-primary">
               #{selectedCode}
