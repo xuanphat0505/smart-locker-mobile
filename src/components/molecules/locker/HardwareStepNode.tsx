@@ -14,31 +14,32 @@ interface HardwareStepNodeProps {
   currentStep: number;
   steps?: StepData[];
   className?: string;
+  isAllCompleted?: boolean;
 }
 
 const DEFAULT_STEPS: StepData[] = [
   {
     step: 1,
-    title: "Activate Solenoid Unlock",
-    subtitle: "Sending MQTT command to trigger 12V solenoid latch...",
-    sensorInfo: "Relay: 12V Power Closed",
+    title: "Solenoid Unlocked",
+    subtitle: "12V relay triggered and latch released successfully.",
+    sensorInfo: "Relay: 12V Power Triggered",
   },
   {
     step: 2,
-    title: "Locker Door Opened",
-    subtitle: "Please place the package neatly inside the compartment.",
+    title: "Open Locker Door",
+    subtitle: "Pull door open to access the compartment.",
     sensorInfo: "Reed Switch: Door Open",
   },
   {
     step: 3,
-    title: "Package Detected",
-    subtitle: "System has detected the parcel inside the locker.",
+    title: "Place Package Inside",
+    subtitle: "Place the parcel neatly inside the compartment.",
     sensorInfo: "IR Sensor: Item Present",
   },
   {
     step: 4,
-    title: "Close & Lock Safely",
-    subtitle: "Please push gently to lock the door securely.",
+    title: "Close Door to Lock",
+    subtitle: "Push door firmly until it clicks securely to lock.",
     sensorInfo: "Reed Switch: Door Locked",
   },
 ];
@@ -48,12 +49,14 @@ export const HardwareStepNode: React.FC<HardwareStepNodeProps> = ({
   currentStep,
   steps = DEFAULT_STEPS,
   className = "",
+  isAllCompleted = false,
 }) => {
   return (
     <View className={`py-2 ${className}`}>
       {steps.map((item, index) => {
-        const isCompleted = currentStep > item.step;
-        const isActive = currentStep === item.step;
+        const isCompleted =
+          currentStep > item.step || (isAllCompleted && currentStep === item.step);
+        const isActive = currentStep === item.step && !isAllCompleted;
         const isLast = index === steps.length - 1;
 
         // Trạng thái vòng tròn node

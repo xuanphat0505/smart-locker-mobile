@@ -59,24 +59,45 @@ export default function LockerInteractionScreen() {
       const doorStatus = (data.doorStatus || "").toUpperCase();
       const hasItem = Boolean(data.hasItem);
 
-      // Cánh cửa bật mở hoặc lệnh mở Solenoid thành công
+      // Bước 2 -> Bước 3: Cánh cửa tủ được kéo mở ra (nam châm rời xa Reed Switch)
       if (
-        event === "DOOR_UNLOCKED" ||
-        event === "DOOR_OPENED" ||
+        (event === "DOOR_OPENED" || doorStatus === "OPEN") &&
+        activeDraft.hardwareStep <= 2
+      ) {
+        setHardwareStepBySensor(3, true, hasItem);
+      }
+
+      // Bước 3 -> Bước 4: Cảm biến quang IR phát hiện gói hàng trong lòng ngăn tủ
+      if (
+        (event === "ITEM_DETECTED" || hasItem) &&
+        (activeDraft.hardwareStep === 2 || activeDraft.hardwareStep === 3)
+      ) {
+        setHardwareStepBySensor(4, doorStatus !== "CLOSED", true);
+      }
+
+      // Kiện hàng bị nhấc ra ngoài khi cửa vẫn mở (hoàn tác về bước 3)
+      if (
+        (event === "ITEM_REMOVED" || !hasItem) &&
+        activeDraft.hardwareStep === 4 &&
         doorStatus === "OPEN"
       ) {
-        setHardwareStepBySensor(2, true, hasItem);
+        if (autoFinishTimerRef.current) {
+          clearTimeout(autoFinishTimerRef.current);
+          autoFinishTimerRef.current = null;
+        }
+        setHardwareStepBySensor(3, true, false);
       }
 
-      // Cảm biến quang IR phát hiện gói hàng trong lòng ngăn tủ
-      if (event === "ITEM_DETECTED" || hasItem) {
-        setHardwareStepBySensor(3, doorStatus !== "CLOSED", true);
-      }
+      // Bước 4 hoàn tất: Cánh cửa được đóng kín lại an toàn khi đã có kiện hàng
+      const packageConfirmed =
+        hasItem ||
+        activeDraft.isPackageDetected ||
+        activeDraft.hardwareStep >= 4;
 
-      // Cánh cửa đã được đóng kín an toàn
       if (
-        event === "DOOR_CLOSED" ||
-        (doorStatus === "CLOSED" && activeDraft.hardwareStep >= 2)
+        packageConfirmed &&
+        (event === "DOOR_CLOSED" || doorStatus === "CLOSED") &&
+        activeDraft.hardwareStep >= 3
       ) {
         setHardwareStepBySensor(4, false, true);
 
@@ -88,7 +109,12 @@ export default function LockerInteractionScreen() {
         }
       }
     },
-    [activeDraft.hardwareStep, setHardwareStepBySensor, handleFinishDelivery],
+    [
+      activeDraft.hardwareStep,
+      activeDraft.isPackageDetected,
+      setHardwareStepBySensor,
+      handleFinishDelivery,
+    ],
   );
 
   // Kết nối socket lắng nghe sự kiện trạm tủ thời gian thực

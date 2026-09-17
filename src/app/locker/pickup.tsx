@@ -15,6 +15,10 @@ import * as Haptics from "expo-haptics";
 
 import { useLockerStore } from "@/store/useLockerStore";
 import { COLORS, SHADOW } from "@/constants/theme";
+import {
+  useLockerHardwareSocket,
+  HardwareStatusPayload,
+} from "@/hooks/useLockerHardwareSocket";
 
 type LockerStep = "verifying" | "unlocked" | "error";
 type AccessRowStatus = "passed" | "checking" | "failed" | "waiting" | "blocked";
@@ -23,6 +27,7 @@ type AccessRowStatus = "passed" | "checking" | "failed" | "waiting" | "blocked";
 export default function LockerPickupScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const autoFinishTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const params = useLocalSearchParams<{
     id?: string;
@@ -40,6 +45,15 @@ export default function LockerPickupScreen() {
   const [authCheck, setAuthCheck] = useState<AccessRowStatus>("waiting");
   const [actuatorCheck, setActuatorCheck] = useState<AccessRowStatus>("waiting");
   const [stationLatency, setStationLatency] = useState<number | null>(null);
+
+  // Dọn dẹp timer khi rời màn hình
+  useEffect(() => {
+    return () => {
+      if (autoFinishTimerRef.current) {
+        clearTimeout(autoFinishTimerRef.current);
+      }
+    };
+  }, []);
 
   const currentShipment = shipments.find((s) => s.id === params.id);
   const lockerCode = params.locker || params.box || currentShipment?.lockerCode || "14";
@@ -137,8 +151,8 @@ export default function LockerPickupScreen() {
 
     try {
       if (!otpCode) {
-        setStationCheck("blocked");
-        setAuthCheck("failed");
+        setStationCheck("failed");
+        setAuthCheck("blocked");
         setActuatorCheck("blocked");
         throw new Error("Missing pickup OTP code");
       }
@@ -153,27 +167,23 @@ export default function LockerPickupScreen() {
           `Locker station ${targetStation} is currently offline or unreachable. Please check the hardware connection.`
         );
       }
-      setStationCheck("passed");
       if (typeof health.latencySeconds === "number") {
         setStationLatency(health.latencySeconds);
       }
 
-      // Nhịp 2: Chuyển sang kiểm tra xác thực người dùng và mã OTP
-      setAuthCheck("checking");
-      await new Promise((resolve) => setTimeout(resolve, 350));
-
+      // Nhịp 2: Xác thực mã OTP và kích hoạt nhả chốt khóa Solenoid
       const res = await verifyOtpAndUnlock(otpCode, targetStation);
       if (!res) {
-        setAuthCheck("failed");
+        setStationCheck("failed");
+        setAuthCheck("blocked");
         setActuatorCheck("blocked");
         throw new Error("Invalid OTP code or parcel has already been collected");
       }
-      setAuthCheck("passed");
 
-      // Nhịp 3: Chuyển sang kích hoạt chốt khóa vật lý
-      setActuatorCheck("checking");
-      await new Promise((resolve) => setTimeout(resolve, 300));
-      setActuatorCheck("passed");
+      // Bước 01 thành công: Solenoid Actuator Release
+      setStationCheck("passed");
+      setAuthCheck("checking");
+      setActuatorCheck("waiting");
 
       try {
         await Haptics.notificationAsync(
@@ -271,12 +281,71 @@ export default function LockerPickupScreen() {
   }, [handleVerifyAndUnlock]);
 
   // Xử lý sự kiện khi người dùng hoàn tất nhận hàng và quay trở về màn hình chính
-  const handleDone = () => {
+  const handleDone = useCallback(() => {
+    if (autoFinishTimerRef.current) {
+      clearTimeout(autoFinishTimerRef.current);
+      autoFinishTimerRef.current = null;
+    }
     try {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     } catch {}
     router.replace("/(tabs)");
-  };
+  }, [router]);
+
+  // Xử lý sự kiện cảm biến từ phần cứng ESP32 gửi lên qua Socket.IO thời gian thực
+  const handleHardwareEvent = useCallback(
+    (data: HardwareStatusPayload) => {
+      const event = (data.event || "").toUpperCase();
+      const doorStatus = (data.doorStatus || "").toUpperCase();
+      const hasItem = Boolean(data.hasItem);
+
+      // Chỉ xử lý các bước cảm biến sau khi chốt đã mở
+      if (step !== "unlocked") return;
+
+      // Bước 02: Cư dân nhấc gói hàng ra ngoài (Cảm biến quang IR báo ngăn tủ trống)
+      if (event === "ITEM_REMOVED" || (!hasItem && event !== "ITEM_DETECTED")) {
+        setAuthCheck("passed");
+        setActuatorCheck((prev) => (prev === "passed" ? "passed" : "checking"));
+      }
+
+      // Nếu cư dân lại đặt hàng vào ngăn tủ
+      if (event === "ITEM_DETECTED" || hasItem) {
+        setAuthCheck("checking");
+        if (autoFinishTimerRef.current) {
+          clearTimeout(autoFinishTimerRef.current);
+          autoFinishTimerRef.current = null;
+        }
+      }
+
+      // Bước 03: Cư dân đóng cửa lại an toàn sau khi đã lấy kiện hàng ra
+      if (
+        (event === "DOOR_CLOSED" || doorStatus === "CLOSED") &&
+        !hasItem
+      ) {
+        setAuthCheck("passed");
+        setActuatorCheck("passed");
+
+        try {
+          Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+        } catch {}
+
+        // Tự động hoàn tất và chuyển về trang chủ sau 1.5 giây
+        if (!autoFinishTimerRef.current) {
+          autoFinishTimerRef.current = setTimeout(() => {
+            handleDone();
+          }, 1500);
+        }
+      }
+    },
+    [step, handleDone],
+  );
+
+  // Kết nối socket lắng nghe sự kiện trạm tủ thời gian thực
+  useLockerHardwareSocket({
+    lockerCode: targetStation,
+    boxNumber: lockerCode,
+    onHardwareEvent: handleHardwareEvent,
+  });
 
   const isUnlocked = step === "unlocked";
   const isError = step === "error";
@@ -443,18 +512,24 @@ export default function LockerPickupScreen() {
                 <View className="items-center justify-center">
                   <View
                     className={`w-14 h-12 rounded-xl border items-center justify-center ${
-                      isUnlocked
+                      authCheck === "passed"
+                        ? "bg-emerald-500/15 border-emerald-400/40 border-dashed"
+                        : isUnlocked
                         ? "bg-blue-500/20 border-blue-400/50"
                         : "bg-slate-800 border-slate-700"
                     }`}
                   >
                     <Ionicons
-                      name="cube-outline"
+                      name={authCheck === "passed" ? "checkmark-circle" : "cube-outline"}
                       size={22}
-                      color={isUnlocked ? "#60A5FA" : "#94A3B8"}
+                      color={authCheck === "passed" ? COLORS.success : isUnlocked ? "#60A5FA" : "#94A3B8"}
                     />
-                    <Text className="text-[7px] font-geist-bold text-slate-300 mt-0.5">
-                      PARCEL
+                    <Text
+                      className={`text-[7px] font-geist-bold mt-0.5 ${
+                        authCheck === "passed" ? "text-emerald-400" : "text-slate-300"
+                      }`}
+                    >
+                      {authCheck === "passed" ? "RETRIEVED" : "PARCEL"}
                     </Text>
                   </View>
                   <Text className="text-[10px] font-geist-bold text-slate-400 mt-2">
@@ -530,16 +605,28 @@ export default function LockerPickupScreen() {
                 <View className="flex-row items-center mb-1.5">
                   <View className="w-2 h-2 rounded-full bg-emerald-500 mr-2" />
                   <Text className="text-[11px] font-geist-bold text-emerald-600 tracking-[1.2px]">
-                    ACCESS GRANTED
+                    {actuatorCheck === "passed"
+                      ? "PICKUP COMPLETED"
+                      : authCheck === "passed"
+                      ? "PACKAGE RETRIEVED"
+                      : "SOLENOID UNLOCKED"}
                   </Text>
                 </View>
 
                 <Text className="text-[24px] font-hanken-extrabold text-slate-900">
-                  Locker Door Opened
+                  {actuatorCheck === "passed"
+                    ? "Locker Locked Safely"
+                    : authCheck === "passed"
+                    ? "Parcel Retrieved"
+                    : "Locker Door Opened"}
                 </Text>
 
                 <Text className="text-[13px] font-geist text-slate-600 mt-1 leading-[18px]">
-                  Collect your parcel and please close the door after pickup.
+                  {actuatorCheck === "passed"
+                    ? "Door closed securely. Pickup completed!"
+                    : authCheck === "passed"
+                    ? "Package retrieved. Please push door firmly to lock."
+                    : "Latch released. Pull door open and take your package out."}
                 </Text>
               </>
             ) : isError ? (
@@ -595,19 +682,19 @@ export default function LockerPickupScreen() {
         <View className="mb-7">
           <View className="flex-row items-center justify-between mb-3 px-1">
             <Text className="text-[10px] font-geist-bold text-slate-400 tracking-[1.2px]">
-              ACCESS CHECK
+              HARDWARE PICKUP PROGRESS
             </Text>
 
             <Text className="text-[11px] font-geist-bold text-slate-500">
-              {isUnlocked
+              {actuatorCheck === "passed"
                 ? "3 / 3 PASS"
-                : stationCheck === "failed"
-                ? "0 / 3 FAIL"
-                : authCheck === "failed"
-                ? "1 / 3 FAIL"
-                : actuatorCheck === "failed"
-                ? "2 / 3 FAIL"
-                : "2 / 3"}
+                : authCheck === "passed"
+                ? "2 / 3 PASS"
+                : stationCheck === "passed"
+                ? "1 / 3 PASS"
+                : isError
+                ? "FAILED"
+                : "0 / 3"}
             </Text>
           </View>
 
@@ -619,8 +706,8 @@ export default function LockerPickupScreen() {
               number="01"
               label={
                 stationCheck === "passed" && stationLatency !== null
-                  ? `Station Connection (${stationLatency}s)`
-                  : "Station Connection"
+                  ? `Solenoid Actuator Release (${stationLatency}s)`
+                  : "Solenoid Actuator Release"
               }
               status={stationCheck}
               animOpacity={row1Opacity}
@@ -629,7 +716,7 @@ export default function LockerPickupScreen() {
 
             <AccessRow
               number="02"
-              label="User Authentication"
+              label="Package Retrieval"
               status={authCheck}
               animOpacity={row2Opacity}
               animTranslate={row2Translate}
@@ -637,7 +724,7 @@ export default function LockerPickupScreen() {
 
             <AccessRow
               number="03"
-              label="Lock Actuator Release"
+              label="Close Door & Lock Safely"
               status={actuatorCheck}
               animOpacity={row3Opacity}
               animTranslate={row3Translate}
@@ -660,9 +747,18 @@ export default function LockerPickupScreen() {
               className="h-[54px] rounded-full bg-primary items-center justify-center flex-row"
               style={SHADOW.tactile}
             >
-              <Ionicons name="checkmark" size={18} color="#FFFFFF" className="mr-1.5" />
+              <Ionicons
+                name={actuatorCheck === "passed" ? "checkmark-done" : "checkmark"}
+                size={18}
+                color="#FFFFFF"
+                className="mr-1.5"
+              />
               <Text className="text-[15px] font-hanken-extrabold text-white tracking-wide ml-1.5">
-                Collected & Done
+                {actuatorCheck === "passed"
+                  ? "Pickup Completed"
+                  : authCheck === "passed"
+                  ? "Close Door or Tap to Finish"
+                  : "Collected & Done"}
               </Text>
             </TouchableOpacity>
           </Animated.View>

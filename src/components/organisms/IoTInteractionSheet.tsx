@@ -36,36 +36,36 @@ const STEP_GUIDANCE: Record<
     iconColor: COLORS.primary,
     bgColor: "bg-blue-50/60",
     borderColor: "border-blue-200",
-    title: "Unlocking Solenoid...",
-    description: "Powering 12V relay to unlock compartment latch...",
-    badgeText: "AWAITING SIGNAL",
+    title: "Solenoid Unlocked",
+    description: "12V relay triggered. Compartment latch has been released.",
+    badgeText: "UNLOCKED",
   },
   2: {
-    icon: "cube-outline",
+    icon: "lock-open-outline",
     iconColor: COLORS.primary,
     bgColor: "bg-blue-50/70",
     borderColor: "border-primary/30",
-    title: "Please place package into locker",
-    description: "Door is opened. Place the package neatly inside the compartment.",
-    badgeText: "MANUAL ACTION",
+    title: "Open Locker Door",
+    description: "Latch is unlocked. Pull door open to access compartment.",
+    badgeText: "PULL DOOR",
   },
   3: {
-    icon: "lock-closed-outline",
+    icon: "cube-outline",
     iconColor: "#D97706",
     bgColor: "bg-amber-50/70",
     borderColor: "border-amber-200",
-    title: "Package detected - Please close door",
-    description: "IR sensor detected package. Push door firmly to lock.",
-    badgeText: "CLOSE DOOR",
+    title: "Place Package Inside",
+    description: "Door is open. Place the parcel neatly inside the locker.",
+    badgeText: "INSERT ITEM",
   },
   4: {
-    icon: "checkmark-circle",
+    icon: "lock-closed-outline",
     iconColor: COLORS.success,
     bgColor: "bg-emerald-50/70",
     borderColor: "border-emerald-200",
-    title: "Locker locked safely",
-    description: "Delivery completed. Redirecting to confirmation screen...",
-    badgeText: "COMPLETED",
+    title: "Close Door to Lock",
+    description: "Package detected. Push door firmly until it locks securely.",
+    badgeText: "CLOSE DOOR",
   },
 };
 
@@ -82,7 +82,7 @@ export const IoTInteractionSheet: React.FC<IoTInteractionSheetProps> = ({
   className = "",
   style,
 }) => {
-  const isFinished = currentStep === 4;
+  const isFinished = currentStep === 4 && !isDoorOpen && isPackageDetected;
   const guidance = STEP_GUIDANCE[currentStep] || STEP_GUIDANCE[1];
 
   return (
@@ -178,7 +178,10 @@ export const IoTInteractionSheet: React.FC<IoTInteractionSheetProps> = ({
         <Text className="text-[15px] font-hanken-bold text-on-surface mb-3">
           Hardware Interaction Progress
         </Text>
-        <HardwareStepNode currentStep={currentStep} />
+        <HardwareStepNode
+          currentStep={currentStep}
+          isAllCompleted={isFinished}
+        />
       </View>
 
       {/* Khối hướng dẫn hành động thời gian thực hoặc nút hoàn tất */}

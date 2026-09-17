@@ -336,8 +336,8 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
         activeDraft: {
           ...state.activeDraft,
           hardwareStep: nextStep,
-          isDoorOpen: nextStep === 2 || nextStep === 3,
-          isPackageDetected: nextStep >= 3,
+          isDoorOpen: nextStep === 3,
+          isPackageDetected: nextStep >= 4,
         },
       };
     }),
@@ -527,10 +527,16 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
         note: draft.note,
       });
 
-      // Cập nhật ngăn tủ vừa gửi thành OCCUPIED và lưu kiện hàng thực tế từ Backend
+      // Cập nhật ngăn tủ vừa gửi thành OCCUPIED và chuyển bước phần cứng sang bước 2 (chờ kéo mở cửa)
       set((state) => ({
         isLoading: false,
         lastCreatedPackage: response?.package || null,
+        activeDraft: {
+          ...state.activeDraft,
+          hardwareStep: 2,
+          isDoorOpen: false,
+          isPackageDetected: false,
+        },
         lockers: state.lockers.map((l) =>
           l.code === draft.selectedLockerCode
             ? { ...l, status: "OCCUPIED", hasPackage: true }
