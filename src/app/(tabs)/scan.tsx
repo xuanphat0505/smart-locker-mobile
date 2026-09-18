@@ -31,7 +31,7 @@ export default function ResidentScanScreen() {
 
     router.push({
       pathname: "/locker/pickup",
-      params: { id: "shp-01", otp, locker: "04", stationCode },
+      params: { id: "shp-01", otp, locker: "04", stationCode, hasQrProof: "true" },
     });
   };
 

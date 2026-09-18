@@ -32,7 +32,9 @@ export default function DashboardScreen() {
   const { shipments, fetchMyPackages, isLoading } = useLockerStore();
   const { unreadCount } = useNotifications();
   const [refreshing, setRefreshing] = useState(false);
-  const [isInitialLoading, setIsInitialLoading] = useState(shipments.length === 0);
+  const [isInitialLoading, setIsInitialLoading] = useState(
+    shipments.length === 0,
+  );
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
 
   // Tải danh sách bưu phẩm khi mở màn hình
@@ -144,51 +146,50 @@ export default function DashboardScreen() {
               <ShipmentCardSkeleton />
               <ShipmentCardSkeleton />
             </>
-          ) : urgentShipment ? (
+          ) : (
             <>
-              {/* Thẻ đen khẩn cấp đầu tiên */}
-              <ResidentHeroCard
-                shipment={urgentShipment}
-                onOpenLocker={handleOpenPickup}
-              />
+              {urgentShipment ? (
+                <>
+                  {/* Thẻ đen khẩn cấp đầu tiên */}
+                  <ResidentHeroCard
+                    shipment={urgentShipment}
+                    onOpenLocker={handleOpenPickup}
+                  />
 
-              {/* Thẻ trắng chờ lấy thứ hai sử dụng ShipmentCard variant="pickup" */}
-              {secondaryPending ? (
-                <ShipmentCard
-                  item={secondaryPending}
-                  variant="pickup"
-                  onPress={handleOpenPickup}
-                />
+                  {/* Thẻ trắng chờ lấy thứ hai sử dụng ShipmentCard variant="pickup" */}
+                  {secondaryPending ? (
+                    <ShipmentCard
+                      item={secondaryPending}
+                      variant="pickup"
+                      onPress={handleOpenPickup}
+                    />
+                  ) : null}
+
+                  {/* Các bưu phẩm chờ nhận còn lại */}
+                  {remainingShipments.map((item) => (
+                    <ShipmentCard
+                      key={item.id}
+                      item={item}
+                      variant="pickup"
+                      onPress={handleOpenPickup}
+                    />
+                  ))}
+
+                  {/* Nút Xem bưu phẩm đã nhận dạng pill trắng chuẩn Citibox */}
+                  <TouchableOpacity
+                    activeOpacity={0.85}
+                    onPress={() => router.push("/(tabs)/history")}
+                    className="w-full bg-white py-3.5 rounded-full border border-slate-200/90 items-center justify-center my-3"
+                    style={SHADOW.card}
+                  >
+                    <Text className="text-[13px] font-hanken-bold text-slate-800">
+                      View Collected Parcels
+                    </Text>
+                  </TouchableOpacity>
+                </>
               ) : null}
 
-              {/* Các bưu phẩm chờ nhận còn lại */}
-              {remainingShipments.map((item) => (
-                <ShipmentCard
-                  key={item.id}
-                  item={item}
-                  variant="pickup"
-                  onPress={handleOpenPickup}
-                />
-              ))}
-
-              {/* Nút Xem bưu phẩm đã nhận dạng pill trắng chuẩn Citibox */}
-              <TouchableOpacity
-                activeOpacity={0.85}
-                onPress={() => router.push("/(tabs)/history")}
-                className="w-full bg-white py-3.5 rounded-full border border-slate-200/90 items-center justify-center my-3"
-                style={SHADOW.card}
-              >
-                <Text className="text-[13px] font-hanken-bold text-slate-800">
-                  View Collected Parcels
-                </Text>
-              </TouchableOpacity>
-
-              {/* Banner Smart Box ở vị trí phụ khi có bưu kiện chờ nhận */}
-              <SmartBoxBanner onAccessLocker={handleOpenScan} />
-            </>
-          ) : (
-            /* Trạng thái không có bưu kiện chờ nhận: SmartBoxBanner làm Hero chính + Phím tắt QuickActionRow */
-            <>
+              {/* Banner Smart Box và dãy phím tắt QuickActionRow luôn luôn hiển thị */}
               <SmartBoxBanner onAccessLocker={handleOpenScan} />
               <QuickActionRow
                 onScanPress={handleOpenScan}
@@ -211,7 +212,11 @@ export default function DashboardScreen() {
                   <Text className="text-[13px] font-hanken-bold text-primary mr-1">
                     See all
                   </Text>
-                  <Ionicons name="chevron-forward" size={14} color={COLORS.primary} />
+                  <Ionicons
+                    name="chevron-forward"
+                    size={14}
+                    color={COLORS.primary}
+                  />
                 </TouchableOpacity>
               </View>
 
@@ -231,13 +236,18 @@ export default function DashboardScreen() {
               style={SHADOW.card}
             >
               <View className="w-12 h-12 rounded-2xl bg-blue-50 justify-center items-center mb-3 border border-blue-100/60">
-                <Ionicons name="shield-checkmark-outline" size={24} color={COLORS.primary} />
+                <Ionicons
+                  name="shield-checkmark-outline"
+                  size={24}
+                  color={COLORS.primary}
+                />
               </View>
               <Text className="text-[16px] font-hanken-extrabold text-slate-900 mb-1 text-center">
                 Ready for Deliveries
               </Text>
               <Text className="text-[12px] font-hanken text-slate-500 text-center leading-5 max-w-[280px]">
-                Provide your apartment locker address when ordering online. Your parcels will be safely stored 24/7.
+                Provide your apartment locker address when ordering online. Your
+                parcels will be safely stored 24/7.
               </Text>
             </View>
           ) : null}

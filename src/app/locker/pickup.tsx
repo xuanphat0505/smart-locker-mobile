@@ -19,8 +19,9 @@ import {
   useLockerHardwareSocket,
   HardwareStatusPayload,
 } from "@/hooks/useLockerHardwareSocket";
+import { useProximity } from "@/hooks/useProximity";
 
-type LockerStep = "verifying" | "unlocked" | "error";
+type LockerStep = "idle" | "verifying" | "unlocked" | "error";
 type AccessRowStatus = "passed" | "checking" | "failed" | "waiting" | "blocked";
 
 // Màn hình xử lý mở tủ nhận hàng thông minh với luồng xác thực và hiệu ứng mô phỏng khoang tủ 3D
@@ -35,30 +36,43 @@ export default function LockerPickupScreen() {
     locker?: string;
     box?: string;
     stationCode?: string;
+    hasQrProof?: string;
   }>();
 
   const { verifyOtpAndUnlock, checkStationHealth, shipments } = useLockerStore();
-
-  const [step, setStep] = useState<LockerStep>("verifying");
-  const [errorMessage, setErrorMessage] = useState<string>("");
-  const [stationCheck, setStationCheck] = useState<AccessRowStatus>("checking");
-  const [authCheck, setAuthCheck] = useState<AccessRowStatus>("waiting");
-  const [actuatorCheck, setActuatorCheck] = useState<AccessRowStatus>("waiting");
-  const [stationLatency, setStationLatency] = useState<number | null>(null);
-
-  // Dọn dẹp timer khi rời màn hình
-  useEffect(() => {
-    return () => {
-      if (autoFinishTimerRef.current) {
-        clearTimeout(autoFinishTimerRef.current);
-      }
-    };
-  }, []);
 
   const currentShipment = shipments.find((s) => s.id === params.id);
   const lockerCode = params.locker || params.box || currentShipment?.lockerCode || "14";
   const targetStation = params.stationCode || currentShipment?.stationCode || "LK-S101-01";
   const otpCode = params.otp || currentShipment?.otpCode || "788011";
+  const hasQrProof = params.hasQrProof === "true" || params.hasQrProof === "1";
+
+  // Hook nhận diện cự ly hiện diện gần của cư dân trước trạm tủ qua BLE hoặc QR
+  const {
+    isScanning: isBleScanning,
+    isNearby,
+    rssi,
+    distanceMeters,
+    isExpoGo,
+    isBleSupported,
+    verificationMethod,
+    simulateNearbyForTesting,
+  } = useProximity({
+    stationCode: targetStation,
+    hasQrProof,
+    autoScan: true,
+  });
+
+  const [step, setStep] = useState<LockerStep>(hasQrProof ? "verifying" : "idle");
+  const [errorMessage, setErrorMessage] = useState<string>("");
+  const [stationCheck, setStationCheck] = useState<AccessRowStatus>(
+    hasQrProof ? "checking" : "waiting"
+  );
+  const [authCheck, setAuthCheck] = useState<AccessRowStatus>("waiting");
+  const [actuatorCheck, setActuatorCheck] = useState<AccessRowStatus>("waiting");
+  const [stationLatency, setStationLatency] = useState<number | null>(null);
+  const hasAutoUnlockedRef = useRef(false);
+  const isUnlockingRef = useRef(false);
 
   // Hoạt ảnh cửa tủ xoay theo trục Y theo phối cảnh 3D
   const doorProgress = useRef(new Animated.Value(0)).current;
@@ -137,6 +151,9 @@ export default function LockerPickupScreen() {
 
   // Thực hiện gọi API xác thực mã OTP và kích hoạt chuỗi hoạt ảnh mở cửa tủ theo từng nhịp tuần tự
   const handleVerifyAndUnlock = useCallback(async () => {
+    if (isUnlockingRef.current) return;
+    isUnlockingRef.current = true;
+
     setStep("verifying");
     setErrorMessage("");
     setStationCheck("checking");
@@ -150,6 +167,19 @@ export default function LockerPickupScreen() {
     ctaTranslate.setValue(24);
 
     try {
+      if (!isNearby && !hasQrProof) {
+        try {
+          await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+        } catch {}
+        setErrorMessage(
+          "Bạn đang ở ngoài bán kính 1-3m của trạm tủ. Vui lòng đến gần trạm tủ hoặc quét mã QR dán trên thân tủ để mở khóa."
+        );
+        setStep("error");
+        isUnlockingRef.current = false;
+        hasAutoUnlockedRef.current = false;
+        return;
+      }
+
       if (!otpCode) {
         setStationCheck("failed");
         setAuthCheck("blocked");
@@ -247,6 +277,9 @@ export default function LockerPickupScreen() {
         ]).start();
       });
     } catch (err: any) {
+      isUnlockingRef.current = false;
+      hasAutoUnlockedRef.current = false;
+
       try {
         await Haptics.notificationAsync(
           Haptics.NotificationFeedbackType.Error
@@ -261,6 +294,8 @@ export default function LockerPickupScreen() {
       setStep("error");
     }
   }, [
+    isNearby,
+    hasQrProof,
     otpCode,
     targetStation,
     checkStationHealth,
@@ -272,13 +307,19 @@ export default function LockerPickupScreen() {
     ctaTranslate,
   ]);
 
+  // Tự động kiểm tra trạm và xác thực mở khóa ngay khi người dùng ở trong cự ly gần qua BLE hoặc QR
   useEffect(() => {
+    if (!isNearby || hasAutoUnlockedRef.current || step === "unlocked" || step === "error") {
+      return;
+    }
+
+    hasAutoUnlockedRef.current = true;
     const timer = setTimeout(() => {
       handleVerifyAndUnlock();
-    }, 1800);
+    }, hasQrProof ? 800 : 500);
 
     return () => clearTimeout(timer);
-  }, [handleVerifyAndUnlock]);
+  }, [isNearby, hasQrProof, step, handleVerifyAndUnlock]);
 
   // Xử lý sự kiện khi người dùng hoàn tất nhận hàng và quay trở về màn hình chính
   const handleDone = useCallback(() => {
@@ -450,6 +491,62 @@ export default function LockerPickupScreen() {
               {isUnlocked ? "OPEN" : isError ? "ERROR" : "READY"}
             </Text>
           </View>
+        </View>
+
+        {/* Thanh trạng thái cự ly hiện diện thời gian thực (BLE / QR Proof) */}
+        <View
+          className={`flex-row items-center px-3.5 py-2.5 rounded-2xl mb-4 border ${
+            isNearby
+              ? "bg-emerald-50/80 border-emerald-200"
+              : isBleScanning
+              ? "bg-blue-50/80 border-blue-200"
+              : "bg-slate-100/90 border-slate-200"
+          }`}
+        >
+          <View className="mr-2.5">
+            <Ionicons
+              name={
+                verificationMethod === "QR"
+                  ? "qr-code-outline"
+                  : isNearby
+                  ? "bluetooth"
+                  : isBleScanning
+                  ? "radio-outline"
+                  : "location-outline"
+              }
+              size={18}
+              color={isNearby ? COLORS.success : isBleScanning ? COLORS.primary : "#64748B"}
+            />
+          </View>
+
+          <View className="flex-1">
+            <Text
+              className={`text-[12px] font-hanken-bold ${
+                isNearby
+                  ? "text-emerald-800"
+                  : isBleScanning
+                  ? "text-blue-800"
+                  : "text-slate-700"
+              }`}
+            >
+              {verificationMethod === "QR"
+                ? "Physical QR Verified (< 1m)"
+                : isNearby
+                ? `In Range: ~${distanceMeters || 1.8}m (${rssi || -68} dBm)`
+                : isBleScanning
+                ? `Scanning BLE Beacon (${targetStation})...`
+                : "Outside Proximity Range (> 3m)"}
+            </Text>
+            <Text className="text-[10px] font-geist text-slate-500">
+              {isNearby
+                ? "Physical presence verified · Ready for 1-tap unlock"
+                : "Stand within 1-3m of station or scan QR code on locker"}
+            </Text>
+          </View>
+
+          {isNearby && (
+            <View className="w-2 h-2 rounded-full bg-emerald-500 ml-2" />
+          )}
         </View>
 
         {/* Khối mô phỏng trạm tủ thực tế và khoang mục tiêu 3D */}
@@ -657,6 +754,41 @@ export default function LockerPickupScreen() {
                       : "Invalid OTP code or parcel has already been collected.")}
                 </Text>
               </>
+            ) : step === "idle" ? (
+              <>
+                <View className="flex-row items-center mb-1.5">
+                  <View
+                    className={`w-2 h-2 rounded-full mr-2 ${
+                      isNearby ? "bg-emerald-500" : isBleScanning ? "bg-primary" : "bg-amber-500"
+                    }`}
+                  />
+                  <Text
+                    className={`text-[11px] font-geist-bold tracking-[1.2px] ${
+                      isNearby ? "text-emerald-600" : isBleScanning ? "text-primary" : "text-amber-600"
+                    }`}
+                  >
+                    {isNearby
+                      ? "PROXIMITY VERIFIED"
+                      : isBleScanning
+                      ? "SEARCHING BEACON"
+                      : "STAND NEAR STATION"}
+                  </Text>
+                </View>
+
+                <Text className="text-[24px] font-hanken-extrabold text-slate-900">
+                  {isNearby ? "Ready to Unlock" : "Approach Station"}
+                </Text>
+
+                <Text className="text-[13px] font-geist text-slate-600 mt-1 leading-[18px]">
+                  {isNearby
+                    ? verificationMethod === "QR"
+                      ? "Physical presence confirmed via station QR. Tap unlock below."
+                      : `Station signal detected in range (~${distanceMeters || 1.8}m). Tap unlock below.`
+                    : isBleScanning
+                    ? `Scanning BLE beacon for ${targetStation} (1-3m range)...`
+                    : `Please stand within 1-3m of ${targetStation} or scan the QR code on the locker.`}
+                </Text>
+              </>
             ) : (
               <>
                 <View className="flex-row items-center mb-1.5">
@@ -786,7 +918,7 @@ export default function LockerPickupScreen() {
               </Text>
             </TouchableOpacity>
           </View>
-        ) : (
+        ) : step === "verifying" ? (
           <View className="h-[54px] rounded-full bg-white border border-slate-200 items-center justify-center">
             <View className="flex-row items-center">
               <ActivityIndicator size="small" color={COLORS.primary} />
@@ -794,6 +926,53 @@ export default function LockerPickupScreen() {
                 Verifying access permissions...
               </Text>
             </View>
+          </View>
+        ) : isNearby ? (
+          /* Người dùng đã đứng gần (1-3m) hoặc đã quét QR: Nút 1 CHẠM mở tủ */
+          <TouchableOpacity
+            activeOpacity={0.88}
+            onPress={handleVerifyAndUnlock}
+            className="h-[54px] rounded-full bg-primary items-center justify-center flex-row shadow-lg"
+            style={SHADOW.tactile}
+          >
+            <Ionicons name="lock-open-outline" size={20} color="#FFFFFF" />
+            <Text className="text-[15px] font-hanken-extrabold text-white tracking-wider ml-2">
+              1-Tap Unlock Locker #{lockerCode}
+            </Text>
+          </TouchableOpacity>
+        ) : (
+          /* Chưa đứng gần: Khóa nút mở tủ, hiển thị nút quét QR cứu cánh */
+          <View className="gap-2.5">
+            <View className="h-[54px] rounded-full bg-slate-100 border border-slate-200 items-center justify-center flex-row px-4">
+              <Ionicons name="radio-outline" size={18} color="#94A3B8" />
+              <Text className="text-[13px] font-hanken-bold text-slate-400 ml-2">
+                {isBleScanning ? "Searching station signal (1-3m)..." : "Move closer to unlock (1-3m)"}
+              </Text>
+            </View>
+
+            <TouchableOpacity
+              activeOpacity={0.85}
+              onPress={() => router.push("/(tabs)/scan")}
+              className="h-[48px] rounded-full bg-blue-50 border border-blue-200 items-center justify-center flex-row"
+            >
+              <Ionicons name="qr-code-outline" size={17} color={COLORS.primary} />
+              <Text className="text-[13px] font-hanken-bold text-primary ml-2">
+                Scan QR at station instead
+              </Text>
+            </TouchableOpacity>
+
+            {/* Chế độ hỗ trợ chạy trên Expo Go / Thuyết trình đồ án */}
+            {(isExpoGo || !isBleSupported) && (
+              <TouchableOpacity
+                activeOpacity={0.7}
+                onPress={simulateNearbyForTesting}
+                className="py-1.5 items-center justify-center"
+              >
+                <Text className="text-[11px] font-geist-bold text-slate-400 underline">
+                  [Demo Test] Simulate Nearby (1.8m)
+                </Text>
+              </TouchableOpacity>
+            )}
           </View>
         )}
 
