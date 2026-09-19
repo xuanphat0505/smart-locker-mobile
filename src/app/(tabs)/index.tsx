@@ -110,7 +110,11 @@ export default function DashboardScreen() {
     try {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     } catch {}
-    router.push("/locker/pickup");
+    const defaultStation = user?.assignedLocker?.code || urgentShipment?.stationCode;
+    router.push({
+      pathname: "/locker/enter-pin",
+      params: defaultStation ? { stationCode: defaultStation } : undefined,
+    });
   };
 
   return (
