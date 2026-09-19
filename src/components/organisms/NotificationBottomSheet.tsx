@@ -12,9 +12,10 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
+import * as Clipboard from "expo-clipboard";
 import { COLORS, SHADOW } from "@/constants/theme";
 import { formatRelativeTime } from "@/utils/format";
-import { getCategoryBadge } from "@/utils/badge-color"
+import { getCategoryBadge } from "@/utils/badge-color";
 import { useNotifications } from "@/hooks/useNotifications";
 import {
   NotificationItem,
@@ -68,13 +69,13 @@ export default function NotificationBottomSheet({
     }),
   ).current;
 
-  // Xử lý thông báo mã OTP nhận hàng kèm phản hồi rung
-  const handleCopyOtp = (otp?: string) => {
+  // Xử lý sao chép mã OTP vào bộ nhớ tạm kèm phản hồi rung và thông báo
+  const handleCopyOtp = async (otp?: string) => {
     if (!otp) return;
     try {
+      await Clipboard.setStringAsync(otp);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     } catch {}
-    showSuccessToast("Mã OTP nhận hàng", `Mã: ${otp}`);
   };
 
   // Xử lý mở màn hình nhận hàng trực tiếp từ thông báo bưu kiện
@@ -110,9 +111,7 @@ export default function NotificationBottomSheet({
         activeOpacity={0.9}
         onPress={() => markAsRead(item.id)}
         className={`mb-3 p-4 rounded-2xl border ${
-          item.isRead
-            ? "bg-white border-slate-200"
-            : "bg-white border-blue-200"
+          item.isRead ? "bg-white border-slate-200" : "bg-white border-blue-200"
         }`}
         style={SHADOW.card}
       >
@@ -161,11 +160,7 @@ export default function NotificationBottomSheet({
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
               className="p-1"
             >
-              <Ionicons
-                name="trash-outline"
-                size={14}
-                color="#94A3B8"
-              />
+              <Ionicons name="trash-outline" size={14} color="#94A3B8" />
             </TouchableOpacity>
           </View>
         </View>
@@ -199,11 +194,7 @@ export default function NotificationBottomSheet({
               <Text className="text-[14px] font-geist-bold text-slate-900 tracking-[1.5px] mr-1.5">
                 {pinCode}
               </Text>
-              <Ionicons
-                name="copy-outline"
-                size={13}
-                color="#64748B"
-              />
+              <Ionicons name="copy-outline" size={13} color="#64748B" />
             </TouchableOpacity>
 
             {/* Nút bấm vật lý trực tiếp mở ngăn tủ */}
