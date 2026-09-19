@@ -10,6 +10,12 @@ export type BoxSize = 'SMALL' | 'MEDIUM' | 'LARGE';
 // Trạng thái cơ học của cánh cửa tủ
 export type DoorStatus = 'CLOSED' | 'OPEN';
 
+// Trạng thái của vòng đời lấy hàng
+export type LockerStep = "idle" | "verifying" | "unlocked" | "error";
+
+// Trạng thái của các hàng kiểm tra
+export type AccessRowStatus = "passed" | "checking" | "failed" | "waiting" | "blocked";
+
 // Cấu trúc thông tin trạm tủ thông minh
 export interface Locker {
   _id: string;
