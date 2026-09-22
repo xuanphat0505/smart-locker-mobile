@@ -110,6 +110,7 @@ export interface QrTokenResponse {
 export interface PickupOtpPayload {
   lockerCode: string;
   pinCode: string;
+  qrProofToken?: string;
 }
 
 // Dữ liệu mở tủ nhận hàng bằng mã QR

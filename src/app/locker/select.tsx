@@ -261,27 +261,30 @@ export default function SelectLockerScreen() {
           </View>
         ) : (
           <View
-            className="bg-amber-500/10 rounded-xl p-4 border border-amber-500/30 mb-4 flex-row items-center justify-between"
+            className="bg-surface rounded-xl p-4 border border-outline mb-4 flex-row items-center justify-between"
             style={SHADOW.card}
           >
             <View className="flex-row items-center gap-3 flex-1 pr-2">
-              <View className="w-9 h-9 rounded-full bg-amber-500/20 items-center justify-center">
-                <Ionicons name="alert-circle" size={20} color="#F59E0B" />
+              <View className="w-9 h-9 rounded-full bg-amber-500/10 items-center justify-center">
+                <Ionicons name="shield-outline" size={20} color="#D97706" />
               </View>
               <View className="flex-1">
-                <Text className="text-[13px] font-hanken-bold text-amber-400">
-                  Chưa Xác Thực SĐT Tài Xế
-                </Text>
-                <Text className="text-[11px] font-hanken text-amber-300/80 mt-0.5 leading-4">
+                <View className="flex-row items-center gap-1.5">
+                  <Text className="text-[13px] font-hanken-bold text-on-surface">
+                    Chưa Xác Thực SĐT Tài Xế
+                  </Text>
+                </View>
+                <Text className="text-[11px] font-hanken text-on-surface-variant mt-0.5 leading-4">
                   Xác thực 1 lần duy nhất bằng mã OTP để mở quyền gửi hàng
                 </Text>
               </View>
             </View>
             <TouchableOpacity
+              activeOpacity={0.85}
               onPress={() => setAuthModalVisible(true)}
-              className="px-3 py-2 rounded-lg bg-amber-500 items-center justify-center"
+              className="px-3.5 py-2 rounded-lg bg-primary items-center justify-center"
             >
-              <Text className="text-[12px] font-hanken-bold text-black">
+              <Text className="text-[12px] font-hanken-bold text-white">
                 Xác Thực
               </Text>
             </TouchableOpacity>

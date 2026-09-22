@@ -5,11 +5,11 @@ import {
   Modal,
   TextInput,
   TouchableOpacity,
-  ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { GlowButton } from "@/components/atoms/GlowButton";
 import { useLockerStore } from "@/store/useLockerStore";
 import { COLORS, SHADOW } from "@/constants/theme";
 import { showSuccessToast, showErrorToast } from "@/config/toastConfig";
@@ -170,26 +170,15 @@ export default function ShipperAuthModal({
                 />
               </View>
 
-              <TouchableOpacity
+              <GlowButton
+                title="Gửi Mã Xác Thực OTP"
                 onPress={handleSendOtp}
-                disabled={isSending || phone.trim().length < 10}
-                className={`py-3.5 rounded-xl items-center justify-center flex-row gap-2 ${
-                  phone.trim().length >= 10 && !isSending
-                    ? "bg-primary"
-                    : "bg-surface-elevated opacity-50"
-                }`}
-              >
-                {isSending ? (
-                  <ActivityIndicator size="small" color="#FFFFFF" />
-                ) : (
-                  <>
-                    <Ionicons name="send-outline" size={18} color="#FFFFFF" />
-                    <Text className="text-[15px] font-hanken-bold text-white">
-                      Gửi Mã Xác Thực OTP
-                    </Text>
-                  </>
-                )}
-              </TouchableOpacity>
+                loading={isSending}
+                disabled={phone.trim().length < 10}
+                variant="primary"
+                size="md"
+                icon={<Ionicons name="send-outline" size={18} color="#FFFFFF" />}
+              />
             </View>
           ) : (
             /* Bước 2: Nhập mã OTP 6 số */
@@ -254,26 +243,15 @@ export default function ShipperAuthModal({
                 )}
               </View>
 
-              <TouchableOpacity
+              <GlowButton
+                title="Xác Thực & Kích Hoạt Phiên"
                 onPress={handleVerifyOtp}
-                disabled={isVerifying || otp.trim().length !== 6}
-                className={`py-3.5 rounded-xl items-center justify-center flex-row gap-2 ${
-                  otp.trim().length === 6 && !isVerifying
-                    ? "bg-primary"
-                    : "bg-surface-elevated opacity-50"
-                }`}
-              >
-                {isVerifying ? (
-                  <ActivityIndicator size="small" color="#FFFFFF" />
-                ) : (
-                  <>
-                    <Ionicons name="checkmark-circle-outline" size={18} color="#FFFFFF" />
-                    <Text className="text-[15px] font-hanken-bold text-white">
-                      Xác Thực & Kích Hoạt Phiên
-                    </Text>
-                  </>
-                )}
-              </TouchableOpacity>
+                loading={isVerifying}
+                disabled={otp.trim().length !== 6}
+                variant="primary"
+                size="md"
+                icon={<Ionicons name="checkmark-circle-outline" size={18} color="#FFFFFF" />}
+              />
             </View>
           )}
         </View>

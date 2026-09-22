@@ -203,6 +203,7 @@ interface LockerStoreState {
   verifyOtpAndUnlock: (
     otp: string,
     lockerCode?: string,
+    qrProofToken?: string,
   ) => Promise<ShipmentItem | null>;
   checkStationHealth: (code: string) => Promise<{
     code?: string;
@@ -436,7 +437,10 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
   fetchLockerByCode: async (code: string) => {
     set({ isLoading: true, error: null });
     try {
-      const locker = await lockerApi.getLockerByCode(code);
+      const cleanCode = code.includes(":")
+        ? code.split(":")[0].trim().toUpperCase()
+        : code.trim().toUpperCase();
+      const locker = await lockerApi.getLockerByCode(cleanCode);
       set({
         currentLocker: locker,
         isLoading: false,
@@ -458,7 +462,10 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
   fetchLockerBoxes: async (code: string) => {
     set({ isLoading: true, error: null });
     try {
-      const boxes = await lockerApi.getLockerBoxes(code);
+      const cleanCode = code.includes(":")
+        ? code.split(":")[0].trim().toUpperCase()
+        : code.trim().toUpperCase();
+      const boxes = await lockerApi.getLockerBoxes(cleanCode);
       const boxesList = Array.isArray(boxes)
         ? boxes
         : (boxes as any)?.boxes || [];
@@ -588,12 +595,17 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
   },
 
   // Xác thực mã OTP nhận hàng tại trạm tủ
-  verifyOtpAndUnlock: async (otp: string, lockerCode?: string) => {
+  verifyOtpAndUnlock: async (
+    otp: string,
+    lockerCode?: string,
+    qrProofToken?: string,
+  ) => {
     const targetCode = lockerCode || get().activeDraft.lockerCode || "LK-S101-01";
     try {
       const res = await packageApi.pickupWithOtp({
         lockerCode: targetCode,
         pinCode: otp,
+        qrProofToken,
       });
       if (res?.package) {
         // Cập nhật danh sách kiện hàng cục bộ

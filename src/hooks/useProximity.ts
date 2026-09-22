@@ -18,6 +18,7 @@ export interface UseProximityReturn {
   verificationMethod: "BLE" | "QR" | "NONE";
   retryScan: () => void;
   simulateNearbyForTesting: () => void;
+  confirmProximityByQr: () => void;
 }
 
 // Hook React quản lý việc xác thực cự ly gần của người dùng trước trạm tủ thông minh
@@ -92,6 +93,13 @@ export function useProximity({
     setVerificationMethod("BLE");
   }, []);
 
+  // Xác nhận cự ly gần tức thì khi quét thành công mã QR trạm tủ
+  const confirmProximityByQr = useCallback(() => {
+    setIsNearby(true);
+    setDistanceMeters(0.5);
+    setVerificationMethod("QR");
+  }, []);
+
   useEffect(() => {
     isMountedRef.current = true;
 
@@ -121,5 +129,6 @@ export function useProximity({
     verificationMethod,
     retryScan,
     simulateNearbyForTesting,
+    confirmProximityByQr,
   };
 }

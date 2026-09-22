@@ -16,6 +16,7 @@ export interface UsePickupFlowOptions {
   lockerCode: string;
   otpCode: string;
   hasQrProof?: boolean;
+  initialQrToken?: string;
 }
 
 // Hook quản lý toàn bộ vòng đời nhận hàng từ dò sóng BLE xác thực mã OTP đến lắng nghe cảm biến tủ
@@ -24,11 +25,13 @@ export function usePickupFlow({
   lockerCode,
   otpCode,
   hasQrProof = false,
+  initialQrToken,
 }: UsePickupFlowOptions) {
   const router = useRouter();
   const autoFinishTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hasAutoUnlockedRef = useRef(false);
   const isUnlockingRef = useRef(false);
+  const qrTokenRef = useRef<string | undefined>(initialQrToken);
 
   const { verifyOtpAndUnlock, checkStationHealth } = useLockerStore();
 
@@ -42,6 +45,7 @@ export function usePickupFlow({
     isBleSupported,
     verificationMethod,
     simulateNearbyForTesting,
+    confirmProximityByQr: confirmProximityByQrHook,
     retryScan,
   } = useProximity({
     stationCode,
@@ -150,37 +154,44 @@ export function usePickupFlow({
   }, [router]);
 
   // Gọi API xác thực quyền mở tủ kích hoạt nhả chốt và chạy hoạt ảnh mở cửa ba chiều
-  const handleVerifyAndUnlock = useCallback(async () => {
-    if (isUnlockingRef.current) return;
-    isUnlockingRef.current = true;
+  const handleVerifyAndUnlock = useCallback(
+    async (overrideToken?: string, forceProximity: boolean = false) => {
+      if (isUnlockingRef.current) return;
+      isUnlockingRef.current = true;
 
-    setStep("verifying");
-    setErrorMessage("");
-    setStationCheck("checking");
-    setAuthCheck("waiting");
-    setActuatorCheck("waiting");
+      setStep("verifying");
+      setErrorMessage("");
+      setStationCheck("checking");
+      setAuthCheck("waiting");
+      setActuatorCheck("waiting");
 
-    doorProgress.setValue(0);
-    statusOpacity.setValue(1);
-    statusSlide.setValue(0);
-    ctaOpacity.setValue(0);
-    ctaTranslate.setValue(24);
+      doorProgress.setValue(0);
+      statusOpacity.setValue(1);
+      statusSlide.setValue(0);
+      ctaOpacity.setValue(0);
+      ctaTranslate.setValue(24);
 
-    try {
-      if (!isNearby && !hasQrProof) {
-        try {
-          await Haptics.notificationAsync(
-            Haptics.NotificationFeedbackType.Warning,
+      try {
+        const isProximityVerified =
+          isNearby ||
+          hasQrProof ||
+          forceProximity ||
+          Boolean(overrideToken || qrTokenRef.current);
+
+        if (!isProximityVerified) {
+          try {
+            await Haptics.notificationAsync(
+              Haptics.NotificationFeedbackType.Warning,
+            );
+          } catch {}
+          setErrorMessage(
+            "Bạn đang ở ngoài bán kính 1-3m của trạm tủ. Vui lòng đến gần trạm tủ hoặc quét mã QR dán trên thân tủ để mở khóa.",
           );
-        } catch {}
-        setErrorMessage(
-          "Bạn đang ở ngoài bán kính 1-3m của trạm tủ. Vui lòng đến gần trạm tủ hoặc quét mã QR dán trên thân tủ để mở khóa.",
-        );
-        setStep("error");
-        isUnlockingRef.current = false;
-        hasAutoUnlockedRef.current = false;
-        return;
-      }
+          setStep("error");
+          isUnlockingRef.current = false;
+          hasAutoUnlockedRef.current = false;
+          return;
+        }
 
       if (!otpCode) {
         setStationCheck("failed");
@@ -202,7 +213,8 @@ export function usePickupFlow({
         setStationLatency(health.latencySeconds);
       }
 
-      const res = await verifyOtpAndUnlock(otpCode, stationCode);
+      const tokenToUse = overrideToken || qrTokenRef.current || initialQrToken;
+      const res = await verifyOtpAndUnlock(otpCode, stationCode, tokenToUse);
       if (!res) {
         setStationCheck("failed");
         setAuthCheck("blocked");
@@ -297,6 +309,7 @@ export function usePickupFlow({
     hasQrProof,
     otpCode,
     stationCode,
+    initialQrToken,
     checkStationHealth,
     verifyOtpAndUnlock,
     doorProgress,
@@ -305,6 +318,18 @@ export function usePickupFlow({
     ctaOpacity,
     ctaTranslate,
   ]);
+
+  // Xác nhận cự ly gần và tiến hành mở khóa khi quét thành công mã QR tại chỗ
+  const confirmProximityByQr = useCallback(
+    (token?: string) => {
+      if (token) {
+        qrTokenRef.current = token;
+      }
+      confirmProximityByQrHook();
+      handleVerifyAndUnlock(token, true);
+    },
+    [confirmProximityByQrHook, handleVerifyAndUnlock],
+  );
 
   // Tự động kiểm tra trạm và xác thực mở khóa ngay khi người dùng ở trong cự ly gần
   useEffect(() => {
@@ -410,6 +435,7 @@ export function usePickupFlow({
     isBleSupported,
     verificationMethod,
     simulateNearbyForTesting,
+    confirmProximityByQr,
     retryScan,
     handleVerifyAndUnlock,
     handleDone,

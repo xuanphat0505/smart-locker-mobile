@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useRef, useCallback } from "react";
 import {
   View,
   Text,
@@ -7,7 +7,7 @@ import {
   TouchableOpacity,
   Alert,
 } from "react-native";
-import { useRouter } from "expo-router";
+import { useRouter, useFocusEffect } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { useLockerStore } from "@/store/useLockerStore";
@@ -24,31 +24,59 @@ export default function ShipperScanLockerScreen() {
   const [manualModalVisible, setManualModalVisible] = useState(false);
   const [manualCode, setManualCode] = useState("");
   const [isProcessing, setIsProcessing] = useState(false);
+  const hasNavigatedRef = useRef(false);
+
+  // Khôi phục trạng thái sẵn sàng quét khi người dùng quay lại màn hình này
+  useFocusEffect(
+    useCallback(() => {
+      hasNavigatedRef.current = false;
+      setIsProcessing(false);
+    }, [])
+  );
 
   // Xử lý khi quét mã QR trạm tủ thành công
-  const handleScanSuccess = async (data: string, _mode: ScanMode) => {
-    if (isProcessing) return;
+  const handleScanSuccess = async (rawData: string, _mode: ScanMode) => {
+    if (hasNavigatedRef.current || isProcessing) return;
+    hasNavigatedRef.current = true;
     setIsProcessing(true);
 
     try {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
     } catch {}
 
-    const cleanCode = data.trim().toUpperCase();
-    const locker = await fetchLockerByCode(cleanCode);
+    const trimmed = rawData.trim();
+    let stationCode = "";
+
+    if (trimmed.includes(":")) {
+      const parts = trimmed.split(":");
+      stationCode = parts[0].trim().toUpperCase();
+    } else if (trimmed.startsWith("smartlocker://")) {
+      try {
+        const url = new URL(trimmed);
+        const pathParts = url.pathname.replace(/^\//, "").split("/");
+        stationCode = pathParts[pathParts.length - 1]?.toUpperCase() || "";
+      } catch {
+        stationCode = trimmed.toUpperCase();
+      }
+    } else {
+      stationCode = trimmed.toUpperCase();
+    }
+
+    const locker = await fetchLockerByCode(stationCode);
 
     if (!locker) {
       showErrorToast(
         "Không tìm thấy trạm tủ",
-        `Không tồn tại trạm tủ với mã "${cleanCode}" trong hệ thống`,
+        `Không tồn tại trạm tủ với mã "${stationCode}" trong hệ thống`,
       );
+      hasNavigatedRef.current = false;
       setIsProcessing(false);
       return;
     }
 
-    await fetchLockerBoxes(cleanCode);
+    await fetchLockerBoxes(stationCode);
     updateDraft({
-      lockerCode: cleanCode,
+      lockerCode: stationCode,
       carrier: "Shopee Xpress",
     });
 
@@ -57,7 +85,7 @@ export default function ShipperScanLockerScreen() {
       `${locker.name} (${locker.code})`,
     );
 
-    setIsProcessing(false);
+    // Chuyển trang và giữ nguyên cờ hasNavigatedRef để chống quét lặp trong quá trình chuyển động
     router.push("/locker/select");
   };
 
