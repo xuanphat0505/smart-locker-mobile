@@ -1,5 +1,5 @@
 // Các component dùng chung cho toàn bộ module Locker
-export { LockerCell2D } from "./LockerCell2D";
+export { LockerCell2D, type LockerCellSpan } from "./LockerCell2D";
 export { PackageSizePicker } from "./PackageSizePicker";
 export { HardwareStepNode } from "./HardwareStepNode";
 export { LockerSlot } from "./LockerSlot";

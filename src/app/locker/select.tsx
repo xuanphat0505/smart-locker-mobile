@@ -22,7 +22,7 @@ const CARRIERS = [
   "GHTK",
   "GHN",
   "Viettel Post",
-  "Khác",
+  "Other",
 ];
 
 const SIZE_RANK: Record<LockerSize, number> = {
@@ -77,8 +77,8 @@ export default function SelectLockerScreen() {
     if (currentSelected && SIZE_RANK[currentSelected.size] < SIZE_RANK[size]) {
       selectLocker("");
       showErrorToast(
-        "Đã hủy chọn ngăn",
-        `Ngăn #${currentSelected.code} (Cỡ ${currentSelected.size}) quá nhỏ so với bưu phẩm cỡ ${size}`,
+        "Locker Deselected",
+        `Box #${currentSelected.code} (Size ${currentSelected.size}) is too small for Size ${size} parcel`,
       );
     }
   };
@@ -89,8 +89,8 @@ export default function SelectLockerScreen() {
     if (targetBox && targetBox.status === "EMPTY") {
       if (SIZE_RANK[targetBox.size] < SIZE_RANK[activeDraft.packageSize]) {
         showErrorToast(
-          "Ngăn tủ quá nhỏ",
-          `Ngăn #${targetBox.code} (Cỡ ${targetBox.size}) không đủ chứa bưu phẩm Cỡ ${activeDraft.packageSize}. Vui lòng chọn ngăn lớn hơn hoặc bằng.`,
+          "Compartment Too Small",
+          `Box #${targetBox.code} (Size ${targetBox.size}) cannot fit Size ${activeDraft.packageSize} parcel. Please select an equal or larger compartment.`,
         );
         return;
       }
@@ -112,7 +112,7 @@ export default function SelectLockerScreen() {
 
         if (!result) {
           setLookupError(
-            "Số điện thoại này chưa được duyệt làm cư dân của tòa nhà",
+            "This phone number is not registered as a building resident",
           );
         }
       } else {
@@ -130,8 +130,8 @@ export default function SelectLockerScreen() {
   const handleConfirmDropOff = async () => {
     if (!activeDraft.selectedLockerCode) {
       showErrorToast(
-        "Chưa chọn ngăn tủ",
-        "Vui lòng bấm chọn một ngăn tủ còn trống trên sơ đồ 2D",
+        "No Locker Selected",
+        "Please select an available locker box from the layout",
       );
       return;
     }
@@ -144,16 +144,16 @@ export default function SelectLockerScreen() {
       SIZE_RANK[selectedBox.size] < SIZE_RANK[activeDraft.packageSize]
     ) {
       showErrorToast(
-        "Kích thước không phù hợp",
-        `Ngăn #${selectedBox.code} (Cỡ ${selectedBox.size}) quá nhỏ so với kiện hàng Cỡ ${activeDraft.packageSize}`,
+        "Size Mismatch",
+        `Box #${selectedBox.code} (Size ${selectedBox.size}) is too small for Size ${activeDraft.packageSize} parcel`,
       );
       return;
     }
 
     if (!isShipperVerified) {
       showErrorToast(
-        "Chưa xác thực tài xế",
-        "Vui lòng xác thực số điện thoại tài xế bằng mã OTP trước khi mở tủ",
+        "Courier Not Verified",
+        "Please verify your courier phone number via OTP before opening locker",
       );
       setAuthModalVisible(true);
       return;
@@ -161,16 +161,16 @@ export default function SelectLockerScreen() {
 
     if (!activeDraft.isReceiverVerified) {
       showErrorToast(
-        "Chưa xác thực cư dân",
-        "Vui lòng nhập số điện thoại cư dân hợp lệ trước khi mở tủ",
+        "Resident Not Verified",
+        "Please enter a valid resident phone number before opening locker",
       );
       return;
     }
 
     if (!activeDraft.trackingId.trim()) {
       showErrorToast(
-        "Thiếu mã vận đơn",
-        "Vui lòng nhập hoặc tạo mã vận đơn của bưu kiện",
+        "Missing Tracking ID",
+        "Please enter or generate a tracking ID for this parcel",
       );
       return;
     }
@@ -182,8 +182,8 @@ export default function SelectLockerScreen() {
 
       if (res) {
         showSuccessToast(
-          "Mở ngăn tủ thành công",
-          `Cửa ngăn tủ số #${activeDraft.selectedLockerCode} đã bật mở!`,
+          "Locker Door Opened",
+          `Compartment #${activeDraft.selectedLockerCode} door has been unlocked!`,
         );
 
         router.push("/locker/interaction");
@@ -192,14 +192,14 @@ export default function SelectLockerScreen() {
       setIsSubmitting(false);
       const msg =
         err?.response?.data?.message ||
-        "Gửi hàng vào tủ thất bại, vui lòng thử lại";
-      showErrorToast("Lỗi gửi hàng", msg);
+        "Failed to drop off parcel. Please try again.";
+      showErrorToast("Drop-off Failed", msg);
     }
   };
 
   const stationTitle = currentLocker
     ? `${currentLocker.name} (${currentLocker.code})`
-    : `Trạm Tủ Thông Minh (${activeDraft.lockerCode || "LK-S101-01"})`;
+    : `Smart Locker Station (${activeDraft.lockerCode || "LK-S101-01"})`;
 
   return (
     <View
@@ -215,7 +215,7 @@ export default function SelectLockerScreen() {
           <Ionicons name="arrow-back" size={22} color={COLORS.onSurface} />
         </TouchableOpacity>
         <Text className="text-[17px] font-hanken-bold text-on-surface">
-          Gửi Hàng Vào Trạm Tủ
+          Drop Off Parcel
         </Text>
         <View className="w-10" />
       </View>
@@ -237,16 +237,16 @@ export default function SelectLockerScreen() {
               <View className="flex-1">
                 <View className="flex-row items-center gap-1.5">
                   <Text className="text-[14px] font-hanken-bold text-on-surface">
-                    Tài Xế: {shipperPhone}
+                    Courier: {shipperPhone}
                   </Text>
                   <View className="bg-emerald-500/15 px-1.5 py-0.5 rounded">
                     <Text className="text-[10px] font-geist-bold text-emerald-600">
-                      ĐÃ XÁC THỰC
+                      VERIFIED
                     </Text>
                   </View>
                 </View>
                 <Text className="text-[11px] font-hanken text-on-surface-variant mt-0.5">
-                  Phiên tin cậy 60 ngày • Gửi hàng liên hoàn siêu tốc
+                  60-day active session • Multi-drop ready
                 </Text>
               </View>
             </View>
@@ -255,7 +255,7 @@ export default function SelectLockerScreen() {
               className="px-2.5 py-1.5 rounded-lg bg-surface-elevated border border-outline ml-2"
             >
               <Text className="text-[11px] font-hanken-medium text-on-surface-variant">
-                Đổi SĐT
+                Change
               </Text>
             </TouchableOpacity>
           </View>
@@ -271,11 +271,11 @@ export default function SelectLockerScreen() {
               <View className="flex-1">
                 <View className="flex-row items-center gap-1.5">
                   <Text className="text-[13px] font-hanken-bold text-on-surface">
-                    Chưa Xác Thực SĐT Tài Xế
+                    Courier Phone Not Verified
                   </Text>
                 </View>
                 <Text className="text-[11px] font-hanken text-on-surface-variant mt-0.5 leading-4">
-                  Xác thực 1 lần duy nhất bằng mã OTP để mở quyền gửi hàng
+                  One-time OTP verification to enable parcel drop-off access
                 </Text>
               </View>
             </View>
@@ -285,24 +285,25 @@ export default function SelectLockerScreen() {
               className="px-3.5 py-2 rounded-lg bg-primary items-center justify-center"
             >
               <Text className="text-[12px] font-hanken-bold text-white">
-                Xác Thực
+                Verify
               </Text>
             </TouchableOpacity>
           </View>
         )}
+
+        {/* Tiêu đề Bước 1: Thông tin người nhận và bưu kiện */}
+        <Text className="text-[15px] font-hanken-bold text-on-surface mb-3">
+          1. Recipient & Parcel Details
+        </Text>
 
         {/* Card thông tin người nhận và bưu kiện */}
         <View
           className="bg-surface rounded-xl p-4 border border-outline mb-5"
           style={SHADOW.card}
         >
-          <Text className="text-[11px] font-geist-semibold text-on-surface-variant tracking-[0.5px] mb-3">
-            1. THÔNG TIN NGƯỜI NHẬN & BƯU KIỆN
-          </Text>
-
           {/* Ô nhập số điện thoại cư dân */}
           <Text className="text-[13px] font-hanken text-on-surface-variant mb-1.5">
-            Số điện thoại Cư Dân (*)
+            Resident Phone Number (*)
           </Text>
           <View className="flex-row items-center bg-surface-elevated rounded-md px-3 py-2.5 border border-outline mb-2">
             <Ionicons
@@ -314,7 +315,7 @@ export default function SelectLockerScreen() {
             <TextInput
               value={activeDraft.receiverPhone}
               onChangeText={handlePhoneChange}
-              placeholder="Nhập 10 số (VD: 0912345678)..."
+              placeholder="Enter 10 digits (e.g. 0912345678)..."
               placeholderTextColor={COLORS.onSurfaceSubtle}
               keyboardType="phone-pad"
               className="flex-1 text-[13px] font-geist-semibold text-on-surface ml-2"
@@ -339,7 +340,7 @@ export default function SelectLockerScreen() {
                   {activeDraft.receiverName}
                 </Text>
                 <Text className="text-[12px] font-hanken text-on-surface-variant">
-                  Căn hộ: {activeDraft.apartment}
+                  Unit: {activeDraft.apartment}
                 </Text>
               </View>
             </View>
@@ -359,7 +360,7 @@ export default function SelectLockerScreen() {
 
           {/* Ô nhập mã vận đơn */}
           <Text className="text-[13px] font-hanken text-on-surface-variant mb-1.5">
-            Mã Vận Đơn (*)
+            Tracking Number (*)
           </Text>
           <View className="flex-row items-center bg-surface-elevated rounded-md px-3 py-2.5 border border-outline mb-3">
             <Ionicons
@@ -371,7 +372,7 @@ export default function SelectLockerScreen() {
             <TextInput
               value={activeDraft.trackingId}
               onChangeText={(text) => updateDraft({ trackingId: text })}
-              placeholder="VD: SPX839201948..."
+              placeholder="e.g. SPX839201948..."
               placeholderTextColor={COLORS.onSurfaceSubtle}
               autoCapitalize="characters"
               className="flex-1 text-[13px] font-geist-semibold text-on-surface ml-2"
@@ -385,14 +386,14 @@ export default function SelectLockerScreen() {
               className="bg-primary/20 px-2 py-1 rounded"
             >
               <Text className="text-[11px] font-geist-semibold text-primary">
-                Tự tạo mã
+                Auto Generate
               </Text>
             </TouchableOpacity>
           </View>
 
           {/* Chọn nhanh hãng vận chuyển */}
           <Text className="text-[13px] font-hanken text-on-surface-variant mb-2">
-            Hãng Vận Chuyển:
+            Carrier:
           </Text>
           <ScrollView
             horizontal
@@ -423,7 +424,7 @@ export default function SelectLockerScreen() {
 
         {/* Bộ chọn kích thước gói hàng */}
         <Text className="text-[15px] font-hanken-bold text-on-surface mb-3">
-          2. Chọn Kích Thước Bưu Phẩm
+          2. Select Parcel Size
         </Text>
         <PackageSizePicker
           selectedSize={activeDraft.packageSize}
@@ -434,7 +435,7 @@ export default function SelectLockerScreen() {
         {/* Sơ đồ bàn cờ ngăn tủ 2D thời gian thực */}
         <View className="flex-row justify-between items-center mb-3">
           <Text className="text-[15px] font-hanken-bold text-on-surface">
-            3. Chọn Ngăn Tủ Trống
+            3. Select Available Locker
           </Text>
           {isLoading && (
             <ActivityIndicator size="small" color={COLORS.primary} />
@@ -457,8 +458,8 @@ export default function SelectLockerScreen() {
         <GlowButton
           title={
             isSubmitting
-              ? "ĐANG MỞ KHÓA NGĂN TỦ..."
-              : `GỬI HÀNG VÀO NGĂN #${activeDraft.selectedLockerCode || "--"}`
+              ? "UNLOCKING COMPARTMENT..."
+              : `DEPOSIT TO BOX #${activeDraft.selectedLockerCode || "--"}`
           }
           onPress={handleConfirmDropOff}
           disabled={isSubmitting}
