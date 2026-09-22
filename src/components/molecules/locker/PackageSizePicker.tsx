@@ -3,7 +3,7 @@ import { View, Text, TouchableOpacity, ViewStyle } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { LockerSize } from "@/store/useLockerStore";
-import { COLORS, SHADOW } from "@/constants/theme";
+import { COLORS } from "@/constants/theme";
 
 interface SizeOption {
   key: LockerSize;
@@ -17,26 +17,26 @@ interface SizeOption {
 const SIZE_OPTIONS: SizeOption[] = [
   {
     key: "S",
-    title: "Cỡ Nhỏ (S)",
-    subTitle: "Thư từ, phụ kiện, điện thoại",
+    title: "Small (S)",
+    subTitle: "Letters, accessories, phones",
     dimension: "15 x 30 x 12 cm",
-    maxWeight: "Tối đa 2kg",
+    maxWeight: "Max 2kg",
     iconSize: 22,
   },
   {
     key: "M",
-    title: "Tiêu Chuẩn (M)",
-    subTitle: "Giày dép, quần áo, hộp quà",
+    title: "Medium (M)",
+    subTitle: "Shoes, clothes, gift boxes",
     dimension: "25 x 40 x 20 cm",
-    maxWeight: "Tối đa 5kg",
+    maxWeight: "Max 5kg",
     iconSize: 26,
   },
   {
     key: "L",
-    title: "Cỡ Lớn (L)",
-    subTitle: "Thiết bị gia dụng, vali nhỏ",
+    title: "Large (L)",
+    subTitle: "Small luggage, appliances",
     dimension: "40 x 50 x 35 cm",
-    maxWeight: "Tối đa 15kg",
+    maxWeight: "Max 15kg",
     iconSize: 30,
   },
 ];
@@ -64,18 +64,20 @@ export const PackageSizePicker: React.FC<PackageSizePickerProps> = ({
 
   return (
     <View className={`w-full ${className}`} style={style}>
-      {SIZE_OPTIONS.map((item) => {
+      {SIZE_OPTIONS.map((item, index) => {
         const isSelected = selectedSize === item.key;
+        const isLast = index === SIZE_OPTIONS.length - 1;
 
         return (
           <TouchableOpacity
             key={item.key}
             activeOpacity={0.8}
             onPress={() => handleSelect(item.key)}
-            className={`flex-row items-center justify-between bg-surface rounded-lg p-3.5 mb-2.5 border-[1.5px] ${
+            className={`flex-row items-center justify-between bg-surface rounded-xl p-3.5 ${
+              isLast ? "" : "mb-2.5"
+            } border-2 ${
               isSelected ? "border-primary bg-primary/5" : "border-outline"
             }`}
-            style={isSelected ? SHADOW.cardHover : undefined}
           >
             {/* Cột trái: Icon hộp và thông tin */}
             <View className="flex-row items-center flex-1">

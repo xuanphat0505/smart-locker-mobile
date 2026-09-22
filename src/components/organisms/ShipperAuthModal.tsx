@@ -59,8 +59,8 @@ export default function ShipperAuthModal({
     const cleanPhone = phone.trim();
     if (!cleanPhone || cleanPhone.length < 10) {
       showErrorToast(
-        "Số điện thoại không hợp lệ",
-        "Vui lòng nhập đúng 10 chữ số điện thoại Việt Nam",
+        "Invalid Phone Number",
+        "Please enter a valid 10-digit phone number",
       );
       return;
     }
@@ -73,14 +73,14 @@ export default function ShipperAuthModal({
       setStep("OTP");
       setCountdown(60);
       showSuccessToast(
-        "Đã gửi mã OTP",
-        res?.message || `Mã 6 số đã tạo cho ${cleanPhone}`,
+        "OTP Code Sent",
+        res?.message || `6-digit code sent to ${cleanPhone}`,
       );
     } catch (err: any) {
       setIsSending(false);
       const msg =
-        err?.response?.data?.message || "Không thể gửi OTP, vui lòng thử lại";
-      showErrorToast("Lỗi gửi OTP", msg);
+        err?.response?.data?.message || "Could not send OTP. Please try again.";
+      showErrorToast("Failed to Send OTP", msg);
     }
   };
 
@@ -89,8 +89,8 @@ export default function ShipperAuthModal({
     const cleanOtp = otp.trim();
     if (cleanOtp.length !== 6) {
       showErrorToast(
-        "Mã OTP không hợp lệ",
-        "Mã xác thực phải bao gồm đúng 6 chữ số",
+        "Invalid OTP Code",
+        "Verification code must be exactly 6 digits",
       );
       return;
     }
@@ -100,8 +100,8 @@ export default function ShipperAuthModal({
       await verifyShipperOtp(phone.trim(), cleanOtp);
       setIsVerifying(false);
       showSuccessToast(
-        "Xác thực thành công",
-        `Đã kích hoạt phiên giao hàng cho tài xế ${phone.trim()}`,
+        "Verification Successful",
+        `Active session enabled for courier ${phone.trim()}`,
       );
       onSuccess?.();
       onClose();
@@ -109,8 +109,8 @@ export default function ShipperAuthModal({
       setIsVerifying(false);
       const msg =
         err?.response?.data?.message ||
-        "Mã OTP không chính xác hoặc đã hết hạn";
-      showErrorToast("Xác thực thất bại", msg);
+        "Incorrect or expired OTP code";
+      showErrorToast("Verification Failed", msg);
     }
   };
 
@@ -136,7 +136,7 @@ export default function ShipperAuthModal({
                 <Ionicons name="shield-checkmark" size={20} color={COLORS.primary} />
               </View>
               <Text className="text-[17px] font-hanken-bold text-on-surface">
-                Xác Thực Tài Xế Giao Hàng
+                Courier Verification
               </Text>
             </View>
             <TouchableOpacity
@@ -151,18 +151,18 @@ export default function ShipperAuthModal({
             /* Bước 1: Nhập số điện thoại tài xế */
             <View>
               <Text className="text-[13px] font-hanken text-on-surface-variant mb-4 leading-5">
-                Nhập số điện thoại của bạn để nhận mã xác thực OTP. Hệ thống sẽ ghi nhớ thiết bị này trong 60 ngày để gửi hàng siêu tốc.
+                Enter your mobile phone number to receive an OTP verification code. Your session will remain trusted for 60 days for quick parcel drop-offs.
               </Text>
 
               <Text className="text-[12px] font-geist-medium text-on-surface-variant mb-1.5">
-                Số điện thoại tài xế (*)
+                Courier Phone Number (*)
               </Text>
               <View className="flex-row items-center bg-surface-elevated rounded-xl px-3.5 py-3 border border-outline mb-5">
                 <Ionicons name="call-outline" size={18} color={COLORS.primary} />
                 <TextInput
                   value={phone}
                   onChangeText={setPhone}
-                  placeholder="VD: 0397192664"
+                  placeholder="e.g. 0397192664"
                   placeholderTextColor="#71717A"
                   keyboardType="phone-pad"
                   maxLength={10}
@@ -171,7 +171,7 @@ export default function ShipperAuthModal({
               </View>
 
               <GlowButton
-                title="Gửi Mã Xác Thực OTP"
+                title="Send Verification Code"
                 onPress={handleSendOtp}
                 loading={isSending}
                 disabled={phone.trim().length < 10}
@@ -184,7 +184,7 @@ export default function ShipperAuthModal({
             /* Bước 2: Nhập mã OTP 6 số */
             <View>
               <Text className="text-[13px] font-hanken text-on-surface-variant mb-3 leading-5">
-                Mã OTP 6 chữ số đã được gửi tới số{" "}
+                A 6-digit verification code was sent to{" "}
                 <Text className="text-on-surface font-hanken-bold">{phone}</Text>.
               </Text>
 
@@ -197,17 +197,17 @@ export default function ShipperAuthModal({
                   <View className="flex-row items-center gap-2">
                     <Ionicons name="bulb-outline" size={18} color={COLORS.primary} />
                     <Text className="text-[12px] font-hanken text-primary">
-                      Mã OTP nhận được: <Text className="font-hanken-bold">{devOtp}</Text>
+                      Test OTP: <Text className="font-hanken-bold">{devOtp}</Text>
                     </Text>
                   </View>
                   <Text className="text-[11px] font-hanken-bold text-primary underline">
-                    Tự điền
+                    Auto Fill
                   </Text>
                 </TouchableOpacity>
               )}
 
               <Text className="text-[12px] font-geist-medium text-on-surface-variant mb-1.5">
-                Nhập mã OTP 6 số
+                Enter 6-digit OTP
               </Text>
               <View className="flex-row items-center bg-surface-elevated rounded-xl px-3.5 py-3 border border-outline mb-4">
                 <Ionicons name="key-outline" size={18} color={COLORS.primary} />
@@ -226,25 +226,25 @@ export default function ShipperAuthModal({
               <View className="flex-row justify-between items-center mb-5">
                 <TouchableOpacity onPress={() => setStep("PHONE")}>
                   <Text className="text-[12px] font-hanken text-on-surface-variant underline">
-                    Đổi số điện thoại khác
+                    Use a different phone number
                   </Text>
                 </TouchableOpacity>
 
                 {countdown > 0 ? (
                   <Text className="text-[12px] font-hanken text-on-surface-variant">
-                    Gửi lại sau ({countdown}s)
+                    Resend in ({countdown}s)
                   </Text>
                 ) : (
                   <TouchableOpacity onPress={handleSendOtp}>
                     <Text className="text-[12px] font-hanken-bold text-primary">
-                      Gửi lại mã OTP
+                      Resend OTP Code
                     </Text>
                   </TouchableOpacity>
                 )}
               </View>
 
               <GlowButton
-                title="Xác Thực & Kích Hoạt Phiên"
+                title="Verify & Start Session"
                 onPress={handleVerifyOtp}
                 loading={isVerifying}
                 disabled={otp.trim().length !== 6}
