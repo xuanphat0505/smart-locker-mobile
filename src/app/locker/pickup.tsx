@@ -1,10 +1,12 @@
-import React from "react";
-import { View, ScrollView } from "react-native";
+import React, { useState, useRef } from "react";
+import { View, ScrollView, Modal, Alert } from "react-native";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import * as Haptics from "expo-haptics";
 
 import { useLockerStore } from "@/store/useLockerStore";
 import { usePickupFlow } from "@/hooks/usePickupFlow";
+import { CameraScannerOverlay, type ScanMode } from "@/components/organisms";
 import {
   PickupNavBar,
   StationStatusRow,
@@ -27,8 +29,11 @@ export default function LockerPickupScreen() {
     box?: string;
     stationCode?: string;
     hasQrProof?: string;
+    qrToken?: string;
   }>();
 
+  const [isScannerOpen, setIsScannerOpen] = useState<boolean>(false);
+  const isScanningLockedRef = useRef<boolean>(false);
   const { shipments } = useLockerStore();
 
   const currentShipment = shipments.find((s) => s.id === params.id);
@@ -55,6 +60,7 @@ export default function LockerPickupScreen() {
     isBleSupported,
     verificationMethod,
     simulateNearbyForTesting,
+    confirmProximityByQr,
     handleVerifyAndUnlock,
     handleDone,
     doorRotate,
@@ -76,7 +82,57 @@ export default function LockerPickupScreen() {
     lockerCode,
     otpCode,
     hasQrProof,
+    initialQrToken: params.qrToken,
   });
+
+  // Xử lý khi camera quét trúng mã QR trạm tủ
+  const handleQrScanSuccess = (rawData: string, _mode: ScanMode) => {
+    if (isScanningLockedRef.current) return;
+
+    const trimmed = rawData.trim();
+    let scannedStation = "";
+    let token: string | undefined = undefined;
+
+    if (trimmed.includes(":")) {
+      const parts = trimmed.split(":");
+      scannedStation = parts[0].trim().toUpperCase();
+      token = parts[1]?.trim().toUpperCase();
+    } else if (trimmed.startsWith("smartlocker://")) {
+      try {
+        const url = new URL(trimmed);
+        const pathParts = url.pathname.replace(/^\//, "").split("/");
+        scannedStation = pathParts[pathParts.length - 1]?.toUpperCase() || "";
+        token = url.searchParams.get("token")?.toUpperCase() || undefined;
+      } catch {
+        scannedStation = trimmed.toUpperCase();
+      }
+    } else {
+      scannedStation = trimmed.toUpperCase();
+    }
+
+    if (scannedStation !== targetStation.toUpperCase()) {
+      try {
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+      } catch {}
+      Alert.alert(
+        "Mã trạm không trùng khớp",
+        `Bạn đang quét trạm ${scannedStation}, nhưng đơn hàng này ở trạm ${targetStation}. Vui lòng quét đúng trạm!`,
+      );
+      return;
+    }
+
+    try {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    } catch {}
+
+    isScanningLockedRef.current = true;
+    setIsScannerOpen(false);
+    confirmProximityByQr(token);
+
+    setTimeout(() => {
+      isScanningLockedRef.current = false;
+    }, 1500);
+  };
 
   return (
     <View
@@ -180,10 +236,32 @@ export default function LockerPickupScreen() {
           handleDone={handleDone}
           handleVerifyAndUnlock={handleVerifyAndUnlock}
           simulateNearbyForTesting={simulateNearbyForTesting}
-          onScanPress={() => router.push("/(tabs)/scan")}
+          onScanPress={() => {
+            isScanningLockedRef.current = false;
+            setIsScannerOpen(true);
+          }}
           onBackPress={() => router.back()}
         />
       </ScrollView>
+
+      {/* Modal quét mã QR xác thực cự ly gần tại chỗ */}
+      {isScannerOpen && (
+        <Modal
+          visible={isScannerOpen}
+          animationType="slide"
+          presentationStyle="fullScreen"
+          onRequestClose={() => setIsScannerOpen(false)}
+        >
+          <CameraScannerOverlay
+            onScanSuccess={handleQrScanSuccess}
+            onClose={() => setIsScannerOpen(false)}
+            onManualInputPress={() => {
+              setIsScannerOpen(false);
+              router.push("/locker/enter-pin");
+            }}
+          />
+        </Modal>
+      )}
     </View>
   );
 }
