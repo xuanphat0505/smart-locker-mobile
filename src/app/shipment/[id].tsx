@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import {
   View,
   Text,
@@ -6,6 +6,8 @@ import {
   TouchableOpacity,
   Share,
   Alert,
+  Linking,
+  ActivityIndicator,
 } from "react-native";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -13,7 +15,12 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Haptics from "expo-haptics";
 import * as Clipboard from "expo-clipboard";
 import { useLockerStore } from "@/store/useLockerStore";
-import { TrackingTimeline, Package3DModal } from "@/components/molecules/shipments";
+import { GlowButton } from "@/components/atoms";
+import {
+  TrackingTimeline,
+  Package3DModal,
+  generateTrackingSteps,
+} from "@/components/molecules/shipments";
 import { COLORS, SHADOW } from "@/constants/theme";
 
 // Màn hình chi tiết bưu phẩm chuẩn phong cách Citibox với dòng thời gian hành trình và nút mở tủ
@@ -21,19 +28,41 @@ export default function ShipmentDetailScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const params = useLocalSearchParams<{ id?: string }>();
-  const { shipments } = useLockerStore();
+  const { shipments, fetchPackageDetail } = useLockerStore();
   const [copied, setCopied] = useState(false);
   const [show3DModal, setShow3DModal] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
-  const shipment = shipments.find((s) => s.id === params.id) || shipments[0];
+  const shipment = shipments.find((s) => s.id === params.id);
+
+  // Tải chi tiết bưu phẩm từ Backend nếu chưa có trong cache hoặc khi màn hình mount
+  const loadDetail = useCallback(async () => {
+    if (!params.id) return;
+    setLoading(true);
+    setLoadError(null);
+    try {
+      await fetchPackageDetail(params.id);
+    } catch {
+      setLoadError("Unable to load parcel details. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  }, [params.id, fetchPackageDetail]);
+
+  useEffect(() => {
+    loadDetail();
+  }, [loadDetail]);
+
   const canUnlock =
-    shipment.status === "ready" ||
-    shipment.status === "WAITING_FOR_PICKUP" ||
-    shipment.status === "overdue" ||
-    shipment.status === "OVERDUE";
+    shipment?.status === "ready" ||
+    shipment?.status === "WAITING_FOR_PICKUP" ||
+    shipment?.status === "overdue" ||
+    shipment?.status === "OVERDUE";
 
   // Mở màn hình nhận hàng với mã OTP và thông tin tủ đồ
   const handleOpenPickup = () => {
+    if (!shipment) return;
     try {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
     } catch {}
@@ -41,8 +70,8 @@ export default function ShipmentDetailScreen() {
       pathname: "/locker/pickup",
       params: {
         id: shipment.id,
-        otp: shipment.otpCode || "788011",
-        locker: shipment.lockerCode || "01",
+        otp: shipment.otpCode,
+        locker: shipment.lockerCode,
         stationCode: shipment.stationCode || "LK-S101-01",
       },
     });
@@ -58,6 +87,7 @@ export default function ShipmentDetailScreen() {
 
   // Sao chép mã vận đơn bưu kiện vào bộ nhớ tạm
   const handleCopyTrackingCode = async () => {
+    if (!shipment) return;
     try {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       await Clipboard.setStringAsync(shipment.trackingCode);
@@ -68,6 +98,7 @@ export default function ShipmentDetailScreen() {
 
   // Chia sẻ thông tin bưu phẩm qua ứng dụng khác
   const handleShare = async () => {
+    if (!shipment) return;
     try {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       await Share.share({
@@ -76,33 +107,85 @@ export default function ShipmentDetailScreen() {
     } catch {}
   };
 
-  // Yêu cầu gia hạn thêm thời gian lưu trữ kiện hàng
-  const handleExtendDays = () => {
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    } catch {}
-    Alert.alert(
-      "Extend Storage",
-      "Do you want to extend 24 hours of locker storage for this parcel?",
-      [
-        { text: "Cancel", style: "cancel" },
-        {
-          text: "Confirm",
-          onPress: () =>
-            Alert.alert(
-              "Success",
-              "Locker storage extended by 24 hours.",
-            ),
-        },
-      ],
-    );
+  // Gọi điện tới số điện thoại tài xế giao hàng thực tế
+  const handleCallShipper = () => {
+    if (shipment?.shipperPhone) {
+      Linking.openURL(`tel:${shipment.shipperPhone}`);
+    } else {
+      Alert.alert(
+        "Contact Courier",
+        "Shipper contact number is not available. Please contact building management.",
+      );
+    }
   };
 
-  const remainingHours = Math.max(
-    1,
-    Math.round(shipment.expiresInMinutes / 60),
-  );
+  // Nhắn tin SMS tới số điện thoại tài xế giao hàng
+  const handleSmsShipper = () => {
+    if (shipment?.shipperPhone) {
+      Linking.openURL(`sms:${shipment.shipperPhone}`);
+    } else {
+      Alert.alert(
+        "Parcel Support",
+        "Shipper contact number is not available. Please contact building management.",
+      );
+    }
+  };
+
+  // Màn hình trạng thái đang tải khi chưa có dữ liệu lần đầu
+  if (loading && !shipment) {
+    return (
+      <View
+        className="flex-1 bg-background items-center justify-center"
+        style={{ paddingTop: insets.top }}
+      >
+        <ActivityIndicator size="large" color={COLORS.primary} />
+        <Text className="text-[13px] font-geist text-slate-400 mt-3">
+          Loading parcel details…
+        </Text>
+      </View>
+    );
+  }
+
+  // Màn hình trạng thái lỗi hoặc không tìm thấy bưu phẩm
+  if (!shipment && (loadError || !loading)) {
+    return (
+      <View
+        className="flex-1 bg-background items-center justify-center px-8"
+        style={{ paddingTop: insets.top }}
+      >
+        <View className="w-16 h-16 rounded-full bg-slate-100 items-center justify-center mb-4">
+          <Ionicons name="cube-outline" size={32} color="#94A3B8" />
+        </View>
+        <Text className="text-[17px] font-hanken-extrabold text-slate-900 mb-2 text-center">
+          Parcel not found
+        </Text>
+        <Text className="text-[13px] font-geist text-slate-400 text-center mb-6">
+          {loadError || "This parcel may have already been picked up or is no longer available."}
+        </Text>
+        <TouchableOpacity
+          activeOpacity={0.8}
+          onPress={() => router.back()}
+          className="bg-primary px-6 py-3 rounded-full"
+        >
+          <Text className="text-[14px] font-hanken-bold text-white">
+            Back to Home
+          </Text>
+        </TouchableOpacity>
+      </View>
+    );
+  }
+
+  // shipment đảm bảo khác null từ đây
+  if (!shipment) return null;
+
+  const remainingHours = Math.max(1, Math.round(shipment.expiresInMinutes / 60));
   const remainingDays = Math.max(1, Math.ceil(remainingHours / 24));
+  const isPickedUp = shipment.status === "PICKED_UP";
+  const isOverdue =
+    shipment.status === "OVERDUE" ||
+    shipment.status === "overdue" ||
+    (shipment.expiredAt != null && new Date(shipment.expiredAt) < new Date());
+  const trackingSteps = generateTrackingSteps(shipment);
 
   return (
     <View
@@ -144,14 +227,14 @@ export default function ShipmentDetailScreen() {
           {/* Nhãn điểm giao nhận */}
           <View className="flex-row items-center justify-between bg-slate-50 px-3 py-1.5 rounded-full self-start mb-3 border border-slate-100">
             <Text className="text-[11px] font-geist-semibold text-slate-700 mr-2">
-              🚚 Delivered to {shipment.buildingName || "Smart Locker Tower"}
+              {isPickedUp ? "✅ Picked up from" : "🚚 Delivered to"} {shipment.buildingName}
             </Text>
             <Ionicons name="location-sharp" size={12} color={COLORS.primary} />
           </View>
 
           {/* Tên số ngăn tủ */}
           <Text className="text-[26px] font-hanken-extrabold text-slate-900 mb-1">
-            Locker {shipment.lockerCode || "2"}
+            Locker {shipment.lockerCode}
           </Text>
 
           {/* Dòng mã vận đơn kèm nút sao chép */}
@@ -175,25 +258,56 @@ export default function ShipmentDetailScreen() {
             )}
           </TouchableOpacity>
 
-          {/* Thanh cảnh báo thời hạn lưu tủ kèm nút gia hạn */}
-          <View className="bg-red-50/60 rounded-2xl p-2.5 flex-row items-center justify-between border border-red-100">
-            <View className="flex-row items-center flex-1 mr-2">
-              <Ionicons name="alert-circle" size={15} color="#EF4444" className="mr-1.5" />
-              <Text className="text-[11px] font-hanken-bold text-slate-800 ml-1.5 flex-1" numberOfLines={1}>
-                You have {remainingDays} day{remainingDays > 1 ? "s" : ""} left to pick up
-              </Text>
+          {/* Thanh cảnh báo thời hạn lưu tủ hoặc thông báo đã nhận hàng */}
+          {isPickedUp ? (
+            <View className="bg-emerald-50 rounded-2xl p-2.5 flex-row items-center justify-between border border-emerald-100">
+              <View className="flex-row items-center flex-1 mr-2">
+                <Ionicons name="checkmark-circle" size={16} color="#059669" />
+                <Text className="text-[11px] font-hanken-bold text-emerald-800 ml-1.5 flex-1" numberOfLines={1}>
+                  Parcel picked up successfully
+                </Text>
+              </View>
             </View>
-
-            <TouchableOpacity
-              activeOpacity={0.85}
-              onPress={handleExtendDays}
-              className="bg-[#111315] px-3 py-1.5 rounded-full"
+          ) : (
+            <View
+              className={`${
+                isOverdue ? "bg-red-50/70 border-red-100" : "bg-amber-50/60 border-amber-200"
+              } rounded-2xl p-2.5 flex-row items-center justify-between border`}
             >
-              <Text className="text-[10px] font-hanken-extrabold text-white uppercase tracking-wider">
-                Extend Days
-              </Text>
-            </TouchableOpacity>
-          </View>
+              <View className="flex-row items-center flex-1 mr-2">
+                <Ionicons
+                  name={isOverdue ? "alert-circle" : "time"}
+                  size={15}
+                  color={isOverdue ? "#EF4444" : "#D97706"}
+                />
+                <Text
+                  className={`text-[11px] font-hanken-bold ml-1.5 flex-1 ${
+                    isOverdue ? "text-red-800" : "text-amber-900"
+                  }`}
+                  numberOfLines={1}
+                >
+                  {isOverdue
+                    ? "Storage time expired. Please contact support."
+                    : `You have ${remainingDays} day${remainingDays > 1 ? "s" : ""} left to pick up`}
+                </Text>
+              </View>
+
+              <TouchableOpacity
+                activeOpacity={0.85}
+                onPress={() =>
+                  Alert.alert(
+                    "Storage Policy",
+                    "Free storage is provided for 48 hours. For extended storage, please contact building management.",
+                  )
+                }
+                className="bg-[#111315] px-3 py-1.5 rounded-full"
+              >
+                <Text className="text-[10px] font-hanken-extrabold text-white uppercase tracking-wider">
+                  Learn More
+                </Text>
+              </TouchableOpacity>
+            </View>
+          )}
         </View>
 
         {/* Khối 2: Thông số bưu kiện và phím mở 3D Inspection */}
@@ -211,7 +325,7 @@ export default function ShipmentDetailScreen() {
                   Parcel Specifications
                 </Text>
                 <Text className="text-[11px] font-geist text-slate-400">
-                  Tier {shipment.lockerSize || "M"} • {shipment.weight || "1.2 kg"}
+                  Tier {shipment.lockerSize} • {shipment.weight}
                 </Text>
               </View>
             </View>
@@ -232,10 +346,10 @@ export default function ShipmentDetailScreen() {
           <View className="flex-row items-center justify-between bg-slate-50 rounded-xl p-2.5 border border-slate-100">
             <View className="items-center flex-1 border-r border-slate-200/70">
               <Text className="text-[10px] font-geist text-slate-400 uppercase">
-                Dimensions
+                Max Dimensions
               </Text>
               <Text className="text-[12px] font-hanken-bold text-slate-700 mt-0.5">
-                {shipment.dimensions || "25 × 18 × 12 cm"}
+                {shipment.dimensions}
               </Text>
             </View>
 
@@ -244,7 +358,7 @@ export default function ShipmentDetailScreen() {
                 Slot Tier
               </Text>
               <Text className="text-[12px] font-hanken-bold text-slate-700 mt-0.5">
-                {shipment.lockerSize || "M"} (Standard)
+                {shipment.lockerSize} (Standard)
               </Text>
             </View>
 
@@ -259,12 +373,12 @@ export default function ShipmentDetailScreen() {
           </View>
         </View>
 
-        {/* Khối 3: Dòng thời gian hành trình Tracking */}
+        {/* Khối 3: Dòng thời gian hành trình Tracking (sinh động theo dữ liệu thực) */}
         <View className="mb-5">
           <Text className="text-[16px] font-hanken-extrabold text-slate-900 mb-3">
             Tracking
           </Text>
-          <TrackingTimeline />
+          <TrackingTimeline steps={trackingSteps} />
         </View>
 
         {/* Khối 4: Thông tin đơn vị giao hàng Order details */}
@@ -282,26 +396,28 @@ export default function ShipmentDetailScreen() {
               </View>
               <View className="flex-1">
                 <Text className="text-[14px] font-hanken-extrabold text-slate-900">
-                  {shipment.carrier || "Sending Express"}
+                  {shipment.carrier}
                 </Text>
                 <Text className="text-[11px] font-geist text-slate-400">
-                  Delivered by
+                  {shipment.shipperName
+                    ? `Delivered by ${shipment.shipperName}`
+                    : "Delivered by courier"}
                 </Text>
               </View>
             </View>
 
-            {/* Hai phím gọi điện và nhắn tin liên hệ */}
+            {/* Hai phím gọi điện và nhắn tin liên hệ tài xế */}
             <View className="flex-row gap-2">
               <TouchableOpacity
                 activeOpacity={0.8}
-                onPress={() => Alert.alert("Contact Courier", "Connecting to courier support hotline...")}
+                onPress={handleCallShipper}
                 className="w-9 h-9 rounded-full bg-slate-50 border border-slate-200 items-center justify-center"
               >
                 <Ionicons name="call-outline" size={15} color="#334155" />
               </TouchableOpacity>
               <TouchableOpacity
                 activeOpacity={0.8}
-                onPress={() => Alert.alert("Parcel Support", "Opening customer support chat...")}
+                onPress={handleSmsShipper}
                 className="w-9 h-9 rounded-full bg-slate-50 border border-slate-200 items-center justify-center"
               >
                 <Ionicons name="chatbubble-outline" size={15} color="#334155" />
@@ -317,16 +433,14 @@ export default function ShipmentDetailScreen() {
           className="absolute bottom-0 left-0 right-0 px-5 pt-3 pb-6 bg-white/95 border-t border-slate-100"
           style={{ paddingBottom: Math.max(insets.bottom, 16) }}
         >
-          <TouchableOpacity
-            activeOpacity={0.88}
+          <GlowButton
+            variant="dark"
+            title="Pick Up Now"
             onPress={handleOpenPickup}
-            className="w-full bg-primary py-4 rounded-full items-center justify-center"
-            style={SHADOW.tactile}
-          >
-            <Text className="text-[16px] font-hanken-extrabold text-white tracking-wide">
-              Pick Up Now
-            </Text>
-          </TouchableOpacity>
+            size="lg"
+            className="rounded-full"
+            icon={<Ionicons name="lock-open-outline" size={20} color="#FFFFFF" />}
+          />
         </View>
       )}
 

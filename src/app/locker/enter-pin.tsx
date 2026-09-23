@@ -290,17 +290,17 @@ export default function EnterPinScreen() {
               onPress={handleConfirmPin}
               className={`w-full py-4 rounded-2xl items-center justify-center my-3 ${
                 pinCode.length === 6 && !isVerifying
-                  ? "bg-primary"
-                  : "bg-slate-200"
+                  ? "bg-[#111315] border border-[#272A30]"
+                  : "bg-slate-200 border border-transparent"
               }`}
-              style={pinCode.length === 6 ? SHADOW.cardHover : undefined}
+              style={pinCode.length === 6 ? SHADOW.darkCard : undefined}
             >
               {isVerifying ? (
                 <ActivityIndicator size="small" color="#FFFFFF" />
               ) : (
                 <View className="flex-row items-center">
                   <Text
-                    className={`text-[15px] font-hanken-bold mr-2 ${
+                    className={`text-[15px] font-hanken-extrabold mr-2 ${
                       pinCode.length === 6 ? "text-white" : "text-slate-400"
                     }`}
                   >

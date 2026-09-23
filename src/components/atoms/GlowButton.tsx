@@ -10,7 +10,7 @@ import {
 import * as Haptics from 'expo-haptics';
 import { COLORS, SHADOW } from '@/constants/theme';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
+export type ButtonVariant = 'primary' | 'dark' | 'secondary' | 'outline' | 'ghost' | 'danger';
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
 interface GlowButtonProps {
@@ -53,6 +53,10 @@ export const GlowButton: React.FC<GlowButtonProps> = ({
   };
 
   const isPrimary = variant === 'primary';
+  const isDark = variant === 'dark';
+  const isSolid = isPrimary || isDark;
+  const isPill = className.includes('rounded-full');
+  const radiusClass = isPill ? 'rounded-full' : 'rounded-xl';
 
   // Lớp kích thước chiều cao và khoảng cách
   const sizeClasses = {
@@ -91,18 +95,28 @@ export const GlowButton: React.FC<GlowButtonProps> = ({
       activeOpacity={0.88}
       onPress={handlePress}
       disabled={disabled || loading}
-      className={`rounded-xl overflow-hidden ${fullWidth ? 'w-full' : ''} ${isInactive ? 'opacity-50' : ''} ${className}`}
-      style={[isPrimary && !isInactive && SHADOW.tactile, style]}
+      className={`${radiusClass} overflow-hidden ${fullWidth ? 'w-full' : ''} ${isInactive ? 'opacity-50' : ''} ${className}`}
+      style={[
+        isPrimary && !isInactive && SHADOW.tactile,
+        isDark && !isInactive && SHADOW.darkCard,
+        style,
+      ]}
     >
-      {isPrimary ? (
+      {isSolid ? (
         <View
-          className={`rounded-xl items-center justify-center ${isInactive ? 'bg-slate-200 border border-slate-300' : 'bg-primary'} ${sizeClasses}`}
+          className={`${radiusClass} items-center justify-center ${
+            isInactive
+              ? 'bg-slate-200 border border-slate-300'
+              : isDark
+                ? 'bg-[#111315] border border-[#272A30]'
+                : 'bg-primary'
+          } ${sizeClasses}`}
         >
           {loading ? (
             <View className="flex-row items-center justify-center">
               <ActivityIndicator color="#FFFFFF" size="small" style={{ marginRight: 8 }} />
               <Text
-                className={`text-white font-hanken-bold tracking-[0.3px] ${textSizeClasses}`}
+                className={`text-white font-hanken-extrabold tracking-[0.3px] ${textSizeClasses}`}
                 style={textStyle}
               >
                 {title}
@@ -112,7 +126,7 @@ export const GlowButton: React.FC<GlowButtonProps> = ({
             <View className="flex-row items-center justify-center">
               {icon && <View className="mr-2">{icon}</View>}
               <Text
-                className={`text-white font-hanken-bold tracking-[0.3px] ${textSizeClasses}`}
+                className={`text-white font-hanken-extrabold tracking-[0.3px] ${textSizeClasses}`}
                 style={textStyle}
               >
                 {title}
@@ -122,7 +136,7 @@ export const GlowButton: React.FC<GlowButtonProps> = ({
           )}
         </View>
       ) : (
-        <View className={`rounded-xl items-center justify-center border border-slate-200 ${sizeClasses} ${variantClasses}`}>
+        <View className={`${radiusClass} items-center justify-center border border-slate-200 ${sizeClasses} ${variantClasses}`}>
           {loading ? (
             <View className="flex-row items-center justify-center">
               <ActivityIndicator

@@ -7,6 +7,7 @@ import {
   Box,
   ReceiverLookupResult,
   PackageItem,
+  PackageDetail,
   DropOffResponse,
 } from "@/types";
 
@@ -38,9 +39,14 @@ export interface ShipmentItem {
   otpCode: string;
   status: PackageStatus;
   createdAt: string;
+  droppedOffAt?: string;
   pickedUpAt?: string;
+  expiredAt?: string;
   expiresInMinutes: number;
   carrier: string;
+  shipperPhone?: string;
+  shipperName?: string;
+  apartment?: string;
   weight?: string;
   dimensions?: string;
   qrCodeToken?: string;
@@ -125,6 +131,58 @@ export const mapBoxToLockerItem = (box: Box): LockerItem => {
   };
 };
 
+// Kích thước vật lý chuẩn của từng cỡ ngăn tủ thông minh theo tiêu chuẩn Citibox
+const LOCKER_SIZE_SPECS: Record<LockerSize, { dimensions: string; weight: string }> = {
+  S: { dimensions: "15 × 25 × 45 cm", weight: "Up to 3.0 kg" },
+  M: { dimensions: "25 × 35 × 45 cm", weight: "Up to 7.0 kg" },
+  L: { dimensions: "45 × 35 × 45 cm", weight: "Up to 15.0 kg" },
+};
+
+// Chuyển đổi PackageDetail đầy đủ (API chi tiết) sang ShipmentItem hiển thị trên giao diện Cư Dân
+export const mapPackageDetailToShipmentItem = (pkg: PackageDetail): ShipmentItem => {
+  const sizeMap: Record<string, LockerSize> = {
+    SMALL: "S",
+    MEDIUM: "M",
+    LARGE: "L",
+  };
+
+  const lockerSize = sizeMap[pkg.boxSize] || "M";
+  const specs = LOCKER_SIZE_SPECS[lockerSize];
+
+  const remainingMinutes = pkg.expiredAt
+    ? Math.max(0, Math.round((new Date(pkg.expiredAt).getTime() - Date.now()) / 60000))
+    : 2880;
+
+  return {
+    id: pkg._id,
+    trackingCode: pkg.trackingNumber,
+    title: `Đơn hàng ${pkg.carrierName}`,
+    senderName: pkg.shipperName || pkg.carrierName,
+    receiverName: pkg.receiverName || "",
+    receiverPhone: pkg.receiverPhone || "",
+    buildingName: pkg.buildingId?.name || pkg.lockerId?.name || "Trạm Tủ Thông Minh",
+    tower: pkg.lockerId?.locationDescription || pkg.buildingId?.address || "Sảnh chính",
+    stationCode: pkg.lockerId?.code || "LK-S101-01",
+    boxNumber: pkg.boxNumber,
+    lockerCode: String(pkg.boxNumber).padStart(2, "0"),
+    lockerSize,
+    otpCode: pkg.pinCode,
+    qrCodeToken: pkg.qrCodeToken,
+    status: pkg.status,
+    createdAt: pkg.createdAt || pkg.droppedOffAt,
+    droppedOffAt: pkg.droppedOffAt,
+    pickedUpAt: pkg.pickedUpAt,
+    expiredAt: pkg.expiredAt,
+    expiresInMinutes: remainingMinutes,
+    carrier: pkg.carrierName,
+    shipperPhone: pkg.shipperPhone,
+    shipperName: pkg.shipperName,
+    apartment: pkg.apartment,
+    dimensions: specs.dimensions,
+    weight: specs.weight,
+  };
+};
+
 // Chuyển đổi PackageItem từ Backend sang ShipmentItem hiển thị trên giao diện Cư Dân
 export const mapPackageToShipmentItem = (pkg: PackageItem): ShipmentItem => {
   const sizeMap: Record<string, LockerSize> = {
@@ -140,6 +198,9 @@ export const mapPackageToShipmentItem = (pkg: PackageItem): ShipmentItem => {
       )
     : 2880;
 
+  const lockerSize = sizeMap[pkg.boxSize] || "M";
+  const specs = LOCKER_SIZE_SPECS[lockerSize];
+
   return {
     id: pkg._id,
     trackingCode: pkg.trackingNumber,
@@ -152,14 +213,18 @@ export const mapPackageToShipmentItem = (pkg: PackageItem): ShipmentItem => {
     stationCode: pkg.lockerCode || "LK-S101-01",
     boxNumber: pkg.boxNumber,
     lockerCode: String(pkg.boxNumber).padStart(2, "0"),
-    lockerSize: sizeMap[pkg.boxSize] || "M",
+    lockerSize,
     otpCode: pkg.pinCode,
     qrCodeToken: pkg.qrCodeToken,
     status: pkg.status,
     createdAt: pkg.droppedOffAt,
+    droppedOffAt: pkg.droppedOffAt,
     pickedUpAt: pkg.pickedUpAt,
+    expiredAt: pkg.expiredAt,
     expiresInMinutes: remainingMinutes,
     carrier: pkg.carrierName,
+    dimensions: specs.dimensions,
+    weight: specs.weight,
   };
 };
 
@@ -200,6 +265,7 @@ interface LockerStoreState {
   ) => Promise<ReceiverLookupResult | null>;
   submitDropOff: () => Promise<DropOffResponse | null>;
   fetchMyPackages: () => Promise<ShipmentItem[]>;
+  fetchPackageDetail: (id: string) => Promise<ShipmentItem | null>;
   verifyOtpAndUnlock: (
     otp: string,
     lockerCode?: string,
@@ -573,6 +639,25 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
         err?.response?.data?.message || "Không thể tải danh sách bưu kiện";
       set({ error: errorMessage, isLoading: false });
       return [];
+    }
+  },
+
+  // Gọi API lấy chi tiết một bưu kiện cụ thể và đồng bộ vào cache store
+  fetchPackageDetail: async (id: string) => {
+    try {
+      const detail = await packageApi.getPackageById(id);
+      const mapped = mapPackageDetailToShipmentItem(detail);
+      set((state) => ({
+        shipments: state.shipments.some((s) => s.id === id)
+          ? state.shipments.map((s) => (s.id === id ? mapped : s))
+          : [mapped, ...state.shipments],
+      }));
+      return mapped;
+    } catch (err: any) {
+      const errorMessage =
+        err?.response?.data?.message || "Không thể tải chi tiết bưu kiện";
+      set({ error: errorMessage });
+      return null;
     }
   },
 

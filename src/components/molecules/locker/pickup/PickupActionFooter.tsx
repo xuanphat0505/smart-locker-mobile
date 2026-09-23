@@ -64,8 +64,8 @@ export const PickupActionFooter: React.FC<PickupActionFooterProps> = ({
           <TouchableOpacity
             activeOpacity={0.88}
             onPress={handleDone}
-            className="h-[54px] rounded-full bg-primary items-center justify-center flex-row"
-            style={SHADOW.tactile}
+            className="h-[54px] rounded-full bg-[#111315] border border-[#272A30] items-center justify-center flex-row"
+            style={SHADOW.darkCard}
           >
             <Ionicons
               name={actuatorCheck === "passed" ? "checkmark-done" : "checkmark"}
@@ -87,8 +87,8 @@ export const PickupActionFooter: React.FC<PickupActionFooterProps> = ({
           <TouchableOpacity
             activeOpacity={0.88}
             onPress={handleVerifyAndUnlock}
-            className="h-[54px] rounded-full bg-primary items-center justify-center flex-row"
-            style={SHADOW.tactile}
+            className="h-[54px] rounded-full bg-[#111315] border border-[#272A30] items-center justify-center flex-row"
+            style={SHADOW.darkCard}
           >
             <Ionicons name="refresh" size={18} color="#FFFFFF" />
             <Text className="text-[15px] font-hanken-extrabold text-white ml-2">
@@ -119,8 +119,8 @@ export const PickupActionFooter: React.FC<PickupActionFooterProps> = ({
         <TouchableOpacity
           activeOpacity={0.88}
           onPress={handleVerifyAndUnlock}
-          className="h-[54px] rounded-full bg-primary items-center justify-center flex-row shadow-lg"
-          style={SHADOW.tactile}
+          className="h-[54px] rounded-full bg-[#111315] border border-[#272A30] items-center justify-center flex-row shadow-lg"
+          style={SHADOW.darkCard}
         >
           <Ionicons name="lock-open-outline" size={20} color="#FFFFFF" />
           <Text className="text-[15px] font-hanken-extrabold text-white tracking-wider ml-2">
