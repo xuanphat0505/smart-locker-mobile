@@ -5,6 +5,8 @@ import {
   TouchableOpacity,
   ScrollView,
   Switch,
+  Modal,
+  Alert,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
@@ -17,7 +19,9 @@ import {
   TwoFactorSetupModal,
   TwoFactorDisableModal,
 } from "@/components/molecules/profile";
+import { FacePoseScanner } from "@/components/organisms";
 import { useAuthStore } from "@/store/useAuthStore";
+import { aiApi } from "@/apis";
 
 const STORAGE_KEY_BIOMETRIC_LOCKER = "SMART_LOCKER_SEC_BIOMETRIC_LOCKER";
 
@@ -27,12 +31,17 @@ export default function SecurityScreen() {
   const insets = useSafeAreaInsets();
   const user = useAuthStore((state) => state.user);
   const fetchProfile = useAuthStore((state) => state.fetchProfile);
+  const updateFaceAuthStatus = useAuthStore(
+    (state) => state.updateFaceAuthStatus,
+  );
 
   const twoFactorEnabled = Boolean(user.twoFactorEnabled);
   const [biometricLockerEnabled, setBiometricLockerEnabled] = useState(true);
   const [isChangePasswordVisible, setIsChangePasswordVisible] = useState(false);
   const [is2FaSetupVisible, setIs2FaSetupVisible] = useState(false);
   const [is2FaDisableVisible, setIs2FaDisableVisible] = useState(false);
+  const [isFaceScanVisible, setIsFaceScanVisible] = useState(false);
+  const [isEnrollingFace, setIsEnrollingFace] = useState(false);
 
   // Tải cấu hình công tắc bảo vệ mở tủ và đồng bộ hồ sơ người dùng mới nhất từ máy chủ
   useEffect(() => {
@@ -84,6 +93,31 @@ export default function SecurityScreen() {
     setIsChangePasswordVisible(true);
   };
 
+  // Xử lý nạp ảnh khuôn mặt chính diện và cập nhật Face ID lên máy chủ
+  const handleUpdateFaceId = async (faceImageBase64: string) => {
+    setIsEnrollingFace(true);
+    try {
+      const result = await aiApi.enrollFace(faceImageBase64);
+      updateFaceAuthStatus(true, result.enrolledAt);
+      try {
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      } catch {}
+      Alert.alert(
+        "Thành công",
+        "Dữ liệu nhận diện khuôn mặt Face ID đã được cập nhật thành công!",
+      );
+      setIsFaceScanVisible(false);
+    } catch (err: any) {
+      const msg =
+        err?.response?.data?.message ||
+        err?.message ||
+        "Cập nhật Face ID thất bại. Vui lòng thử lại.";
+      Alert.alert("Lỗi nhận diện khuôn mặt", msg);
+    } finally {
+      setIsEnrollingFace(false);
+    }
+  };
+
   // Trở về màn hình trước kèm phản hồi rung nhẹ
   const handleBack = () => {
     try {
@@ -133,7 +167,11 @@ export default function SecurityScreen() {
             >
               <View className="flex-row items-center flex-1 mr-3">
                 <View className="w-9 h-9 rounded-full bg-primary/10 items-center justify-center mr-3.5 border border-primary/20">
-                  <Ionicons name="key-outline" size={17} color={COLORS.primary} />
+                  <Ionicons
+                    name="key-outline"
+                    size={17}
+                    color={COLORS.primary}
+                  />
                 </View>
                 <View className="flex-1">
                   <Text className="text-[14px] font-hanken-bold text-slate-900">
@@ -145,11 +183,7 @@ export default function SecurityScreen() {
                 </View>
               </View>
 
-              <Ionicons
-                name="chevron-forward"
-                size={16}
-                color="#64748B"
-              />
+              <Ionicons name="chevron-forward" size={16} color="#64748B" />
             </TouchableOpacity>
           </View>
         </View>
@@ -161,6 +195,59 @@ export default function SecurityScreen() {
           </Text>
 
           <View className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+            {/* Hàng cấu hình Face ID Mở Tủ Thông Minh */}
+            <TouchableOpacity
+              activeOpacity={0.75}
+              onPress={() => setIsFaceScanVisible(true)}
+              className="flex-row items-center justify-between p-4 border-b border-slate-100"
+            >
+              <View className="flex-1 mr-3">
+                <View className="flex-row items-center mb-1">
+                  <Ionicons
+                    name="scan-outline"
+                    size={16}
+                    color={COLORS.primary}
+                    style={{ marginRight: 8 }}
+                  />
+                  <Text className="text-[14px] font-hanken-bold text-slate-900">
+                    Smart Locker Face ID
+                  </Text>
+                </View>
+                <Text className="text-[12px] font-geist text-slate-500 leading-[16px]">
+                  {user.faceAuth?.enabled
+                    ? `Active (Updated: ${
+                        user.faceAuth.enrolledAt
+                          ? new Date(
+                              user.faceAuth.enrolledAt,
+                            ).toLocaleDateString("vi-VN")
+                          : "Enrolled"
+                      })`
+                    : "Set up facial recognition to unlock smart locker"}
+                </Text>
+              </View>
+
+              <View className="flex-row items-center">
+                <View
+                  className={`px-2.5 py-1 rounded-full mr-1.5 ${
+                    user.faceAuth?.enabled
+                      ? "bg-emerald-50 border border-emerald-200"
+                      : "bg-amber-50 border border-amber-200"
+                  }`}
+                >
+                  <Text
+                    className={`text-[11px] font-hanken-bold ${
+                      user.faceAuth?.enabled
+                        ? "text-emerald-700"
+                        : "text-amber-700"
+                    }`}
+                  >
+                    {user.faceAuth?.enabled ? "Active" : "Not Set"}
+                  </Text>
+                </View>
+                <Ionicons name="chevron-forward" size={16} color="#64748B" />
+              </View>
+            </TouchableOpacity>
+
             {/* Hàng cấu hình Xác thực 2 bước (2FA) */}
             <TouchableOpacity
               activeOpacity={0.75}
@@ -241,7 +328,8 @@ export default function SecurityScreen() {
               This Device is Active
             </Text>
             <Text className="text-[11px] font-geist text-slate-500 leading-[16px]">
-              Your session is secured with JWT encryption. When you change your password, sessions on other devices are automatically revoked.
+              Your session is secured with JWT encryption. When you change your
+              password, sessions on other devices are automatically revoked.
             </Text>
           </View>
         </View>
@@ -266,6 +354,20 @@ export default function SecurityScreen() {
         onClose={() => setIs2FaDisableVisible(false)}
         onSuccess={() => setIs2FaDisableVisible(false)}
       />
+
+      {/* Modal quét khuôn mặt 3 góc cập nhật Face ID */}
+      <Modal
+        visible={isFaceScanVisible}
+        animationType="slide"
+        onRequestClose={() => setIsFaceScanVisible(false)}
+      >
+        <FacePoseScanner
+          mode="security"
+          isSubmitting={isEnrollingFace}
+          onComplete={handleUpdateFaceId}
+          onCancel={() => setIsFaceScanVisible(false)}
+        />
+      </Modal>
     </View>
   );
 }

@@ -4,24 +4,27 @@ import { Ionicons } from "@expo/vector-icons";
 import { COLORS } from "@/constants/theme";
 
 interface StepProgressBarProps {
-  currentStep: 1 | 2;
+  currentStep: number;
   step1Label: string;
   step2Label: string;
+  step3Label?: string;
   onBack: () => void;
   accentColor?: "primary" | "success";
 }
 
-// Thanh tiến trình phân đoạn 2 bước kèm nút quay lại
+// Thanh tiến trình phân đoạn 2 hoặc 3 bước kèm nút quay lại
 export const StepProgressBar: React.FC<StepProgressBarProps> = ({
   currentStep,
   step1Label,
   step2Label,
+  step3Label,
   onBack,
   accentColor = "primary",
 }) => {
   const isPrimary = accentColor === "primary";
   const activeBgClass = isPrimary ? "bg-primary" : "bg-success";
   const activeTextClass = isPrimary ? "text-primary" : "text-success";
+  const hasStep3 = Boolean(step3Label);
 
   return (
     <View className="mb-6">
@@ -45,9 +48,16 @@ export const StepProgressBar: React.FC<StepProgressBarProps> = ({
         />
         <View
           className={`flex-1 rounded-full ${
-            currentStep === 2 ? activeBgClass : "bg-slate-200"
+            currentStep >= 2 ? activeBgClass : "bg-slate-200"
           }`}
         />
+        {hasStep3 && (
+          <View
+            className={`flex-1 rounded-full ${
+              currentStep >= 3 ? activeBgClass : "bg-slate-200"
+            }`}
+          />
+        )}
       </View>
 
       {/* Nhãn văn bản từng bước */}
@@ -57,12 +67,22 @@ export const StepProgressBar: React.FC<StepProgressBarProps> = ({
         </Text>
         <Text
           className={`text-[11px] font-geist ${
-            currentStep === 2 ? activeTextClass : "text-slate-400"
+            currentStep >= 2 ? activeTextClass : "text-slate-400"
           }`}
         >
           {step2Label}
         </Text>
+        {hasStep3 && (
+          <Text
+            className={`text-[11px] font-geist ${
+              currentStep === 3 ? activeTextClass : "text-slate-400"
+            }`}
+          >
+            {step3Label}
+          </Text>
+        )}
       </View>
     </View>
   );
 };
+

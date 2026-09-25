@@ -35,10 +35,8 @@ const { width: SCREEN_WIDTH } = Dimensions.get("window");
 export function AvatarPreviewModal({
   visible,
   imageUrl,
-  title = "Ảnh đại diện",
   onClose,
 }: AvatarPreviewModalProps) {
-  const insets = useSafeAreaInsets();
 
   const scale = useSharedValue(1);
   const savedScale = useSharedValue(1);
@@ -151,11 +149,10 @@ export function AvatarPreviewModal({
       statusBarTranslucent
     >
       <GestureHandlerRootView style={{ flex: 1 }}>
-        <View className="flex-1 bg-black justify-between">
+        <View className="relative flex-1 bg-black justify-between">
           {/* Thanh tiêu đề đỉnh và nút đóng */}
           <View
-            className="flex-row items-center justify-between px-5 z-20"
-            style={{ paddingTop: Math.max(insets.top, 16) + 8, paddingBottom: 12 }}
+            className="absolute top-10 left-5 z-20"
           >
             <TouchableOpacity
               activeOpacity={0.7}
@@ -164,12 +161,6 @@ export function AvatarPreviewModal({
             >
               <Ionicons name="close" size={22} color="#FFFFFF" />
             </TouchableOpacity>
-
-            <Text className="text-[17px] font-hanken-bold text-white flex-1 text-center px-4" numberOfLines={1}>
-              {title}
-            </Text>
-
-            <View className="w-10 h-10" />
           </View>
 
           {/* Vùng hiển thị ảnh đại diện toàn màn hình kèm cử chỉ thu phóng */}

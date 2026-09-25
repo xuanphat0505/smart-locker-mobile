@@ -28,6 +28,7 @@ interface AuthState {
   updateApprovalStatus: (status: ApprovalStatus, reason?: string) => void;
   updateAvatar: (avatarUrl?: string) => void;
   updateTwoFactorStatus: (enabled: boolean) => void;
+  updateFaceAuthStatus: (enabled: boolean, enrolledAt?: string) => void;
   logout: () => Promise<void>;
 }
 
@@ -43,6 +44,7 @@ const DEFAULT_RESIDENT: UserProfile = {
   approvalStatus: "PENDING",
   avatar: DEFAULT_AVATAR_URL,
   twoFactorEnabled: false,
+  faceAuth: { enabled: false },
 };
 
 // Dữ liệu khởi tạo ban đầu cho Shipper
@@ -81,6 +83,12 @@ const mapUserDataToProfile = (
     buildingHotline: data.buildingHotline,
     buildingEmail: data.buildingEmail,
     twoFactorEnabled: Boolean(data.twoFactorEnabled),
+    faceAuth: data.faceAuth
+      ? {
+          enabled: Boolean(data.faceAuth.enabled),
+          enrolledAt: data.faceAuth.enrolledAt,
+        }
+      : { enabled: false },
     shipperCode:
       normalizedRole === "SHIPPER"
         ? `#SH-${(data.id || data._id || "0000").slice(-4).toUpperCase()}`
@@ -135,6 +143,26 @@ export const useAuthStore = create<AuthState>((set) => ({
       const updatedUser: UserProfile = {
         ...state.user,
         twoFactorEnabled: enabled,
+      };
+      try {
+        SecureStore.setItemAsync(
+          TOKEN_STORAGE_KEYS.USER_DATA,
+          JSON.stringify(updatedUser),
+        ).catch(() => {});
+      } catch {}
+      return { user: updatedUser };
+    }),
+
+  // Cập nhật trạng thái nhận diện khuôn mặt Face ID
+  updateFaceAuthStatus: (enabled: boolean, enrolledAt?: string) =>
+    set((state) => {
+      const updatedUser: UserProfile = {
+        ...state.user,
+        faceAuth: {
+          enabled,
+          enrolledAt:
+            enrolledAt || (enabled ? new Date().toISOString() : undefined),
+        },
       };
       try {
         SecureStore.setItemAsync(
