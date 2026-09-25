@@ -4,3 +4,5 @@ export { CameraScannerOverlay, type ScanMode } from "./CameraScannerOverlay";
 export { FloatingDarkNavBar, type TabName } from "./FloatingDarkNavBar";
 export { default as ShipperAuthModal } from "./ShipperAuthModal";
 export { default as NotificationBottomSheet } from "./NotificationBottomSheet";
+export { FacePoseScanner, type FacePoseScannerProps } from "./FacePoseScanner";
+

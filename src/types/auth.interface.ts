@@ -34,6 +34,10 @@ export interface UserProfile {
   buildingHotline?: string;
   buildingEmail?: string;
   twoFactorEnabled?: boolean;
+  faceAuth?: {
+    enabled: boolean;
+    enrolledAt?: string;
+  };
   createdAt?: string;
   updatedAt?: string;
 }
@@ -58,7 +62,19 @@ export interface RegisterResidentDto {
   phone: string;
   buildingId: string;
   apartment: string;
+  faceImageBase64?: string;
+  imagesBase64?: string[];
 }
+
+// Phản hồi khi đăng ký hoặc cập nhật dữ liệu nhận diện khuôn mặt
+export interface EnrollFaceResponse {
+  success: boolean;
+  livenessScore: number;
+  avatarUrl?: string;
+  enrolledAt: string;
+  enrolledPosesCount?: number;
+}
+
 
 // DTO gửi yêu cầu làm mới token
 export interface RefreshTokenDto {

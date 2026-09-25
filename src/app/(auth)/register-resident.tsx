@@ -1,9 +1,11 @@
 import React, { useState, useRef, useEffect } from "react";
 import {
+  View,
   KeyboardAvoidingView,
   ScrollView,
   Platform,
   Keyboard,
+  Alert,
 } from "react-native";
 import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -13,11 +15,12 @@ import {
   ResidentInfoStep,
   PasswordSecurityStep,
 } from "@/components/molecules/auth";
+import { FacePoseScanner } from "@/components/organisms";
 import { evaluatePassword } from "@/utils/password";
 import { useAuth } from "@/hooks/useAuth";
 import { useBuildingSelection } from "@/hooks/useBuildingSelection";
 
-// Màn hình Đăng Ký Cư Dân dạng Wizard 2 bước: Bước 1 Căn hộ & Tòa nhà -> Bước 2 Mật khẩu bảo mật
+// Màn hình Đăng Ký Cư Dân dạng Wizard 3 bước: Thông tin -> Mật khẩu -> Face ID
 export default function RegisterResidentScreen() {
   const router = useRouter();
   const { registerResident, isLoading } = useAuth();
@@ -35,8 +38,8 @@ export default function RegisterResidentScreen() {
     handleLocateNearby,
   } = useBuildingSelection();
 
-  // Quản lý bước hiện tại
-  const [currentStep, setCurrentStep] = useState<1 | 2>(1);
+  // Quản lý bước hiện tại trong tiến trình đăng ký
+  const [currentStep, setCurrentStep] = useState<1 | 2 | 3>(1);
 
   // Form states Bước 1 (Thông tin Cư dân & Căn hộ)
   const [name, setName] = useState("");
@@ -115,7 +118,9 @@ export default function RegisterResidentScreen() {
     try {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     } catch {}
-    if (currentStep === 2) {
+    if (currentStep === 3) {
+      setCurrentStep(2);
+    } else if (currentStep === 2) {
       setCurrentStep(1);
       setTimeout(() => {
         scrollViewRef.current?.scrollTo({ y: 0, animated: false });
@@ -125,8 +130,8 @@ export default function RegisterResidentScreen() {
     }
   };
 
-  // Kiểm tra mật khẩu và hoàn tất gửi hồ sơ đăng ký ở Bước 2
-  const handleCompleteRegister = async () => {
+  // Kiểm tra mật khẩu ở Bước 2 và chuyển sang Bước 3 Thiết lập Face ID
+  const handleProceedToFaceEnroll = () => {
     if (!email.trim()) {
       setErrorMessage("Please enter your email address");
       return;
@@ -141,7 +146,9 @@ export default function RegisterResidentScreen() {
       return;
     }
     if (!evaluation.hasUpperAndLower) {
-      setErrorMessage("Password must contain both uppercase and lowercase letters");
+      setErrorMessage(
+        "Password must contain both uppercase and lowercase letters",
+      );
       return;
     }
     if (!evaluation.hasNumber) {
@@ -153,6 +160,17 @@ export default function RegisterResidentScreen() {
       return;
     }
 
+    Keyboard.dismiss();
+    setErrorMessage("");
+    try {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    } catch {}
+    setCurrentStep(3);
+  };
+
+  // Hoàn tất gửi hồ sơ đăng ký tài khoản cư dân kèm hoặc không kèm Face ID
+  const handleCompleteRegister = async (faceImageBase64?: string) => {
+    if (!selectedBuilding) return;
     setErrorMessage("");
     try {
       await registerResident({
@@ -162,6 +180,7 @@ export default function RegisterResidentScreen() {
         phone: phone.trim(),
         buildingId: selectedBuilding.id,
         apartment: apartment.trim(),
+        faceImageBase64,
       });
       try {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -177,13 +196,29 @@ export default function RegisterResidentScreen() {
         },
       } as any);
     } catch (err) {
-      if (err instanceof Error) {
-        setErrorMessage(err.message);
-      } else {
-        setErrorMessage("Registration failed. Please try again.");
-      }
+      const msg =
+        err instanceof Error
+          ? err.message
+          : "Registration failed. Please try again.";
+      setErrorMessage(msg);
+      Alert.alert("Đăng ký không thành công", msg);
     }
   };
+
+  // Bước 3: Render toàn màn hình khung quét ảnh khuôn mặt chính diện
+  if (currentStep === 3) {
+    return (
+      <View className="flex-1 bg-slate-950">
+        <FacePoseScanner
+          mode="register"
+          isSubmitting={isLoading}
+          onComplete={handleCompleteRegister}
+          onSkip={() => handleCompleteRegister()}
+          onCancel={handlePrevStep}
+        />
+      </View>
+    );
+  }
 
   return (
     <SafeAreaView className="flex-1 bg-background">
@@ -208,6 +243,7 @@ export default function RegisterResidentScreen() {
             currentStep={currentStep}
             step1Label="1. Resident Info"
             step2Label="2. Security Password"
+            step3Label="3. Face ID"
             onBack={handlePrevStep}
             accentColor="primary"
           />
@@ -245,9 +281,9 @@ export default function RegisterResidentScreen() {
               setConfirmPassword={setConfirmPassword}
               errorMessage={errorMessage}
               isLoading={isLoading}
-              submitButtonTitle="COMPLETE REGISTRATION"
+              submitButtonTitle="CONTINUE: SET UP FACE ID"
               onFocusField={scrollToBottom}
-              onSubmit={handleCompleteRegister}
+              onSubmit={handleProceedToFaceEnroll}
             />
           )}
         </ScrollView>
@@ -255,3 +291,4 @@ export default function RegisterResidentScreen() {
     </SafeAreaView>
   );
 }
+

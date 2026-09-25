@@ -13,8 +13,14 @@ export const ENDPOINTS = {
     TWO_FACTOR_TURN_OFF: '/auth/2fa/turn-off',
     TWO_FACTOR_AUTHENTICATE: '/auth/2fa/authenticate',
   },
+  // ai endpoints
+  AI: {
+    CHECK_LIVENESS: '/ai/check-liveness',
+    STATUS: '/ai/status',
+  },
   // user endpoints
   USERS: {
+    ENROLL_FACE: '/users/enroll-face',
     PROFILE: '/users/profile',
     UPDATE_PROFILE: '/users/profile',
     AVATAR: '/users/avatar',
