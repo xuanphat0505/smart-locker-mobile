@@ -42,14 +42,6 @@ export const CameraScannerOverlay: React.FC<CameraScannerOverlayProps> = ({
   const [flashOn, setFlashOn] = useState<boolean>(false);
   const isLockedRef = useRef<boolean>(false);
   const hasRequestedRef = useRef<boolean>(false);
-  const containerRef = useRef<View>(null);
-  const frameRef = useRef<View>(null);
-  const frameCoordsRef = useRef({
-    x: (width - SCAN_FRAME_SIZE) / 2,
-    y: (screenHeight - SCAN_FRAME_HEIGHT) / 2,
-    width: SCAN_FRAME_SIZE,
-    height: SCAN_FRAME_HEIGHT,
-  });
 
   // Tự động kích hoạt popup xin quyền của hệ điều hành ngay khi mở màn hình
   useEffect(() => {
@@ -97,92 +89,18 @@ export const CameraScannerOverlay: React.FC<CameraScannerOverlayProps> = ({
     setFlashOn((prev) => !prev);
   };
 
-  // Cập nhật tọa độ thực tế của khung ngắm trên màn hình khi khung hoàn tất dàn trang
-  const handleFrameLayout = () => {
-    if (frameRef.current && containerRef.current) {
-      frameRef.current.measureLayout(
-        containerRef.current,
-        (x, y, w, h) => {
-          if (w > 0 && h > 0) {
-            frameCoordsRef.current = { x, y, width: w, height: h };
-          }
-        },
-        () => {
-          frameRef.current?.measureInWindow((x, y, w, h) => {
-            if (w > 0 && h > 0) {
-              frameCoordsRef.current = { x, y, width: w, height: h };
-            }
-          });
-        }
-      );
-    } else {
-      frameRef.current?.measureInWindow((x, y, w, h) => {
-        if (w > 0 && h > 0) {
-          frameCoordsRef.current = { x, y, width: w, height: h };
-        }
-      });
-    }
-  };
-
-  // Kiểm tra xem vị trí tâm của mã QR có nằm trọn trong khung ngắm hay không
-  const isBarcodeInsideFrame = (result: BarcodeScanningResult): boolean => {
-    let qrX: number | null = null;
-    let qrY: number | null = null;
-
-    if (
-      result.bounds?.origin &&
-      result.bounds?.size &&
-      result.bounds.size.width > 0 &&
-      result.bounds.size.height > 0
-    ) {
-      qrX = result.bounds.origin.x + result.bounds.size.width / 2;
-      qrY = result.bounds.origin.y + result.bounds.size.height / 2;
-    } else if (result.cornerPoints && result.cornerPoints.length > 0) {
-      qrX =
-        result.cornerPoints.reduce((sum, pt) => sum + pt.x, 0) /
-        result.cornerPoints.length;
-      qrY =
-        result.cornerPoints.reduce((sum, pt) => sum + pt.y, 0) /
-        result.cornerPoints.length;
-    }
-
-    if (qrX === null || qrY === null) {
-      return true;
-    }
-
-    const frame = frameCoordsRef.current;
-
-    // Trên hệ điều hành Android expo-camera bị hoán đổi trục X và Y ở chế độ portrait
-    const actualQrX = Platform.OS === "android" || qrX > width ? qrY : qrX;
-    const actualQrY = Platform.OS === "android" || qrX > width ? qrX : qrY;
-
-    // Bù trừ độ lệch trục dọc giữa camera preview và giao diện hiển thị
-    const offsetY = 20;
-    const adjustedFrameY = frame.y + offsetY;
-    const toleranceX = 40;
-    const toleranceY = 50;
-
-    const isInFrame =
-      actualQrX >= frame.x - toleranceX &&
-      actualQrX <= frame.x + frame.width + toleranceX &&
-      actualQrY >= adjustedFrameY - toleranceY &&
-      actualQrY <= adjustedFrameY + frame.height + toleranceY;
-
-    return isInFrame;
-  };
-
-  // Tiếp nhận kết quả giải mã mã vạch hoặc mã QR và chỉ xử lý khi mã nằm trong khung ngắm
+  // Tiếp nhận kết quả giải mã mã vạch hoặc mã QR và kích hoạt callback thành công tức thì
   const handleBarcodeScanned = (result: BarcodeScanningResult) => {
     if (isLockedRef.current) return;
-    if (!isBarcodeInsideFrame(result)) return;
+    if (!result.data || result.data.trim().length === 0) return;
     isLockedRef.current = true;
 
     try {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
     } catch {}
-
+ 
     const mode: ScanMode = result.type === "qr" ? "QR_CODE" : "BARCODE";
-    onScanSuccess(result.data, mode);
+    onScanSuccess(result.data.trim(), mode);
 
     setTimeout(() => {
       isLockedRef.current = false;
@@ -239,12 +157,13 @@ export const CameraScannerOverlay: React.FC<CameraScannerOverlayProps> = ({
   }
 
   return (
-    <View ref={containerRef} className={`flex-1 bg-black ${className}`}>
+    <View className={`flex-1 bg-black ${className}`}>
       {/* Lớp nền camera native khi đã được cấp quyền và màn hình đang active */}
       {permission.granted && isFocused && (
         <CameraView
           style={StyleSheet.absoluteFillObject}
           facing="back"
+          zoom={0.06}
           enableTorch={flashOn}
           barcodeScannerSettings={{
             barcodeTypes: ["qr"],
@@ -285,8 +204,6 @@ export const CameraScannerOverlay: React.FC<CameraScannerOverlayProps> = ({
         {/* Khung ngắm AR với 4 góc xanh Cobalt bo tròn viền mượt */}
         <View className="items-center justify-center">
           <View
-            ref={frameRef}
-            onLayout={handleFrameLayout}
             className="rounded-3xl justify-center items-center relative overflow-hidden bg-black/20"
             style={{ width: SCAN_FRAME_SIZE, height: SCAN_FRAME_HEIGHT }}
           >
@@ -314,6 +231,9 @@ export const CameraScannerOverlay: React.FC<CameraScannerOverlayProps> = ({
               }}
             />
           </View>
+          <Text className="text-[13px] font-hanken text-white/80 mt-3 text-center">
+            Hướng camera về phía mã QR trên trạm tủ
+          </Text>
         </View>
 
         {/* Cụm điều khiển phía dưới: Nút nhập mã thủ công */}

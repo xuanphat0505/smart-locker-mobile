@@ -39,7 +39,7 @@ export const LockerCell2D: React.FC<LockerCell2DProps> = ({
 
   // Kiểu dáng nền và đường viền theo trạng thái ô tủ
   const cellStateClasses = isSelected
-    ? "bg-blue-50/80 border-2 border-primary"
+    ? "bg-blue-50 border-2 border-primary"
     : isOccupied
       ? "bg-slate-100/90 border border-slate-200/80 opacity-70"
       : isMaintenance
@@ -79,7 +79,7 @@ export const LockerCell2D: React.FC<LockerCell2DProps> = ({
       <TouchableOpacity
         activeOpacity={isEmpty || isSelected ? 0.75 : 1}
         onPress={handlePress}
-        className={`w-full min-h-[64px] rounded-xl px-4 py-2.5 justify-between flex-row items-center ${cellStateClasses} ${className}`}
+        className={`w-full min-h-[64px] rounded-xl px-4 py-2.5 justify-between flex-row items-center overflow-hidden ${cellStateClasses} ${className}`}
         style={[isSelected && SHADOW.tactile, style]}
       >
         <View className="flex-row items-center gap-3">
@@ -159,7 +159,7 @@ export const LockerCell2D: React.FC<LockerCell2DProps> = ({
     <TouchableOpacity
       activeOpacity={isEmpty || isSelected ? 0.75 : 1}
       onPress={handlePress}
-      className={`${widthClass} h-[90px] rounded-xl p-2.5 justify-between ${cellStateClasses} ${className}`}
+      className={`${widthClass} h-[90px] rounded-xl p-2.5 justify-between overflow-hidden ${cellStateClasses} ${className}`}
       style={[isSelected && SHADOW.tactile, style]}
     >
       {/* Hàng trên: Huy hiệu kích cỡ và icon trạng thái */}
