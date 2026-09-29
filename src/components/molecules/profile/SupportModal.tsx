@@ -7,11 +7,13 @@ import {
   Pressable,
   Linking,
   Alert,
+  Animated,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { COLORS } from "@/constants/theme";
+import { useSwipeDownModal } from "@/hooks/useSwipeDownModal";
 
 interface SupportModalProps {
   visible: boolean;
@@ -33,6 +35,8 @@ export function SupportModal({
   email = DEFAULT_SUPPORT_EMAIL,
 }: SupportModalProps) {
   const insets = useSafeAreaInsets();
+  const { translateY, backdropOpacity, handleDismiss, panHandlers } =
+    useSwipeDownModal({ visible, onClose });
 
   // Thực hiện cuộc gọi tới số điện thoại hotline của ban quản lý
   const handleMakeCall = async (phoneNumber: string) => {
@@ -87,17 +91,35 @@ export function SupportModal({
     <Modal
       visible={visible}
       transparent
-      animationType="fade"
-      onRequestClose={onClose}
+      animationType="none"
+      onRequestClose={handleDismiss}
     >
-      <Pressable className="flex-1 bg-black/60 justify-end" onPress={onClose}>
-        <Pressable
+      <View className="flex-1 justify-end">
+        {/* Lớp nền mờ đồng bộ độ mờ theo khoảng cách kéo */}
+        <Animated.View
+          style={{ opacity: backdropOpacity }}
+          className="absolute inset-0 bg-black"
+          pointerEvents="none"
+        />
+
+        {/* Vùng bấm ra ngoài để đóng hộp thoại */}
+        <Pressable className="flex-1" onPress={handleDismiss} />
+
+        {/* Khung nội dung hộp thoại hỗ trợ dịch chuyển theo cử chỉ vuốt */}
+        <Animated.View
+          style={[
+            { transform: [{ translateY }] },
+            { paddingBottom: Math.max(insets.bottom, 24) },
+          ]}
           className="bg-white rounded-t-[28px] border-t border-slate-100 px-5 pt-3"
-          style={{ paddingBottom: Math.max(insets.bottom, 24) }}
-          onPress={(e) => e.stopPropagation()}
         >
-          {/* Thanh gạt trang trí */}
-          <View className="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-4" />
+          {/* Vùng thanh gạt hỗ trợ cử chỉ vuốt kéo xuống để đóng */}
+          <View
+            {...panHandlers}
+            className="w-full py-2.5 items-center justify-center -mt-1 mb-2"
+          >
+            <View className="w-10 h-1 bg-slate-200 rounded-full" />
+          </View>
 
           {/* Header tiêu đề và nút đóng */}
           <View className="flex-row items-center justify-between mb-5">
@@ -112,7 +134,7 @@ export function SupportModal({
 
             <TouchableOpacity
               activeOpacity={0.7}
-              onPress={onClose}
+              onPress={handleDismiss}
               className="w-8 h-8 rounded-full bg-slate-100 items-center justify-center border border-slate-200"
             >
               <Ionicons name="close" size={16} color="#475569" />
@@ -187,8 +209,8 @@ export function SupportModal({
               In-person assistance available at 1st floor reception lobby
             </Text>
           </View>
-        </Pressable>
-      </Pressable>
+        </Animated.View>
+      </View>
     </Modal>
   );
 }

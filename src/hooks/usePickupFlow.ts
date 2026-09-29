@@ -10,6 +10,10 @@ import {
 } from "@/hooks/useLockerHardwareSocket";
 import { useProximity } from "@/hooks/useProximity";
 import { LockerStep, AccessRowStatus } from "@/types/locker.interface";
+import {
+  getBiometricLockerProtection,
+  authenticateWithFingerprint,
+} from "@/utils/biometricAuth";
 
 export interface UsePickupFlowOptions {
   stationCode: string;
@@ -191,6 +195,28 @@ export function usePickupFlow({
           isUnlockingRef.current = false;
           hasAutoUnlockedRef.current = false;
           return;
+        }
+
+        // Kiểm tra xác thực vân tay nếu người dùng đã bật bảo vệ mở tủ
+        const isBiometricProtected = await getBiometricLockerProtection();
+        if (isBiometricProtected) {
+          const authenticated = await authenticateWithFingerprint(
+            "Scan fingerprint to unlock locker compartment",
+          );
+          if (!authenticated) {
+            try {
+              await Haptics.notificationAsync(
+                Haptics.NotificationFeedbackType.Warning,
+              );
+            } catch {}
+            setStep("idle");
+            setStationCheck("waiting");
+            setAuthCheck("waiting");
+            setActuatorCheck("waiting");
+            isUnlockingRef.current = false;
+            hasAutoUnlockedRef.current = false;
+            return;
+          }
         }
 
       if (!otpCode) {

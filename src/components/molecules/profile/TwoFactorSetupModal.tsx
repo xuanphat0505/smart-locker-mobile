@@ -353,22 +353,6 @@ export function TwoFactorSetupModal({
                       </Text>
                     </View>
 
-                    {/* Nút Deep Link trực tiếp sang app Authenticator */}
-                    <TouchableOpacity
-                      onPress={handleOpenAuthenticator}
-                      className="mt-3 p-3 bg-slate-50 rounded-xl border border-slate-200 flex-row items-center justify-center"
-                      activeOpacity={0.7}
-                    >
-                      <Ionicons
-                        name="open-outline"
-                        size={15}
-                        color={COLORS.primary}
-                        style={{ marginRight: 6 }}
-                      />
-                      <Text className="text-[13px] font-hanken-bold text-slate-900">
-                        Open in Google Authenticator
-                      </Text>
-                    </TouchableOpacity>
                   </View>
                 )}
 

@@ -6,3 +6,4 @@ export { MetricBadge } from "./MetricBadge";
 export { IconButton } from "./IconButton";
 export { AppTextInput } from "./AppTextInput";
 export { LockerStationVisual } from "./LockerStationVisual";
+export { MarqueeText, type MarqueeTextRef } from "./MarqueeText";
