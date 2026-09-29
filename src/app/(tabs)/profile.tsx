@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useState, useCallback, useRef } from "react";
 import {
   View,
   Text,
@@ -14,10 +14,12 @@ import * as Haptics from "expo-haptics";
 import { useAuthStore } from "@/store/useAuthStore";
 import { useAuth } from "@/hooks/useAuth";
 import { COLORS, SHADOW } from "@/constants/theme";
+import { MarqueeText, MarqueeTextRef } from "@/components/atoms";
 import {
   UserAvatar,
   SupportModal,
   GuideModal,
+  NotificationSettingsModal,
 } from "@/components/molecules/profile";
 import {
   getApprovalBadgeConfig,
@@ -33,11 +35,14 @@ export default function ProfileScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [isSupportVisible, setIsSupportVisible] = useState(false);
   const [isGuideVisible, setIsGuideVisible] = useState(false);
+  const [isNotificationVisible, setIsNotificationVisible] = useState(false);
+  const [isDarkMode, setIsDarkMode] = useState(false);
 
   const badgeConfig = getApprovalBadgeConfig(user?.approvalStatus);
   const lockerStatusConfig = getLockerStatusConfig(
     user?.assignedLocker?.status,
   );
+  const buildingMarqueeRef = useRef<MarqueeTextRef>(null);
 
   // Chuyển đổi nhãn trạng thái xác thực tài khoản sang tiếng Anh
   const getApprovalLabel = (status?: string) => {
@@ -69,11 +74,7 @@ export default function ProfileScreen() {
     }
 
     if (itemId === "notifications") {
-      Alert.alert(
-        "System Notifications",
-        "You are receiving all delivery notifications and OTP pickup codes from Smart Locker.",
-        [{ text: "Close", style: "cancel" }],
-      );
+      setIsNotificationVisible(true);
       return;
     }
 
@@ -121,15 +122,13 @@ export default function ProfileScreen() {
     );
   };
 
-  // Mở hộp thoại cài đặt hệ thống và tùy chọn đăng xuất
-  const handlePressSettings = () => {
+  // Chuyển đổi giao diện sáng tối và thông báo tính năng đang hoàn thiện
+  const handleToggleTheme = () => {
     try {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     } catch {}
-    Alert.alert("App Settings", "Smart Locker System v1.0.0", [
-      { text: "Log Out", style: "destructive", onPress: handleConfirmLogout },
-      { text: "Close", style: "cancel" },
-    ]);
+    setIsDarkMode((prev) => !prev);
+
   };
 
   // Xác nhận với người dùng trước khi thực hiện đăng xuất khỏi tài khoản
@@ -179,7 +178,7 @@ export default function ProfileScreen() {
       className="flex-1 bg-background"
       style={{ paddingTop: insets.top + 12 }}
     >
-      {/* Header đỉnh: Tiêu đề + Icon cài đặt */}
+      {/* Header đỉnh: Tiêu đề và nút chuyển đổi giao diện Sáng / Tối */}
       <View className="flex-row justify-between items-center px-5 mb-4">
         <Text className="text-[26px] font-hanken-extrabold text-slate-900 tracking-tight">
           Profile
@@ -187,10 +186,14 @@ export default function ProfileScreen() {
 
         <TouchableOpacity
           activeOpacity={0.8}
-          onPress={handlePressSettings}
+          onPress={handleToggleTheme}
           className="w-10 h-10 rounded-full bg-white justify-center items-center border border-slate-200"
         >
-          <Ionicons name="settings-outline" size={19} color="#0F172A" />
+          <Ionicons
+            name={isDarkMode ? "sunny-outline" : "moon-outline"}
+            size={19}
+            color={isDarkMode ? "#0F172A" : "#0F172A"}
+          />
         </TouchableOpacity>
       </View>
 
@@ -247,7 +250,10 @@ export default function ProfileScreen() {
 
           {/* 2 thẻ Tòa nhà & Căn hộ */}
           <View className="flex-row gap-2.5 mb-2.5">
-            <View
+            {/* Thẻ Tòa nhà với hiệu ứng cuộn ngang thông minh */}
+            <TouchableOpacity
+              activeOpacity={0.85}
+              onPress={() => buildingMarqueeRef.current?.triggerScroll()}
               className="flex-1 bg-white rounded-2xl p-3.5 border border-slate-100"
               style={SHADOW.card}
             >
@@ -259,13 +265,12 @@ export default function ProfileScreen() {
               <Text className="text-[11px] font-geist text-slate-400 mt-1.5 mb-0.5">
                 Building
               </Text>
-              <Text
+              <MarqueeText
+                ref={buildingMarqueeRef}
+                text={user?.buildingName || "Not assigned"}
                 className="text-[15px] font-hanken-extrabold text-slate-900"
-                numberOfLines={1}
-              >
-                {user?.buildingName || "Not assigned"}
-              </Text>
-            </View>
+              />
+            </TouchableOpacity>
 
             <View
               className="flex-1 bg-white rounded-2xl p-3.5 border border-slate-100"
@@ -377,6 +382,12 @@ export default function ProfileScreen() {
       <GuideModal
         visible={isGuideVisible}
         onClose={() => setIsGuideVisible(false)}
+      />
+
+      {/* Hộp thoại cài đặt thông báo hệ thống */}
+      <NotificationSettingsModal
+        visible={isNotificationVisible}
+        onClose={() => setIsNotificationVisible(false)}
       />
     </View>
   );

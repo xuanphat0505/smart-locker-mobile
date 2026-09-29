@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useCallback } from "react";
 import {
   Modal,
   View,
@@ -12,6 +12,7 @@ import {
   Keyboard,
   ActivityIndicator,
   Alert,
+  Animated,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
@@ -20,6 +21,7 @@ import { COLORS } from "@/constants/theme";
 import { userApi } from "@/apis/userApi";
 import { PasswordStrengthIndicator } from "@/components/molecules/common";
 import { evaluatePassword } from "@/utils/password";
+import { useSwipeDownModal } from "@/hooks/useSwipeDownModal";
 
 interface ChangePasswordModalProps {
   visible: boolean;
@@ -45,7 +47,7 @@ export function ChangePasswordModal({
   const [errorMessage, setErrorMessage] = useState("");
 
   // Đặt lại các trường nhập liệu về trạng thái trống
-  const resetForm = () => {
+  const resetForm = useCallback(() => {
     setCurrentPassword("");
     setNewPassword("");
     setConfirmPassword("");
@@ -53,13 +55,17 @@ export function ChangePasswordModal({
     setShowCurrentPassword(false);
     setShowNewPassword(false);
     setShowConfirmPassword(false);
-  };
+  }, []);
 
-  // Đóng hộp thoại và dọn dẹp dữ liệu nhập dở
-  const handleClose = () => {
+  // Xử lý dọn dẹp form và ẩn bàn phím khi đóng hộp thoại hoàn toàn
+  const handleClose = useCallback(() => {
+    Keyboard.dismiss();
     resetForm();
     onClose();
-  };
+  }, [resetForm, onClose]);
+
+  const { translateY, backdropOpacity, handleDismiss, panHandlers } =
+    useSwipeDownModal({ visible, onClose: handleClose });
 
   // Gửi yêu cầu cập nhật mật khẩu mới và kiểm tra tính hợp lệ dữ liệu
   const handleSubmitChangePassword = async () => {
@@ -99,7 +105,7 @@ export function ChangePasswordModal({
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       } catch {}
 
-      handleClose();
+      handleDismiss();
 
       Alert.alert(
         "Success",
@@ -128,24 +134,44 @@ export function ChangePasswordModal({
     <Modal
       visible={visible}
       transparent
-      animationType="fade"
-      onRequestClose={handleClose}
+      animationType="none"
+      onRequestClose={handleDismiss}
     >
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : undefined}
-        className="flex-1 justify-end bg-black/60"
+        className="flex-1 justify-end"
       >
-        <Pressable
-          className="flex-1"
-          onPress={handleClose}
+        {/* Lớp nền mờ đồng bộ độ mờ theo khoảng cách kéo */}
+        <Animated.View
+          style={{ opacity: backdropOpacity }}
+          className="absolute inset-0 bg-black"
+          pointerEvents="none"
         />
 
-        <View
+        {/* Vùng bấm ra ngoài để đóng hộp thoại */}
+        <Pressable
+          className="flex-1"
+          onPress={() => {
+            Keyboard.dismiss();
+            handleDismiss();
+          }}
+        />
+
+        {/* Khung nội dung hộp thoại hỗ trợ dịch chuyển theo cử chỉ vuốt */}
+        <Animated.View
+          style={[
+            { transform: [{ translateY }] },
+            { paddingBottom: Math.max(insets.bottom + 16, 24) },
+          ]}
           className="bg-white rounded-t-[28px] border-t border-slate-100 px-5 pt-3 max-h-[88%]"
-          style={{ paddingBottom: Math.max(insets.bottom + 16, 24) }}
         >
-          {/* Thanh gạt trang trí */}
-          <View className="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-4" />
+          {/* Vùng thanh gạt hỗ trợ cử chỉ vuốt kéo xuống để đóng */}
+          <View
+            {...panHandlers}
+            className="w-full py-2.5 items-center justify-center -mt-1 mb-2"
+          >
+            <View className="w-10 h-1 bg-slate-200 rounded-full" />
+          </View>
 
           {/* Header tiêu đề và nút đóng */}
           <View className="flex-row items-center justify-between mb-4">
@@ -160,7 +186,10 @@ export function ChangePasswordModal({
 
             <TouchableOpacity
               activeOpacity={0.7}
-              onPress={handleClose}
+              onPress={() => {
+                Keyboard.dismiss();
+                handleDismiss();
+              }}
               className="w-8 h-8 rounded-full bg-slate-100 items-center justify-center border border-slate-200"
             >
               <Ionicons
@@ -322,7 +351,7 @@ export function ChangePasswordModal({
               )}
             </TouchableOpacity>
           </ScrollView>
-        </View>
+        </Animated.View>
       </KeyboardAvoidingView>
     </Modal>
   );

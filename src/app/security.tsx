@@ -22,8 +22,12 @@ import {
 import { FacePoseScanner } from "@/components/organisms";
 import { useAuthStore } from "@/store/useAuthStore";
 import { aiApi } from "@/apis";
-
-const STORAGE_KEY_BIOMETRIC_LOCKER = "SMART_LOCKER_SEC_BIOMETRIC_LOCKER";
+import {
+  checkBiometricSupport,
+  authenticateWithFingerprint,
+  getBiometricLockerProtection,
+  setBiometricLockerProtection,
+} from "@/utils/biometricAuth";
 
 // Màn hình quản lý trung tâm cài đặt bảo mật và phiên đăng nhập của người dùng
 export default function SecurityScreen() {
@@ -36,7 +40,7 @@ export default function SecurityScreen() {
   );
 
   const twoFactorEnabled = Boolean(user.twoFactorEnabled);
-  const [biometricLockerEnabled, setBiometricLockerEnabled] = useState(true);
+  const [biometricLockerEnabled, setBiometricLockerEnabled] = useState(false);
   const [isChangePasswordVisible, setIsChangePasswordVisible] = useState(false);
   const [is2FaSetupVisible, setIs2FaSetupVisible] = useState(false);
   const [is2FaDisableVisible, setIs2FaDisableVisible] = useState(false);
@@ -47,14 +51,8 @@ export default function SecurityScreen() {
   useEffect(() => {
     fetchProfile().catch(() => {});
     const loadSettings = async () => {
-      try {
-        const storedBio = await SecureStore.getItemAsync(
-          STORAGE_KEY_BIOMETRIC_LOCKER,
-        );
-        if (storedBio !== null) {
-          setBiometricLockerEnabled(storedBio === "true");
-        }
-      } catch {}
+      const isEnabled = await getBiometricLockerProtection();
+      setBiometricLockerEnabled(isEnabled);
     };
     loadSettings();
   }, [fetchProfile]);
@@ -71,18 +69,55 @@ export default function SecurityScreen() {
     }
   };
 
-  // Xử lý bật tắt bảo vệ an toàn khi kích hoạt mở tủ từ xa
-  const handleToggleBiometricLocker = async (value: boolean) => {
+  // Xử lý bật tắt bảo vệ an toàn khi kích hoạt mở tủ bằng vân tay
+  const handleToggleBiometricLocker = async (targetState: boolean) => {
     try {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     } catch {}
-    setBiometricLockerEnabled(value);
-    try {
-      await SecureStore.setItemAsync(
-        STORAGE_KEY_BIOMETRIC_LOCKER,
-        String(value),
+
+    if (!targetState) {
+      setBiometricLockerEnabled(false);
+      await setBiometricLockerProtection(false);
+      return;
+    }
+
+    const support = await checkBiometricSupport();
+    if (!support.hasHardware) {
+      Alert.alert(
+        "Biometrics Unsupported",
+        "This device does not have biometric hardware.",
       );
-    } catch {}
+      return;
+    }
+
+    if (!support.isEnrolled) {
+      Alert.alert(
+        "No Fingerprint Enrolled",
+        "Please enroll a fingerprint in your device settings before enabling this protection.",
+      );
+      return;
+    }
+
+    const success = await authenticateWithFingerprint(
+      "Verify fingerprint to enable unlock protection",
+    );
+
+    if (success) {
+      setBiometricLockerEnabled(true);
+      await setBiometricLockerProtection(true);
+      try {
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      } catch {}
+      Alert.alert(
+        "Protection Enabled",
+        "Fingerprint unlock protection is now active.",
+      );
+    } else {
+      setBiometricLockerEnabled(false);
+      try {
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+      } catch {}
+    }
   };
 
   // Mở hộp thoại đổi mật khẩu tài khoản cá nhân
@@ -103,16 +138,16 @@ export default function SecurityScreen() {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       } catch {}
       Alert.alert(
-        "Thành công",
-        "Dữ liệu nhận diện khuôn mặt Face ID đã được cập nhật thành công!",
+        "Success",
+        "Face ID biometric data has been updated successfully!",
       );
       setIsFaceScanVisible(false);
     } catch (err: any) {
       const msg =
         err?.response?.data?.message ||
         err?.message ||
-        "Cập nhật Face ID thất bại. Vui lòng thử lại.";
-      Alert.alert("Lỗi nhận diện khuôn mặt", msg);
+        "Face ID enrollment failed. Please try again.";
+      Alert.alert("Face ID Error", msg);
     } finally {
       setIsEnrollingFace(false);
     }
@@ -283,35 +318,40 @@ export default function SecurityScreen() {
               </View>
             </TouchableOpacity>
 
-            {/* Toggle Bảo vệ khi mở tủ */}
-            <View className="flex-row items-center justify-between p-4">
+            {/* Toggle Bảo vệ mở tủ bằng vân tay */}
+            <TouchableOpacity
+              activeOpacity={0.75}
+              onPress={() => handleToggleBiometricLocker(!biometricLockerEnabled)}
+              className="flex-row items-center justify-between p-4"
+            >
               <View className="flex-1 mr-3">
                 <View className="flex-row items-center mb-1">
                   <Ionicons
-                    name="lock-closed-outline"
-                    size={16}
+                    name="finger-print-outline"
+                    size={17}
                     color={COLORS.primary}
                     style={{ marginRight: 8 }}
                   />
                   <Text className="text-[14px] font-hanken-bold text-slate-900">
-                    Remote Unlock Protection
+                    Fingerprint Unlock Protection
                   </Text>
                 </View>
                 <Text className="text-[12px] font-geist text-slate-500 leading-[16px]">
-                  Require security confirmation before remote locker unlock
+                  Require fingerprint verification before remote locker unlock
                 </Text>
               </View>
 
-              <Switch
-                value={biometricLockerEnabled}
-                onValueChange={handleToggleBiometricLocker}
-                trackColor={{
-                  false: "#E2E8F0",
-                  true: COLORS.primary,
-                }}
-                thumbColor="#FFFFFF"
-              />
-            </View>
+              <View pointerEvents="none">
+                <Switch
+                  value={biometricLockerEnabled}
+                  trackColor={{
+                    false: "#E2E8F0",
+                    true: COLORS.primary,
+                  }}
+                  thumbColor="#FFFFFF"
+                />
+              </View>
+            </TouchableOpacity>
           </View>
         </View>
 

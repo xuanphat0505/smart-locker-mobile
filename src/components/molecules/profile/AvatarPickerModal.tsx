@@ -6,11 +6,13 @@ import {
   TouchableOpacity,
   Pressable,
   Alert,
+  Animated,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 import * as Haptics from "expo-haptics";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useSwipeDownModal } from "@/hooks/useSwipeDownModal";
 
 interface AvatarPickerModalProps {
   visible: boolean;
@@ -27,6 +29,8 @@ export function AvatarPickerModal({
   onViewAvatar,
 }: AvatarPickerModalProps) {
   const insets = useSafeAreaInsets();
+  const { translateY, backdropOpacity, handleDismiss, panHandlers } =
+    useSwipeDownModal({ visible, onClose });
 
   // Mở camera để chụp ảnh đại diện mới sau khi kiểm tra quyền truy cập
   const handleTakePhoto = async () => {
@@ -35,8 +39,8 @@ export function AvatarPickerModal({
       const permission = await ImagePicker.requestCameraPermissionsAsync();
       if (!permission.granted) {
         Alert.alert(
-          "Quyền truy cập Máy ảnh",
-          "Vui lòng cấp quyền truy cập Máy ảnh trong phần cài đặt của thiết bị để tiếp tục chụp ảnh đại diện.",
+          "Camera Access Required",
+          "Please allow camera access in your device settings to take a new profile photo.",
         );
         return;
       }
@@ -54,7 +58,10 @@ export function AvatarPickerModal({
         onSelectImage(asset.uri, asset.mimeType);
       }
     } catch {
-      Alert.alert("Lỗi máy ảnh", "Không thể khởi động máy ảnh trên thiết bị lúc này.");
+      Alert.alert(
+        "Camera Error",
+        "Unable to launch camera on this device at this time.",
+      );
     }
   };
 
@@ -66,8 +73,8 @@ export function AvatarPickerModal({
         await ImagePicker.requestMediaLibraryPermissionsAsync();
       if (!permission.granted) {
         Alert.alert(
-          "Quyền truy cập Thư viện ảnh",
-          "Vui lòng cấp quyền truy cập Thư viện ảnh trong phần cài đặt của thiết bị để chọn ảnh tải lên.",
+          "Photo Library Access Required",
+          "Please allow photo library access in your device settings to select a profile photo.",
         );
         return;
       }
@@ -85,7 +92,10 @@ export function AvatarPickerModal({
         onSelectImage(asset.uri, asset.mimeType);
       }
     } catch {
-      Alert.alert("Lỗi thư viện", "Không thể mở bộ sưu tập ảnh trên thiết bị lúc này.");
+      Alert.alert(
+        "Photo Library Error",
+        "Unable to open photo library on this device at this time.",
+      );
     }
   };
 
@@ -102,23 +112,38 @@ export function AvatarPickerModal({
     <Modal
       visible={visible}
       transparent
-      animationType="fade"
-      onRequestClose={onClose}
+      animationType="none"
+      onRequestClose={handleDismiss}
     >
-      <Pressable
-        className="flex-1 bg-black/60 justify-end"
-        onPress={onClose}
-      >
-        <Pressable
+      <View className="flex-1 justify-end">
+        {/* Lớp nền mờ đồng bộ độ mờ theo khoảng cách kéo */}
+        <Animated.View
+          style={{ opacity: backdropOpacity }}
+          className="absolute inset-0 bg-black"
+          pointerEvents="none"
+        />
+
+        {/* Vùng bấm ra ngoài để đóng hộp thoại */}
+        <Pressable className="flex-1" onPress={handleDismiss} />
+
+        {/* Khung nội dung hộp thoại hỗ trợ dịch chuyển theo cử chỉ vuốt */}
+        <Animated.View
+          style={[
+            { transform: [{ translateY }] },
+            { paddingBottom: Math.max(insets.bottom, 20) },
+          ]}
           className="bg-white rounded-t-[28px] border-t border-slate-100 px-5 pt-3"
-          style={{ paddingBottom: Math.max(insets.bottom, 20) }}
-          onPress={(e) => e.stopPropagation()}
         >
-          {/* Thanh gạt trang trí đầu bảng chọn */}
-          <View className="w-12 h-1 bg-slate-200 rounded-full mx-auto mb-4" />
+          {/* Vùng thanh gạt hỗ trợ cử chỉ vuốt kéo xuống để đóng */}
+          <View
+            {...panHandlers}
+            className="w-full py-2.5 items-center justify-center -mt-1 mb-2"
+          >
+            <View className="w-12 h-1 bg-slate-200 rounded-full" />
+          </View>
 
           <Text className="text-[18px] font-hanken-extrabold text-slate-900 text-center mb-4">
-            Ảnh đại diện
+            Profile Photo
           </Text>
 
           {/* Nút xem ảnh đại diện */}
@@ -131,7 +156,7 @@ export function AvatarPickerModal({
               <Ionicons name="eye-outline" size={20} color="#2F69FE" />
             </View>
             <Text className="text-[15px] font-hanken-bold text-slate-900 flex-1">
-              Xem ảnh đại diện
+              View Current Avatar
             </Text>
             <Ionicons name="chevron-forward" size={16} color="#94A3B8" />
           </TouchableOpacity>
@@ -146,7 +171,7 @@ export function AvatarPickerModal({
               <Ionicons name="camera-outline" size={20} color="#2F69FE" />
             </View>
             <Text className="text-[15px] font-hanken-bold text-slate-900 flex-1">
-              Chụp ảnh mới
+              Take New Photo
             </Text>
             <Ionicons name="chevron-forward" size={16} color="#94A3B8" />
           </TouchableOpacity>
@@ -161,7 +186,7 @@ export function AvatarPickerModal({
               <Ionicons name="images-outline" size={20} color="#2F69FE" />
             </View>
             <Text className="text-[15px] font-hanken-bold text-slate-900 flex-1">
-              Chọn từ thư viện ảnh
+              Choose from Library
             </Text>
             <Ionicons name="chevron-forward" size={16} color="#94A3B8" />
           </TouchableOpacity>
@@ -169,15 +194,15 @@ export function AvatarPickerModal({
           {/* Nút hủy bỏ đóng bảng chọn */}
           <TouchableOpacity
             activeOpacity={0.8}
-            onPress={onClose}
+            onPress={handleDismiss}
             className="py-3.5 rounded-2xl bg-slate-100 items-center mt-1"
           >
             <Text className="text-[14px] font-hanken-bold text-slate-700">
-              Hủy
+              Cancel
             </Text>
           </TouchableOpacity>
-        </Pressable>
-      </Pressable>
+        </Animated.View>
+      </View>
     </Modal>
   );
 }
