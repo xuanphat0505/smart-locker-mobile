@@ -25,6 +25,12 @@ export const formatDistance = (meters?: number): string => {
   return ` (~${(meters / 1000).toFixed(1)}km)`;
 };
 
+// Định dạng số tiền theo đơn vị tiền tệ Việt Nam Đồng với dấu phân cách hàng nghìn
+export const formatCurrency = (amount?: number | null): string => {
+  if (typeof amount !== "number" || isNaN(amount)) return "0 VND";
+  return `${amount.toLocaleString("en-US")} VND`;
+};
+
 // Định dạng chuỗi ngày giờ ISO thành chuỗi thời gian đầy đủ theo định dạng Giờ:Phút, Ngày/Tháng/Năm
 export const formatDateTime = (dateInput?: string | Date | null): string => {
   if (!dateInput) return "";

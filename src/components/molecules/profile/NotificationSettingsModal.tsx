@@ -1,26 +1,22 @@
 /* Hallmark · component: modal · genre: modern-minimal · theme: cobalt */
 import React, { useState, useEffect, useCallback } from "react";
 import {
-  Modal,
   View,
   Text,
   TouchableOpacity,
-  Pressable,
   Switch,
   Linking,
   ActivityIndicator,
   ScrollView,
-  Animated,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as Notifications from "expo-notifications";
 import * as Haptics from "expo-haptics";
 import * as SecureStore from "expo-secure-store";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Toast from "react-native-toast-message";
 import { COLORS } from "@/constants/theme";
 import { registerAndSyncPushToken } from "@/services/pushNotification";
-import { useSwipeDownModal } from "@/hooks/useSwipeDownModal";
+import { BottomSheetModal } from "@/components/molecules/common";
 
 interface NotificationSettingsModalProps {
   visible: boolean;
@@ -46,16 +42,12 @@ export function NotificationSettingsModal({
   visible,
   onClose,
 }: NotificationSettingsModalProps) {
-  const insets = useSafeAreaInsets();
   const [permissionStatus, setPermissionStatus] =
     useState<string>("undetermined");
   const [isLoadingPermission, setIsLoadingPermission] = useState<boolean>(true);
   const [isSendingTest, setIsSendingTest] = useState<boolean>(false);
   const [preferences, setPreferences] =
     useState<NotificationPreferences>(DEFAULT_PREFERENCES);
-
-  const { translateY, backdropOpacity, handleDismiss, panHandlers } =
-    useSwipeDownModal({ visible, onClose });
 
   // Kiểm tra quyền thông báo hiện tại từ hệ điều hành thiết bị
   const checkPermission = useCallback(async () => {
@@ -178,264 +170,213 @@ export function NotificationSettingsModal({
   const isGranted = permissionStatus === "granted";
 
   return (
-    <Modal
+    <BottomSheetModal
       visible={visible}
-      transparent
-      animationType="none"
-      onRequestClose={handleDismiss}
+      onClose={onClose}
+      title="Notification Settings"
+      subtitle="Configure delivery alerts and station maintenance notices"
+      showCloseButton
+      maxHeightClass="max-h-[90%]"
     >
-      <View className="flex-1 justify-end">
-        {/* Lớp nền mờ đồng bộ độ mờ theo khoảng cách kéo */}
-        <Animated.View
-          style={{ opacity: backdropOpacity }}
-          className="absolute inset-0 bg-black"
-          pointerEvents="none"
-        />
-
-        {/* Vùng bấm ra ngoài để đóng hộp thoại */}
-        <Pressable className="flex-1" onPress={handleDismiss} />
-
-        {/* Khung nội dung hộp thoại hỗ trợ dịch chuyển theo cử chỉ vuốt */}
-        <Animated.View
-          style={[
-            { transform: [{ translateY }] },
-            { paddingBottom: Math.max(insets.bottom, 24) },
-          ]}
-          className="bg-white rounded-t-[28px] border-t border-slate-100 px-5 pt-3 max-h-[90%]"
+      <ScrollView showsVerticalScrollIndicator={false}>
+        {/* Thẻ hiển thị trạng thái quyền thông báo hệ điều hành */}
+        <View
+          className="rounded-2xl p-4 border mb-5"
+          style={{
+            backgroundColor: isGranted
+              ? COLORS.successContainer
+              : COLORS.warningContainer,
+            borderColor: isGranted
+              ? "rgba(16, 185, 129, 0.25)"
+              : "rgba(245, 158, 11, 0.25)",
+          }}
         >
-          {/* Vùng thanh gạt hỗ trợ cử chỉ vuốt kéo xuống để đóng */}
-          <View
-            {...panHandlers}
-            className="w-full py-2.5 items-center justify-center -mt-1 mb-2"
-          >
-            <View className="w-10 h-1 bg-slate-200 rounded-full" />
-          </View>
+          <View className="flex-row items-center justify-between">
+            <View className="flex-row items-center flex-1 mr-3">
+              <View
+                className="w-9 h-9 rounded-full items-center justify-center mr-3"
+                style={{
+                  backgroundColor: isGranted
+                    ? "rgba(16, 185, 129, 0.2)"
+                    : "rgba(245, 158, 11, 0.2)",
+                }}
+              >
+                <Ionicons
+                  name={isGranted ? "notifications" : "notifications-off"}
+                  size={18}
+                  color={isGranted ? COLORS.success : COLORS.warning}
+                />
+              </View>
+              <View className="flex-1">
+                <Text className="text-[14px] font-hanken-bold text-slate-900">
+                  {isGranted
+                    ? "Push Notifications Active"
+                    : "Notifications Disabled"}
+                </Text>
+                <Text className="text-[12px] font-geist text-slate-500 mt-0.5">
+                  {isGranted
+                    ? "Device is ready to receive instant locker alerts"
+                    : "Enable notifications to receive pickup OTP codes"}
+                </Text>
+              </View>
+            </View>
 
-          {/* Header tiêu đề và nút đóng */}
-          <View className="flex-row items-start justify-between mb-4">
-            <View className="flex-1 mr-3">
-              <Text className="text-[20px] font-hanken-extrabold text-slate-900 tracking-tight">
-                Notification Settings
-              </Text>
-              <Text className="text-[13px] font-geist text-slate-500 mt-1">
-                Configure delivery alerts and station maintenance notices
+            {isLoadingPermission ? (
+              <ActivityIndicator size="small" color={COLORS.primary} />
+            ) : !isGranted ? (
+              <TouchableOpacity
+                activeOpacity={0.8}
+                onPress={handleRequestOrOpenSettings}
+                className="px-3 py-1.5 rounded-lg"
+                style={{ backgroundColor: COLORS.warning }}
+              >
+                <Text className="text-[11px] font-hanken-bold text-white">
+                  {permissionStatus === "denied" ? "Settings" : "Enable"}
+                </Text>
+              </TouchableOpacity>
+            ) : (
+              <View
+                className="px-2.5 py-1 rounded-full"
+                style={{ backgroundColor: "rgba(16, 185, 129, 0.2)" }}
+              >
+                <Text
+                  className="text-[10px] font-geist-semibold"
+                  style={{ color: COLORS.success }}
+                >
+                  ACTIVE
+                </Text>
+              </View>
+            )}
+          </View>
+        </View>
+
+        {/* Danh sách các tùy chọn thông báo dạng phẳng */}
+        <Text className="text-[13px] font-hanken-bold text-slate-900 mb-2 ml-1">
+          Preferences
+        </Text>
+
+        <View className="border-t border-slate-100 mb-5">
+          {/* Tùy chọn 1: Bưu kiện đến & Mã OTP */}
+          <View className="flex-row items-center justify-between py-3.5 border-b border-slate-100">
+            <View className="flex-1 mr-4">
+              <View className="flex-row items-center mb-0.5">
+                <Ionicons
+                  name="cube-outline"
+                  size={16}
+                  color={COLORS.primary}
+                  style={{ marginRight: 6 }}
+                />
+                <Text className="text-[14px] font-hanken-bold text-slate-900">
+                  Parcel Delivery & OTP
+                </Text>
+              </View>
+              <Text className="text-[12px] font-geist text-slate-500 leading-[17px]">
+                Instant alert when courier drops package into your assigned
+                locker box
               </Text>
             </View>
 
-            <TouchableOpacity
-              activeOpacity={0.7}
-              onPress={handleDismiss}
-              className="w-8 h-8 rounded-full bg-slate-100 items-center justify-center border border-slate-200 mt-0.5"
-            >
+            <Switch
+              value={preferences.parcelArrival}
+              onValueChange={(val) =>
+                handleTogglePreference("parcelArrival", val)
+              }
+              trackColor={{ false: COLORS.outline, true: COLORS.primary }}
+              thumbColor="#FFFFFF"
+            />
+          </View>
+
+          {/* Tùy chọn 2: Cảnh báo lưu kho quá hạn 48h */}
+          <View className="flex-row items-center justify-between py-3.5 border-b border-slate-100">
+            <View className="flex-1 mr-4">
+              <View className="flex-row items-center mb-0.5">
+                <Ionicons
+                  name="time-outline"
+                  size={16}
+                  color={COLORS.error}
+                  style={{ marginRight: 6 }}
+                />
+                <Text className="text-[14px] font-hanken-bold text-slate-900">
+                  Overdue Storage Alerts
+                </Text>
+              </View>
+              <Text className="text-[12px] font-geist text-slate-500 leading-[17px]">
+                Reminders before packages exceed the 48-hour free locker
+                storage limit
+              </Text>
+            </View>
+
+            <Switch
+              value={preferences.overdueAlert}
+              onValueChange={(val) =>
+                handleTogglePreference("overdueAlert", val)
+              }
+              trackColor={{ false: COLORS.outline, true: COLORS.primary }}
+              thumbColor="#FFFFFF"
+            />
+          </View>
+
+          {/* Tùy chọn 3: Thông báo duyệt tài khoản & trạm tủ */}
+          <View className="flex-row items-center justify-between py-3.5 border-b border-slate-100">
+            <View className="flex-1 mr-4">
+              <View className="flex-row items-center mb-0.5">
+                <Ionicons
+                  name="business-outline"
+                  size={16}
+                  color={COLORS.onBackgroundMuted}
+                  style={{ marginRight: 6 }}
+                />
+                <Text className="text-[14px] font-hanken-bold text-slate-900">
+                  Building & System Updates
+                </Text>
+              </View>
+              <Text className="text-[12px] font-geist text-slate-500 leading-[17px]">
+                Resident verification approvals and scheduled station
+                maintenance
+              </Text>
+            </View>
+
+            <Switch
+              value={preferences.systemUpdate}
+              onValueChange={(val) =>
+                handleTogglePreference("systemUpdate", val)
+              }
+              trackColor={{ false: COLORS.outline, true: COLORS.primary }}
+              thumbColor="#FFFFFF"
+            />
+          </View>
+        </View>
+
+        {/* Nút gửi thông báo thử nghiệm trực tiếp */}
+        <TouchableOpacity
+          activeOpacity={0.8}
+          onPress={handleSendTestNotification}
+          disabled={isSendingTest}
+          className="bg-slate-50 border border-slate-200 rounded-xl py-3 px-4 flex-row items-center justify-center mb-3"
+        >
+          {isSendingTest ? (
+            <ActivityIndicator size="small" color={COLORS.primary} />
+          ) : (
+            <>
               <Ionicons
-                name="close"
+                name="paper-plane-outline"
                 size={16}
-                color={COLORS.onBackgroundMuted}
+                color={COLORS.primary}
+                style={{ marginRight: 8 }}
               />
-            </TouchableOpacity>
-          </View>
+              <Text className="text-[13px] font-hanken-bold text-slate-800">
+                Send Test Notification
+              </Text>
+            </>
+          )}
+        </TouchableOpacity>
 
-          <ScrollView showsVerticalScrollIndicator={false}>
-            {/* Thẻ hiển thị trạng thái quyền thông báo hệ điều hành */}
-            <View
-              className="rounded-2xl p-4 border mb-5"
-              style={{
-                backgroundColor: isGranted
-                  ? COLORS.successContainer
-                  : COLORS.warningContainer,
-                borderColor: isGranted
-                  ? "rgba(16, 185, 129, 0.25)"
-                  : "rgba(245, 158, 11, 0.25)",
-              }}
-            >
-              <View className="flex-row items-center justify-between">
-                <View className="flex-row items-center flex-1 mr-3">
-                  <View
-                    className="w-9 h-9 rounded-full items-center justify-center mr-3"
-                    style={{
-                      backgroundColor: isGranted
-                        ? "rgba(16, 185, 129, 0.2)"
-                        : "rgba(245, 158, 11, 0.2)",
-                    }}
-                  >
-                    <Ionicons
-                      name={isGranted ? "notifications" : "notifications-off"}
-                      size={18}
-                      color={isGranted ? COLORS.success : COLORS.warning}
-                    />
-                  </View>
-                  <View className="flex-1">
-                    <Text className="text-[14px] font-hanken-bold text-slate-900">
-                      {isGranted
-                        ? "Push Notifications Active"
-                        : "Notifications Disabled"}
-                    </Text>
-                    <Text className="text-[12px] font-geist text-slate-500 mt-0.5">
-                      {isGranted
-                        ? "Device is ready to receive instant locker alerts"
-                        : "Enable notifications to receive pickup OTP codes"}
-                    </Text>
-                  </View>
-                </View>
-
-                {isLoadingPermission ? (
-                  <ActivityIndicator size="small" color={COLORS.primary} />
-                ) : !isGranted ? (
-                  <TouchableOpacity
-                    activeOpacity={0.8}
-                    onPress={handleRequestOrOpenSettings}
-                    className="px-3 py-1.5 rounded-lg"
-                    style={{ backgroundColor: COLORS.warning }}
-                  >
-                    <Text className="text-[11px] font-hanken-bold text-white">
-                      {permissionStatus === "denied" ? "Settings" : "Enable"}
-                    </Text>
-                  </TouchableOpacity>
-                ) : (
-                  <View
-                    className="px-2.5 py-1 rounded-full"
-                    style={{ backgroundColor: "rgba(16, 185, 129, 0.2)" }}
-                  >
-                    <Text
-                      className="text-[10px] font-geist-semibold"
-                      style={{ color: COLORS.success }}
-                    >
-                      ACTIVE
-                    </Text>
-                  </View>
-                )}
-              </View>
-            </View>
-
-            {/* Danh sách các tùy chọn thông báo dạng phẳng */}
-            <Text className="text-[13px] font-hanken-bold text-slate-900 mb-2 ml-1">
-              Preferences
-            </Text>
-
-            <View className="border-t border-slate-100 mb-5">
-              {/* Tùy chọn 1: Bưu kiện đến & Mã OTP */}
-              <View className="flex-row items-center justify-between py-3.5 border-b border-slate-100">
-                <View className="flex-1 mr-4">
-                  <View className="flex-row items-center mb-0.5">
-                    <Ionicons
-                      name="cube-outline"
-                      size={16}
-                      color={COLORS.primary}
-                      style={{ marginRight: 6 }}
-                    />
-                    <Text className="text-[14px] font-hanken-bold text-slate-900">
-                      Parcel Delivery & OTP
-                    </Text>
-                  </View>
-                  <Text className="text-[12px] font-geist text-slate-500 leading-[17px]">
-                    Instant alert when courier drops package into your assigned
-                    locker box
-                  </Text>
-                </View>
-
-                <Switch
-                  value={preferences.parcelArrival}
-                  onValueChange={(val) =>
-                    handleTogglePreference("parcelArrival", val)
-                  }
-                  trackColor={{ false: COLORS.outline, true: COLORS.primary }}
-                  thumbColor="#FFFFFF"
-                />
-              </View>
-
-              {/* Tùy chọn 2: Cảnh báo lưu kho quá hạn 48h */}
-              <View className="flex-row items-center justify-between py-3.5 border-b border-slate-100">
-                <View className="flex-1 mr-4">
-                  <View className="flex-row items-center mb-0.5">
-                    <Ionicons
-                      name="time-outline"
-                      size={16}
-                      color={COLORS.error}
-                      style={{ marginRight: 6 }}
-                    />
-                    <Text className="text-[14px] font-hanken-bold text-slate-900">
-                      Overdue Storage Alerts
-                    </Text>
-                  </View>
-                  <Text className="text-[12px] font-geist text-slate-500 leading-[17px]">
-                    Reminders before packages exceed the 48-hour free locker
-                    storage limit
-                  </Text>
-                </View>
-
-                <Switch
-                  value={preferences.overdueAlert}
-                  onValueChange={(val) =>
-                    handleTogglePreference("overdueAlert", val)
-                  }
-                  trackColor={{ false: COLORS.outline, true: COLORS.primary }}
-                  thumbColor="#FFFFFF"
-                />
-              </View>
-
-              {/* Tùy chọn 3: Thông báo duyệt tài khoản & trạm tủ */}
-              <View className="flex-row items-center justify-between py-3.5 border-b border-slate-100">
-                <View className="flex-1 mr-4">
-                  <View className="flex-row items-center mb-0.5">
-                    <Ionicons
-                      name="business-outline"
-                      size={16}
-                      color={COLORS.onBackgroundMuted}
-                      style={{ marginRight: 6 }}
-                    />
-                    <Text className="text-[14px] font-hanken-bold text-slate-900">
-                      Building & System Updates
-                    </Text>
-                  </View>
-                  <Text className="text-[12px] font-geist text-slate-500 leading-[17px]">
-                    Resident verification approvals and scheduled station
-                    maintenance
-                  </Text>
-                </View>
-
-                <Switch
-                  value={preferences.systemUpdate}
-                  onValueChange={(val) =>
-                    handleTogglePreference("systemUpdate", val)
-                  }
-                  trackColor={{ false: COLORS.outline, true: COLORS.primary }}
-                  thumbColor="#FFFFFF"
-                />
-              </View>
-            </View>
-
-            {/* Nút gửi thông báo thử nghiệm trực tiếp */}
-            <TouchableOpacity
-              activeOpacity={0.8}
-              onPress={handleSendTestNotification}
-              disabled={isSendingTest}
-              className="bg-slate-50 border border-slate-200 rounded-xl py-3 px-4 flex-row items-center justify-center mb-3"
-            >
-              {isSendingTest ? (
-                <ActivityIndicator size="small" color={COLORS.primary} />
-              ) : (
-                <>
-                  <Ionicons
-                    name="paper-plane-outline"
-                    size={16}
-                    color={COLORS.primary}
-                    style={{ marginRight: 8 }}
-                  />
-                  <Text className="text-[13px] font-hanken-bold text-slate-800">
-                    Send Test Notification
-                  </Text>
-                </>
-              )}
-            </TouchableOpacity>
-
-            {/* Ghi chú chân trang */}
-            <Text className="text-[11px] font-geist text-slate-400 text-center px-4 leading-[16px]">
-              Notification preferences are securely saved on your device and
-              applied immediately.
-            </Text>
-          </ScrollView>
-        </Animated.View>
-      </View>
-    </Modal>
+        {/* Ghi chú chân trang */}
+        <Text className="text-[11px] font-geist text-slate-400 text-center px-4 leading-[16px]">
+          Notification preferences are securely saved on your device and
+          applied immediately.
+        </Text>
+      </ScrollView>
+    </BottomSheetModal>
   );
 }
