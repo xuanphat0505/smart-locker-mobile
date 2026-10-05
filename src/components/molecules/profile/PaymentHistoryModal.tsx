@@ -2,15 +2,15 @@ import React, { useEffect, useState } from "react";
 import {
   View,
   Text,
-  Modal,
   TouchableOpacity,
   ScrollView,
   ActivityIndicator,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import * as Haptics from "expo-haptics";
 import { paymentApi } from "@/apis/paymentApi";
 import { COLORS } from "@/constants/theme";
+import { BottomSheetModal } from "@/components/molecules/common";
+import { formatCurrency, formatDateTime } from "@/utils/format";
 
 export interface PaymentHistoryModalProps {
   visible: boolean;
@@ -45,31 +45,6 @@ export const PaymentHistoryModal: React.FC<PaymentHistoryModalProps> = ({
     }
   }, [visible]);
 
-  // Đóng hộp thoại kèm rung phản hồi nhẹ
-  const handleClose = () => {
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch {}
-    onClose();
-  };
-
-  // Định dạng hiển thị số tiền theo tiền tệ Việt Nam
-  const formatCurrency = (amount?: number) => {
-    if (typeof amount !== "number") return "0 VND";
-    return `${amount.toLocaleString("en-US")} VND`;
-  };
-
-  // Định dạng ngày giờ thực hiện giao dịch
-  const formatDateTime = (dateString?: string) => {
-    if (!dateString) return "N/A";
-    const date = new Date(dateString);
-    const day = date.getDate().toString().padStart(2, "0");
-    const month = (date.getMonth() + 1).toString().padStart(2, "0");
-    const hours = date.getHours().toString().padStart(2, "0");
-    const minutes = date.getMinutes().toString().padStart(2, "0");
-    return `${hours}:${minutes} - ${day}/${month}/${date.getFullYear()}`;
-  };
-
   // Chuyển đổi mã loại thanh toán sang tên hiển thị thân thiện
   const getPaymentTypeName = (type?: string) => {
     switch (type) {
@@ -85,33 +60,16 @@ export const PaymentHistoryModal: React.FC<PaymentHistoryModalProps> = ({
   };
 
   return (
-    <Modal
+    <BottomSheetModal
       visible={visible}
-      transparent
-      animationType="fade"
-      onRequestClose={handleClose}
+      onClose={onClose}
+      tag="PAYMENT RECEIPTS"
+      title="Payment Receipts"
+      showCloseButton
+      maxHeightClass="max-h-[85%]"
     >
-      <View className="flex-1 bg-black/50 justify-end">
-        <View className="bg-white rounded-t-[32px] p-6 max-h-[85%]">
-          {/* Thanh tiêu đề và nút đóng */}
-          <View className="flex-row items-center justify-between pb-4 border-b border-slate-100">
-            <View>
-              <Text className="text-[11px] font-geist-bold uppercase tracking-wider text-primary">
-                PAYMENT RECEIPTS
-              </Text>
-              <Text className="text-[18px] font-hanken-extrabold text-slate-900 mt-0.5">
-                Payment Receipts
-              </Text>
-            </View>
-            <TouchableOpacity
-              activeOpacity={0.8}
-              onPress={handleClose}
-              className="w-9 h-9 rounded-full bg-slate-100 items-center justify-center"
-            >
-              <Ionicons name="close" size={20} color="#475569" />
-            </TouchableOpacity>
-          </View>
-
+      {({ dismiss }) => (
+        <>
           {loading ? (
             <View className="py-16 items-center justify-center">
               <ActivityIndicator size="large" color={COLORS.primary} />
@@ -132,7 +90,7 @@ export const PaymentHistoryModal: React.FC<PaymentHistoryModalProps> = ({
               </Text>
             </View>
           ) : (
-            <ScrollView showsVerticalScrollIndicator={false} className="py-4">
+            <ScrollView showsVerticalScrollIndicator={false} className="py-2">
               {payments.map((item, index) => {
                 const isPaid = item.status === "PAID";
                 return (
@@ -172,8 +130,8 @@ export const PaymentHistoryModal: React.FC<PaymentHistoryModalProps> = ({
 
                     <View className="pt-2 mt-2 border-t border-slate-200/60 flex-row justify-between items-center">
                       <Text className="text-[11px] font-geist text-slate-400">
-                        {formatDateTime(item.paidAt || item.createdAt)}
-                      </Text>
+                        {formatDateTime(item.paidAt || item.createdAt) || "N/A"}
+                       </Text>
                       {item.sepayTransactionId ? (
                         <Text className="text-[10px] font-geist text-slate-400">
                           SePay ID: {item.sepayTransactionId}
@@ -188,15 +146,15 @@ export const PaymentHistoryModal: React.FC<PaymentHistoryModalProps> = ({
 
           <TouchableOpacity
             activeOpacity={0.85}
-            onPress={handleClose}
+            onPress={dismiss}
             className="w-full bg-slate-900 rounded-2xl py-3.5 items-center justify-center mt-2"
           >
             <Text className="text-[14px] font-hanken-bold text-white">
               Close
             </Text>
           </TouchableOpacity>
-        </View>
-      </View>
-    </Modal>
+        </>
+      )}
+    </BottomSheetModal>
   );
 };

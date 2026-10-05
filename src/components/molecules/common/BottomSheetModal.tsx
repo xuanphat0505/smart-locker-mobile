@@ -1,0 +1,155 @@
+import React from "react";
+import {
+  Modal,
+  View,
+  Text,
+  TouchableOpacity,
+  Pressable,
+  Animated,
+} from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useSwipeDownModal } from "@/hooks/useSwipeDownModal";
+
+export interface BottomSheetModalChildrenProps {
+  dismiss: () => void;
+}
+
+export interface BottomSheetModalProps {
+  visible: boolean;
+  onClose: () => void;
+  title?: string;
+  subtitle?: string;
+  tag?: string;
+  titleAlign?: "left" | "center";
+  titleClassName?: string;
+  subtitleClassName?: string;
+  showCloseButton?: boolean;
+  headerRight?: React.ReactNode;
+  header?:
+    | React.ReactNode
+    | ((props: BottomSheetModalChildrenProps) => React.ReactNode);
+  maxHeightClass?: string;
+  minBottomPadding?: number;
+  containerClassName?: string;
+  children?:
+    | React.ReactNode
+    | ((props: BottomSheetModalChildrenProps) => React.ReactNode);
+}
+
+// Khung hộp thoại đáy màn hình hỗ trợ cử chỉ vuốt kéo xuống và đồng bộ lớp phủ mờ
+export function BottomSheetModal({
+  visible,
+  onClose,
+  title,
+  subtitle,
+  tag,
+  titleAlign = "left",
+  titleClassName = "",
+  subtitleClassName = "",
+  showCloseButton,
+  headerRight,
+  header,
+  maxHeightClass = "",
+  minBottomPadding = 24,
+  containerClassName = "",
+  children,
+}: BottomSheetModalProps) {
+  const insets = useSafeAreaInsets();
+  const { translateY, backdropOpacity, handleDismiss, panHandlers } =
+    useSwipeDownModal({ visible, onClose });
+
+  const shouldShowClose = showCloseButton ?? (titleAlign !== "center");
+
+  return (
+    <Modal
+      visible={visible}
+      transparent
+      animationType="none"
+      onRequestClose={handleDismiss}
+    >
+      <View className="flex-1 justify-end">
+        {/* Lớp nền mờ đồng bộ độ mờ theo khoảng cách kéo */}
+        <Animated.View
+          style={{ opacity: backdropOpacity }}
+          className="absolute inset-0 bg-black"
+          pointerEvents="none"
+        />
+
+        {/* Vùng bấm ra ngoài để đóng hộp thoại */}
+        <Pressable className="flex-1" onPress={handleDismiss} />
+
+        {/* Khung nội dung hộp thoại hỗ trợ dịch chuyển theo cử chỉ vuốt */}
+        <Animated.View
+          style={[
+            { transform: [{ translateY }] },
+            { paddingBottom: Math.max(insets.bottom, minBottomPadding) },
+          ]}
+          className={`bg-white rounded-t-[28px] border-t border-slate-100 px-5 pt-3 ${maxHeightClass} ${containerClassName}`.trim()}
+        >
+          {/* Vùng thanh gạt hỗ trợ cử chỉ vuốt kéo xuống để đóng */}
+          <View
+            {...panHandlers}
+            className="w-full py-2.5 items-center justify-center -mt-1 mb-2"
+          >
+            <View className="w-12 h-1 bg-slate-200 rounded-full" />
+          </View>
+
+          {/* Tiêu đề tùy biến hoặc tiêu đề mặc định */}
+          {typeof header === "function" ? (
+            header({ dismiss: handleDismiss })
+          ) : header ? (
+            header
+          ) : title ? (
+            titleAlign === "center" ? (
+              <Text
+                className={`text-[18px] font-hanken-extrabold text-slate-900 text-center mb-4 ${titleClassName}`.trim()}
+              >
+                {title}
+              </Text>
+            ) : (
+              <View className="flex-row items-start justify-between mb-4">
+                <View className="flex-1 mr-3">
+                  {tag ? (
+                    <Text className="text-[11px] font-geist-bold uppercase tracking-wider text-primary mb-0.5">
+                      {tag}
+                    </Text>
+                  ) : null}
+                  <Text
+                    className={`text-[18px] font-hanken-extrabold text-slate-900 ${titleClassName}`.trim()}
+                  >
+                    {title}
+                  </Text>
+                  {subtitle ? (
+                    <Text
+                      className={`text-[12px] font-geist text-slate-500 mt-0.5 ${subtitleClassName}`.trim()}
+                    >
+                      {subtitle}
+                    </Text>
+                  ) : null}
+                </View>
+
+                {headerRight ? (
+                  headerRight
+                ) : shouldShowClose ? (
+                  <TouchableOpacity
+                    activeOpacity={0.7}
+                    onPress={handleDismiss}
+                    className="w-8 h-8 rounded-full bg-slate-100 items-center justify-center border border-slate-200 mt-0.5"
+                  >
+                    <Ionicons name="close" size={16} color="#475569" />
+                  </TouchableOpacity>
+                ) : null}
+              </View>
+            )
+          ) : null}
+
+          {/* Nội dung bên trong hộp thoại */}
+          {typeof children === "function"
+            ? children({ dismiss: handleDismiss })
+            : children}
+        </Animated.View>
+      </View>
+    </Modal>
+  );
+}
