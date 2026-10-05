@@ -20,6 +20,10 @@ import {
   SupportModal,
   GuideModal,
   NotificationSettingsModal,
+  ResidentPassCard,
+  PaymentQuickRow,
+  StoragePricingModal,
+  PaymentHistoryModal,
 } from "@/components/molecules/profile";
 import {
   getApprovalBadgeConfig,
@@ -36,6 +40,8 @@ export default function ProfileScreen() {
   const [isSupportVisible, setIsSupportVisible] = useState(false);
   const [isGuideVisible, setIsGuideVisible] = useState(false);
   const [isNotificationVisible, setIsNotificationVisible] = useState(false);
+  const [isPricingVisible, setIsPricingVisible] = useState(false);
+  const [isHistoryVisible, setIsHistoryVisible] = useState(false);
   const [isDarkMode, setIsDarkMode] = useState(false);
 
   const badgeConfig = getApprovalBadgeConfig(user?.approvalStatus);
@@ -55,6 +61,30 @@ export default function ProfileScreen() {
       default:
         return "Verified Resident";
     }
+  };
+
+  // Chuyển hướng đến màn hình chi tiết hoặc đăng ký gói Citibox Pass
+  const handlePressPass = () => {
+    try {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    } catch {}
+    router.push("/subscription");
+  };
+
+  // Mở hộp thoại xem lịch sử hóa đơn thanh toán SePay
+  const handlePressHistory = () => {
+    try {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    } catch {}
+    setIsHistoryVisible(true);
+  };
+
+  // Mở hộp thoại xem chi tiết biểu phí lưu kho 4 chặng
+  const handlePressPricing = () => {
+    try {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    } catch {}
+    setIsPricingVisible(true);
   };
 
   // Xử lý điều hướng hoặc hiển thị hộp thoại tương ứng khi người dùng bấm vào một mục cài đặt
@@ -242,8 +272,32 @@ export default function ProfileScreen() {
           </View>
         </View>
 
+        {/* Mục: Gói cước và tiện ích thanh toán */}
+        <View className="mt-2 mb-1">
+          <Text className="text-[12px] font-geist-bold text-slate-400 uppercase tracking-wider mb-2.5">
+            CITIBOX PASS & BILLING
+          </Text>
+
+          {/* Thẻ đặc quyền cư dân Citibox Pass phong cách sáng tinh gọn */}
+          <ResidentPassCard
+            isActive={
+              user?.subscriptionStatus === "ACTIVE" &&
+              Boolean(user?.subscriptionExpiresAt) &&
+              new Date(user.subscriptionExpiresAt!).getTime() > Date.now()
+            }
+            expiresAt={user?.subscriptionExpiresAt}
+            onPress={handlePressPass}
+          />
+
+          {/* Hàng phím tiện ích tra cứu hóa đơn và biểu phí tủ */}
+          <PaymentQuickRow
+            onPressHistory={handlePressHistory}
+            onPressPricing={handlePressPricing}
+          />
+        </View>
+
         {/* Mục: Thông tin căn hộ */}
-        <View className="mt-4 mb-2">
+        <View className="mt-2 mb-2">
           <Text className="text-[12px] font-geist-bold text-slate-400 uppercase tracking-wider mb-2.5">
             APARTMENT DETAILS
           </Text>
@@ -388,6 +442,18 @@ export default function ProfileScreen() {
       <NotificationSettingsModal
         visible={isNotificationVisible}
         onClose={() => setIsNotificationVisible(false)}
+      />
+
+      {/* Hộp thoại biểu phí lưu kho trạm tủ thông minh */}
+      <StoragePricingModal
+        visible={isPricingVisible}
+        onClose={() => setIsPricingVisible(false)}
+      />
+
+      {/* Hộp thoại lịch sử hóa đơn SePay */}
+      <PaymentHistoryModal
+        visible={isHistoryVisible}
+        onClose={() => setIsHistoryVisible(false)}
       />
     </View>
   );

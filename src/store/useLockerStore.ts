@@ -270,7 +270,7 @@ interface LockerStoreState {
     otp: string,
     lockerCode?: string,
     qrProofToken?: string,
-  ) => Promise<ShipmentItem | null>;
+  ) => Promise<ShipmentItem | { requiresPayment: boolean; [key: string]: any } | null>;
   checkStationHealth: (code: string) => Promise<{
     code?: string;
     name?: string;
@@ -692,15 +692,30 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
         pinCode: otp,
         qrProofToken,
       });
+      if (res?.requiresPayment) {
+        return {
+          requiresPayment: true,
+          packageId: res.packageId,
+          boxNumber: res.boxNumber,
+          feeAmount: res.feeAmount,
+          orderCode: res.orderCode,
+          qrPayload: res.qrPayload,
+          qrCodeUrl: res.qrCodeUrl,
+          recipientAccount: res.recipientAccount,
+          message: res.message,
+          expiresAt: res.expiresAt,
+        };
+      }
+
       if (res?.package) {
         // Cập nhật danh sách kiện hàng cục bộ
         set((state) => ({
           shipments: state.shipments.map((s) =>
-            s.id === res.package._id
+            s.id === res.package!._id
               ? {
                   ...s,
-                  status: (res.package.status || "PICKED_UP") as PackageStatus,
-                  pickedUpAt: res.package.pickedUpAt || new Date().toISOString(),
+                  status: (res.package!.status || "PICKED_UP") as PackageStatus,
+                  pickedUpAt: res.package!.pickedUpAt || new Date().toISOString(),
                 }
               : s,
           ),
@@ -712,9 +727,9 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
         }));
 
         return (
-          get().shipments.find((s) => s.id === res.package._id) || {
-            id: res.package._id,
-            trackingCode: res.package.trackingNumber,
+          get().shipments.find((s) => s.id === res.package!._id) || {
+            id: res.package!._id,
+            trackingCode: res.package!.trackingNumber,
             title: "Bưu phẩm đã nhận",
             senderName: "Smart Locker",
             receiverName: "Cư Dân",
@@ -726,7 +741,7 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
             otpCode: otp,
             status: "PICKED_UP",
             createdAt: new Date().toISOString(),
-            pickedUpAt: res.package.pickedUpAt || new Date().toISOString(),
+            pickedUpAt: res.package!.pickedUpAt || new Date().toISOString(),
             expiresInMinutes: 0,
             carrier: "Vận chuyển",
           }

@@ -44,6 +44,7 @@ const DEFAULT_RESIDENT: UserProfile = {
   approvalStatus: "PENDING",
   avatar: DEFAULT_AVATAR_URL,
   twoFactorEnabled: false,
+  subscriptionStatus: "INACTIVE",
   faceAuth: { enabled: false },
 };
 
@@ -59,6 +60,7 @@ const DEFAULT_SHIPPER: UserProfile = {
   approvalStatus: "ACTIVE",
   avatar: DEFAULT_AVATAR_URL,
   twoFactorEnabled: false,
+  subscriptionStatus: "INACTIVE",
 };
 
 // Chuyển đổi UserProfile từ server sang UserProfile hiển thị trên Mobile
@@ -83,6 +85,8 @@ const mapUserDataToProfile = (
     buildingHotline: data.buildingHotline,
     buildingEmail: data.buildingEmail,
     twoFactorEnabled: Boolean(data.twoFactorEnabled),
+    subscriptionStatus: data.subscriptionStatus || "INACTIVE",
+    subscriptionExpiresAt: data.subscriptionExpiresAt,
     faceAuth: data.faceAuth
       ? {
           enabled: Boolean(data.faceAuth.enabled),

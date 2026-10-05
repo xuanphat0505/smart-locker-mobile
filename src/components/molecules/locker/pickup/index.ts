@@ -5,3 +5,5 @@ export { PickupStatusHeader } from "./PickupStatusHeader";
 export { PickupActionFooter } from "./PickupActionFooter";
 export { PickupNavBar } from "./PickupNavBar";
 export { StationStatusRow } from "./StationStatusRow";
+export { PackageFeeBadge } from "./PackageFeeBadge";
+export { PaymentQrModal } from "./PaymentQrModal";

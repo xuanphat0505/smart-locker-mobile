@@ -6,10 +6,14 @@ import * as Haptics from "expo-haptics";
 
 import { useLockerStore } from "@/store/useLockerStore";
 import { usePickupFlow } from "@/hooks/usePickupFlow";
+import { paymentApi } from "@/apis/paymentApi";
+import { FeeInfoResponse, PaymentRecipientAccount } from "@/types";
 import { CameraScannerOverlay, type ScanMode } from "@/components/organisms";
 import {
   PickupNavBar,
   StationStatusRow,
+  PackageFeeBadge,
+  PaymentQrModal,
   ProximityRadarCard,
   LockerCompartment3DView,
   PickupStatusHeader,
@@ -33,14 +37,88 @@ export default function LockerPickupScreen() {
   }>();
 
   const [isScannerOpen, setIsScannerOpen] = useState<boolean>(false);
+  const [isPaymentModalOpen, setIsPaymentModalOpen] = useState<boolean>(false);
+  const [feeInfo, setFeeInfo] = useState<FeeInfoResponse | null>(null);
+  const [loadingFee, setLoadingFee] = useState<boolean>(false);
+  const [paymentData, setPaymentData] = useState<{
+    orderCode?: number;
+    amount?: number;
+    qrCodeUrl?: string;
+    paymentUrl?: string;
+    recipientAccount?: PaymentRecipientAccount;
+    description?: string;
+  } | null>(null);
+
   const isScanningLockedRef = useRef<boolean>(false);
   const { shipments } = useLockerStore();
 
   const currentShipment = shipments.find((s) => s.id === params.id);
+  const packageId = params.id || currentShipment?.id;
   const lockerCode = params.locker || params.box || currentShipment?.lockerCode || "14";
   const targetStation = params.stationCode || currentShipment?.stationCode || "LK-S101-01";
   const otpCode = params.otp || currentShipment?.otpCode || "788011";
   const hasQrProof = params.hasQrProof === "true" || params.hasQrProof === "1";
+
+  // Tải thông tin biểu phí và thời hạn lưu kho của kiện hàng
+  const loadFeeInfo = React.useCallback(async () => {
+    if (!packageId) return;
+    setLoadingFee(true);
+    try {
+      const data = await paymentApi.checkFee(packageId);
+      setFeeInfo(data);
+    } catch {
+      // Bỏ qua lỗi kết nối ngầm
+    } finally {
+      setLoadingFee(false);
+    }
+  }, [packageId]);
+
+  React.useEffect(() => {
+    loadFeeInfo();
+  }, [loadFeeInfo]);
+
+  // Khởi tạo phiên thanh toán mở tủ quá hạn khi người dùng bấm nộp phí chủ động
+  const handleOpenPaymentModal = async () => {
+    if (!packageId) return;
+    try {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      const intent = await paymentApi.createPaymentIntent({
+        packageId,
+        paymentType: "OVERDUE_PICKUP",
+      });
+      setPaymentData({
+        orderCode: intent.orderCode,
+        amount: intent.amount,
+        qrCodeUrl: intent.qrCodeUrl,
+        paymentUrl: intent.paymentUrl,
+        recipientAccount: intent.recipientAccount,
+        description: intent.description,
+      });
+      setIsPaymentModalOpen(true);
+    } catch (err: any) {
+      Alert.alert(
+        "Payment Initialization Error",
+        err?.response?.data?.message || "Failed to generate SePay QR code",
+      );
+    }
+  };
+
+  // Cập nhật lại thông tin phí sau khi thanh toán thành công
+  const handlePaymentSuccess = async (paidUntil?: string) => {
+    if (paidUntil) {
+      setFeeInfo((prev) =>
+        prev
+          ? {
+              ...prev,
+              isOverdue: false,
+              feeDue: 0,
+              paidUntil,
+            }
+          : null,
+      );
+    }
+    await loadFeeInfo();
+  };
 
   // Hook điều phối toàn bộ luồng nghiệp vụ mở tủ kết nối phần cứng và hoạt ảnh 3D
   const {
@@ -83,6 +161,19 @@ export default function LockerPickupScreen() {
     otpCode,
     hasQrProof,
     initialQrToken: params.qrToken,
+    onPaymentRequired: (data: any) => {
+      setPaymentData({
+        orderCode: data.orderCode,
+        amount: data.feeAmount,
+        qrCodeUrl: data.qrCodeUrl,
+        paymentUrl: data.paymentUrl,
+        recipientAccount: data.recipientAccount,
+        description:
+          data.description ||
+          (data.orderCode ? `LOCKER${data.orderCode}` : undefined),
+      });
+      setIsPaymentModalOpen(true);
+    },
   });
 
   // Xử lý khi camera quét trúng mã QR trạm tủ
@@ -161,6 +252,13 @@ export default function LockerPickupScreen() {
           isUnlocked={isUnlocked}
           isError={isError}
           pulseScale={pulseScale}
+        />
+
+        {/* Thẻ biểu phí 4 chặng và trạng thái lưu kho bưu kiện */}
+        <PackageFeeBadge
+          feeInfo={feeInfo}
+          loading={loadingFee}
+          onPressPay={handleOpenPaymentModal}
         />
 
         {/* Thẻ radar báo khoảng cách BLE hoặc mã QR */}
@@ -262,6 +360,19 @@ export default function LockerPickupScreen() {
           />
         </Modal>
       )}
+
+      {/* Modal hiển thị mã SePay QR thanh toán phí lưu kho */}
+      <PaymentQrModal
+        visible={isPaymentModalOpen}
+        onClose={() => setIsPaymentModalOpen(false)}
+        orderCode={paymentData?.orderCode}
+        amount={paymentData?.amount}
+        qrCodeUrl={paymentData?.qrCodeUrl}
+        paymentUrl={paymentData?.paymentUrl}
+        recipientAccount={paymentData?.recipientAccount}
+        description={paymentData?.description}
+        onPaymentSuccess={handlePaymentSuccess}
+      />
     </View>
   );
 }

@@ -61,4 +61,16 @@ export const ENDPOINTS = {
     MARK_ALL_READ: '/notifications/read-all',
     DELETE: (id: string) => `/notifications/${id}`,
   },
+  // payment endpoints
+  PAYMENTS: {
+    CHECK_FEE: (packageId: string) => `/payments/packages/${packageId}/fee`,
+    CREATE_INTENT: '/payments/create-intent',
+    STATUS: (orderCode: number) => `/payments/status/${orderCode}`,
+    ORDER_DETAIL: (orderCode: number) => `/payments/order/${orderCode}`,
+    SANDBOX_CONFIRM: '/payments/sandbox-confirm',
+    SUBSCRIPTION_CREATE_INTENT: '/payments/subscription/create-intent',
+    MY_HISTORY: '/payments/my-history',
+    MY_PAYMENTS: '/payments/my-payments',
+    KIOSK_PICKUP: '/payments/kiosk-pickup',
+  },
 } as const;

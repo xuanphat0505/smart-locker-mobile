@@ -8,4 +8,5 @@ export * from './lockerApi';
 export * from './packageApi';
 export * from './notificationApi';
 export * from './aiApi';
+export * from './paymentApi';
 

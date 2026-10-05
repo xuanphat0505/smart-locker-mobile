@@ -21,6 +21,7 @@ export interface UsePickupFlowOptions {
   otpCode: string;
   hasQrProof?: boolean;
   initialQrToken?: string;
+  onPaymentRequired?: (paymentData: any) => void;
 }
 
 // Hook quản lý toàn bộ vòng đời nhận hàng từ dò sóng BLE xác thực mã OTP đến lắng nghe cảm biến tủ
@@ -30,6 +31,7 @@ export function usePickupFlow({
   otpCode,
   hasQrProof = false,
   initialQrToken,
+  onPaymentRequired,
 }: UsePickupFlowOptions) {
   const router = useRouter();
   const autoFinishTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -248,6 +250,27 @@ export function usePickupFlow({
         throw new Error(
           "Invalid OTP code or parcel has already been collected",
         );
+      }
+
+      // Xử lý trường hợp bưu phẩm quá hạn lưu kho cần nộp phí trước khi mở tủ
+      if ((res as any).requiresPayment) {
+        setStep("idle");
+        setStationCheck("passed");
+        setAuthCheck("waiting");
+        setActuatorCheck("waiting");
+        isUnlockingRef.current = false;
+        hasAutoUnlockedRef.current = false;
+
+        try {
+          await Haptics.notificationAsync(
+            Haptics.NotificationFeedbackType.Warning,
+          );
+        } catch {}
+
+        if (onPaymentRequired) {
+          onPaymentRequired(res);
+        }
+        return;
       }
 
       setStationCheck("passed");

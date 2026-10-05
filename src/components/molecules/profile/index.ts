@@ -8,3 +8,7 @@ export { ChangePasswordModal } from "./ChangePasswordModal";
 export { TwoFactorSetupModal } from "./TwoFactorSetupModal";
 export { TwoFactorDisableModal } from "./TwoFactorDisableModal";
 export { NotificationSettingsModal } from "./NotificationSettingsModal";
+export { ResidentPassCard } from "./ResidentPassCard";
+export { PaymentQuickRow } from "./PaymentQuickRow";
+export { StoragePricingModal } from "./StoragePricingModal";
+export { PaymentHistoryModal } from "./PaymentHistoryModal";

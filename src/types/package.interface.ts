@@ -119,17 +119,29 @@ export interface PickupQrPayload {
   qrCodeToken: string;
 }
 
-// Kết quả phản hồi khi mở tủ nhận hàng thành công
+// Kết quả phản hồi khi mở tủ nhận hàng (hoặc yêu cầu nộp phí quá hạn)
 export interface PickupResponse {
+  requiresPayment?: boolean;
   message: string;
-  package: {
+  package?: {
     _id: string;
     trackingNumber: string;
     status: PackageStatus;
-    pickedUpAt: string;
+    pickedUpAt?: string;
   };
-  boxNumber: number;
-  action: string;
+  packageId?: string;
+  boxNumber?: number;
+  action?: string;
+  feeAmount?: number;
+  orderCode?: number;
+  qrPayload?: string;
+  qrCodeUrl?: string;
+  recipientAccount?: {
+    bankBin: string;
+    accountNumber: string;
+    accountName: string;
+  };
+  expiresAt?: string;
 }
 
 // Dữ liệu yêu cầu gửi mã OTP tới tài xế

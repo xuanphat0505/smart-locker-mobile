@@ -34,6 +34,8 @@ export interface UserProfile {
   buildingHotline?: string;
   buildingEmail?: string;
   twoFactorEnabled?: boolean;
+  subscriptionStatus?: 'ACTIVE' | 'INACTIVE';
+  subscriptionExpiresAt?: string;
   faceAuth?: {
     enabled: boolean;
     enrolledAt?: string;
