@@ -21,6 +21,8 @@ export interface UsePickupFlowOptions {
   otpCode: string;
   hasQrProof?: boolean;
   initialQrToken?: string;
+  hasPendingFee?: boolean;
+  loadingFee?: boolean;
   onPaymentRequired?: (paymentData: any) => void;
 }
 
@@ -31,15 +33,19 @@ export function usePickupFlow({
   otpCode,
   hasQrProof = false,
   initialQrToken,
+  hasPendingFee = false,
+  loadingFee = false,
   onPaymentRequired,
 }: UsePickupFlowOptions) {
   const router = useRouter();
   const autoFinishTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hasAutoUnlockedRef = useRef(false);
   const isUnlockingRef = useRef(false);
+  const isPaymentPendingRef = useRef(false);
   const qrTokenRef = useRef<string | undefined>(initialQrToken);
 
-  const { verifyOtpAndUnlock, checkStationHealth } = useLockerStore();
+  const { verifyOtpAndUnlock, checkStationHealth, fetchMyPackages } =
+    useLockerStore();
 
   // Nhận diện hiện diện cự ly gần của người dùng trước trạm tủ qua BLE hoặc mã QR
   const {
@@ -59,17 +65,27 @@ export function usePickupFlow({
     autoScan: true,
   });
 
-  const [step, setStep] = useState<LockerStep>(
-    hasQrProof ? "verifying" : "idle",
-  );
+  const [step, setStep] = useState<LockerStep>("idle");
   const [errorMessage, setErrorMessage] = useState<string>("");
-  const [stationCheck, setStationCheck] = useState<AccessRowStatus>(
-    hasQrProof ? "checking" : "waiting",
-  );
+  const [stationCheck, setStationCheck] = useState<AccessRowStatus>("waiting");
   const [authCheck, setAuthCheck] = useState<AccessRowStatus>("waiting");
   const [actuatorCheck, setActuatorCheck] =
     useState<AccessRowStatus>("waiting");
   const [stationLatency, setStationLatency] = useState<number | null>(null);
+
+  // Cập nhật trạng thái các bước kiểm tra phần cứng theo tình trạng nợ phí của kiện hàng
+  useEffect(() => {
+    if (hasPendingFee) {
+      setStep("idle");
+      setStationCheck("waiting");
+      setAuthCheck("waiting");
+      setActuatorCheck("waiting");
+      isPaymentPendingRef.current = true;
+    } else if (!hasPendingFee && isPaymentPendingRef.current) {
+      isPaymentPendingRef.current = false;
+      hasAutoUnlockedRef.current = false;
+    }
+  }, [hasPendingFee]);
 
   const doorProgress = useRef(new Animated.Value(0)).current;
   const statusSlide = useRef(new Animated.Value(0)).current;
@@ -156,13 +172,20 @@ export function usePickupFlow({
     try {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     } catch {}
+    fetchMyPackages().catch(() => {});
     router.replace("/(tabs)");
-  }, [router]);
+  }, [router, fetchMyPackages]);
 
   // Gọi API xác thực quyền mở tủ kích hoạt nhả chốt và chạy hoạt ảnh mở cửa ba chiều
   const handleVerifyAndUnlock = useCallback(
     async (overrideToken?: string, forceProximity: boolean = false) => {
       if (isUnlockingRef.current) return;
+      if (hasPendingFee || loadingFee) {
+        if (onPaymentRequired && hasPendingFee) {
+          onPaymentRequired({});
+        }
+        return;
+      }
       isUnlockingRef.current = true;
 
       setStep("verifying");
@@ -216,7 +239,7 @@ export function usePickupFlow({
             setAuthCheck("waiting");
             setActuatorCheck("waiting");
             isUnlockingRef.current = false;
-            hasAutoUnlockedRef.current = false;
+            hasAutoUnlockedRef.current = true;
             return;
           }
         }
@@ -255,11 +278,12 @@ export function usePickupFlow({
       // Xử lý trường hợp bưu phẩm quá hạn lưu kho cần nộp phí trước khi mở tủ
       if ((res as any).requiresPayment) {
         setStep("idle");
-        setStationCheck("passed");
+        setStationCheck("waiting");
         setAuthCheck("waiting");
         setActuatorCheck("waiting");
         isUnlockingRef.current = false;
-        hasAutoUnlockedRef.current = false;
+        hasAutoUnlockedRef.current = true;
+        isPaymentPendingRef.current = true;
 
         try {
           await Haptics.notificationAsync(
@@ -276,6 +300,7 @@ export function usePickupFlow({
       setStationCheck("passed");
       setAuthCheck("checking");
       setActuatorCheck("waiting");
+      isPaymentPendingRef.current = false;
 
       try {
         await Haptics.notificationAsync(
@@ -359,6 +384,9 @@ export function usePickupFlow({
     otpCode,
     stationCode,
     initialQrToken,
+    hasPendingFee,
+    loadingFee,
+    onPaymentRequired,
     checkStationHealth,
     verifyOtpAndUnlock,
     doorProgress,
@@ -368,6 +396,13 @@ export function usePickupFlow({
     ctaTranslate,
   ]);
 
+  // Đặt lại cờ tự động mở khóa khi người dùng hoàn tất thanh toán hoặc cần thử lại
+  const resetUnlock = useCallback(() => {
+    hasAutoUnlockedRef.current = false;
+    isPaymentPendingRef.current = false;
+    isUnlockingRef.current = false;
+  }, []);
+
   // Xác nhận cự ly gần và tiến hành mở khóa khi quét thành công mã QR tại chỗ
   const confirmProximityByQr = useCallback(
     (token?: string) => {
@@ -375,16 +410,23 @@ export function usePickupFlow({
         qrTokenRef.current = token;
       }
       confirmProximityByQrHook();
-      handleVerifyAndUnlock(token, true);
+      isPaymentPendingRef.current = false;
+      hasAutoUnlockedRef.current = false;
+      if (!hasPendingFee && !loadingFee) {
+        handleVerifyAndUnlock(token, true);
+      }
     },
-    [confirmProximityByQrHook, handleVerifyAndUnlock],
+    [confirmProximityByQrHook, handleVerifyAndUnlock, hasPendingFee, loadingFee],
   );
 
   // Tự động kiểm tra trạm và xác thực mở khóa ngay khi người dùng ở trong cự ly gần
   useEffect(() => {
     if (
       !isNearby ||
+      hasPendingFee ||
+      loadingFee ||
       hasAutoUnlockedRef.current ||
+      isPaymentPendingRef.current ||
       step === "unlocked" ||
       step === "error"
     ) {
@@ -400,7 +442,14 @@ export function usePickupFlow({
     );
 
     return () => clearTimeout(timer);
-  }, [isNearby, hasQrProof, step, handleVerifyAndUnlock]);
+  }, [
+    isNearby,
+    hasQrProof,
+    hasPendingFee,
+    loadingFee,
+    step,
+    handleVerifyAndUnlock,
+  ]);
 
   // Tiếp nhận và xử lý tín hiệu cảm biến phần cứng tủ gửi về qua kết nối socket
   const handleHardwareEvent = useCallback(
@@ -409,7 +458,7 @@ export function usePickupFlow({
       const doorStatus = (data.doorStatus || "").toUpperCase();
       const hasItem = Boolean(data.hasItem);
 
-      if (step !== "unlocked") return;
+      if (step !== "unlocked" || hasPendingFee) return;
 
       if (event === "ITEM_REMOVED" || (!hasItem && event !== "ITEM_DETECTED")) {
         setAuthCheck("passed");
@@ -485,6 +534,7 @@ export function usePickupFlow({
     verificationMethod,
     simulateNearbyForTesting,
     confirmProximityByQr,
+    resetUnlock,
     retryScan,
     handleVerifyAndUnlock,
     handleDone,

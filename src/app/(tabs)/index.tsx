@@ -6,7 +6,7 @@ import {
   TouchableOpacity,
   RefreshControl,
 } from "react-native";
-import { useRouter } from "expo-router";
+import { useRouter, useFocusEffect } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -23,6 +23,7 @@ import {
 import { NotificationBottomSheet } from "@/components/organisms";
 import { useNotifications } from "@/hooks/useNotifications";
 import { COLORS, SHADOW } from "@/constants/theme";
+import { sortShipmentsByUrgency } from "@/utils/shipmentStatus.util";
 
 // Màn hình trang chủ cư dân thiết kế chuẩn phong cách Citibox hỗ trợ chuyển đổi giao diện linh hoạt
 export default function DashboardScreen() {
@@ -37,12 +38,20 @@ export default function DashboardScreen() {
   );
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
 
-  // Tải danh sách bưu phẩm khi mở màn hình
-  useEffect(() => {
-    fetchMyPackages().finally(() => {
-      setIsInitialLoading(false);
-    });
-  }, [fetchMyPackages]);
+  // Xác định trạng thái hội viên VIP của người dùng
+  const isVip =
+    user?.subscriptionStatus === "ACTIVE" &&
+    (!user?.subscriptionExpiresAt ||
+      new Date(user.subscriptionExpiresAt).getTime() > Date.now());
+
+  // Tự động làm mới danh sách bưu phẩm mỗi khi màn hình trang chủ được hiển thị
+  useFocusEffect(
+    useCallback(() => {
+      fetchMyPackages().finally(() => {
+        setIsInitialLoading(false);
+      });
+    }, [fetchMyPackages]),
+  );
 
   // Làm mới danh sách khi kéo xuống
   const onRefresh = useCallback(async () => {
@@ -51,13 +60,15 @@ export default function DashboardScreen() {
     setRefreshing(false);
   }, [fetchMyPackages]);
 
-  // Phân tách bưu phẩm chờ nhận và bưu phẩm đã hoàn tất để tránh trùng lặp
-  const pendingShipments = shipments.filter(
-    (s) =>
-      s.status === "WAITING_FOR_PICKUP" ||
-      s.status === "OVERDUE" ||
-      s.status === "ready" ||
-      s.status === "overdue",
+  // Phân tách bưu phẩm chờ nhận và sắp xếp ưu tiên kiện hàng khẩn cấp lên trước
+  const pendingShipments = sortShipmentsByUrgency(
+    shipments.filter(
+      (s) =>
+        s.status === "WAITING_FOR_PICKUP" ||
+        s.status === "OVERDUE" ||
+        s.status === "ready" ||
+        s.status === "overdue",
+    ),
   );
   const urgentShipment = pendingShipments[0];
   const secondaryPending = pendingShipments[1];
@@ -158,6 +169,7 @@ export default function DashboardScreen() {
                   <ResidentHeroCard
                     shipment={urgentShipment}
                     onOpenLocker={handleOpenPickup}
+                    isVip={isVip}
                   />
 
                   {/* Thẻ trắng chờ lấy thứ hai sử dụng ShipmentCard variant="pickup" */}
@@ -166,6 +178,7 @@ export default function DashboardScreen() {
                       item={secondaryPending}
                       variant="pickup"
                       onPress={handleOpenPickup}
+                      isVip={isVip}
                     />
                   ) : null}
 
@@ -176,6 +189,7 @@ export default function DashboardScreen() {
                       item={item}
                       variant="pickup"
                       onPress={handleOpenPickup}
+                      isVip={isVip}
                     />
                   ))}
 

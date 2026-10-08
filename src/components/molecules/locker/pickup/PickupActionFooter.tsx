@@ -29,6 +29,9 @@ export interface PickupActionFooterProps {
   simulateNearbyForTesting: () => void;
   onScanPress: () => void;
   onBackPress: () => void;
+  hasPendingFee?: boolean;
+  feeAmount?: number;
+  onPayPress?: () => void;
 }
 
 // Khối các nút hành động tương tác ở chân trang theo từng trạng thái nhận hàng
@@ -51,6 +54,9 @@ export const PickupActionFooter: React.FC<PickupActionFooterProps> = ({
   simulateNearbyForTesting,
   onScanPress,
   onBackPress,
+  hasPendingFee = false,
+  feeAmount,
+  onPayPress,
 }) => {
   return (
     <>
@@ -103,6 +109,32 @@ export const PickupActionFooter: React.FC<PickupActionFooterProps> = ({
           >
             <Text className="text-[14px] font-geist-bold text-slate-600">
               Go Back
+            </Text>
+          </TouchableOpacity>
+        </View>
+      ) : hasPendingFee ? (
+        <View className="gap-2.5">
+          <TouchableOpacity
+            activeOpacity={0.88}
+            onPress={onPayPress}
+            className="h-[54px] rounded-full bg-emerald-600 border border-emerald-700 items-center justify-center flex-row shadow-lg"
+            style={SHADOW.darkCard}
+          >
+            <Ionicons name="card-outline" size={20} color="#FFFFFF" />
+            <Text className="text-[15px] font-hanken-extrabold text-white tracking-wider ml-2">
+              {feeAmount
+                ? `Nộp phí lưu kho (${feeAmount.toLocaleString("vi-VN")}₫)`
+                : "Nộp phí lưu kho để mở tủ"}
+            </Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            activeOpacity={0.8}
+            onPress={onBackPress}
+            className="h-[48px] rounded-full bg-white border border-slate-200 items-center justify-center"
+          >
+            <Text className="text-[14px] font-geist-bold text-slate-600">
+              Quay lại
             </Text>
           </TouchableOpacity>
         </View>

@@ -10,6 +10,7 @@ import {
 } from "@/hooks/useShipments";
 import { COLORS, SHADOW } from "@/constants/theme";
 import { formatRelativeTime } from "@/utils/format";
+import { getShipmentUrgencyDisplay } from "@/utils/shipmentStatus.util";
 
 export type ShipmentCardVariant = "pickup" | "card" | "ledger";
 
@@ -18,6 +19,7 @@ interface ShipmentCardProps {
   onPress: (item: ShipmentItem) => void;
   onQuickAction?: (item: ShipmentItem) => void;
   variant?: ShipmentCardVariant;
+  isVip?: boolean;
   className?: string;
   style?: ViewStyle;
 }
@@ -28,6 +30,7 @@ export const ShipmentCard: React.FC<ShipmentCardProps> = ({
   onPress,
   onQuickAction,
   variant = "card",
+  isVip = false,
   className = "",
   style,
 }) => {
@@ -57,11 +60,15 @@ export const ShipmentCard: React.FC<ShipmentCardProps> = ({
 
   const remainingHours = Math.max(
     1,
-    Math.round(item.expiresInMinutes / 60),
+    Math.round((item.expiresInMinutes || 0) / 60),
   );
 
   // Giao diện biến thể lấy hàng nhanh chuẩn phong cách Citibox ở trang chủ
   if (variant === "pickup") {
+    const urgency = getShipmentUrgencyDisplay(item, isVip);
+    const boxTitle = `Box #${item.boxNumber || item.lockerCode || "02"}`;
+    const carrierTitle = item.carrier || "Shopee Xpress";
+
     return (
       <TouchableOpacity
         activeOpacity={0.88}
@@ -75,21 +82,31 @@ export const ShipmentCard: React.FC<ShipmentCardProps> = ({
             <Ionicons name="cube-outline" size={24} color="#334155" />
           </View>
 
-          <View className="flex-1">
-            <Text className="text-[11px] font-geist-medium text-slate-400 mb-0.5">
-              {remainingHours} hour{remainingHours > 1 ? "s" : ""} left
-            </Text>
+          <View className="flex-1 justify-center">
+            <View className="flex-row items-center justify-between mb-0.5">
+              <Text
+                className="text-[15px] font-hanken-extrabold text-slate-900 leading-5 flex-1 mr-2"
+                numberOfLines={1}
+              >
+                {boxTitle} · {carrierTitle}
+              </Text>
+              <Text
+                className={`text-[10px] font-geist-bold ${
+                  urgency.isOverdue
+                    ? "text-amber-600"
+                    : isVip
+                      ? "text-emerald-600"
+                      : "text-slate-500"
+                }`}
+              >
+                {urgency.badgeText}
+              </Text>
+            </View>
             <Text
-              className="text-[15px] font-hanken-extrabold text-slate-900 leading-5"
+              className="text-[12px] font-geist text-slate-400"
               numberOfLines={1}
             >
-              Pick up from Locker {item.lockerCode || "02"}
-            </Text>
-            <Text
-              className="text-[12px] font-hanken text-slate-500 mt-0.5"
-              numberOfLines={1}
-            >
-              Delivered by: {item.carrier || "Shopee Xpress"}
+              {urgency.timeSubtitle}
             </Text>
           </View>
         </View>
