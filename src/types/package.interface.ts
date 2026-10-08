@@ -134,6 +134,7 @@ export interface PickupResponse {
   action?: string;
   feeAmount?: number;
   orderCode?: number;
+  paymentUrl?: string;
   qrPayload?: string;
   qrCodeUrl?: string;
   recipientAccount?: {
@@ -141,6 +142,7 @@ export interface PickupResponse {
     accountNumber: string;
     accountName: string;
   };
+  description?: string;
   expiresAt?: string;
 }
 

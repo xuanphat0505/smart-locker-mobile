@@ -27,11 +27,12 @@ const getBaseUrl = (): string => {
 };
 
 export const BASE_URL = getBaseUrl();
+console.log("[ApiClient] Initialized BASE_URL:", BASE_URL);
 
 // Khởi tạo Axios Instance chính cho ứng dụng
 export const apiClient = create({
   baseURL: BASE_URL,
-  timeout: 15000,
+  timeout: 60000,
   headers: {
     "Content-Type": "application/json",
     'ngrok-skip-browser-warning': 'true',
@@ -154,6 +155,7 @@ apiClient.interceptors.response.use(
 
 // Trích xuất thông báo lỗi dễ đọc từ AxiosError
 export const getErrorMessage = (error: unknown): string => {
+  console.log("[ApiClient] Error occurred with BASE_URL:", BASE_URL, error);
   if (isAxiosError(error)) {
     const data = error.response?.data as {
       message?: string | string[];
@@ -165,7 +167,10 @@ export const getErrorMessage = (error: unknown): string => {
       }
       return data.message;
     }
-    if (error.message === "Network Error") {
+    if (error.code === "ECONNABORTED" || error.message?.toLowerCase().includes("timeout")) {
+      return "Quá thời gian chờ phản hồi từ máy chủ (Request Timeout). Vui lòng kiểm tra đường truyền mạng.";
+    }
+    if (error.message === "Network Error" || error.code === "ERR_NETWORK") {
       return "Không thể kết nối đến máy chủ. Vui lòng kiểm tra kết nối mạng.";
     }
     return error.message || "Đã có lỗi xảy ra, vui lòng thử lại.";

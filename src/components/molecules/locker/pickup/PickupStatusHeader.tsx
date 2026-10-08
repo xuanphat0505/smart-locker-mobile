@@ -18,6 +18,7 @@ export interface PickupStatusHeaderProps {
   actuatorCheck: AccessRowStatus;
   statusOpacity: Animated.Value;
   statusSlide: Animated.Value;
+  hasPendingFee?: boolean;
 }
 
 // Khối tiêu đề thông điệp trạng thái mở khóa với hoạt ảnh chuyển động trượt mượt mà
@@ -37,6 +38,7 @@ export const PickupStatusHeader: React.FC<PickupStatusHeaderProps> = ({
   actuatorCheck,
   statusOpacity,
   statusSlide,
+  hasPendingFee = false,
 }) => {
   return (
     <Animated.View
@@ -101,6 +103,23 @@ export const PickupStatusHeader: React.FC<PickupStatusHeaderProps> = ({
                 (stationCheck === "failed"
                   ? `Locker station ${targetStation} is currently offline or unreachable. Please check the hardware connection.`
                   : "Invalid OTP code or parcel has already been collected.")}
+            </Text>
+          </>
+        ) : hasPendingFee ? (
+          <>
+            <View className="flex-row items-center mb-1.5">
+              <View className="w-2 h-2 rounded-full bg-amber-500 mr-2" />
+              <Text className="text-[11px] font-geist-bold text-amber-600 tracking-[1.2px]">
+                PAYMENT REQUIRED
+              </Text>
+            </View>
+
+            <Text className="text-[24px] font-hanken-extrabold text-slate-900">
+              Payment Required
+            </Text>
+
+            <Text className="text-[13px] font-geist text-slate-600 mt-1 leading-[18px]">
+              Kiện hàng có phí lưu kho cần thanh toán. Vui lòng hoàn tất nộp phí để mở khóa ô tủ.
             </Text>
           </>
         ) : step === "idle" ? (

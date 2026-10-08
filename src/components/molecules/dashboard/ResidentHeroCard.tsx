@@ -4,22 +4,25 @@ import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { ShipmentItem } from "@/store/useLockerStore";
 import { SHADOW } from "@/constants/theme";
+import { getShipmentUrgencyDisplay } from "@/utils/shipmentStatus.util";
 
 interface ResidentHeroCardProps {
   shipment: ShipmentItem;
   onOpenLocker: (shipment: ShipmentItem) => void;
+  isVip?: boolean;
   className?: string;
   style?: ViewStyle;
 }
 
-// Thẻ bưu phẩm khẩn cấp phong cách Citibox với vỏ than chì và thẻ lấy đồ bên trong chuẩn quốc tế
+// Thẻ bưu phẩm tiêu điểm trang chủ hiển thị trạng thái lưu kho và cước phí theo từng gói
 export const ResidentHeroCard: React.FC<ResidentHeroCardProps> = ({
   shipment,
   onOpenLocker,
+  isVip = false,
   className = "",
   style,
 }) => {
-  // Xử lý mở tủ khi chạm vào thẻ khẩn cấp kèm phản hồi xúc giác
+  // Xử lý mở tủ khi chạm vào thẻ kèm phản hồi xúc giác
   const handlePress = () => {
     try {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -27,34 +30,49 @@ export const ResidentHeroCard: React.FC<ResidentHeroCardProps> = ({
     onOpenLocker(shipment);
   };
 
-  const remainingHours = Math.max(
-    1,
-    Math.round(shipment.expiresInMinutes / 60),
-  );
+  const urgency = getShipmentUrgencyDisplay(shipment, isVip);
+  const boxTitle = `Box #${shipment.boxNumber || shipment.lockerCode || "01"}`;
+  const carrierTitle = shipment.carrier || "Shopee Xpress";
 
   return (
     <View
       className={`bg-[#18191E] rounded-[26px] p-3.5 mb-4 border border-[#272A30] ${className}`}
       style={[SHADOW.darkCard, style]}
     >
-      {/* Thanh tiêu đề cảnh báo ở đầu thẻ đen */}
+      {/* Thanh tiêu đề trạng thái và huy hiệu gói cước ở đầu thẻ đen */}
       <TouchableOpacity
         activeOpacity={0.85}
         onPress={handlePress}
-        className="flex-row items-center justify-between px-1.5 pb-2.5"
+        className="flex-row items-center justify-between px-1 pb-2.5"
       >
-        <View className="flex-row items-center">
-          <Ionicons name="time-outline" size={14} color="#F87171" className="mr-1.5" />
-          <Text className="text-[12px] font-hanken-bold text-white/90 ml-1.5">
-            Hurry up, today is your last day.
+        <View className="flex-row items-center flex-1 mr-2">
+          <Ionicons
+            name={urgency.iconName}
+            size={14}
+            color={urgency.themeColor}
+            style={{ marginRight: 6 }}
+          />
+          <Text
+            className="text-[12px] font-hanken-bold text-white/90"
+            numberOfLines={1}
+          >
+            {urgency.bannerTitle}
           </Text>
         </View>
-        <View className="w-6 h-6 rounded-full bg-white/10 items-center justify-center">
-          <Ionicons name="arrow-forward" size={13} color="#FFFFFF" />
+
+        {/* Huy hiệu gói cước và mức phí */}
+        <View
+          className={`px-2 py-0.5 rounded-full ${urgency.badgeBg} border border-white/10`}
+        >
+          <Text
+            className={`text-[10px] font-geist-bold ${urgency.badgeTextColor}`}
+          >
+            {urgency.badgeText}
+          </Text>
         </View>
       </TouchableOpacity>
 
-      {/* Thẻ trắng lồng bên trong chứa thông tin chi tiết bưu kiện */}
+      {/* Thẻ trắng lồng bên trong chứa thông tin chi tiết bưu kiện chuẩn Hallmark */}
       <TouchableOpacity
         activeOpacity={0.92}
         onPress={handlePress}
@@ -63,26 +81,23 @@ export const ResidentHeroCard: React.FC<ResidentHeroCardProps> = ({
       >
         {/* Khối bên trái: Icon tủ đồ kim loại */}
         <View className="flex-row items-center flex-1 mr-2">
-          <View className="w-14 h-14 rounded-2xl bg-slate-100 items-center justify-center mr-3 border border-slate-200/80">
-            <Ionicons name="file-tray-full" size={26} color="#334155" />
+          <View className="w-13 h-13 rounded-2xl bg-slate-100 items-center justify-center mr-3 border border-slate-200/80">
+            <Ionicons name="file-tray-full" size={24} color="#334155" />
           </View>
 
-          {/* Thông tin số ngăn và nhà vận chuyển */}
-          <View className="flex-1">
-            <Text className="text-[11px] font-geist-medium text-slate-400 mb-0.5">
-              {remainingHours} hour{remainingHours > 1 ? "s" : ""} left
-            </Text>
+          {/* Thông tin số ngăn và hạn lưu kho súc tích */}
+          <View className="flex-1 justify-center">
             <Text
-              className="text-[16px] font-hanken-extrabold text-slate-900 leading-5"
+              className="text-[16px] font-hanken-extrabold text-slate-900 leading-5 mb-1"
               numberOfLines={1}
             >
-              Pick up from Locker {shipment.lockerCode || "14"}
+              {boxTitle} · {carrierTitle}
             </Text>
             <Text
-              className="text-[12px] font-hanken text-slate-500 mt-1"
+              className="text-[12px] font-geist text-slate-500"
               numberOfLines={1}
             >
-              Delivered by: {shipment.carrier || "Shopee Xpress"}
+              {urgency.timeSubtitle}
             </Text>
           </View>
         </View>

@@ -699,6 +699,7 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
           boxNumber: res.boxNumber,
           feeAmount: res.feeAmount,
           orderCode: res.orderCode,
+          paymentUrl: res.paymentUrl,
           qrPayload: res.qrPayload,
           qrCodeUrl: res.qrCodeUrl,
           recipientAccount: res.recipientAccount,

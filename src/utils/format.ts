@@ -70,7 +70,7 @@ export const formatRelativeTime = (
     date.getFullYear() === now.getFullYear();
 
   if (isToday) {
-    return `${hours}:${minutes} · Hôm nay`;
+    return `${hours}:${minutes} · Today`;
   }
 
   const yesterday = new Date(now);
@@ -81,7 +81,7 @@ export const formatRelativeTime = (
     date.getFullYear() === yesterday.getFullYear();
 
   if (isYesterday) {
-    return `${hours}:${minutes} · Hôm qua`;
+    return `${hours}:${minutes} · Yesterday`;
   }
 
   return `${hours}:${minutes} · ${day}/${month}`;

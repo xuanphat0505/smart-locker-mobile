@@ -1,5 +1,5 @@
-import React, { useState, useRef } from "react";
-import { View, ScrollView, Modal, Alert } from "react-native";
+import React, { useState, useRef, useEffect, useCallback } from "react";
+import { View, ScrollView, Modal, Alert, AppState, Linking } from "react-native";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Haptics from "expo-haptics";
@@ -7,13 +7,12 @@ import * as Haptics from "expo-haptics";
 import { useLockerStore } from "@/store/useLockerStore";
 import { usePickupFlow } from "@/hooks/usePickupFlow";
 import { paymentApi } from "@/apis/paymentApi";
-import { FeeInfoResponse, PaymentRecipientAccount } from "@/types";
+import { FeeInfoResponse } from "@/types";
 import { CameraScannerOverlay, type ScanMode } from "@/components/organisms";
 import {
   PickupNavBar,
   StationStatusRow,
   PackageFeeBadge,
-  PaymentQrModal,
   ProximityRadarCard,
   LockerCompartment3DView,
   PickupStatusHeader,
@@ -37,35 +36,47 @@ export default function LockerPickupScreen() {
   }>();
 
   const [isScannerOpen, setIsScannerOpen] = useState<boolean>(false);
-  const [isPaymentModalOpen, setIsPaymentModalOpen] = useState<boolean>(false);
+  const [isOpeningCheckout, setIsOpeningCheckout] = useState<boolean>(false);
   const [feeInfo, setFeeInfo] = useState<FeeInfoResponse | null>(null);
   const [loadingFee, setLoadingFee] = useState<boolean>(false);
-  const [paymentData, setPaymentData] = useState<{
-    orderCode?: number;
-    amount?: number;
-    qrCodeUrl?: string;
-    paymentUrl?: string;
-    recipientAccount?: PaymentRecipientAccount;
-    description?: string;
-  } | null>(null);
 
   const isScanningLockedRef = useRef<boolean>(false);
+  const resetUnlockRef = useRef<() => void>(() => {});
   const { shipments } = useLockerStore();
 
   const currentShipment = shipments.find((s) => s.id === params.id);
-  const packageId = params.id || currentShipment?.id;
+  const [resolvedPackageId, setResolvedPackageId] = useState<string | undefined>(
+    params.id || currentShipment?.id,
+  );
+  const packageId = resolvedPackageId || params.id || currentShipment?.id;
   const lockerCode = params.locker || params.box || currentShipment?.lockerCode || "14";
   const targetStation = params.stationCode || currentShipment?.stationCode || "LK-S101-01";
   const otpCode = params.otp || currentShipment?.otpCode || "788011";
   const hasQrProof = params.hasQrProof === "true" || params.hasQrProof === "1";
 
+  // Kiểm tra xem kiện hàng có đang nợ phí lưu kho hoặc phí theo lượt hay không
+  const hasPendingFee = Boolean(
+    feeInfo &&
+      feeInfo.feeDue > 0 &&
+      (!feeInfo.paidUntil || new Date(feeInfo.paidUntil).getTime() <= Date.now()),
+  );
+
   // Tải thông tin biểu phí và thời hạn lưu kho của kiện hàng
-  const loadFeeInfo = React.useCallback(async () => {
+  const loadFeeInfo = useCallback(async () => {
     if (!packageId) return;
     setLoadingFee(true);
     try {
       const data = await paymentApi.checkFee(packageId);
       setFeeInfo(data);
+      // Chỉ khi phí bằng 0 hoặc đã gia hạn thời gian bảo chứng mới cho phép reset cờ mở tủ
+      if (
+        data &&
+        (data.feeDue === 0 ||
+          !data.isOverdue ||
+          (data.paidUntil && new Date(data.paidUntil).getTime() > Date.now()))
+      ) {
+        resetUnlockRef.current();
+      }
     } catch {
       // Bỏ qua lỗi kết nối ngầm
     } finally {
@@ -73,51 +84,71 @@ export default function LockerPickupScreen() {
     }
   }, [packageId]);
 
-  React.useEffect(() => {
+  useEffect(() => {
     loadFeeInfo();
   }, [loadFeeInfo]);
 
-  // Khởi tạo phiên thanh toán mở tủ quá hạn khi người dùng bấm nộp phí chủ động
-  const handleOpenPaymentModal = async () => {
-    if (!packageId) return;
+  // Tự động kiểm tra lại cước phí khi người dùng quay lại ứng dụng từ ngân hàng hoặc trình duyệt
+  useEffect(() => {
+    const subscription = AppState.addEventListener("change", (nextAppState) => {
+      if (nextAppState === "active") {
+        loadFeeInfo();
+      }
+    });
+
+    return () => {
+      subscription.remove();
+    };
+  }, [loadFeeInfo]);
+
+  // Mở trực tiếp Cổng thanh toán SePay Checkout trên trình duyệt Google Chrome độc lập
+  const openPaymentBrowser = useCallback(
+    async (paymentUrl: string) => {
+      try {
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      } catch {}
+
+      try {
+        const canOpen = await Linking.canOpenURL(paymentUrl);
+        if (canOpen) {
+          await Linking.openURL(paymentUrl);
+        } else {
+          Alert.alert("Lỗi", "Thiết bị không thể mở liên kết trình duyệt");
+        }
+      } catch {
+        Alert.alert("Lỗi", "Không thể khởi động trình duyệt thanh toán");
+      }
+    },
+    [],
+  );
+
+  // Khởi tạo phiên thanh toán mở tủ quá hạn và mở Cổng thanh toán SePay Checkout
+  const handleOpenPaymentCheckout = async (targetPkgId?: string) => {
+    const pkgId = targetPkgId || packageId;
+    if (!pkgId || isOpeningCheckout) return;
+    setIsOpeningCheckout(true);
     try {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       const intent = await paymentApi.createPaymentIntent({
-        packageId,
+        packageId: pkgId,
         paymentType: "OVERDUE_PICKUP",
       });
-      setPaymentData({
-        orderCode: intent.orderCode,
-        amount: intent.amount,
-        qrCodeUrl: intent.qrCodeUrl,
-        paymentUrl: intent.paymentUrl,
-        recipientAccount: intent.recipientAccount,
-        description: intent.description,
-      });
-      setIsPaymentModalOpen(true);
+      if (intent?.paymentUrl) {
+        await openPaymentBrowser(intent.paymentUrl);
+      } else {
+        Alert.alert(
+          "Payment Error",
+          "Could not generate payment checkout URL",
+        );
+      }
     } catch (err: any) {
       Alert.alert(
         "Payment Initialization Error",
-        err?.response?.data?.message || "Failed to generate SePay QR code",
+        err?.response?.data?.message || "Failed to initialize payment session",
       );
+    } finally {
+      setIsOpeningCheckout(false);
     }
-  };
-
-  // Cập nhật lại thông tin phí sau khi thanh toán thành công
-  const handlePaymentSuccess = async (paidUntil?: string) => {
-    if (paidUntil) {
-      setFeeInfo((prev) =>
-        prev
-          ? {
-              ...prev,
-              isOverdue: false,
-              feeDue: 0,
-              paidUntil,
-            }
-          : null,
-      );
-    }
-    await loadFeeInfo();
   };
 
   // Hook điều phối toàn bộ luồng nghiệp vụ mở tủ kết nối phần cứng và hoạt ảnh 3D
@@ -139,6 +170,7 @@ export default function LockerPickupScreen() {
     verificationMethod,
     simulateNearbyForTesting,
     confirmProximityByQr,
+    resetUnlock,
     handleVerifyAndUnlock,
     handleDone,
     doorRotate,
@@ -161,20 +193,21 @@ export default function LockerPickupScreen() {
     otpCode,
     hasQrProof,
     initialQrToken: params.qrToken,
-    onPaymentRequired: (data: any) => {
-      setPaymentData({
-        orderCode: data.orderCode,
-        amount: data.feeAmount,
-        qrCodeUrl: data.qrCodeUrl,
-        paymentUrl: data.paymentUrl,
-        recipientAccount: data.recipientAccount,
-        description:
-          data.description ||
-          (data.orderCode ? `LOCKER${data.orderCode}` : undefined),
-      });
-      setIsPaymentModalOpen(true);
+    hasPendingFee,
+    loadingFee,
+    onPaymentRequired: async (data: any) => {
+      if (data?.packageId && !resolvedPackageId) {
+        setResolvedPackageId(data.packageId);
+      }
+      if (data?.paymentUrl) {
+        await openPaymentBrowser(data.paymentUrl);
+      } else if (data?.packageId) {
+        await handleOpenPaymentCheckout(data.packageId);
+      }
     },
   });
+
+  resetUnlockRef.current = resetUnlock;
 
   // Xử lý khi camera quét trúng mã QR trạm tủ
   const handleQrScanSuccess = (rawData: string, _mode: ScanMode) => {
@@ -258,7 +291,7 @@ export default function LockerPickupScreen() {
         <PackageFeeBadge
           feeInfo={feeInfo}
           loading={loadingFee}
-          onPressPay={handleOpenPaymentModal}
+          onPressPay={handleOpenPaymentCheckout}
         />
 
         {/* Thẻ radar báo khoảng cách BLE hoặc mã QR */}
@@ -299,6 +332,7 @@ export default function LockerPickupScreen() {
           actuatorCheck={actuatorCheck}
           statusOpacity={statusOpacity}
           statusSlide={statusSlide}
+          hasPendingFee={hasPendingFee}
         />
 
         {/* Bảng tiến trình kiểm tra 3 bước phần cứng */}
@@ -339,6 +373,9 @@ export default function LockerPickupScreen() {
             setIsScannerOpen(true);
           }}
           onBackPress={() => router.back()}
+          hasPendingFee={hasPendingFee}
+          feeAmount={feeInfo?.feeDue}
+          onPayPress={() => handleOpenPaymentCheckout()}
         />
       </ScrollView>
 
@@ -360,19 +397,6 @@ export default function LockerPickupScreen() {
           />
         </Modal>
       )}
-
-      {/* Modal hiển thị mã SePay QR thanh toán phí lưu kho */}
-      <PaymentQrModal
-        visible={isPaymentModalOpen}
-        onClose={() => setIsPaymentModalOpen(false)}
-        orderCode={paymentData?.orderCode}
-        amount={paymentData?.amount}
-        qrCodeUrl={paymentData?.qrCodeUrl}
-        paymentUrl={paymentData?.paymentUrl}
-        recipientAccount={paymentData?.recipientAccount}
-        description={paymentData?.description}
-        onPaymentSuccess={handlePaymentSuccess}
-      />
     </View>
   );
 }

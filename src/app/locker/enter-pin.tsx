@@ -10,7 +10,7 @@ import {
   TouchableWithoutFeedback,
   Keyboard,
 } from "react-native";
-import { useRouter, useLocalSearchParams } from "expo-router";
+import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
@@ -18,7 +18,6 @@ import * as Haptics from "expo-haptics";
 import { SHADOW } from "@/constants/theme";
 import { useAuthStore } from "@/store/useAuthStore";
 import { useLockerStore } from "@/store/useLockerStore";
-import { packageApi } from "@/apis/packageApi";
 import {
   PinCodeDisplay,
   StationDetectorBadge,
@@ -30,7 +29,8 @@ export default function EnterPinScreen() {
   const router = useRouter();
 
   const { user } = useAuthStore();
-  const { shipments, currentLocker, fetchLockerByCode } = useLockerStore();
+  const { shipments, currentLocker, fetchLockerByCode, fetchMyPackages } =
+    useLockerStore();
 
   const [pinCode, setPinCode] = useState("");
   const [isVerifying, setIsVerifying] = useState(false);
@@ -94,7 +94,7 @@ export default function EnterPinScreen() {
     setPinCode(newPin);
   }, []);
 
-  // Chọn nhanh bưu kiện có sẵn từ danh sách gợi ý và chuyển tiếp mở tủ trực tiếp
+  // Chọn nhanh bưu kiện có sẵn từ danh sách gợi ý và chuyển tiếp sang màn hình mở tủ có kiểm tra cự ly BLE
   const handleSelectSuggestion = useCallback(
     (item: (typeof pendingShipments)[0]) => {
       try {
@@ -108,14 +108,14 @@ export default function EnterPinScreen() {
           locker: item.lockerCode || String(item.boxNumber || "04"),
           stationCode: item.stationCode || targetStation,
           otp: item.otpCode,
-          hasQrProof: "true",
+          hasQrProof: "false",
         },
       });
     },
     [router, targetStation],
   );
 
-  // Xác thực mã PIN và chuyển tiếp sang màn hình mở tủ trực quan
+  // Xác thực mã PIN và chuyển tiếp sang màn hình mở tủ có kiểm tra cự ly BLE
   const handleConfirmPin = useCallback(async () => {
     if (pinCode.length !== 6 || isVerifying) return;
 
@@ -125,14 +125,25 @@ export default function EnterPinScreen() {
 
     try {
       // Đối soát mã PIN trong kho dữ liệu cục bộ trước
-      const localMatch = shipments.find(
+      let matched = shipments.find(
         (s) =>
           s.otpCode === pinCode &&
           s.status !== "PICKED_UP" &&
           s.status !== "delivered",
       );
 
-      if (localMatch) {
+      // Nếu chưa có trong local store thì cập nhật lại danh sách bưu kiện mới nhất
+      if (!matched) {
+        const refreshed = await fetchMyPackages();
+        matched = refreshed.find(
+          (s) =>
+            s.otpCode === pinCode &&
+            s.status !== "PICKED_UP" &&
+            s.status !== "delivered",
+        );
+      }
+
+      if (matched) {
         try {
           Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
         } catch {}
@@ -140,42 +151,29 @@ export default function EnterPinScreen() {
         router.replace({
           pathname: "/locker/pickup",
           params: {
-            id: localMatch.id,
-            locker:
-              localMatch.lockerCode || String(localMatch.boxNumber || "04"),
-            stationCode: localMatch.stationCode || targetStation,
-            otp: localMatch.otpCode,
-            hasQrProof: "true",
+            id: matched.id,
+            locker: matched.lockerCode || String(matched.boxNumber || "04"),
+            stationCode: matched.stationCode || targetStation,
+            otp: matched.otpCode,
+            hasQrProof: "false",
           },
         });
         return;
       }
 
-      // Nếu không tìm thấy cục bộ thì thử gọi API xác thực tới máy chủ
-      const res = await packageApi.pickupWithOtp({
-        lockerCode: targetStation,
-        pinCode,
+      // Trường hợp nhận hộ chuyển tiếp sang màn hình mở tủ có kiểm tra cự ly BLE
+      try {
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      } catch {}
+
+      router.replace({
+        pathname: "/locker/pickup",
+        params: {
+          stationCode: targetStation,
+          otp: pinCode,
+          hasQrProof: "false",
+        },
       });
-
-      if (res && res.package) {
-        try {
-          Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-        } catch {}
-
-        router.replace({
-          pathname: "/locker/pickup",
-          params: {
-            id: res.package._id,
-            locker: String(res.boxNumber || "04"),
-            stationCode: targetStation,
-            otp: pinCode,
-            hasQrProof: "true",
-          },
-        });
-        return;
-      }
-
-      throw new Error("Invalid or expired pickup code");
     } catch {
       try {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
@@ -185,7 +183,8 @@ export default function EnterPinScreen() {
     } finally {
       setIsVerifying(false);
     }
-  }, [pinCode, isVerifying, shipments, router, targetStation]);
+  }, [pinCode, isVerifying, shipments, fetchMyPackages, router, targetStation]);
+
 
   return (
     <KeyboardAvoidingView
