@@ -23,6 +23,8 @@ export interface UsePickupFlowOptions {
   initialQrToken?: string;
   hasPendingFee?: boolean;
   loadingFee?: boolean;
+  // Tắt toàn bộ quét BLE và tự động mở khóa khi thiếu dữ liệu đơn hàng
+  enabled?: boolean;
   onPaymentRequired?: (paymentData: any) => void;
 }
 
@@ -35,6 +37,7 @@ export function usePickupFlow({
   initialQrToken,
   hasPendingFee = false,
   loadingFee = false,
+  enabled = true,
   onPaymentRequired,
 }: UsePickupFlowOptions) {
   const router = useRouter();
@@ -56,16 +59,23 @@ export function usePickupFlow({
     isExpoGo,
     isBleSupported,
     verificationMethod,
-    simulateNearbyForTesting,
+    simulateNearbyForTesting: simulateNearbyRaw,
     confirmProximityByQr: confirmProximityByQrHook,
     retryScan,
   } = useProximity({
     stationCode,
     hasQrProof,
-    autoScan: true,
+    autoScan: enabled,
   });
 
+  // Nút giả lập cự ly chỉ có tác dụng ở bản dev, tránh bị lợi dụng để vượt kiểm tra cự ly ở bản phát hành
+  const simulateNearbyForTesting = useCallback(() => {
+    if (__DEV__) simulateNearbyRaw();
+  }, [simulateNearbyRaw]);
+
   const [step, setStep] = useState<LockerStep>("idle");
+  const stepRef = useRef<LockerStep>(step);
+  stepRef.current = step;
   const [errorMessage, setErrorMessage] = useState<string>("");
   const [stationCheck, setStationCheck] = useState<AccessRowStatus>("waiting");
   const [authCheck, setAuthCheck] = useState<AccessRowStatus>("waiting");
@@ -75,13 +85,16 @@ export function usePickupFlow({
 
   // Cập nhật trạng thái các bước kiểm tra phần cứng theo tình trạng nợ phí của kiện hàng
   useEffect(() => {
+    // Tủ đã mở thì không kéo giao diện ngược về trạng thái chờ
+    if (stepRef.current === "unlocked") return;
+
     if (hasPendingFee) {
       setStep("idle");
       setStationCheck("waiting");
       setAuthCheck("waiting");
       setActuatorCheck("waiting");
       isPaymentPendingRef.current = true;
-    } else if (!hasPendingFee && isPaymentPendingRef.current) {
+    } else if (isPaymentPendingRef.current) {
       isPaymentPendingRef.current = false;
       hasAutoUnlockedRef.current = false;
     }
@@ -101,6 +114,16 @@ export function usePickupFlow({
   const row3Translate = useRef(new Animated.Value(8)).current;
 
   const pulseScale = useRef(new Animated.Value(1)).current;
+
+  // Dọn bộ đếm tự thoát khi màn hình bị hủy để không điều hướng sau khi đã rời trang
+  useEffect(() => {
+    return () => {
+      if (autoFinishTimerRef.current) {
+        clearTimeout(autoFinishTimerRef.current);
+        autoFinishTimerRef.current = null;
+      }
+    };
+  }, []);
 
   // Khởi tạo hoạt ảnh trượt xuất hiện lần lượt cho ba bước kiểm tra phần cứng
   useEffect(() => {
@@ -176,16 +199,88 @@ export function usePickupFlow({
     router.replace("/(tabs)");
   }, [router, fetchMyPackages]);
 
+  // Chạy hoạt ảnh chuyển sang trạng thái đã mở khóa và mở cánh cửa ba chiều
+  const playUnlockedAnimation = useCallback(() => {
+    Animated.parallel([
+      Animated.timing(statusOpacity, {
+        toValue: 0,
+        duration: 180,
+        useNativeDriver: true,
+      }),
+      Animated.timing(statusSlide, {
+        toValue: -8,
+        duration: 180,
+        useNativeDriver: true,
+      }),
+    ]).start(() => {
+      setStep("unlocked");
+
+      statusSlide.setValue(10);
+      Animated.parallel([
+        Animated.timing(statusOpacity, {
+          toValue: 1,
+          duration: 260,
+          easing: Easing.out(Easing.quad),
+          useNativeDriver: true,
+        }),
+        Animated.timing(statusSlide, {
+          toValue: 0,
+          duration: 260,
+          easing: Easing.out(Easing.quad),
+          useNativeDriver: true,
+        }),
+      ]).start();
+
+      Animated.timing(doorProgress, {
+        toValue: 1,
+        duration: 700,
+        delay: 80,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: true,
+      }).start();
+
+      Animated.parallel([
+        Animated.timing(ctaOpacity, {
+          toValue: 1,
+          duration: 320,
+          delay: 400,
+          easing: Easing.out(Easing.quad),
+          useNativeDriver: true,
+        }),
+        Animated.timing(ctaTranslate, {
+          toValue: 0,
+          duration: 320,
+          delay: 400,
+          easing: Easing.out(Easing.cubic),
+          useNativeDriver: true,
+        }),
+      ]).start();
+    });
+  }, [
+    doorProgress,
+    statusOpacity,
+    statusSlide,
+    ctaOpacity,
+    ctaTranslate,
+  ]);
+
   // Gọi API xác thực quyền mở tủ kích hoạt nhả chốt và chạy hoạt ảnh mở cửa ba chiều
   const handleVerifyAndUnlock = useCallback(
-    async (overrideToken?: string, forceProximity: boolean = false) => {
-      if (isUnlockingRef.current) return;
+    async (overrideToken?: unknown, forceProximity: boolean = false) => {
+      if (!enabled || isUnlockingRef.current) return;
       if (hasPendingFee || loadingFee) {
         if (onPaymentRequired && hasPendingFee) {
           onPaymentRequired({});
         }
         return;
       }
+
+      // Handler onPress truyền sự kiện chạm vào tham số đầu tiên, chỉ chấp nhận chuỗi token hợp lệ
+      const scannedToken =
+        typeof overrideToken === "string" && overrideToken.length > 0
+          ? overrideToken
+          : undefined;
+
       isUnlockingRef.current = true;
 
       setStep("verifying");
@@ -201,11 +296,9 @@ export function usePickupFlow({
       ctaTranslate.setValue(24);
 
       try {
+        // Bằng chứng cự ly chỉ đến từ BLE, mã QR trạm đã quét, hoặc xác nhận cưỡng bức từ luồng quét QR
         const isProximityVerified =
-          isNearby ||
-          hasQrProof ||
-          forceProximity ||
-          Boolean(overrideToken || qrTokenRef.current);
+          isNearby || hasQrProof || forceProximity || Boolean(scannedToken);
 
         if (!isProximityVerified) {
           try {
@@ -226,7 +319,7 @@ export function usePickupFlow({
         const isBiometricProtected = await getBiometricLockerProtection();
         if (isBiometricProtected) {
           const authenticated = await authenticateWithFingerprint(
-            "Scan fingerprint to unlock locker compartment",
+            "Quét vân tay để mở ngăn tủ",
           );
           if (!authenticated) {
             try {
@@ -239,168 +332,119 @@ export function usePickupFlow({
             setAuthCheck("waiting");
             setActuatorCheck("waiting");
             isUnlockingRef.current = false;
+            // Giữ cờ để không tự bật lại hộp thoại vân tay, người dùng phải bấm nút mở tủ
             hasAutoUnlockedRef.current = true;
             return;
           }
         }
 
-      if (!otpCode) {
-        setStationCheck("failed");
-        setAuthCheck("blocked");
-        setActuatorCheck("blocked");
-        throw new Error("Missing pickup OTP code");
-      }
+        if (!otpCode) {
+          setStationCheck("failed");
+          setAuthCheck("blocked");
+          setActuatorCheck("blocked");
+          throw new Error("Thiếu mã OTP nhận hàng của đơn này");
+        }
 
-      const health = await checkStationHealth(stationCode);
-      if (!health.isOnline) {
-        setStationCheck("failed");
-        setAuthCheck("blocked");
-        setActuatorCheck("blocked");
-        throw new Error(
-          `Locker station ${stationCode} is currently offline or unreachable. Please check the hardware connection.`,
-        );
-      }
-      if (typeof health.latencySeconds === "number") {
-        setStationLatency(health.latencySeconds);
-      }
+        const health = await checkStationHealth(stationCode);
+        if (!health.isOnline) {
+          setStationCheck("failed");
+          setAuthCheck("blocked");
+          setActuatorCheck("blocked");
+          throw new Error(
+            `Trạm tủ ${stationCode} đang ngoại tuyến hoặc không thể kết nối. Vui lòng kiểm tra lại kết nối phần cứng.`,
+          );
+        }
+        if (typeof health.latencySeconds === "number") {
+          setStationLatency(health.latencySeconds);
+        }
 
-      const tokenToUse = overrideToken || qrTokenRef.current || initialQrToken;
-      const res = await verifyOtpAndUnlock(otpCode, stationCode, tokenToUse);
-      if (!res) {
-        setStationCheck("failed");
-        setAuthCheck("blocked");
-        setActuatorCheck("blocked");
-        throw new Error(
-          "Invalid OTP code or parcel has already been collected",
-        );
-      }
+        const tokenToUse = scannedToken || qrTokenRef.current || initialQrToken;
+        const res = await verifyOtpAndUnlock(otpCode, stationCode, tokenToUse);
+        if (!res) {
+          setStationCheck("failed");
+          setAuthCheck("blocked");
+          setActuatorCheck("blocked");
+          throw new Error("Mã OTP không hợp lệ hoặc kiện hàng đã được nhận");
+        }
 
-      // Xử lý trường hợp bưu phẩm quá hạn lưu kho cần nộp phí trước khi mở tủ
-      if ((res as any).requiresPayment) {
-        setStep("idle");
-        setStationCheck("waiting");
-        setAuthCheck("waiting");
+        // Xử lý trường hợp bưu phẩm quá hạn lưu kho cần nộp phí trước khi mở tủ
+        if ((res as any).requiresPayment) {
+          setStep("idle");
+          setStationCheck("waiting");
+          setAuthCheck("waiting");
+          setActuatorCheck("waiting");
+          isUnlockingRef.current = false;
+          hasAutoUnlockedRef.current = true;
+          isPaymentPendingRef.current = true;
+
+          try {
+            await Haptics.notificationAsync(
+              Haptics.NotificationFeedbackType.Warning,
+            );
+          } catch {}
+
+          if (onPaymentRequired) {
+            onPaymentRequired(res);
+          }
+          return;
+        }
+
+        setStationCheck("passed");
+        setAuthCheck("checking");
         setActuatorCheck("waiting");
-        isUnlockingRef.current = false;
-        hasAutoUnlockedRef.current = true;
-        isPaymentPendingRef.current = true;
+        isPaymentPendingRef.current = false;
 
         try {
           await Haptics.notificationAsync(
-            Haptics.NotificationFeedbackType.Warning,
+            Haptics.NotificationFeedbackType.Success,
           );
         } catch {}
 
-        if (onPaymentRequired) {
-          onPaymentRequired(res);
-        }
-        return;
+        playUnlockedAnimation();
+      } catch (err: any) {
+        isUnlockingRef.current = false;
+        hasAutoUnlockedRef.current = false;
+
+        try {
+          await Haptics.notificationAsync(
+            Haptics.NotificationFeedbackType.Error,
+          );
+        } catch {}
+
+        const msg =
+          err?.response?.data?.message ||
+          err?.message ||
+          "Mã OTP không hợp lệ hoặc kiện hàng đã được nhận";
+        setErrorMessage(msg);
+        setStep("error");
       }
+    },
+    [
+      enabled,
+      isNearby,
+      hasQrProof,
+      otpCode,
+      stationCode,
+      initialQrToken,
+      hasPendingFee,
+      loadingFee,
+      onPaymentRequired,
+      checkStationHealth,
+      verifyOtpAndUnlock,
+      playUnlockedAnimation,
+      doorProgress,
+      statusOpacity,
+      statusSlide,
+      ctaOpacity,
+      ctaTranslate,
+    ],
+  );
 
-      setStationCheck("passed");
-      setAuthCheck("checking");
-      setActuatorCheck("waiting");
-      isPaymentPendingRef.current = false;
-
-      try {
-        await Haptics.notificationAsync(
-          Haptics.NotificationFeedbackType.Success,
-        );
-      } catch {}
-
-      Animated.parallel([
-        Animated.timing(statusOpacity, {
-          toValue: 0,
-          duration: 180,
-          useNativeDriver: true,
-        }),
-        Animated.timing(statusSlide, {
-          toValue: -8,
-          duration: 180,
-          useNativeDriver: true,
-        }),
-      ]).start(() => {
-        setStep("unlocked");
-
-        statusSlide.setValue(10);
-        Animated.parallel([
-          Animated.timing(statusOpacity, {
-            toValue: 1,
-            duration: 260,
-            easing: Easing.out(Easing.quad),
-            useNativeDriver: true,
-          }),
-          Animated.timing(statusSlide, {
-            toValue: 0,
-            duration: 260,
-            easing: Easing.out(Easing.quad),
-            useNativeDriver: true,
-          }),
-        ]).start();
-
-        Animated.timing(doorProgress, {
-          toValue: 1,
-          duration: 700,
-          delay: 80,
-          easing: Easing.out(Easing.cubic),
-          useNativeDriver: true,
-        }).start();
-
-        Animated.parallel([
-          Animated.timing(ctaOpacity, {
-            toValue: 1,
-            duration: 320,
-            delay: 400,
-            easing: Easing.out(Easing.quad),
-            useNativeDriver: true,
-          }),
-          Animated.timing(ctaTranslate, {
-            toValue: 0,
-            duration: 320,
-            delay: 400,
-            easing: Easing.out(Easing.cubic),
-            useNativeDriver: true,
-          }),
-        ]).start();
-      });
-    } catch (err: any) {
-      isUnlockingRef.current = false;
-      hasAutoUnlockedRef.current = false;
-
-      try {
-        await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-      } catch {}
-
-      const msg =
-        err?.response?.data?.message ||
-        err?.message ||
-        "Invalid OTP code or parcel has already been collected";
-      setErrorMessage(msg);
-      setStep("error");
-    }
-  }, [
-    isNearby,
-    hasQrProof,
-    otpCode,
-    stationCode,
-    initialQrToken,
-    hasPendingFee,
-    loadingFee,
-    onPaymentRequired,
-    checkStationHealth,
-    verifyOtpAndUnlock,
-    doorProgress,
-    statusOpacity,
-    statusSlide,
-    ctaOpacity,
-    ctaTranslate,
-  ]);
-
-  // Đặt lại cờ tự động mở khóa khi người dùng hoàn tất thanh toán hoặc cần thử lại
+  // Đặt lại cờ tự động mở khóa sau khi hoàn tất thanh toán; bỏ qua nếu không đang chờ thanh toán hoặc đang mở dở
   const resetUnlock = useCallback(() => {
+    if (isUnlockingRef.current || !isPaymentPendingRef.current) return;
     hasAutoUnlockedRef.current = false;
     isPaymentPendingRef.current = false;
-    isUnlockingRef.current = false;
   }, []);
 
   // Xác nhận cự ly gần và tiến hành mở khóa khi quét thành công mã QR tại chỗ
@@ -422,6 +466,7 @@ export function usePickupFlow({
   // Tự động kiểm tra trạm và xác thực mở khóa ngay khi người dùng ở trong cự ly gần
   useEffect(() => {
     if (
+      !enabled ||
       !isNearby ||
       hasPendingFee ||
       loadingFee ||
@@ -443,6 +488,7 @@ export function usePickupFlow({
 
     return () => clearTimeout(timer);
   }, [
+    enabled,
     isNearby,
     hasQrProof,
     hasPendingFee,
@@ -451,7 +497,8 @@ export function usePickupFlow({
     handleVerifyAndUnlock,
   ]);
 
-  // Tiếp nhận và xử lý tín hiệu cảm biến phần cứng tủ gửi về qua kết nối socket
+  // Tiếp nhận và xử lý tín hiệu cảm biến phần cứng tủ gửi về qua kết nối socket.
+  // Lưu ý: authCheck đại diện cho bước "lấy hàng ra" (cảm biến IR), actuatorCheck cho bước "đóng cửa" (Reed switch)
   const handleHardwareEvent = useCallback(
     (data: HardwareStatusPayload) => {
       const event = (data.event || "").toUpperCase();
@@ -488,7 +535,7 @@ export function usePickupFlow({
         }
       }
     },
-    [step, handleDone],
+    [step, hasPendingFee, handleDone],
   );
 
   // Kích hoạt kết nối socket đến trạm tủ theo dõi các sự kiện đóng mở thời gian thực
