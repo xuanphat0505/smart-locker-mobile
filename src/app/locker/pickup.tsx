@@ -3,6 +3,7 @@ import { View, ScrollView, Modal, Alert, AppState, Linking } from "react-native"
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Haptics from "expo-haptics";
+import * as WebBrowser from "expo-web-browser";
 
 import { useLockerStore } from "@/store/useLockerStore";
 import { usePickupFlow } from "@/hooks/usePickupFlow";
@@ -55,11 +56,7 @@ export default function LockerPickupScreen() {
   const hasQrProof = params.hasQrProof === "true" || params.hasQrProof === "1";
 
   // Kiểm tra xem kiện hàng có đang nợ phí lưu kho hoặc phí theo lượt hay không
-  const hasPendingFee = Boolean(
-    feeInfo &&
-      feeInfo.feeDue > 0 &&
-      (!feeInfo.paidUntil || new Date(feeInfo.paidUntil).getTime() <= Date.now()),
-  );
+  const hasPendingFee = Boolean(feeInfo && feeInfo.feeDue > 0);
 
   // Tải thông tin biểu phí và thời hạn lưu kho của kiện hàng
   const loadFeeInfo = useCallback(async () => {
@@ -68,13 +65,8 @@ export default function LockerPickupScreen() {
     try {
       const data = await paymentApi.checkFee(packageId);
       setFeeInfo(data);
-      // Chỉ khi phí bằng 0 hoặc đã gia hạn thời gian bảo chứng mới cho phép reset cờ mở tủ
-      if (
-        data &&
-        (data.feeDue === 0 ||
-          !data.isOverdue ||
-          (data.paidUntil && new Date(data.paidUntil).getTime() > Date.now()))
-      ) {
+      // Chỉ khi phí bằng 0 mới cho phép kích hoạt cờ mở tủ
+      if (data && data.feeDue === 0) {
         resetUnlockRef.current();
       }
     } catch {
@@ -101,25 +93,27 @@ export default function LockerPickupScreen() {
     };
   }, [loadFeeInfo]);
 
-  // Mở trực tiếp Cổng thanh toán SePay Checkout trên trình duyệt Google Chrome độc lập
+  // Mở trực tiếp Cổng thanh toán SePay Checkout trên In-App Browser hoặc trình duyệt hệ thống
   const openPaymentBrowser = useCallback(
     async (paymentUrl: string) => {
+      if (!paymentUrl) return;
       try {
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       } catch {}
 
       try {
-        const canOpen = await Linking.canOpenURL(paymentUrl);
-        if (canOpen) {
-          await Linking.openURL(paymentUrl);
-        } else {
-          Alert.alert("Lỗi", "Thiết bị không thể mở liên kết trình duyệt");
-        }
+        await WebBrowser.openBrowserAsync(paymentUrl);
+        // Tự động kiểm tra lại cước phí khi người dùng đóng trình duyệt thanh toán
+        await loadFeeInfo();
       } catch {
-        Alert.alert("Lỗi", "Không thể khởi động trình duyệt thanh toán");
+        try {
+          await Linking.openURL(paymentUrl);
+        } catch {
+          Alert.alert("Lỗi", "Không thể khởi động trình duyệt thanh toán");
+        }
       }
     },
-    [],
+    [loadFeeInfo],
   );
 
   // Khởi tạo phiên thanh toán mở tủ quá hạn và mở Cổng thanh toán SePay Checkout

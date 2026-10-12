@@ -29,7 +29,9 @@ export const PackageFeeBadge: React.FC<PackageFeeBadgeProps> = ({
   if (!feeInfo) return null;
 
   const now = Date.now();
+  // Kiện hàng chỉ được coi là đã trả phí trước nếu không còn nợ phí và thời hạn bảo chứng còn hiệu lực
   const isProtected =
+    feeInfo.feeDue === 0 &&
     Boolean(feeInfo.paidUntil) &&
     new Date(feeInfo.paidUntil!).getTime() > now;
 
