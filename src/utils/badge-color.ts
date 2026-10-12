@@ -73,6 +73,19 @@ export const getApprovalBadgeConfig = (status?: string) => {
   }
 };
 
+// Nhãn tiếng Anh hiển thị trên màn hình hồ sơ cho trạng thái xác thực tài khoản
+export const getApprovalLabel = (status?: string) => {
+  switch (status) {
+    case "PENDING":
+      return "Pending Approval";
+    case "REJECTED":
+      return "Approval Rejected";
+    case "ACTIVE":
+    default:
+      return "Verified Resident";
+  }
+};
+
 // Lấy cấu hình nhãn và màu sắc hiển thị cho trạng thái trạm tủ
 export const getLockerStatusConfig = (status?: string) => {
   switch (status) {
