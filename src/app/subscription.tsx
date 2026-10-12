@@ -4,17 +4,18 @@ import {
   Text,
   ScrollView,
   TouchableOpacity,
-  Alert,
   RefreshControl,
-  AppState,
-  Linking,
 } from "react-native";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Haptics from "expo-haptics";
 import { useAuthStore } from "@/store/useAuthStore";
-import { paymentApi } from "@/apis/paymentApi";
+import { isPassActive } from "@/utils/profile.util";
+import {
+  useSubscriptionPayment,
+  useRefreshOnForeground,
+} from "@/hooks/usePayment";
 import {
   SubscriptionStatusCard,
   SubscriptionBenefitsList,
@@ -27,12 +28,9 @@ export default function SubscriptionScreen() {
   const { user, fetchProfile } = useAuthStore();
 
   const [refreshing, setRefreshing] = useState<boolean>(false);
-  const [isSubscribing, setIsSubscribing] = useState<boolean>(false);
+  const { isSubscribing, subscribe } = useSubscriptionPayment(user?.buildingId);
 
-  const isActive =
-    user?.subscriptionStatus === "ACTIVE" &&
-    Boolean(user?.subscriptionExpiresAt) &&
-    new Date(user.subscriptionExpiresAt!).getTime() > Date.now();
+  const isActive = isPassActive(user);
 
   // Tải lại thông tin hồ sơ và trạng thái gói tháng
   const handleRefresh = useCallback(async () => {
@@ -49,54 +47,7 @@ export default function SubscriptionScreen() {
   }, [fetchProfile]);
 
   // Tự động đồng bộ lại hồ sơ khi người dùng quay lại ứng dụng từ ngân hàng hoặc trình duyệt
-  useEffect(() => {
-    const appStateSubscription = AppState.addEventListener(
-      "change",
-      (nextAppState) => {
-        if (nextAppState === "active") {
-          fetchProfile();
-        }
-      },
-    );
-
-    return () => {
-      appStateSubscription.remove();
-    };
-  }, [fetchProfile]);
-
-  // Khởi tạo phiên thanh toán SePay và mở trực tiếp Cổng thanh toán trực tuyến
-  const handleCreateSubscriptionIntent = async () => {
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch {}
-
-    setIsSubscribing(true);
-    try {
-      const res = await paymentApi.createSubscriptionIntent({
-        buildingId: user?.buildingId,
-      });
-
-      if (res.paymentUrl) {
-        // Mở trực tiếp Cổng thanh toán SePay Checkout trên ứng dụng Google Chrome độc lập
-        const canOpen = await Linking.canOpenURL(res.paymentUrl);
-        if (canOpen) {
-          await Linking.openURL(res.paymentUrl);
-        } else {
-          Alert.alert("Error", "Device cannot open browser link");
-        }
-      } else {
-        Alert.alert("Error", "SePay payment link not found");
-      }
-    } catch (err: any) {
-      Alert.alert(
-        "Initialization Error",
-        err?.response?.data?.message ||
-          "Failed to initialize subscription checkout session",
-      );
-    } finally {
-      setIsSubscribing(false);
-    }
-  };
+  useRefreshOnForeground(fetchProfile);
 
   return (
     <View
@@ -164,7 +115,7 @@ export default function SubscriptionScreen() {
 
         <TouchableOpacity
           activeOpacity={0.85}
-          onPress={handleCreateSubscriptionIntent}
+          onPress={() => subscribe()}
           disabled={isSubscribing}
           className={`px-5 py-3 rounded-2xl flex-row items-center justify-center shadow-sm bg-slate-900`}
         >

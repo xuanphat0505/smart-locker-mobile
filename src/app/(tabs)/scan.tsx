@@ -55,9 +55,9 @@ export default function ResidentScanScreen() {
 
     if (matchingShipments.length === 0) {
       Alert.alert(
-        "Không tìm thấy bưu kiện",
-        `Không có kiện hàng nào của bạn đang chờ nhận tại trạm tủ ${stationCode}. Vui lòng kiểm tra lại.`,
-        [{ text: "Đóng", style: "cancel" }],
+        "Parcel not found",
+        `You have no parcels waiting for pickup at locker station ${stationCode}. Please check again.`,
+        [{ text: "Close", style: "cancel" }],
       );
       return;
     }
