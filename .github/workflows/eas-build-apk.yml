@@ -53,12 +53,13 @@ jobs:
           echo "Selected EAS profile: $PROFILE"
           echo "Starting EAS cloud build for Android APK..."
           
-          # Thực thi lệnh đóng gói bản APK trên hạ tầng đám mây Expo
+          # Thực thi lệnh đóng gói bản APK trên hạ tầng đám mây Expo và lưu kết quả JSON
           eas build \
             --platform android \
             --profile "$PROFILE" \
             --non-interactive \
-            --wait
+            --wait \
+            --json > build-result.json
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
           EXPO_PUBLIC_API_URL: ${{ secrets.EXPO_PUBLIC_API_URL || vars.EXPO_PUBLIC_API_URL || '' }}
@@ -66,10 +67,18 @@ jobs:
       - name: 📥 Download Generated APK
         id: download-apk
         run: |
-          echo "Downloading the generated APK artifact..."
+          echo "Resolving Build ID and downloading APK artifact..."
           mkdir -p build-output
+          
+          # Trích xuất mã định danh bản build từ file JSON hoặc truy vấn bản build gần nhất
+          BUILD_ID=$(jq -r '.[0].id // empty' build-result.json 2>/dev/null || true)
+          if [ -z "$BUILD_ID" ]; then
+            BUILD_ID=$(eas build:list --platform android --status finished --limit 1 --non-interactive --json | jq -r '.[0].id')
+          fi
+          
+          echo "Target Build ID: $BUILD_ID"
           cd build-output
-          eas build:download -p android
+          eas build:download --build-id "$BUILD_ID"
           echo "Downloaded files:"
           ls -lh
         env:
