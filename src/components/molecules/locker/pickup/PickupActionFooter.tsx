@@ -16,8 +16,6 @@ export interface PickupActionFooterProps {
   isError: boolean;
   isNearby: boolean;
   isBleScanning: boolean;
-  isExpoGo: boolean;
-  isBleSupported: boolean;
   lockerCode: string;
   targetStation: string;
   authCheck: AccessRowStatus;
@@ -26,7 +24,6 @@ export interface PickupActionFooterProps {
   ctaTranslate: Animated.Value;
   handleDone: () => void;
   handleVerifyAndUnlock: () => void;
-  simulateNearbyForTesting: () => void;
   onScanPress: () => void;
   onBackPress: () => void;
   hasPendingFee?: boolean;
@@ -41,8 +38,6 @@ export const PickupActionFooter: React.FC<PickupActionFooterProps> = ({
   isError,
   isNearby,
   isBleScanning,
-  isExpoGo,
-  isBleSupported,
   lockerCode,
   targetStation,
   authCheck,
@@ -51,7 +46,6 @@ export const PickupActionFooter: React.FC<PickupActionFooterProps> = ({
   ctaTranslate,
   handleDone,
   handleVerifyAndUnlock,
-  simulateNearbyForTesting,
   onScanPress,
   onBackPress,
   hasPendingFee = false,
@@ -123,8 +117,8 @@ export const PickupActionFooter: React.FC<PickupActionFooterProps> = ({
             <Ionicons name="card-outline" size={20} color="#FFFFFF" />
             <Text className="text-[15px] font-hanken-extrabold text-white tracking-wider ml-2">
               {feeAmount
-                ? `Nộp phí lưu kho (${feeAmount.toLocaleString("vi-VN")}₫)`
-                : "Nộp phí lưu kho để mở tủ"}
+                ? `Pay Storage Fee (${feeAmount.toLocaleString("en-US")} VND)`
+                : "Pay Storage Fee to Unlock"}
             </Text>
           </TouchableOpacity>
 
@@ -134,7 +128,7 @@ export const PickupActionFooter: React.FC<PickupActionFooterProps> = ({
             className="h-[48px] rounded-full bg-white border border-slate-200 items-center justify-center"
           >
             <Text className="text-[14px] font-geist-bold text-slate-600">
-              Quay lại
+              Go Back
             </Text>
           </TouchableOpacity>
         </View>
@@ -181,17 +175,6 @@ export const PickupActionFooter: React.FC<PickupActionFooterProps> = ({
             </Text>
           </TouchableOpacity>
 
-          {(isExpoGo || !isBleSupported) && (
-            <TouchableOpacity
-              activeOpacity={0.7}
-              onPress={simulateNearbyForTesting}
-              className="py-1.5 items-center justify-center"
-            >
-              <Text className="text-[11px] font-geist-bold text-slate-400 underline">
-                [Demo Test] Simulate Nearby (1.8m)
-              </Text>
-            </TouchableOpacity>
-          )}
         </View>
       )}
 

@@ -1,9 +1,17 @@
 import React, { useState, useRef, useEffect, useCallback } from "react";
-import { View, ScrollView, Modal, Alert, AppState, Linking } from "react-native";
+import {
+  View,
+  Text,
+  Pressable,
+  ScrollView,
+  Modal,
+  Alert,
+  AppState,
+  Linking,
+} from "react-native";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Haptics from "expo-haptics";
-import * as WebBrowser from "expo-web-browser";
 
 import { useLockerStore } from "@/store/useLockerStore";
 import { usePickupFlow } from "@/hooks/usePickupFlow";
@@ -39,21 +47,26 @@ export default function LockerPickupScreen() {
   const [isScannerOpen, setIsScannerOpen] = useState<boolean>(false);
   const [isOpeningCheckout, setIsOpeningCheckout] = useState<boolean>(false);
   const [feeInfo, setFeeInfo] = useState<FeeInfoResponse | null>(null);
-  const [loadingFee, setLoadingFee] = useState<boolean>(false);
 
   const isScanningLockedRef = useRef<boolean>(false);
   const resetUnlockRef = useRef<() => void>(() => {});
   const { shipments } = useLockerStore();
 
   const currentShipment = shipments.find((s) => s.id === params.id);
-  const [resolvedPackageId, setResolvedPackageId] = useState<string | undefined>(
-    params.id || currentShipment?.id,
-  );
+  const [resolvedPackageId, setResolvedPackageId] = useState<
+    string | undefined
+  >(params.id || currentShipment?.id);
   const packageId = resolvedPackageId || params.id || currentShipment?.id;
-  const lockerCode = params.locker || params.box || currentShipment?.lockerCode || "14";
-  const targetStation = params.stationCode || currentShipment?.stationCode || "LK-S101-01";
-  const otpCode = params.otp || currentShipment?.otpCode || "788011";
+  // Đang chờ tải biểu phí ngay từ đầu để không tự mở khóa trước khi biết đơn có nợ phí hay không
+  const [loadingFee, setLoadingFee] = useState<boolean>(Boolean(packageId));
+  const lockerCode =
+    params.locker || params.box || currentShipment?.lockerCode || "";
+  const targetStation =
+    params.stationCode || currentShipment?.stationCode || "";
+  const otpCode = params.otp || currentShipment?.otpCode || "";
   const hasQrProof = params.hasQrProof === "true" || params.hasQrProof === "1";
+  // Số ngăn có thể chưa biết (nhập PIN thủ công, server tự xác định ngăn từ OTP) nên chỉ bắt buộc trạm và OTP
+  const isMissingPickupData = !targetStation || !otpCode;
 
   // Kiểm tra xem kiện hàng có đang nợ phí lưu kho hoặc phí theo lượt hay không
   const hasPendingFee = Boolean(feeInfo && feeInfo.feeDue > 0);
@@ -65,12 +78,12 @@ export default function LockerPickupScreen() {
     try {
       const data = await paymentApi.checkFee(packageId);
       setFeeInfo(data);
-      // Chỉ khi phí bằng 0 mới cho phép kích hoạt cờ mở tủ
+      // Chỉ khi phí bằng 0 mới cho phép kích hoạt lại cờ mở tủ (hook tự bỏ qua nếu không đang chờ thanh toán)
       if (data && data.feeDue === 0) {
         resetUnlockRef.current();
       }
     } catch {
-      // Bỏ qua lỗi kết nối ngầm
+      // Lỗi mạng không chặn người dùng: server vẫn kiểm tra phí và trả requiresPayment khi mở tủ
     } finally {
       setLoadingFee(false);
     }
@@ -94,31 +107,23 @@ export default function LockerPickupScreen() {
   }, [loadFeeInfo]);
 
   // Mở trực tiếp Cổng thanh toán SePay Checkout trên In-App Browser hoặc trình duyệt hệ thống
-  const openPaymentBrowser = useCallback(
-    async (paymentUrl: string) => {
-      if (!paymentUrl) return;
-      try {
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-      } catch {}
+  const openPaymentBrowser = useCallback(async (paymentUrl: string) => {
+    if (!paymentUrl) return;
+    try {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    } catch {}
 
-      try {
-        await WebBrowser.openBrowserAsync(paymentUrl);
-        // Tự động kiểm tra lại cước phí khi người dùng đóng trình duyệt thanh toán
-        await loadFeeInfo();
-      } catch {
-        try {
-          await Linking.openURL(paymentUrl);
-        } catch {
-          Alert.alert("Lỗi", "Không thể khởi động trình duyệt thanh toán");
-        }
-      }
-    },
-    [loadFeeInfo],
-  );
+    try {
+      await Linking.openURL(paymentUrl);
+    } catch {
+      Alert.alert("Lỗi", "Không thể mở trang thanh toán trên trình duyệt");
+    }
+  }, []);
 
   // Khởi tạo phiên thanh toán mở tủ quá hạn và mở Cổng thanh toán SePay Checkout
-  const handleOpenPaymentCheckout = async (targetPkgId?: string) => {
-    const pkgId = targetPkgId || packageId;
+  const handleOpenPaymentCheckout = async (targetPkgId?: unknown) => {
+    // Chỉ nhận mã đơn dạng chuỗi, tránh nhận nhầm sự kiện chạm khi gắn trực tiếp vào onPress
+    const pkgId = typeof targetPkgId === "string" ? targetPkgId : packageId;
     if (!pkgId || isOpeningCheckout) return;
     setIsOpeningCheckout(true);
     try {
@@ -130,15 +135,12 @@ export default function LockerPickupScreen() {
       if (intent?.paymentUrl) {
         await openPaymentBrowser(intent.paymentUrl);
       } else {
-        Alert.alert(
-          "Payment Error",
-          "Could not generate payment checkout URL",
-        );
+        Alert.alert("Lỗi thanh toán", "Không tạo được đường dẫn thanh toán");
       }
     } catch (err: any) {
       Alert.alert(
-        "Payment Initialization Error",
-        err?.response?.data?.message || "Failed to initialize payment session",
+        "Lỗi khởi tạo thanh toán",
+        err?.response?.data?.message || "Không thể khởi tạo phiên thanh toán",
       );
     } finally {
       setIsOpeningCheckout(false);
@@ -159,10 +161,7 @@ export default function LockerPickupScreen() {
     isNearby,
     rssi,
     distanceMeters,
-    isExpoGo,
-    isBleSupported,
     verificationMethod,
-    simulateNearbyForTesting,
     confirmProximityByQr,
     resetUnlock,
     handleVerifyAndUnlock,
@@ -189,6 +188,7 @@ export default function LockerPickupScreen() {
     initialQrToken: params.qrToken,
     hasPendingFee,
     loadingFee,
+    enabled: !isMissingPickupData,
     onPaymentRequired: async (data: any) => {
       if (data?.packageId && !resolvedPackageId) {
         setResolvedPackageId(data.packageId);
@@ -252,6 +252,31 @@ export default function LockerPickupScreen() {
     }, 1500);
   };
 
+  // Thiếu thông tin đơn hàng thì không dựng luồng mở tủ, tránh mở nhầm bằng dữ liệu mặc định
+  if (isMissingPickupData) {
+    return (
+      <View
+        className="flex-1 bg-background items-center justify-center px-8"
+        style={{ paddingTop: insets.top + 8 }}
+      >
+        <Text className="text-[16px] font-hanken-bold text-slate-700 text-center">
+          Order information not found
+        </Text>
+        <Text className="text-[13px] font-geist text-slate-400 text-center mt-2">
+          Please go back and select the parcel you want to pick up again.
+        </Text>
+        <Pressable
+          onPress={() => router.back()}
+          className="h-[48px] px-8 rounded-full bg-primary items-center justify-center mt-6"
+        >
+          <Text className="text-[14px] font-hanken-bold text-white">
+            Go Back
+          </Text>
+        </Pressable>
+      </View>
+    );
+  }
+
   return (
     <View
       className="flex-1 bg-background"
@@ -285,7 +310,7 @@ export default function LockerPickupScreen() {
         <PackageFeeBadge
           feeInfo={feeInfo}
           loading={loadingFee}
-          onPressPay={handleOpenPaymentCheckout}
+          onPressPay={() => handleOpenPaymentCheckout()}
         />
 
         {/* Thẻ radar báo khoảng cách BLE hoặc mã QR */}
@@ -351,8 +376,6 @@ export default function LockerPickupScreen() {
           isError={isError}
           isNearby={isNearby}
           isBleScanning={isBleScanning}
-          isExpoGo={isExpoGo}
-          isBleSupported={isBleSupported}
           lockerCode={lockerCode}
           targetStation={targetStation}
           authCheck={authCheck}
@@ -361,7 +384,6 @@ export default function LockerPickupScreen() {
           ctaTranslate={ctaTranslate}
           handleDone={handleDone}
           handleVerifyAndUnlock={handleVerifyAndUnlock}
-          simulateNearbyForTesting={simulateNearbyForTesting}
           onScanPress={() => {
             isScanningLockedRef.current = false;
             setIsScannerOpen(true);

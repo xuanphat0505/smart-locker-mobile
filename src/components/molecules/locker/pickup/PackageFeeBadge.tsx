@@ -148,7 +148,7 @@ export const PackageFeeBadge: React.FC<PackageFeeBadgeProps> = ({
         {config.actionText && onPressPay && (
           <TouchableOpacity
             activeOpacity={0.8}
-            onPress={onPressPay}
+            onPress={() => onPressPay()}
             className="bg-primary px-3 py-1.5 rounded-xl"
           >
             <Text className="text-[11px] font-geist-bold text-white">
