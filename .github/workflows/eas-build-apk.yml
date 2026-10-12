@@ -1,0 +1,96 @@
+name: Build Android APK (EAS)
+
+on:
+  push:
+    branches:
+      - main
+      - production
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: 'EAS Build Profile (production | preview)'
+        required: true
+        default: 'production'
+        type: choice
+        options:
+          - 'production'
+          - 'preview'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-apk:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: ⬇️ Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: 🟢 Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: 🚀 Setup Expo & EAS CLI
+        uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: 📦 Install Dependencies
+        run: npm ci
+
+      - name: 🔨 Trigger EAS Build for Android APK
+        id: eas-build
+        run: |
+          PROFILE="${{ github.event.inputs.profile || 'production' }}"
+          echo "Selected EAS profile: $PROFILE"
+          echo "Starting EAS cloud build for Android APK..."
+          
+          # Thực thi lệnh đóng gói bản APK trên hạ tầng đám mây Expo
+          eas build \
+            --platform android \
+            --profile "$PROFILE" \
+            --non-interactive \
+            --wait
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          EXPO_PUBLIC_API_URL: ${{ secrets.EXPO_PUBLIC_API_URL || vars.EXPO_PUBLIC_API_URL || '' }}
+
+      - name: 📥 Download Generated APK
+        id: download-apk
+        run: |
+          echo "Downloading the generated APK artifact..."
+          mkdir -p build-output
+          cd build-output
+          eas build:download -p android
+          echo "Downloaded files:"
+          ls -lh
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+
+      - name: 📤 Upload APK Artifact to GitHub Actions
+        uses: actions/upload-artifact@v4
+        with:
+          name: smart-locker-${{ github.event.inputs.profile || 'production' }}-apk
+          path: build-output/*.apk
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: 📝 Generate Build Summary
+        if: always()
+        run: |
+          echo "### 🚀 Smart Locker Mobile - EAS Android APK Build" >> $GITHUB_STEP_SUMMARY
+          echo "- **Trạng thái:** ${{ job.status == 'success' && '✅ Thành công' || '❌ Thất bại' }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Nhánh kích hoạt:** \`${{ github.ref_name }}\`" >> $GITHUB_STEP_SUMMARY
+          echo "- **Commit:** [\`${{ github.sha }}\`](${{ github.server_url }}/${{ github.repository }}/commit/${{ github.sha }})" >> $GITHUB_STEP_SUMMARY
+          echo "- **Profile EAS:** \`${{ github.event.inputs.profile || 'production' }}\`" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "> 💡 **Cách tải file APK:**" >> $GITHUB_STEP_SUMMARY
+          echo "> 1. Tải trực tiếp tệp nén trong mục **Artifacts** ở chân trang tóm tắt của Action này." >> $GITHUB_STEP_SUMMARY
+          echo "> 2. Hoặc truy cập [Expo Dashboard](https://expo.dev) để quét mã QR cài đặt thẳng vào thiết bị." >> $GITHUB_STEP_SUMMARY
