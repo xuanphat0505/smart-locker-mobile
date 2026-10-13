@@ -160,7 +160,7 @@ export const mapPackageDetailToShipmentItem = (pkg: PackageDetail): ShipmentItem
     senderName: pkg.shipperName || pkg.carrierName,
     receiverName: pkg.receiverName || "",
     receiverPhone: pkg.receiverPhone || "",
-    buildingName: pkg.buildingId?.name || pkg.lockerId?.name || "Trạm Tủ Thông Minh",
+    buildingName: pkg.lockerId?.name || "Trạm Tủ Thông Minh",
     tower: pkg.lockerId?.locationDescription || pkg.buildingId?.address || "Sảnh chính",
     stationCode: pkg.lockerId?.code || "LK-S101-01",
     boxNumber: pkg.boxNumber,
@@ -193,9 +193,9 @@ export const mapPackageToShipmentItem = (pkg: PackageItem): ShipmentItem => {
 
   const remainingMinutes = pkg.expiredAt
     ? Math.max(
-        0,
-        Math.round((new Date(pkg.expiredAt).getTime() - Date.now()) / 60000),
-      )
+      0,
+      Math.round((new Date(pkg.expiredAt).getTime() - Date.now()) / 60000),
+    )
     : 2880;
 
   const lockerSize = sizeMap[pkg.boxSize] || "M";
@@ -270,7 +270,7 @@ interface LockerStoreState {
     otp: string,
     lockerCode?: string,
     qrProofToken?: string,
-  ) => Promise<ShipmentItem | { requiresPayment: boolean; [key: string]: any } | null>;
+  ) => Promise<ShipmentItem | { requiresPayment: boolean;[key: string]: any } | null>;
   checkStationHealth: (code: string) => Promise<{
     code?: string;
     name?: string;
@@ -714,10 +714,10 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
           shipments: state.shipments.map((s) =>
             s.id === res.package!._id
               ? {
-                  ...s,
-                  status: (res.package!.status || "PICKED_UP") as PackageStatus,
-                  pickedUpAt: res.package!.pickedUpAt || new Date().toISOString(),
-                }
+                ...s,
+                status: (res.package!.status || "PICKED_UP") as PackageStatus,
+                pickedUpAt: res.package!.pickedUpAt || new Date().toISOString(),
+              }
               : s,
           ),
           lockers: state.lockers.map((l) =>
@@ -756,10 +756,10 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
           shipments: state.shipments.map((s) =>
             s.id === found.id
               ? {
-                  ...s,
-                  status: "PICKED_UP",
-                  pickedUpAt: new Date().toISOString(),
-                }
+                ...s,
+                status: "PICKED_UP",
+                pickedUpAt: new Date().toISOString(),
+              }
               : s,
           ),
         }));
@@ -782,8 +782,8 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
       shipperSessionToken: token,
       isShipperVerified: true,
     });
-    SecureStore.setItemAsync("SHIPPER_PHONE", phone).catch(() => {});
-    SecureStore.setItemAsync("SHIPPER_TOKEN", token).catch(() => {});
+    SecureStore.setItemAsync("SHIPPER_PHONE", phone).catch(() => { });
+    SecureStore.setItemAsync("SHIPPER_TOKEN", token).catch(() => { });
   },
 
   // Đăng xuất hoặc kết thúc phiên làm việc của tài xế
@@ -793,8 +793,8 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
       shipperSessionToken: "",
       isShipperVerified: false,
     });
-    SecureStore.deleteItemAsync("SHIPPER_PHONE").catch(() => {});
-    SecureStore.deleteItemAsync("SHIPPER_TOKEN").catch(() => {});
+    SecureStore.deleteItemAsync("SHIPPER_PHONE").catch(() => { });
+    SecureStore.deleteItemAsync("SHIPPER_TOKEN").catch(() => { });
   },
 
   // Khôi phục phiên giao hàng tin cậy của tài xế từ bộ nhớ thiết bị
@@ -809,7 +809,7 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
           isShipperVerified: true,
         });
       }
-    } catch {}
+    } catch { }
   },
 
   // Gửi mã OTP xác thực SĐT tài xế
