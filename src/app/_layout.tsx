@@ -108,7 +108,10 @@ export default function RootLayout() {
             options={{ headerShown: false }}
           />
           <Stack.Screen name="locker/pickup" options={{ headerShown: false }} />
-          <Stack.Screen name="locker/success" options={{ headerShown: false }} />
+          <Stack.Screen
+            name="locker/success"
+            options={{ headerShown: false }}
+          />
           <Stack.Screen name="shipment/[id]" options={{ headerShown: false }} />
           <Stack.Screen
             name="security"

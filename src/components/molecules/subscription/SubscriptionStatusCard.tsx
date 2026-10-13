@@ -1,5 +1,6 @@
 import React from "react";
 import { View, Text } from "react-native";
+import { usePricingPolicy } from "@/hooks/usePayment";
 
 export interface SubscriptionStatusCardProps {
   isActive: boolean;
@@ -13,6 +14,8 @@ export const SubscriptionStatusCard: React.FC<SubscriptionStatusCardProps> = ({
   isActive,
   expiresAt,
 }) => {
+  const { policy } = usePricingPolicy();
+
   // Định dạng ngày hết hạn gói theo ngày tháng năm chuẩn
   const formatExpiryDate = (dateString?: string) => {
     if (!dateString) return "N/A";
@@ -90,7 +93,7 @@ export const SubscriptionStatusCard: React.FC<SubscriptionStatusCardProps> = ({
         </Text>
       ) : (
         <Text className="text-[13px] font-geist text-slate-500 mt-1 leading-5">
-          Free first 12 hours storage on all parcels. Unlimited pickup quota every month.
+          Free first {policy.t1Hours} hours storage on all parcels. Unlimited pickup quota every month.
         </Text>
       )}
     </View>

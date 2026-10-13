@@ -3,6 +3,7 @@ import { View, Text, TouchableOpacity } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { COLORS, SHADOW } from "@/constants/theme";
+import { usePricingPolicy } from "@/hooks/usePayment";
 
 export interface ResidentPassCardProps {
   isActive: boolean;
@@ -16,6 +17,8 @@ export const ResidentPassCard: React.FC<ResidentPassCardProps> = ({
   expiresAt,
   onPress,
 }) => {
+  const { policy } = usePricingPolicy();
+
   // Tính số ngày sử dụng còn lại của gói dịch vụ
   const calculateDaysRemaining = (dateString?: string) => {
     if (!dateString) return 0;
@@ -94,7 +97,7 @@ export const ResidentPassCard: React.FC<ResidentPassCardProps> = ({
 
         <View className="pt-2.5 border-t border-slate-100 flex-row items-center justify-between">
           <Text className="text-[11px] font-geist text-slate-400">
-            Free first 12h storage • Unlimited quota
+            Free first {policy.t1Hours}h storage • Unlimited quota
           </Text>
           <View className="flex-row items-center">
             <Text className="text-[11px] font-geist-bold text-primary mr-0.5">
@@ -132,7 +135,7 @@ export const ResidentPassCard: React.FC<ResidentPassCardProps> = ({
               Resident Priority Pass
             </Text>
             <Text className="text-[11px] font-geist text-slate-500 mt-0.5" numberOfLines={1}>
-              Free first 12h • Unlimited quota
+              Free first {policy.t1Hours}h • Unlimited quota
             </Text>
           </View>
         </View>

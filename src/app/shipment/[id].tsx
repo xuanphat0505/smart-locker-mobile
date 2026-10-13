@@ -15,6 +15,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Haptics from "expo-haptics";
 import * as Clipboard from "expo-clipboard";
 import { useLockerStore } from "@/store/useLockerStore";
+import { usePricingPolicy } from "@/hooks/usePayment";
 import { GlowButton } from "@/components/atoms";
 import {
   TrackingTimeline,
@@ -29,6 +30,7 @@ export default function ShipmentDetailScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{ id?: string }>();
   const { shipments, fetchPackageDetail } = useLockerStore();
+  const { policy } = usePricingPolicy();
   const [copied, setCopied] = useState(false);
   const [show3DModal, setShow3DModal] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -297,7 +299,7 @@ export default function ShipmentDetailScreen() {
                 onPress={() =>
                   Alert.alert(
                     "Storage Policy",
-                    "Free storage is provided for 48 hours. For extended storage, please contact building management.",
+                    `Storage is free for the first ${policy.t1Hours} hours, then fees apply. Parcels are moved to the warehouse after ${policy.t3Hours} hours. For extended storage, please contact building management.`,
                   )
                 }
                 className="bg-[#111315] px-3 py-1.5 rounded-full"

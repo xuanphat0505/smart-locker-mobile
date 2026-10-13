@@ -12,9 +12,11 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Haptics from "expo-haptics";
 import { useAuthStore } from "@/store/useAuthStore";
 import { isPassActive } from "@/utils/profile.util";
+import { formatCurrency } from "@/utils/format";
 import {
   useSubscriptionPayment,
   useRefreshOnForeground,
+  usePricingPolicy,
 } from "@/hooks/usePayment";
 import {
   SubscriptionStatusCard,
@@ -26,6 +28,7 @@ export default function SubscriptionScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { user, fetchProfile } = useAuthStore();
+  const { policy } = usePricingPolicy();
 
   const [refreshing, setRefreshing] = useState<boolean>(false);
   const { isSubscribing, subscribe } = useSubscriptionPayment(user?.buildingId);
@@ -106,7 +109,7 @@ export default function SubscriptionScreen() {
             RESIDENT PASS
           </Text>
           <Text className="text-[17px] font-hanken-extrabold text-slate-900">
-            30,000 VND{" "}
+            {formatCurrency(policy.monthlySubscriptionFee)}{" "}
             <Text className="text-[11px] font-geist text-slate-400">
               / 30 days
             </Text>

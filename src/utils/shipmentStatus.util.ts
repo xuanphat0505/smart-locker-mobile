@@ -1,4 +1,7 @@
 import { ShipmentItem } from "@/store/useLockerStore";
+import { PricingSnapshot } from "@/types";
+import { DEFAULT_PRICING } from "@/constants/pricing";
+import { findTier, formatDong, getTierFee } from "@/utils/pricing.util";
 
 export interface ShipmentUrgencyDisplay {
   bannerTitle: string;
@@ -17,7 +20,13 @@ export interface ShipmentUrgencyDisplay {
 export const getShipmentUrgencyDisplay = (
   shipment: ShipmentItem,
   isVip: boolean = false,
+  pricing: PricingSnapshot = DEFAULT_PRICING,
 ): ShipmentUrgencyDisplay => {
+  const { t1Hours, t2Hours, t3Hours } = pricing.policy;
+  const freeTier = findTier(pricing.tiers, "FREE");
+  const tier1 = findTier(pricing.tiers, "TIER_1");
+  const tier2 = findTier(pricing.tiers, "TIER_2");
+
   let hoursElapsed = 0;
   if (shipment.droppedOffAt) {
     const droppedAt = new Date(shipment.droppedOffAt).getTime();
@@ -26,13 +35,16 @@ export const getShipmentUrgencyDisplay = (
     const createdAt = new Date(shipment.createdAt).getTime();
     hoursElapsed = Math.max(0, Math.ceil((Date.now() - createdAt) / (3600 * 1000)));
   } else if (shipment.expiresInMinutes !== undefined) {
-    hoursElapsed = Math.max(0, Math.round((2880 - shipment.expiresInMinutes) / 60));
+    hoursElapsed = Math.max(
+      0,
+      Math.round((t3Hours * 60 - shipment.expiresInMinutes) / 60),
+    );
   }
 
-  // Chặng 4: Quá 48 giờ chờ Ban Quản Lý thu hồi về kho
-  if (hoursElapsed >= 48) {
+  // Chặng 4: Quá mốc T3 chờ Ban Quản Lý thu hồi về kho
+  if (hoursElapsed >= t3Hours) {
     return {
-      bannerTitle: "Storage limit exceeded (48h+)",
+      bannerTitle: `Storage limit exceeded (${t3Hours}h+)`,
       badgeText: "Pending retrieval",
       badgeBg: "bg-slate-700",
       badgeTextColor: "text-slate-200",
@@ -45,10 +57,10 @@ export const getShipmentUrgencyDisplay = (
     };
   }
 
-  // Chặng 3: Từ 24 đến 48 giờ - Hạn chót lấy hàng trước khi chuyển kho
-  if (hoursElapsed >= 24) {
-    const hoursLeft = Math.max(1, 48 - hoursElapsed);
-    const feeText = isVip ? "25.000đ" : "30.000đ";
+  // Chặng 3: Từ T2 đến T3 - Hạn chót lấy hàng trước khi chuyển kho
+  if (hoursElapsed >= t2Hours) {
+    const hoursLeft = Math.max(1, t3Hours - hoursElapsed);
+    const feeText = formatDong(getTierFee(tier2, isVip));
     return {
       bannerTitle: "Final day for pickup",
       badgeText: `Final day · ${feeText}`,
@@ -63,10 +75,10 @@ export const getShipmentUrgencyDisplay = (
     };
   }
 
-  // Chặng 2: Từ 12 đến 24 giờ - Quá hạn lưu kho bước 1 phát sinh phí
-  if (hoursElapsed >= 12) {
-    const overdueHours = Math.max(1, hoursElapsed - 12);
-    const feeText = isVip ? "10.000đ" : "15.000đ";
+  // Chặng 2: Từ T1 đến T2 - Quá hạn lưu kho bước 1 phát sinh phí
+  if (hoursElapsed >= t1Hours) {
+    const overdueHours = Math.max(1, hoursElapsed - t1Hours);
+    const feeText = formatDong(getTierFee(tier1, isVip));
     return {
       bannerTitle: "Storage fee applied",
       badgeText: `Overdue · ${feeText}`,
@@ -81,12 +93,13 @@ export const getShipmentUrgencyDisplay = (
     };
   }
 
-  // Chặng 1: 12 giờ đầu - Thời gian lưu kho tiêu chuẩn
-  const hoursRemaining = Math.max(1, 12 - hoursElapsed);
+  // Chặng 1: T1 giờ đầu - Thời gian lưu kho tiêu chuẩn
+  const hoursRemaining = Math.max(1, t1Hours - hoursElapsed);
+  const retailFeeText = formatDong(freeTier.retailFee);
   if (isVip) {
     return {
       bannerTitle: "Ready for pickup",
-      badgeText: "Member · 0đ",
+      badgeText: `Member · ${formatDong(freeTier.subscriberFee)}`,
       badgeBg: "bg-emerald-500/20",
       badgeTextColor: "text-emerald-300",
       timeSubtitle: `Free pickup · ${hoursRemaining}h standard left`,
@@ -100,10 +113,10 @@ export const getShipmentUrgencyDisplay = (
 
   return {
     bannerTitle: "Ready for pickup",
-    badgeText: "5.000đ / pickup",
+    badgeText: `${retailFeeText} / pickup`,
     badgeBg: "bg-blue-500/20",
     badgeTextColor: "text-blue-300",
-    timeSubtitle: `5.000đ fee · ${hoursRemaining}h before extra fee`,
+    timeSubtitle: `${retailFeeText} fee · ${hoursRemaining}h before extra fee`,
     themeColor: "#2F69FE",
     iconName: "cube-outline",
     isOverdue: false,

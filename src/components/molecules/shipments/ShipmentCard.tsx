@@ -11,6 +11,7 @@ import {
 import { COLORS, SHADOW } from "@/constants/theme";
 import { formatRelativeTime } from "@/utils/format";
 import { getShipmentUrgencyDisplay } from "@/utils/shipmentStatus.util";
+import { usePricingPolicy } from "@/hooks/usePayment";
 
 export type ShipmentCardVariant = "pickup" | "card" | "ledger";
 
@@ -38,6 +39,7 @@ export const ShipmentCard: React.FC<ShipmentCardProps> = ({
   const isOverdue = isShipmentOverdue(item);
   const isDelivered = isShipmentDelivered(item);
   const canUnlock = isReady || isOverdue;
+  const pricing = usePricingPolicy();
 
   // Xử lý xem chi tiết bưu phẩm kèm phản hồi rung xúc giác
   const handlePress = () => {
@@ -65,7 +67,7 @@ export const ShipmentCard: React.FC<ShipmentCardProps> = ({
 
   // Giao diện biến thể lấy hàng nhanh chuẩn phong cách Citibox ở trang chủ
   if (variant === "pickup") {
-    const urgency = getShipmentUrgencyDisplay(item, isVip);
+    const urgency = getShipmentUrgencyDisplay(item, isVip, pricing);
     const boxTitle = `Box #${item.boxNumber || item.lockerCode || "02"}`;
     const carrierTitle = item.carrier || "Shopee Xpress";
 
