@@ -55,6 +55,8 @@ export interface PackageItem {
   qrCodeToken: string;
   status: PackageStatus;
   carrierName: string;
+  shipperName?: string;
+  shipperPhone?: string;
   droppedOffAt: string;
   expiredAt: string;
   pickedUpAt?: string;

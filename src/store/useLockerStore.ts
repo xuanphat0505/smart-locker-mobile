@@ -205,7 +205,7 @@ export const mapPackageToShipmentItem = (pkg: PackageItem): ShipmentItem => {
     id: pkg._id,
     trackingCode: pkg.trackingNumber,
     title: `Đơn hàng ${pkg.carrierName}`,
-    senderName: pkg.carrierName,
+    senderName: pkg.shipperName || pkg.carrierName,
     receiverName: "",
     receiverPhone: "",
     buildingName: pkg.lockerName || "Trạm Tủ Thông Minh",
@@ -223,6 +223,8 @@ export const mapPackageToShipmentItem = (pkg: PackageItem): ShipmentItem => {
     expiredAt: pkg.expiredAt,
     expiresInMinutes: remainingMinutes,
     carrier: pkg.carrierName,
+    shipperPhone: pkg.shipperPhone,
+    shipperName: pkg.shipperName,
     dimensions: specs.dimensions,
     weight: specs.weight,
   };
