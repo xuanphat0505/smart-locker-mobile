@@ -11,7 +11,7 @@ export { NotificationSettingsModal } from "./NotificationSettingsModal";
 export { ResidentPassCard } from "./ResidentPassCard";
 export { StoragePricingModal } from "./StoragePricingModal";
 export { PaymentHistoryModal } from "./PaymentHistoryModal";
-export { OptionCard, OptionCardTile } from "./OptionCard";
+export { OptionCard, OptionCardTile, OptionIconBadge } from "./OptionCard";
 export { ProfileHeaderInfo } from "./ProfileHeaderInfo";
 export { ProfileMenuList } from "./ProfileMenuList";
 export type { ProfileMenuItem } from "./ProfileMenuList";

@@ -27,6 +27,7 @@ import {
   ProfileMenuList,
   OptionCard,
   OptionCardTile,
+  OptionIconBadge,
   type ProfileMenuItem,
 } from "@/components/molecules/profile";
 import { safeImpact } from "@/utils/haptics";
@@ -220,9 +221,7 @@ export default function ProfileScreen() {
                 activeOpacity={0.82}
                 className="flex-1 justify-between"
               >
-                <View className="w-8 h-8 rounded-xl bg-slate-100 items-center justify-center mb-2.5">
-                  <Ionicons name={action.icon} size={17} color="#334155" />
-                </View>
+                <OptionIconBadge icon={action.icon} />
                 <View>
                   <Text
                     className="text-[13px] font-hanken-extrabold text-slate-900"
