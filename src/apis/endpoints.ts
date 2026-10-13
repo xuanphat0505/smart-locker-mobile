@@ -64,6 +64,7 @@ export const ENDPOINTS = {
   // payment endpoints
   PAYMENTS: {
     CHECK_FEE: (packageId: string) => `/payments/package/${packageId}/fee`,
+    PRICING_POLICY: '/payments/pricing-policy',
     CREATE_INTENT: '/payments/create-intent',
     STATUS: (orderCode: number) => `/payments/status/${orderCode}`,
     ORDER_DETAIL: (orderCode: number) => `/payments/order/${orderCode}`,

@@ -1,6 +1,7 @@
 import React from "react";
 import { View, Text, TouchableOpacity, ScrollView } from "react-native";
-import { pricingTiers } from "@/constants/bankApps";
+import { usePricingPolicy } from "@/hooks/usePayment";
+import { buildPricingTierCards } from "@/utils/pricing.util";
 import { BottomSheetModal } from "@/components/molecules/common";
 
 export interface StoragePricingModalProps {
@@ -13,6 +14,9 @@ export const StoragePricingModal: React.FC<StoragePricingModalProps> = ({
   visible,
   onClose,
 }) => {
+  const pricing = usePricingPolicy();
+  const pricingTiers = buildPricingTierCards(pricing);
+
   return (
     <BottomSheetModal
       visible={visible}

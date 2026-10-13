@@ -9,6 +9,7 @@ import {
   SandboxConfirmPayload,
   SandboxConfirmResponse,
   PaymentStatusResponse,
+  ResidentPricingResponse,
 } from '@/types';
 
 // Các hàm tương tác với Payment API xử lý thanh toán SePay và gói tháng VIP
@@ -17,6 +18,14 @@ export const paymentApi = {
   checkFee: async (packageId: string): Promise<FeeInfoResponse> => {
     const response = await apiClient.get<FeeInfoResponse>(
       ENDPOINTS.PAYMENTS.CHECK_FEE(packageId),
+    );
+    return response.data;
+  },
+
+  // Lấy biểu phí lưu kho (mốc T1/T2/T3 và mức phí từng chặng) của tòa nhà mà cư dân đang thuộc về
+  getPricingPolicy: async (): Promise<ResidentPricingResponse> => {
+    const response = await apiClient.get<ResidentPricingResponse>(
+      ENDPOINTS.PAYMENTS.PRICING_POLICY,
     );
     return response.data;
   },

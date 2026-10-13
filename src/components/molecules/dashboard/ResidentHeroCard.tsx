@@ -5,6 +5,7 @@ import * as Haptics from "expo-haptics";
 import { ShipmentItem } from "@/store/useLockerStore";
 import { SHADOW } from "@/constants/theme";
 import { getShipmentUrgencyDisplay } from "@/utils/shipmentStatus.util";
+import { usePricingPolicy } from "@/hooks/usePayment";
 
 interface ResidentHeroCardProps {
   shipment: ShipmentItem;
@@ -22,6 +23,8 @@ export const ResidentHeroCard: React.FC<ResidentHeroCardProps> = ({
   className = "",
   style,
 }) => {
+  const pricing = usePricingPolicy();
+
   // Xử lý mở tủ khi chạm vào thẻ kèm phản hồi xúc giác
   const handlePress = () => {
     try {
@@ -30,7 +33,7 @@ export const ResidentHeroCard: React.FC<ResidentHeroCardProps> = ({
     onOpenLocker(shipment);
   };
 
-  const urgency = getShipmentUrgencyDisplay(shipment, isVip);
+  const urgency = getShipmentUrgencyDisplay(shipment, isVip, pricing);
   const boxTitle = `Box #${shipment.boxNumber || shipment.lockerCode || "01"}`;
   const carrierTitle = shipment.carrier || "Shopee Xpress";
 

@@ -18,6 +18,41 @@ export interface FeeInfoResponse {
   baseFee: number;
   overdueFee: number;
   paidUntil?: string;
+  // Biểu phí của tòa nhà áp dụng cho đơn này, server đính kèm để màn hình không phải gọi thêm
+  policy?: PricingPolicy;
+}
+
+// Cấu hình biểu phí lưu kho 4 chặng của tòa nhà (đơn vị giờ và VNĐ)
+export interface PricingPolicy {
+  monthlySubscriptionFee: number;
+  perUseFee: number;
+  t1Hours: number;
+  t2Hours: number;
+  t3Hours: number;
+  feeX1: number;
+  feeX2: number;
+  maxOverdueFeeCap: number;
+}
+
+// Một chặng trong bảng phí do server tính sẵn cho gói tháng và khách lẻ
+export interface PricingTier {
+  tier: 'FREE' | 'TIER_1' | 'TIER_2' | 'RETRIEVAL';
+  fromHours: number;
+  toHours: number | null;
+  subscriberFee: number;
+  retailFee: number;
+}
+
+// Biểu phí dùng để hiển thị: cấu hình cùng bảng phí từng chặng
+export interface PricingSnapshot {
+  policy: PricingPolicy;
+  tiers: PricingTier[];
+}
+
+// Phản hồi của API cư dân xem biểu phí tòa nhà mình
+export interface ResidentPricingResponse extends PricingSnapshot {
+  buildingId: string;
+  buildingName: string;
 }
 
 // Tham số yêu cầu tạo phiên thanh toán mở tủ quá hạn

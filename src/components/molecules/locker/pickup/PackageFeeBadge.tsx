@@ -2,6 +2,7 @@ import React from "react";
 import { View, Text, TouchableOpacity } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { FeeInfoResponse } from "@/types";
+import { usePricingPolicy } from "@/hooks/usePayment";
 
 export interface PackageFeeBadgeProps {
   feeInfo: FeeInfoResponse | null;
@@ -15,6 +16,9 @@ export const PackageFeeBadge: React.FC<PackageFeeBadgeProps> = ({
   loading = false,
   onPressPay,
 }) => {
+  const { policy: cachedPolicy } = usePricingPolicy();
+  const policy = feeInfo?.policy ?? cachedPolicy;
+
   if (loading) {
     return (
       <View className="bg-slate-50 border border-slate-200 rounded-2xl p-3 mb-4 flex-row items-center">
@@ -65,8 +69,8 @@ export const PackageFeeBadge: React.FC<PackageFeeBadgeProps> = ({
         iconColor: "#2563EB",
         titleColor: "text-blue-900",
         descColor: "text-blue-600",
-        title: "Free Storage Window (12h)",
-        desc: `Stored for ${feeInfo.hoursElapsed}h (First 12h free)`,
+        title: `Free Storage Window (${policy.t1Hours}h)`,
+        desc: `Stored for ${feeInfo.hoursElapsed}h (First ${policy.t1Hours}h free)`,
         actionText: null,
       };
     }
@@ -108,7 +112,7 @@ export const PackageFeeBadge: React.FC<PackageFeeBadgeProps> = ({
         titleColor: "text-orange-950",
         descColor: "text-orange-800",
         title: `Tier 2: 2nd Day Overdue (Fee: ${feeInfo.feeDue.toLocaleString("en-US")} VND)`,
-        desc: `Stored for ${feeInfo.hoursElapsed}h. Parcel will be retrieved after 48h.`,
+        desc: `Stored for ${feeInfo.hoursElapsed}h. Parcel will be retrieved after ${policy.t3Hours}h.`,
         actionText: "Pay to Unlock",
       };
     }
@@ -121,7 +125,7 @@ export const PackageFeeBadge: React.FC<PackageFeeBadgeProps> = ({
       titleColor: "text-rose-950",
       descColor: "text-rose-800",
       title: `Tier 3: Transferred to Warehouse (Cap ${feeInfo.feeDue.toLocaleString("en-US")} VND)`,
-      desc: `Overdue 48h+. Capped fee: ${feeInfo.feeDue.toLocaleString("en-US")} VND. Please contact management.`,
+      desc: `Overdue ${policy.t3Hours}h+. Capped fee: ${feeInfo.feeDue.toLocaleString("en-US")} VND. Please contact management.`,
       actionText: "Pay Retrieval Fee",
     };
   };
