@@ -22,7 +22,9 @@ export const LockerStatusTerminal: React.FC<LockerStatusTerminalProps> = ({
   lockScaleAnim,
 }) => {
   const isApproved = isShackleOpen || status === "ACTIVE";
-  const isRejected = status === "REJECTED";
+  const isSuspended = status === "SUSPENDED";
+  // Hồ sơ bị từ chối hoặc tài khoản bị khóa dùng chung tông màu đỏ cảnh báo
+  const isRejected = status === "REJECTED" || isSuspended;
 
   const borderColor = isApproved
     ? "border-emerald-500"
@@ -89,11 +91,13 @@ export const LockerStatusTerminal: React.FC<LockerStatusTerminalProps> = ({
             >
               <Ionicons
                 name={
-                  isRejected
-                    ? "close-circle"
-                    : isApproved
-                      ? "lock-open"
-                      : "lock-closed"
+                  isSuspended
+                    ? "ban"
+                    : isRejected
+                      ? "close-circle"
+                      : isApproved
+                        ? "lock-open"
+                        : "lock-closed"
                 }
                 size={20}
                 color={lockColor}

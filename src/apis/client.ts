@@ -75,6 +75,21 @@ const processQueue = (
   failedQueue = [];
 };
 
+// Hàm xử lý do store đăng ký, được gọi khi phiên đăng nhập không thể khôi phục
+let sessionExpiredHandler: (() => void) | null = null;
+
+// Đăng ký hàm xử lý hết phiên bằng callback để tránh import vòng giữa client và store
+export const setSessionExpiredHandler = (handler: (() => void) | null) => {
+  sessionExpiredHandler = handler;
+};
+
+// Xác định refresh token đã bị từ chối thật sự: thiếu token hoặc máy chủ trả 401/403, còn lỗi mạng và timeout thì giữ phiên
+const isRefreshRejected = (error: unknown): boolean => {
+  if (!isAxiosError(error)) return true;
+  const status = error.response?.status;
+  return status === 401 || status === 403;
+};
+
 // Response Interceptor: Tự động làm mới Token khi gặp mã 401 Unauthorized
 apiClient.interceptors.response.use(
   (response) => response,
@@ -145,7 +160,10 @@ apiClient.interceptors.response.use(
       return apiClient(originalRequest);
     } catch (refreshError) {
       processQueue(refreshError as AxiosError, null);
-      await clearStoredTokens();
+      if (isRefreshRejected(refreshError)) {
+        await clearStoredTokens();
+        sessionExpiredHandler?.();
+      }
       return Promise.reject(refreshError);
     } finally {
       isRefreshing = false;

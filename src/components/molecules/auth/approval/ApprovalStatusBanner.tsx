@@ -58,6 +58,28 @@ export const ApprovalStatusBanner: React.FC<ApprovalStatusBannerProps> = ({
     );
   }
 
+  if (status === "SUSPENDED") {
+    return (
+      <View className="items-center mb-6">
+        <View className="flex-row items-center bg-red-50 px-3 py-1 rounded-full border border-red-200 mb-2">
+          <View className="w-2 h-2 rounded-full bg-red-500 mr-2" />
+          <Text className="text-[11px] font-geist-semibold text-red-700 tracking-[1px] uppercase">
+            ACCOUNT SUSPENDED
+          </Text>
+        </View>
+        <Text className="text-[22px] font-hanken-extrabold text-slate-900 text-center mb-2">
+          Access Restricted
+        </Text>
+        <View className="bg-red-50/60 border border-red-200 rounded-2xl p-4 w-full mb-2">
+          <Text className="text-[13px] font-hanken text-slate-700 leading-5">
+            Your account has been suspended by the building management. Please
+            contact the Management Office to restore access.
+          </Text>
+        </View>
+      </View>
+    );
+  }
+
   return (
     <View className="items-center mb-6">
       <View className="flex-row items-center bg-amber-50 px-3 py-1 rounded-full border border-amber-200 mb-2">
