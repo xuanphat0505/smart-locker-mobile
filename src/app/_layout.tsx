@@ -135,6 +135,10 @@ export default function RootLayout() {
             name="security"
             options={{ headerShown: false, animation: "slide_from_right" }}
           />
+          <Stack.Screen
+            name="issues/new"
+            options={{ headerShown: false, animation: "slide_from_right" }}
+          />
         </Stack>
         <Toast config={toastConfig} position="bottom" />
       </SafeAreaProvider>

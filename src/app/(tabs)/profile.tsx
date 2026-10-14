@@ -34,7 +34,12 @@ import { safeImpact } from "@/utils/haptics";
 import { isPassActive, getLockerInfoAlert } from "@/utils/profile.util";
 import { getLockerStatusConfig } from "@/utils/badge-color";
 
-type ProfileMenuId = "notifications" | "security" | "support" | "guide";
+type ProfileMenuId =
+  | "notifications"
+  | "security"
+  | "support"
+  | "report"
+  | "guide";
 
 // Hai phím tiện ích thanh toán: mỗi phím mở hộp thoại cùng tên với id
 const QUICK_ACTIONS = [
@@ -67,6 +72,11 @@ const MENU_ITEMS: readonly ProfileMenuItem<ProfileMenuId>[] = [
     id: "support",
     label: "Contact Management",
     icon: "call-outline",
+  },
+  {
+    id: "report",
+    label: "Report an Issue",
+    icon: "flag-outline",
   },
   {
     id: "guide",
@@ -107,6 +117,11 @@ export default function ProfileScreen() {
 
     if (itemId === "security") {
       router.push("/security");
+      return;
+    }
+
+    if (itemId === "report") {
+      router.push("/issues/new");
       return;
     }
 

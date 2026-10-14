@@ -26,6 +26,7 @@ export interface PickupActionFooterProps {
   handleVerifyAndUnlock: () => void;
   onScanPress: () => void;
   onBackPress: () => void;
+  onReportPress?: () => void;
   hasPendingFee?: boolean;
   feeAmount?: number;
   onPayPress?: () => void;
@@ -48,6 +49,7 @@ export const PickupActionFooter: React.FC<PickupActionFooterProps> = ({
   handleVerifyAndUnlock,
   onScanPress,
   onBackPress,
+  onReportPress,
   hasPendingFee = false,
   feeAmount,
   onPayPress,
@@ -95,6 +97,19 @@ export const PickupActionFooter: React.FC<PickupActionFooterProps> = ({
               Retry Unlock
             </Text>
           </TouchableOpacity>
+
+          {onReportPress && (
+            <TouchableOpacity
+              activeOpacity={0.8}
+              onPress={onReportPress}
+              className="h-[48px] rounded-full bg-rose-50 border border-rose-200 items-center justify-center flex-row"
+            >
+              <Ionicons name="flag-outline" size={16} color={COLORS.error} />
+              <Text className="text-[14px] font-geist-bold text-rose-600 ml-2">
+                Report a Problem
+              </Text>
+            </TouchableOpacity>
+          )}
 
           <TouchableOpacity
             activeOpacity={0.8}
