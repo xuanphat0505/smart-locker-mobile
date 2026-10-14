@@ -185,6 +185,14 @@ export default function EnterPinScreen() {
     }
   }, [pinCode, isVerifying, shipments, fetchMyPackages, router, targetStation]);
 
+  // Mở biểu mẫu báo lỗi với nhóm OTP và mã trạm tủ hiện tại
+  const handleReportOtpIssue = useCallback(() => {
+    router.push({
+      pathname: "/issues/new",
+      params: { category: "OTP", lockerCode: targetStation },
+    });
+  }, [router, targetStation]);
+
 
   return (
     <KeyboardAvoidingView
@@ -245,6 +253,19 @@ export default function EnterPinScreen() {
               disabled={isVerifying}
               autoFocus
             />
+
+            {/* Liên kết báo lỗi OTP khi nhập mã không thành công */}
+            {errorMessage ? (
+              <TouchableOpacity
+                activeOpacity={0.7}
+                onPress={handleReportOtpIssue}
+                className="self-center py-2"
+              >
+                <Text className="text-[12px] font-hanken-bold text-primary">
+                  Report an OTP issue
+                </Text>
+              </TouchableOpacity>
+            ) : null}
 
             {/* Thẻ gợi ý mã bưu phẩm chờ nhận */}
             {pendingShipments.length > 0 && pinCode.length === 0 ? (

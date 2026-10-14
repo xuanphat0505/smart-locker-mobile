@@ -126,6 +126,14 @@ export default function LockerPickupScreen() {
 
   resetUnlockRef.current = resetUnlock;
 
+  // Mở biểu mẫu báo lỗi với nhóm tủ và mã trạm của đơn đang nhận
+  const handleReportProblem = () => {
+    router.push({
+      pathname: "/issues/new",
+      params: { category: "LOCKER", lockerCode: targetStation },
+    });
+  };
+
   // Xử lý khi camera quét trúng mã QR trạm tủ
   const handleQrScanSuccess = (rawData: string, _mode: ScanMode) => {
     if (isScanningLockedRef.current) return;
@@ -312,6 +320,7 @@ export default function LockerPickupScreen() {
             setIsScannerOpen(true);
           }}
           onBackPress={() => router.back()}
+          onReportPress={handleReportProblem}
           hasPendingFee={hasPendingFee}
           feeAmount={feeInfo?.feeDue}
           onPayPress={() => openPaymentCheckout()}

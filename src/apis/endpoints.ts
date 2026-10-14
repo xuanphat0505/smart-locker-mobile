@@ -61,6 +61,10 @@ export const ENDPOINTS = {
     MARK_ALL_READ: '/notifications/read-all',
     DELETE: (id: string) => `/notifications/${id}`,
   },
+  // issue endpoints
+  ISSUES: {
+    CREATE: '/issues',
+  },
   // payment endpoints
   PAYMENTS: {
     CHECK_FEE: (packageId: string) => `/payments/package/${packageId}/fee`,
