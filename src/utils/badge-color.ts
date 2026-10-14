@@ -60,6 +60,15 @@ export const getApprovalBadgeConfig = (status?: string) => {
         borderColor: "border-error/30",
         textColor: "text-error",
       };
+    case "SUSPENDED":
+      return {
+        label: "Tài khoản bị tạm khóa",
+        icon: "ban" as const,
+        color: COLORS.error,
+        bgColor: "bg-error/12",
+        borderColor: "border-error/30",
+        textColor: "text-error",
+      };
     case "ACTIVE":
     default:
       return {
@@ -80,6 +89,8 @@ export const getApprovalLabel = (status?: string) => {
       return "Pending Approval";
     case "REJECTED":
       return "Approval Rejected";
+    case "SUSPENDED":
+      return "Account Suspended";
     case "ACTIVE":
     default:
       return "Verified Resident";

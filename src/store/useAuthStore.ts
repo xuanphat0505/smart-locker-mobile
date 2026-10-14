@@ -10,10 +10,12 @@ import {
 import { normalizeRole } from "@/utils/normalize";
 import { DEFAULT_AVATAR_URL } from "@/constants";
 import { userApi } from "@/apis/userApi";
+import { setSessionExpiredHandler } from "@/apis/client";
 
 interface AuthState {
   isLoggedIn: boolean;
   isRestoring: boolean;
+  sessionExpired: boolean;
   currentRole: UserRole;
   user: UserProfile;
   setRole: (role: UserRole) => void;
@@ -30,6 +32,8 @@ interface AuthState {
   updateTwoFactorStatus: (enabled: boolean) => void;
   updateFaceAuthStatus: (enabled: boolean, enrolledAt?: string) => void;
   logout: () => Promise<void>;
+  handleAccountSuspended: () => Promise<void>;
+  clearSessionExpired: () => void;
 }
 
 // Dữ liệu khởi tạo ban đầu cho Cư Dân
@@ -101,9 +105,10 @@ const mapUserDataToProfile = (
 };
 
 // Store quản lý trạng thái xác thực và phiên làm việc của người dùng
-export const useAuthStore = create<AuthState>((set) => ({
+export const useAuthStore = create<AuthState>((set, get) => ({
   isLoggedIn: false,
   isRestoring: true,
+  sessionExpired: false,
   currentRole: "RESIDENT",
   user: DEFAULT_RESIDENT,
 
@@ -273,4 +278,22 @@ export const useAuthStore = create<AuthState>((set) => ({
       currentRole: "RESIDENT",
     });
   },
+
+  // Xử lý khi tài khoản bị tạm khóa lúc đang dùng: thu hồi token nhưng giữ hồ sơ để màn trạng thái hiển thị lý do
+  handleAccountSuspended: async () => {
+    if (get().user.approvalStatus === "SUSPENDED") return;
+    get().updateApprovalStatus("SUSPENDED");
+    await clearStoredTokens();
+  },
+
+  // Xóa cờ báo phiên đã hết hạn sau khi giao diện đã thông báo cho người dùng
+  clearSessionExpired: () => set({ sessionExpired: false }),
 }));
+
+// Khi refresh token bị từ chối thì đăng xuất và đánh dấu để giao diện đưa người dùng về màn đăng nhập
+setSessionExpiredHandler(() => {
+  const { isLoggedIn, user, logout } = useAuthStore.getState();
+  // Bỏ qua khi chưa đăng nhập hoặc tài khoản đã được xử lý ở trạng thái bị khóa
+  if (!isLoggedIn || user.approvalStatus === "SUSPENDED") return;
+  logout().then(() => useAuthStore.setState({ sessionExpired: true }));
+});

@@ -18,7 +18,8 @@ import {
   setupNotificationResponseListener,
 } from "@/services/pushNotification";
 import Toast from "react-native-toast-message";
-import { toastConfig } from "@/config/toastConfig";
+import { toastConfig, showInfoToast } from "@/config/toastConfig";
+import { useAccountSuspendedSocket } from "@/hooks/useAccountSuspendedSocket";
 import "@/global.css";
 
 import { GestureHandlerRootView } from "react-native-gesture-handler";
@@ -29,6 +30,12 @@ SplashScreen.preventAutoHideAsync().catch(() => {});
 export default function RootLayout() {
   const router = useRouter();
   const isLoggedIn = useAuthStore((state) => state.isLoggedIn);
+  const sessionExpired = useAuthStore((state) => state.sessionExpired);
+  const clearSessionExpired = useAuthStore(
+    (state) => state.clearSessionExpired,
+  );
+
+  useAccountSuspendedSocket();
 
   const [fontsLoaded] = useFonts({
     HankenGrotesk_400Regular,
@@ -57,6 +64,17 @@ export default function RootLayout() {
       registerAndSyncPushToken().catch(() => {});
     }
   }, [isLoggedIn]);
+
+  // Khi phiên hết hạn do refresh token bị từ chối thì báo người dùng và đưa về màn đăng nhập
+  useEffect(() => {
+    if (!sessionExpired) return;
+    showInfoToast(
+      "Session ended",
+      "Your session has ended. Please sign in again.",
+    );
+    router.replace("/(auth)/login" as any);
+    clearSessionExpired();
+  }, [sessionExpired, clearSessionExpired, router]);
 
   // Lắng nghe sự kiện người dùng chạm vào cửa sổ thông báo trên thiết bị để điều hướng
   useEffect(() => {

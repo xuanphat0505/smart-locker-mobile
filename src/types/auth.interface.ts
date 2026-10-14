@@ -2,7 +2,7 @@
 export type UserRole = 'RESIDENT' | 'SHIPPER' | 'ADMIN' | 'BQL';
 
 // Trạng thái xét duyệt tài khoản từ Ban Quản Lý
-export type ApprovalStatus = 'PENDING' | 'ACTIVE' | 'REJECTED';
+export type ApprovalStatus = 'PENDING' | 'ACTIVE' | 'REJECTED' | 'SUSPENDED';
 
 // Thông tin trạm tủ được chỉ định cho cư dân
 export interface AssignedLocker {
