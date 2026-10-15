@@ -37,11 +37,6 @@ export const CourierQuickAccessCard: React.FC<CourierQuickAccessCardProps> = ({
               <Text className="text-[15px] font-hanken-bold text-slate-900 mr-2">
                 Courier Drop-Off
               </Text>
-              <View className="bg-blue-50 px-2 py-0.5 rounded-full border border-blue-100">
-                <Text className="text-[10px] font-geist-semibold text-primary">
-                  NO ACCOUNT NEEDED
-                </Text>
-              </View>
             </View>
             <Text className="text-[12px] font-hanken text-slate-500 leading-[16px]">
               Scan locker QR code to deposit packages instantly
