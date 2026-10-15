@@ -4,6 +4,7 @@ import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { COLORS } from "@/constants/theme";
 import { BottomSheetModal } from "@/components/molecules/common";
+import { usePricingPolicy } from "@/hooks/usePayment";
 
 interface GuideModalProps {
   visible: boolean;
@@ -90,6 +91,7 @@ const GUIDE_STEPS: Record<GuideTabType, StepItem[]> = {
 // Hộp thoại hướng dẫn quy trình nhận kiện hàng với bố cục tối giản chuẩn typography
 export function GuideModal({ visible, onClose }: GuideModalProps) {
   const [activeTab, setActiveTab] = useState<GuideTabType>("otp");
+  const { policy } = usePricingPolicy();
 
   // Chuyển đổi tab hướng dẫn thao tác kèm phản hồi xúc giác nhẹ
   const handleSelectTab = (tabId: GuideTabType) => {
@@ -246,7 +248,7 @@ export function GuideModal({ visible, onClose }: GuideModalProps) {
             style={{ marginRight: 6 }}
           />
           <Text className="text-[11px] font-geist text-slate-400 flex-1">
-            Free 48-hour storage · Firmly close locker door after collecting parcel
+            {policy.t3Hours}-hour storage limit · Firmly close locker door after collecting parcel
           </Text>
         </View>
       </ScrollView>

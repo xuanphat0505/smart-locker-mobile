@@ -45,6 +45,10 @@ export const PaymentQrModal: React.FC<PaymentQrModalProps> = ({
 }) => {
   const [isSuccess, setIsSuccess] = useState<boolean>(false);
   const [paidUntilResult, setPaidUntilResult] = useState<string | undefined>();
+  const [partialPayment, setPartialPayment] = useState<{
+    received: number;
+    remaining: number;
+  } | null>(null);
   const [installedBanks, setInstalledBanks] = useState<BankApp[]>([]);
   const [activeBank, setActiveBank] = useState<BankApp | null>(null);
   const [isBankSelectorOpen, setIsBankSelectorOpen] = useState<boolean>(false);
@@ -88,6 +92,16 @@ export const PaymentQrModal: React.FC<PaymentQrModalProps> = ({
           } catch {}
           setIsSuccess(true);
           setPaidUntilResult(res.paidUntil);
+        } else if (
+          res.status === "PENDING" &&
+          (res.receivedAmount ?? 0) > 0 &&
+          (res.remainingAmount ?? 0) > 0
+        ) {
+          // Đã nhận một phần số tiền: hiển thị phần còn thiếu để cư dân chuyển nốt
+          setPartialPayment({
+            received: res.receivedAmount ?? 0,
+            remaining: res.remainingAmount ?? 0,
+          });
         }
       } catch (err) {
         // Bỏ qua lỗi kết nối tạm thời để tiếp tục lần thử kế tiếp
@@ -235,6 +249,21 @@ export const PaymentQrModal: React.FC<PaymentQrModalProps> = ({
                   {amount.toLocaleString("en-US")} VND
                 </Text>
               </View>
+
+              {/* Cảnh báo khi đã chuyển một phần số tiền */}
+              {partialPayment && (
+                <View className="bg-amber-50 border border-amber-200 rounded-2xl py-2.5 px-3 mb-3">
+                  <Text className="text-[12px] font-hanken-bold text-amber-900">
+                    Partial payment received
+                  </Text>
+                  <Text className="text-[11px] font-geist text-amber-800 leading-4">
+                    Received {partialPayment.received.toLocaleString("en-US")} VND,{" "}
+                    {partialPayment.remaining.toLocaleString("en-US")} VND still
+                    due. Transfer the remaining amount with the same transfer
+                    content.
+                  </Text>
+                </View>
+              )}
 
               {/* Khối thông báo Auto-Polling đang hoạt động thời gian thực */}
               <View className="flex-row items-center bg-blue-50/80 border border-blue-200/70 rounded-2xl py-2.5 px-3 mb-3">
