@@ -11,7 +11,12 @@ import {
   Linking,
   Platform,
 } from "react-native";
-import { CameraView, useCameraPermissions, type BarcodeScanningResult } from "expo-camera";
+import {
+  CameraView,
+  useCameraPermissions,
+  type BarcodeScanningResult,
+  type BarcodeType,
+} from "expo-camera";
 import { useIsFocused } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
@@ -20,15 +25,22 @@ import { COLORS } from "@/constants/theme";
 export type ScanMode = "BARCODE" | "QR_CODE";
 
 interface CameraScannerOverlayProps {
-  onScanSuccess: (data: string, mode: ScanMode) => void;
+  onScanSuccess: (data: string, mode: ScanMode, rawType?: string) => void;
   onClose: () => void;
   onManualInputPress: () => void;
   className?: string;
+  // Các loại mã được quét; mặc định chỉ QR để các màn hình hiện có không đổi hành vi
+  barcodeTypes?: BarcodeType[];
+  title?: string;
+  hint?: string;
+  hintIsError?: boolean;
+  manualLabel?: string;
 }
 
 const { width, height: screenHeight } = Dimensions.get("window");
 const SCAN_FRAME_SIZE = width * 0.76;
 const SCAN_FRAME_HEIGHT = SCAN_FRAME_SIZE * 0.9;
+const DEFAULT_BARCODE_TYPES: BarcodeType[] = ["qr"];
 
 // Khung ngắm quét mã camera chuẩn phong cách Citibox tích hợp CameraView và hiệu ứng tia laser
 export const CameraScannerOverlay: React.FC<CameraScannerOverlayProps> = ({
@@ -36,6 +48,11 @@ export const CameraScannerOverlay: React.FC<CameraScannerOverlayProps> = ({
   onClose,
   onManualInputPress,
   className = "",
+  barcodeTypes = DEFAULT_BARCODE_TYPES,
+  title = "QR Code Scan",
+  hint = "Hướng camera về phía mã QR trên trạm tủ",
+  hintIsError = false,
+  manualLabel = "Nhập mã nhận hàng thủ công",
 }) => {
   const isFocused = useIsFocused();
   const [permission, requestPermission] = useCameraPermissions();
@@ -100,7 +117,7 @@ export const CameraScannerOverlay: React.FC<CameraScannerOverlayProps> = ({
     } catch {}
  
     const mode: ScanMode = result.type === "qr" ? "QR_CODE" : "BARCODE";
-    onScanSuccess(result.data.trim(), mode);
+    onScanSuccess(result.data.trim(), mode, result.type);
 
     setTimeout(() => {
       isLockedRef.current = false;
@@ -166,7 +183,7 @@ export const CameraScannerOverlay: React.FC<CameraScannerOverlayProps> = ({
           zoom={0.06}
           enableTorch={flashOn}
           barcodeScannerSettings={{
-            barcodeTypes: ["qr"],
+            barcodeTypes,
           }}
           onBarcodeScanned={isFocused ? handleBarcodeScanned : undefined}
         />
@@ -185,7 +202,7 @@ export const CameraScannerOverlay: React.FC<CameraScannerOverlayProps> = ({
           </TouchableOpacity>
 
           <Text className="text-[17px] font-hanken-extrabold text-white">
-            QR Code Scan
+            {title}
           </Text>
 
           <TouchableOpacity
@@ -231,8 +248,12 @@ export const CameraScannerOverlay: React.FC<CameraScannerOverlayProps> = ({
               }}
             />
           </View>
-          <Text className="text-[13px] font-hanken text-white/80 mt-3 text-center">
-            Hướng camera về phía mã QR trên trạm tủ
+          <Text
+            className={`text-[13px] font-hanken mt-3 text-center ${
+              hintIsError ? "text-red-300" : "text-white/80"
+            }`}
+          >
+            {hint}
           </Text>
         </View>
 
@@ -244,7 +265,7 @@ export const CameraScannerOverlay: React.FC<CameraScannerOverlayProps> = ({
             className="w-full py-4 rounded-2xl bg-black/50 border border-white/20 items-center justify-center"
           >
             <Text className="text-[14px] font-hanken-extrabold text-white tracking-wide">
-              Nhập mã nhận hàng thủ công
+              {manualLabel}
             </Text>
           </TouchableOpacity>
         </View>
