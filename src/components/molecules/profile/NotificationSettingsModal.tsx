@@ -17,6 +17,7 @@ import Toast from "react-native-toast-message";
 import { COLORS } from "@/constants/theme";
 import { registerAndSyncPushToken } from "@/services/pushNotification";
 import { BottomSheetModal } from "@/components/molecules/common";
+import { usePricingPolicy } from "@/hooks/usePayment";
 
 interface NotificationSettingsModalProps {
   visible: boolean;
@@ -42,6 +43,7 @@ export function NotificationSettingsModal({
   visible,
   onClose,
 }: NotificationSettingsModalProps) {
+  const { policy } = usePricingPolicy();
   const [permissionStatus, setPermissionStatus] =
     useState<string>("undetermined");
   const [isLoadingPermission, setIsLoadingPermission] = useState<boolean>(true);
@@ -286,7 +288,7 @@ export function NotificationSettingsModal({
             />
           </View>
 
-          {/* Tùy chọn 2: Cảnh báo lưu kho quá hạn 48h */}
+          {/* Tùy chọn 2: Cảnh báo lưu kho quá hạn theo mốc T3 của tòa nhà */}
           <View className="flex-row items-center justify-between py-3.5 border-b border-slate-100">
             <View className="flex-1 mr-4">
               <View className="flex-row items-center mb-0.5">
@@ -301,8 +303,8 @@ export function NotificationSettingsModal({
                 </Text>
               </View>
               <Text className="text-[12px] font-geist text-slate-500 leading-[17px]">
-                Reminders before packages exceed the 48-hour free locker
-                storage limit
+                Reminders before packages exceed the {policy.t3Hours}-hour
+                locker storage limit
               </Text>
             </View>
 

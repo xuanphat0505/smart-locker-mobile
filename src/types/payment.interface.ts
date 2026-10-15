@@ -102,6 +102,8 @@ export interface PaymentStatusResponse {
   paidUntil?: string;
   boxNumber?: number;
   isKiosk?: boolean;
+  receivedAmount?: number;
+  remainingAmount?: number;
 }
 
 // Tham số xác nhận thanh toán giả lập Sandbox
