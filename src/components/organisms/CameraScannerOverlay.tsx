@@ -50,9 +50,9 @@ export const CameraScannerOverlay: React.FC<CameraScannerOverlayProps> = ({
   className = "",
   barcodeTypes = DEFAULT_BARCODE_TYPES,
   title = "QR Code Scan",
-  hint = "Hướng camera về phía mã QR trên trạm tủ",
+  hint = "Point the camera at the QR code on the locker",
   hintIsError = false,
-  manualLabel = "Nhập mã nhận hàng thủ công",
+  manualLabel = "Enter code manually",
 }) => {
   const isFocused = useIsFocused();
   const [permission, requestPermission] = useCameraPermissions();
@@ -130,7 +130,7 @@ export const CameraScannerOverlay: React.FC<CameraScannerOverlayProps> = ({
       <View className="flex-1 bg-black items-center justify-center">
         <ActivityIndicator size="large" color={COLORS.primary} />
         <Text className="text-white text-[13px] font-hanken mt-3">
-          Đang khởi động camera...
+          Starting camera...
         </Text>
       </View>
     );
@@ -144,10 +144,10 @@ export const CameraScannerOverlay: React.FC<CameraScannerOverlayProps> = ({
           <Ionicons name="camera-outline" size={32} color={COLORS.primary} />
         </View>
         <Text className="text-[18px] font-hanken-extrabold text-slate-800 text-center mb-2">
-          Cần quyền truy cập máy ảnh
+          Camera Access Required
         </Text>
         <Text className="text-[13px] font-hanken text-slate-500 text-center leading-5 mb-6">
-          Quyền máy ảnh hiện đang bị tắt. Vui lòng mở Cài đặt hệ thống và cho phép ứng dụng truy cập camera để quét mã QR trạm tủ.
+          Camera permission is turned off. Please open system settings and allow camera access to scan the locker QR code.
         </Text>
 
         <TouchableOpacity
@@ -156,7 +156,7 @@ export const CameraScannerOverlay: React.FC<CameraScannerOverlayProps> = ({
           className="w-full h-12 rounded-full bg-primary items-center justify-center mb-3"
         >
           <Text className="text-[14px] font-hanken-extrabold text-white">
-            Mở Cài đặt hệ thống
+            Open Settings
           </Text>
         </TouchableOpacity>
 
@@ -166,7 +166,7 @@ export const CameraScannerOverlay: React.FC<CameraScannerOverlayProps> = ({
           className="w-full h-12 rounded-full bg-slate-100 items-center justify-center"
         >
           <Text className="text-[14px] font-geist-bold text-slate-600">
-            Quay lại
+            Go Back
           </Text>
         </TouchableOpacity>
       </View>

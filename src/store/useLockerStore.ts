@@ -156,12 +156,12 @@ export const mapPackageDetailToShipmentItem = (pkg: PackageDetail): ShipmentItem
   return {
     id: pkg._id,
     trackingCode: pkg.trackingNumber,
-    title: `Đơn hàng ${pkg.carrierName}`,
+    title: `${pkg.carrierName} order`,
     senderName: pkg.shipperName || pkg.carrierName,
     receiverName: pkg.receiverName || "",
     receiverPhone: pkg.receiverPhone || "",
-    buildingName: pkg.lockerId?.name || "Trạm Tủ Thông Minh",
-    tower: pkg.lockerId?.locationDescription || pkg.buildingId?.address || "Sảnh chính",
+    buildingName: pkg.lockerId?.name || "Smart Locker Station",
+    tower: pkg.lockerId?.locationDescription || pkg.buildingId?.address || "Main lobby",
     stationCode: pkg.lockerId?.code || "LK-S101-01",
     boxNumber: pkg.boxNumber,
     lockerCode: String(pkg.boxNumber).padStart(2, "0"),
@@ -204,12 +204,12 @@ export const mapPackageToShipmentItem = (pkg: PackageItem): ShipmentItem => {
   return {
     id: pkg._id,
     trackingCode: pkg.trackingNumber,
-    title: `Đơn hàng ${pkg.carrierName}`,
+    title: `${pkg.carrierName} order`,
     senderName: pkg.shipperName || pkg.carrierName,
     receiverName: "",
     receiverPhone: "",
-    buildingName: pkg.lockerName || "Trạm Tủ Thông Minh",
-    tower: pkg.locationDescription || "Sảnh chính",
+    buildingName: pkg.lockerName || "Smart Locker Station",
+    tower: pkg.locationDescription || "Main lobby",
     stationCode: pkg.lockerCode || "LK-S101-01",
     boxNumber: pkg.boxNumber,
     lockerCode: String(pkg.boxNumber).padStart(2, "0"),
@@ -455,20 +455,20 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
         realPkg?.trackingNumber ||
         draft.trackingId ||
         `PKG-${Math.floor(10000 + Math.random() * 90000)}`,
-      title: "Bưu phẩm tiêu chuẩn",
-      senderName: realPkg?.shipperName || "Shipper Giao Hàng",
-      receiverName: realPkg?.receiverName || draft.receiverName || "Cư dân",
+      title: "Standard parcel",
+      senderName: realPkg?.shipperName || "Delivery courier",
+      receiverName: realPkg?.receiverName || draft.receiverName || "Resident",
       receiverPhone:
         realPkg?.receiverPhone || draft.receiverPhone || "+84 987 654 321",
-      buildingName: get().currentLocker?.name || "Chung cư Green Park",
-      tower: get().currentLocker?.locationDescription || "Sảnh chính",
+      buildingName: get().currentLocker?.name || "Smart Locker Station",
+      tower: get().currentLocker?.locationDescription || "Main lobby",
       lockerCode: String(
         realPkg?.boxNumber || draft.selectedLockerCode || "04",
       ),
       lockerSize: draft.packageSize,
       otpCode: realPkg?.pinCode || "",
       status: "WAITING_FOR_PICKUP",
-      createdAt: "Vừa xong",
+      createdAt: "Just now",
       expiresInMinutes: 2880,
       carrier: draft.carrier || "Shopee Xpress",
       weight: draft.weight,
@@ -480,12 +480,12 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
       trackingCode: newShipment.trackingCode,
       receiverName: newShipment.receiverName,
       receiverPhone: newShipment.receiverPhone,
-      apartment: draft.apartment || "Căn hộ",
-      tower: "Sảnh chính",
+      apartment: draft.apartment || "Apartment",
+      tower: "Main lobby",
       lockerCode: newShipment.lockerCode,
       lockerSize: newShipment.lockerSize,
       carrier: newShipment.carrier,
-      timestamp: "Vừa xong",
+      timestamp: "Just now",
     };
 
     set((state) => ({
@@ -520,7 +520,7 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
       return locker;
     } catch (err: any) {
       const errorMessage =
-        err?.response?.data?.message || "Không tìm thấy thông tin trạm tủ";
+        err?.response?.data?.message || "Locker station not found";
       set({ error: errorMessage, isLoading: false });
       return null;
     }
@@ -542,7 +542,7 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
       return mapped;
     } catch (err: any) {
       const errorMessage =
-        err?.response?.data?.message || "Không thể tải sơ đồ ngăn tủ";
+        err?.response?.data?.message || "Unable to load compartment layout";
       set({ error: errorMessage, isLoading: false });
       return [];
     }
@@ -592,7 +592,7 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
         lockerCode: draft.lockerCode,
         receiverPhone: draft.receiverPhone,
         shipperPhone: get().shipperPhone || "0988888888",
-        shipperName: "Tài Xế Giao Hàng",
+        shipperName: "Delivery Courier",
         carrierName: draft.carrier || "Shopee Xpress",
         boxNumber: isNaN(boxNumber) ? 1 : boxNumber,
         boxSize: sizeMap[draft.packageSize] || "MEDIUM",
@@ -618,7 +618,7 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
       return response;
     } catch (err: any) {
       const errorMessage =
-        err?.response?.data?.message || "Gửi bưu kiện vào tủ thất bại";
+        err?.response?.data?.message || "Failed to start parcel deposit";
       set({ error: errorMessage, isLoading: false });
       throw err;
     }
@@ -634,7 +634,7 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
       return mapped;
     } catch (err: any) {
       const errorMessage =
-        err?.response?.data?.message || "Không thể tải danh sách bưu kiện";
+        err?.response?.data?.message || "Unable to load parcel list";
       set({ error: errorMessage, isLoading: false });
       return [];
     }
@@ -653,7 +653,7 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
       return mapped;
     } catch (err: any) {
       const errorMessage =
-        err?.response?.data?.message || "Không thể tải chi tiết bưu kiện";
+        err?.response?.data?.message || "Unable to load parcel details";
       set({ error: errorMessage });
       return null;
     }
@@ -672,7 +672,7 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
         isOnline: false,
         error:
           err?.response?.data?.message ||
-          'Không thể kiểm tra tình trạng trạm tủ',
+          'Unable to check locker status',
       };
     }
   },
@@ -729,12 +729,12 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
           get().shipments.find((s) => s.id === res.package!._id) || {
             id: res.package!._id,
             trackingCode: res.package!.trackingNumber,
-            title: "Bưu phẩm đã nhận",
+            title: "Parcel picked up",
             senderName: "Smart Locker",
-            receiverName: "Cư Dân",
+            receiverName: "Resident",
             receiverPhone: "",
-            buildingName: "Trạm Tủ Thông Minh",
-            tower: "Sảnh chính",
+            buildingName: "Smart Locker Station",
+            tower: "Main lobby",
             lockerCode: String(res.boxNumber).padStart(2, "0"),
             lockerSize: "M",
             otpCode: otp,
@@ -742,7 +742,7 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
             createdAt: new Date().toISOString(),
             pickedUpAt: res.package!.pickedUpAt || new Date().toISOString(),
             expiresInMinutes: 0,
-            carrier: "Vận chuyển",
+            carrier: "Carrier",
           }
         );
       }
@@ -766,7 +766,7 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
       const errorMessage =
         err?.response?.data?.message ||
         err?.message ||
-        "Mã OTP không chính xác hoặc bưu kiện đã được lấy trước đó";
+        "Incorrect OTP or the parcel has already been collected";
       set({ error: errorMessage });
       throw new Error(errorMessage);
     }

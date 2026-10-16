@@ -147,8 +147,8 @@ export default function ShipperScanLockerScreen() {
 
     if (!locker) {
       showErrorToast(
-        "Không tìm thấy trạm tủ",
-        `Không tồn tại trạm tủ với mã "${stationCode}" trong hệ thống`,
+        "Locker Not Found",
+        `No locker station with code "${stationCode}" exists in the system`,
       );
       hasNavigatedRef.current = false;
       setIsProcessing(false);
@@ -165,7 +165,7 @@ export default function ShipperScanLockerScreen() {
     });
 
     showSuccessToast(
-      "Nhận diện trạm tủ thành công",
+      "Locker Recognized",
       `${locker.name} (${locker.code})`,
     );
 
@@ -176,7 +176,7 @@ export default function ShipperScanLockerScreen() {
   // Xác nhận mã tủ nhập thủ công
   const handleConfirmManualCode = () => {
     if (!manualCode.trim()) {
-      Alert.alert("Thông báo", "Vui lòng nhập mã trạm tủ.");
+      Alert.alert("Notice", "Please enter the locker code.");
       return;
     }
     setManualModalVisible(false);
@@ -213,7 +213,7 @@ export default function ShipperScanLockerScreen() {
           <View className="bg-surface rounded-xl p-5 w-full max-w-[380px] border border-outline">
             <View className="flex-row justify-between items-center mb-2">
               <Text className="text-[17px] font-hanken-bold text-on-surface">
-                Nhập Mã Trạm Tủ Thủ Công
+                Enter Locker Code Manually
               </Text>
               <TouchableOpacity
                 onPress={() => setManualModalVisible(false)}
@@ -228,13 +228,13 @@ export default function ShipperScanLockerScreen() {
             </View>
 
             <Text className="text-[13px] font-hanken text-on-surface-variant leading-[18px] mb-4">
-              Nhập mã định danh in dưới tem QR trên thân tủ (VD: LK-S101-01)
+              Enter the code printed under the QR sticker on the locker (e.g. LK-S101-01)
             </Text>
 
             <TextInput
               value={manualCode}
               onChangeText={setManualCode}
-              placeholder="Ví dụ: LK-S101-01..."
+              placeholder="e.g. LK-S101-01..."
               placeholderTextColor={COLORS.onSurfaceSubtle}
               className="bg-slate-50 rounded-md px-4 py-3.5 text-[15px] font-geist-semibold text-on-surface border border-slate-200 mb-3.5"
               autoCapitalize="characters"
@@ -246,7 +246,7 @@ export default function ShipperScanLockerScreen() {
             {recentLockers.length > 0 && (
               <View className="mb-5">
                 <Text className="text-[11px] font-hanken text-on-surface-subtle mb-1.5">
-                  Trạm tủ gần đây:
+                  Recent lockers:
                 </Text>
                 <View className="flex-row flex-wrap gap-2">
                   {recentLockers.map((item) => (
