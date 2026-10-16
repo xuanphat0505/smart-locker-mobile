@@ -286,9 +286,10 @@ interface LockerStoreState {
 
   // Trạng thái và thao tác xác thực số điện thoại tài xế giao hàng
   shipperPhone: string;
+  shipperName: string;
   shipperSessionToken: string;
   isShipperVerified: boolean;
-  setShipperSession: (phone: string, token: string) => void;
+  setShipperSession: (phone: string, token: string, name?: string) => void;
   clearShipperSession: () => void;
   initShipperSession: () => Promise<void>;
   sendShipperOtp: (
@@ -297,10 +298,22 @@ interface LockerStoreState {
   verifyShipperOtp: (
     phone: string,
     otp: string,
-  ) => Promise<{ success: boolean; sessionToken: string; phone: string }>;
+    name: string,
+  ) => Promise<{
+    success: boolean;
+    sessionToken: string;
+    phone: string;
+    name: string;
+  }>;
   verifyFirebaseToken: (
     idToken: string,
-  ) => Promise<{ success: boolean; sessionToken: string; phone: string }>;
+    name: string,
+  ) => Promise<{
+    success: boolean;
+    sessionToken: string;
+    phone: string;
+    name: string;
+  }>;
 }
 
 // Cấu hình bản nháp bưu phẩm mặc định
@@ -337,6 +350,7 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
 
   // Thông tin phiên xác thực của tài xế
   shipperPhone: "",
+  shipperName: "",
   shipperSessionToken: "",
   isShipperVerified: false,
 
@@ -592,7 +606,7 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
         lockerCode: draft.lockerCode,
         receiverPhone: draft.receiverPhone,
         shipperPhone: get().shipperPhone || "0988888888",
-        shipperName: "Delivery Courier",
+        shipperName: get().shipperName || "Delivery Courier",
         carrierName: draft.carrier || "Shopee Xpress",
         boxNumber: isNaN(boxNumber) ? 1 : boxNumber,
         boxSize: sizeMap[draft.packageSize] || "MEDIUM",
@@ -774,13 +788,15 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
   },
 
   // Cập nhật và lưu trữ phiên xác thực của tài xế vào bộ nhớ an toàn
-  setShipperSession: (phone: string, token: string) => {
+  setShipperSession: (phone: string, token: string, name = "") => {
     set({
       shipperPhone: phone,
+      shipperName: name,
       shipperSessionToken: token,
       isShipperVerified: true,
     });
     SecureStore.setItemAsync("SHIPPER_PHONE", phone).catch(() => { });
+    SecureStore.setItemAsync("SHIPPER_NAME", name).catch(() => { });
     SecureStore.setItemAsync("SHIPPER_TOKEN", token).catch(() => { });
   },
 
@@ -788,10 +804,12 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
   clearShipperSession: () => {
     set({
       shipperPhone: "",
+      shipperName: "",
       shipperSessionToken: "",
       isShipperVerified: false,
     });
     SecureStore.deleteItemAsync("SHIPPER_PHONE").catch(() => { });
+    SecureStore.deleteItemAsync("SHIPPER_NAME").catch(() => { });
     SecureStore.deleteItemAsync("SHIPPER_TOKEN").catch(() => { });
   },
 
@@ -800,9 +818,11 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
     try {
       const phone = await SecureStore.getItemAsync("SHIPPER_PHONE");
       const token = await SecureStore.getItemAsync("SHIPPER_TOKEN");
+      const name = await SecureStore.getItemAsync("SHIPPER_NAME");
       if (phone && token) {
         set({
           shipperPhone: phone,
+          shipperName: name || "",
           shipperSessionToken: token,
           isShipperVerified: true,
         });
@@ -816,19 +836,19 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
   },
 
   // Xác thực mã OTP và lưu phiên giao hàng
-  verifyShipperOtp: async (phone: string, otp: string) => {
-    const res = await packageApi.verifyShipperOtp(phone, otp);
+  verifyShipperOtp: async (phone: string, otp: string, name: string) => {
+    const res = await packageApi.verifyShipperOtp(phone, otp, name);
     if (res?.sessionToken) {
-      get().setShipperSession(res.phone || phone, res.sessionToken);
+      get().setShipperSession(res.phone || phone, res.sessionToken, res.name);
     }
     return res;
   },
 
   // Xác thực Firebase ID Token và lưu phiên giao hàng
-  verifyFirebaseToken: async (idToken: string) => {
-    const res = await packageApi.verifyFirebaseToken(idToken);
+  verifyFirebaseToken: async (idToken: string, name: string) => {
+    const res = await packageApi.verifyFirebaseToken(idToken, name);
     if (res?.sessionToken) {
-      get().setShipperSession(res.phone, res.sessionToken);
+      get().setShipperSession(res.phone, res.sessionToken, res.name);
     }
     return res;
   },

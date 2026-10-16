@@ -6,6 +6,8 @@ import {
   TouchableOpacity,
   Pressable,
   Animated,
+  KeyboardAvoidingView,
+  Platform,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -32,6 +34,7 @@ export interface BottomSheetModalProps {
   maxHeightClass?: string;
   minBottomPadding?: number;
   containerClassName?: string;
+  avoidKeyboard?: boolean;
   children?:
     | React.ReactNode
     | ((props: BottomSheetModalChildrenProps) => React.ReactNode);
@@ -53,6 +56,7 @@ export function BottomSheetModal({
   maxHeightClass = "",
   minBottomPadding = 24,
   containerClassName = "",
+  avoidKeyboard = false,
   children,
 }: BottomSheetModalProps) {
   const insets = useSafeAreaInsets();
@@ -68,7 +72,12 @@ export function BottomSheetModal({
       animationType="none"
       onRequestClose={handleDismiss}
     >
-      <View className="flex-1 justify-end">
+      {/* Khi có ô nhập liệu, đẩy hộp thoại lên trên bàn phím */}
+      <KeyboardAvoidingView
+        enabled={avoidKeyboard}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        className="flex-1 justify-end"
+      >
         {/* Lớp nền mờ đồng bộ độ mờ theo khoảng cách kéo */}
         <Animated.View
           style={{ opacity: backdropOpacity }}
@@ -149,7 +158,7 @@ export function BottomSheetModal({
             ? children({ dismiss: handleDismiss })
             : children}
         </Animated.View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }
