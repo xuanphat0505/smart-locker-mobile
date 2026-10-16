@@ -164,8 +164,8 @@ export default function LockerPickupScreen() {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
       } catch {}
       Alert.alert(
-        "Mã trạm không trùng khớp",
-        `Bạn đang quét trạm ${scannedStation}, nhưng đơn hàng này ở trạm ${targetStation}. Vui lòng quét đúng trạm!`,
+        "Locker Mismatch",
+        `You scanned locker ${scannedStation}, but this parcel is at locker ${targetStation}. Please scan the correct locker.`,
       );
       return;
     }

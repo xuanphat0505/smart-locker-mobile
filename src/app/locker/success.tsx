@@ -11,7 +11,8 @@ import { COLORS, SHADOW } from "@/constants/theme";
 export default function LockerSuccessScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { sessionDropOffHistory, prepareNextDelivery } = useLockerStore();
+  const { sessionDropOffHistory, prepareNextDelivery, currentLocker } =
+    useLockerStore();
   const params = useLocalSearchParams<{
     trackingCode?: string;
     lockerCode?: string;
@@ -56,13 +57,13 @@ export default function LockerSuccessScreen() {
         {/* Tiêu đề trạng thái */}
         <Text className="text-[22px] font-hanken-extrabold text-on-surface text-center mb-2">
           {isShipper
-            ? "Gửi Hàng Vào Tủ Thành Công!"
-            : "Nhận Bưu Phẩm Thành Công!"}
+            ? "Parcel Deposited Successfully!"
+            : "Parcel Picked Up Successfully!"}
         </Text>
         <Text className="text-[13px] font-hanken text-on-surface-variant text-center leading-5 px-4 mb-6">
           {isShipper
-            ? "Cửa tủ đã đóng kín. Hệ thống đã phát thông báo và mã OTP nhận hàng cho cư dân."
-            : "Cảm biến xác nhận ngăn tủ đã trống và chốt điện từ đã khóa an toàn."}
+            ? "The door is closed. The resident has been notified and sent the pickup OTP."
+            : "Sensors confirm the compartment is empty and the latch is securely locked."}
         </Text>
 
         {/* Phiếu biên nhận điện tử giao dịch Smart Locker */}
@@ -73,13 +74,13 @@ export default function LockerSuccessScreen() {
           <View className="flex-row items-center mb-4">
             <Ionicons name="receipt-outline" size={18} color={COLORS.primary} />
             <Text className="text-[12px] font-geist-semibold text-primary tracking-[0.5px] ml-1.5">
-              BIÊN NHẬN ĐIỆN TỬ
+              E-RECEIPT
             </Text>
           </View>
 
           <View className="flex-row justify-between items-center">
             <Text className="text-[13px] font-hanken text-on-surface-variant">
-              Mã vận đơn bưu phẩm
+              Tracking number
             </Text>
             <Text className="text-[13px] font-geist-semibold text-on-surface">
               {params.trackingCode || "SPX-539654"}
@@ -90,10 +91,10 @@ export default function LockerSuccessScreen() {
 
           <View className="flex-row justify-between items-center">
             <Text className="text-[13px] font-hanken text-on-surface-variant">
-              Vị trí trạm tủ
+              Locker station
             </Text>
             <Text className="text-[13px] font-geist-semibold text-on-surface">
-              Chung cư Green Park — Tòa A
+              {currentLocker?.name || "Smart Locker station"}
             </Text>
           </View>
 
@@ -101,10 +102,10 @@ export default function LockerSuccessScreen() {
 
           <View className="flex-row justify-between items-center">
             <Text className="text-[13px] font-hanken text-on-surface-variant">
-              Ngăn tủ đã thao tác
+              Compartment used
             </Text>
             <Text className="text-[13px] font-geist-semibold text-on-surface">
-              Ngăn #{params.lockerCode || "04"}
+              Box #{params.lockerCode || "--"}
             </Text>
           </View>
 
@@ -112,12 +113,12 @@ export default function LockerSuccessScreen() {
 
           <View className="flex-row justify-between items-center">
             <Text className="text-[13px] font-hanken text-on-surface-variant">
-              Trạng thái cảm biến
+              Sensor status
             </Text>
             <View className="flex-row items-center">
               <View className="w-1.5 h-1.5 rounded-full bg-success mr-1.5" />
               <Text className="text-[12px] font-geist-semibold text-success">
-                Reed & IR Đã Đồng Bộ
+                Reed & IR Synced
               </Text>
             </View>
           </View>
@@ -129,7 +130,7 @@ export default function LockerSuccessScreen() {
             <>
               {/* Nút gửi tiếp đơn cho Shipper giao nhiều kiện */}
               <GlowButton
-                title="GỬI TIẾP ĐƠN NỮA"
+                title="DEPOSIT ANOTHER PARCEL"
                 onPress={handleDropNextPackage}
                 variant="primary"
                 size="lg"
@@ -139,7 +140,7 @@ export default function LockerSuccessScreen() {
 
               {/* Nút xem tổng kết phiên giao hàng */}
               <GlowButton
-                title={`XEM TỔNG KẾT PHIÊN (${sessionCount} ĐƠN)`}
+                title={`VIEW SESSION SUMMARY (${sessionCount} ${sessionCount === 1 ? "PARCEL" : "PARCELS"})`}
                 onPress={handleViewSessionSummary}
                 variant="secondary"
                 size="md"
@@ -150,7 +151,7 @@ export default function LockerSuccessScreen() {
             <>
               {/* Nút dành cho Cư Dân sau khi nhận hàng */}
               <GlowButton
-                title="VỀ TRANG CHỦ"
+                title="BACK TO HOME"
                 onPress={() => router.replace("/(tabs)")}
                 variant="primary"
                 size="lg"
@@ -159,7 +160,7 @@ export default function LockerSuccessScreen() {
               />
 
               <GlowButton
-                title="XEM DANH SÁCH BƯU PHẨM"
+                title="VIEW MY PARCELS"
                 onPress={() => router.replace("/(tabs)/shipments")}
                 variant="secondary"
                 size="md"

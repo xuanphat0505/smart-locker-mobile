@@ -18,7 +18,7 @@ export const SearchScanBar: React.FC<SearchScanBarProps> = ({
   value,
   onChangeText,
   onScanPress,
-  placeholder = "Nhập mã vận đơn hoặc bưu phẩm...",
+  placeholder = "Enter tracking number or parcel...",
   className = "",
   style,
 }) => {
