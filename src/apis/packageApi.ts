@@ -89,19 +89,19 @@ export const packageApi = {
   },
 
   // Xác minh mã OTP 6 số và nhận token phiên giao hàng tin cậy của tài xế
-  verifyShipperOtp: async (phone: string, otp: string) => {
+  verifyShipperOtp: async (phone: string, otp: string, name: string) => {
     const response = await apiClient.post(
       ENDPOINTS.PACKAGES.SHIPPER_VERIFY_OTP,
-      { phone, otp },
+      { phone, otp, name },
     );
     return response.data;
   },
 
   // Xác minh idToken từ Google Firebase và nhận token phiên giao hàng tin cậy
-  verifyFirebaseToken: async (idToken: string) => {
+  verifyFirebaseToken: async (idToken: string, name: string) => {
     const response = await apiClient.post(
       ENDPOINTS.PACKAGES.SHIPPER_VERIFY_FIREBASE_TOKEN,
-      { idToken },
+      { idToken, name },
     );
     return response.data;
   },
