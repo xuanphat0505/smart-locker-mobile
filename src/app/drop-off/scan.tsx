@@ -1,4 +1,4 @@
-import React, { useState, useRef, useCallback } from "react";
+import React, { useState, useRef, useCallback, useEffect } from "react";
 import {
   View,
   Text,
@@ -10,11 +10,60 @@ import {
 import { useRouter, useFocusEffect } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
+import * as SecureStore from "expo-secure-store";
 import { useLockerStore } from "@/store/useLockerStore";
 import { CameraScannerOverlay, type ScanMode } from "@/components/organisms";
 import { GlowButton } from "@/components/atoms";
 import { COLORS } from "@/constants/theme";
 import { showSuccessToast, showErrorToast } from "@/config/toastConfig";
+
+// Một trạm tủ shipper đã quét hoặc nhập thành công, dùng để gợi ý lại ở lần sau
+interface RecentLocker {
+  code: string;
+  name?: string;
+  lastUsedAt: number;
+}
+
+// Số trạm tủ gần đây được giữ lại và khóa lưu trong SecureStore
+const MAX_RECENT_LOCKERS = 3;
+const RECENT_LOCKERS_KEY = "RECENT_LOCKERS";
+
+// Đưa trạm tủ vừa dùng lên đầu danh sách, bỏ bản trùng mã và chỉ giữ số lượng tối đa
+function addRecentLocker(
+  list: RecentLocker[],
+  entry: RecentLocker,
+): RecentLocker[] {
+  const normalizedCode = entry.code.trim().toUpperCase();
+  const others = list.filter(
+    (item) => item.code.trim().toUpperCase() !== normalizedCode,
+  );
+  return [{ ...entry, code: normalizedCode }, ...others].slice(
+    0,
+    MAX_RECENT_LOCKERS,
+  );
+}
+
+// Đọc danh sách đã lưu dạng JSON, bỏ qua dữ liệu hỏng hoặc sai cấu trúc thay vì làm lỗi màn hình
+function parseRecentLockers(raw: string | null): RecentLocker[] {
+  if (!raw) return [];
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+
+    return parsed
+      .filter(
+        (item): item is RecentLocker =>
+          typeof item === "object" &&
+          item !== null &&
+          typeof (item as RecentLocker).code === "string" &&
+          (item as RecentLocker).code.trim().length > 0 &&
+          typeof (item as RecentLocker).lastUsedAt === "number",
+      )
+      .slice(0, MAX_RECENT_LOCKERS);
+  } catch {
+    return [];
+  }
+}
 
 // Màn hình Quét Mã Trạm Tủ độc lập dành cho Tài Xế Shipper (Guest Drop-off)
 export default function ShipperScanLockerScreen() {
@@ -25,6 +74,38 @@ export default function ShipperScanLockerScreen() {
   const [manualCode, setManualCode] = useState("");
   const [isProcessing, setIsProcessing] = useState(false);
   const hasNavigatedRef = useRef(false);
+  const [recentLockers, setRecentLockers] = useState<RecentLocker[]>([]);
+  const latestRecentRef = useRef<RecentLocker[]>([]);
+
+  // Nạp danh sách trạm tủ gần đây khi màn hình mở; lỗi đọc được coi như chưa có trạm nào
+  useEffect(() => {
+    let cancelled = false;
+    SecureStore.getItemAsync(RECENT_LOCKERS_KEY)
+      .then((raw) => {
+        if (cancelled) return;
+        const loaded = parseRecentLockers(raw);
+        latestRecentRef.current = loaded;
+        setRecentLockers(loaded);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Ghi nhận trạm tủ vừa xác thực thành công: cập nhật giao diện ngay và lưu nền, lỗi lưu không chặn luồng chính
+  const rememberLocker = (locker: { code: string; name?: string }) => {
+    const next = addRecentLocker(latestRecentRef.current, {
+      code: locker.code,
+      name: locker.name,
+      lastUsedAt: Date.now(),
+    });
+    latestRecentRef.current = next;
+    setRecentLockers(next);
+    SecureStore.setItemAsync(RECENT_LOCKERS_KEY, JSON.stringify(next)).catch(
+      () => {},
+    );
+  };
 
   // Khôi phục trạng thái sẵn sàng quét khi người dùng quay lại màn hình này
   useFocusEffect(
@@ -74,6 +155,9 @@ export default function ShipperScanLockerScreen() {
       return;
     }
 
+    // Ghi nhớ mã trạm do máy chủ trả về (đã chuẩn hóa) để gợi ý lại ở các lần sau
+    rememberLocker({ code: locker.code, name: locker.name });
+
     await fetchLockerBoxes(stationCode);
     updateDraft({
       lockerCode: stationCode,
@@ -97,6 +181,12 @@ export default function ShipperScanLockerScreen() {
     }
     setManualModalVisible(false);
     handleScanSuccess(manualCode.trim(), "QR_CODE");
+  };
+
+  // Chọn nhanh một trạm tủ gần đây và đi tiếp như khi quét mã
+  const handleSelectRecentLocker = (code: string) => {
+    setManualModalVisible(false);
+    handleScanSuccess(code, "QR_CODE");
   };
 
   // Đóng màn hình quét và quay lại màn hình Đăng Nhập
@@ -152,30 +242,35 @@ export default function ShipperScanLockerScreen() {
               cursorColor={COLORS.primary}
             />
 
-            {/* Các nút bấm gợi ý mã trạm tủ mẫu */}
-            <View className="mb-5">
-              <Text className="text-[11px] font-hanken text-on-surface-subtle mb-1.5">
-                Trạm tủ mẫu tại tòa nhà:
-              </Text>
-              <View className="flex-row gap-2">
-                <TouchableOpacity
-                  onPress={() => setManualCode("LK-S101-01")}
-                  className="bg-blue-50 px-2.5 py-1.5 rounded-md border border-blue-200"
-                >
-                  <Text className="text-[11px] font-geist-semibold text-primary">
-                    LK-S101-01 (Tòa S1.01)
-                  </Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  onPress={() => setManualCode("LK-TECCO-01")}
-                  className="bg-blue-50 px-2.5 py-1.5 rounded-md border border-blue-200"
-                >
-                  <Text className="text-[11px] font-geist-semibold text-primary">
-                    LK-TECCO-01
-                  </Text>
-                </TouchableOpacity>
+            {/* Các trạm tủ shipper đã dùng gần đây, ẩn khi chưa có trạm nào */}
+            {recentLockers.length > 0 && (
+              <View className="mb-5">
+                <Text className="text-[11px] font-hanken text-on-surface-subtle mb-1.5">
+                  Trạm tủ gần đây:
+                </Text>
+                <View className="flex-row flex-wrap gap-2">
+                  {recentLockers.map((item) => (
+                    <TouchableOpacity
+                      key={item.code}
+                      onPress={() => handleSelectRecentLocker(item.code)}
+                      className="bg-blue-50 px-2.5 py-1.5 rounded-md border border-blue-200 max-w-[48%]"
+                    >
+                      <Text className="text-[11px] font-geist-semibold text-primary">
+                        {item.code}
+                      </Text>
+                      {item.name ? (
+                        <Text
+                          className="text-[10px] font-hanken text-on-surface-variant"
+                          numberOfLines={1}
+                        >
+                          {item.name}
+                        </Text>
+                      ) : null}
+                    </TouchableOpacity>
+                  ))}
+                </View>
               </View>
-            </View>
+            )}
 
             <View className="w-full">
               <GlowButton

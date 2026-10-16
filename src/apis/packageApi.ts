@@ -3,6 +3,7 @@ import { ENDPOINTS } from './endpoints';
 import {
   DropOffPackagePayload,
   DropOffResponse,
+  DepositStatusResponse,
   PackageItem,
   PackageDetail,
   QrTokenResponse,
@@ -20,6 +21,18 @@ export const packageApi = {
     const response = await apiClient.post<DropOffResponse>(
       ENDPOINTS.PACKAGES.DROP_OFF,
       payload,
+    );
+    return response.data;
+  },
+
+  // Tra cứu trạng thái lượt gửi hàng bằng mã xác nhận được cấp lúc mở tủ
+  getDepositStatus: async (
+    id: string,
+    depositToken: string,
+  ): Promise<DepositStatusResponse> => {
+    const response = await apiClient.get<DepositStatusResponse>(
+      ENDPOINTS.PACKAGES.DEPOSIT_STATUS(id),
+      { headers: { 'x-deposit-token': depositToken } },
     );
     return response.data;
   },

@@ -44,6 +44,7 @@ export const ENDPOINTS = {
   // package endpoints
   PACKAGES: {
     DROP_OFF: '/packages/drop-off',
+    DEPOSIT_STATUS: (id: string) => `/packages/${id}/deposit-status`,
     MY_PACKAGES: '/packages/my-packages',
     DETAIL: (id: string) => `/packages/${id}`,
     QR_TOKEN: (id: string) => `/packages/${id}/qr-token`,

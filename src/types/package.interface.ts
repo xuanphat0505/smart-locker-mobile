@@ -2,6 +2,8 @@ import { BoxSize } from './locker.interface';
 
 // Trạng thái vòng đời của bưu kiện
 export type PackageStatus =
+  | 'PENDING_DEPOSIT'
+  | 'DEPOSIT_CANCELLED'
   | 'WAITING_FOR_PICKUP'
   | 'PICKED_UP'
   | 'OVERDUE'
@@ -36,9 +38,34 @@ export interface DropOffResponse {
     droppedOffAt: string;
     expiredAt: string;
   };
+  depositToken: string;
+  depositExpiresAt: string;
   action: {
     command: string;
     boxNumber: number;
+  };
+}
+
+// Kết quả tra cứu trạng thái lượt gửi hàng; package chỉ có khi server đã xác nhận bằng cảm biến
+export interface DepositStatusResponse {
+  packageId: string;
+  status: PackageStatus;
+  doorOpened: boolean;
+  depositExpiresAt?: string;
+  cancelReason?: string;
+  package?: {
+    _id: string;
+    trackingNumber: string;
+    receiverName: string;
+    receiverPhone: string;
+    apartment: string;
+    boxNumber: number;
+    boxSize: BoxSize;
+    pinCode: string;
+    shipperName?: string;
+    status: PackageStatus;
+    droppedOffAt: string;
+    expiredAt: string;
   };
 }
 

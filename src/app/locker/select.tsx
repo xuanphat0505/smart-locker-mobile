@@ -196,8 +196,8 @@ export default function SelectLockerScreen() {
 
       if (res) {
         showSuccessToast(
-          "Locker Door Opened",
-          `Compartment #${activeDraft.selectedLockerCode} door has been unlocked!`,
+          "Locker Door Unlocked",
+          `Open compartment #${activeDraft.selectedLockerCode} and place the parcel inside.`,
         );
 
         router.push("/locker/interaction");

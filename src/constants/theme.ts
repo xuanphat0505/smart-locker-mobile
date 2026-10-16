@@ -145,6 +145,8 @@ export const SHADOW = {
 // Cấu hình màu sắc nhãn trạng thái bưu phẩm trên giao diện sáng chuẩn mẫu Citibox
 export const STATUS_COLORS = {
   // Trạng thái chuẩn từ Backend NestJS
+  'PENDING_DEPOSIT': { bg: '#F1F5F9', text: '#475569', dot: '#94A3B8', label: 'PENDING DEPOSIT' },
+  'DEPOSIT_CANCELLED': { bg: '#FEF2F2', text: '#DC2626', dot: '#EF4444', label: 'CANCELLED' },
   'WAITING_FOR_PICKUP': { bg: '#EFF6FF', text: '#2563EB', dot: '#2F69FE', label: 'READY FOR PICKUP' },
   'PICKED_UP': { bg: '#F0FDF4', text: '#16A34A', dot: '#10B981', label: 'PICKED UP' },
   'OVERDUE': { bg: '#FEF3C7', text: '#D97706', dot: '#F59E0B', label: 'OVERDUE' },

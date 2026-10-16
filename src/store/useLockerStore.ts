@@ -245,6 +245,7 @@ interface LockerStoreState {
   selectLocker: (code: string) => void;
   setPackageSize: (size: LockerSize) => void;
   lastCreatedPackage: any | null;
+  depositToken: string | null;
   setHardwareStep: (step: 1 | 2 | 3 | 4) => void;
   setHardwareStepBySensor: (
     step: 1 | 2 | 3 | 4,
@@ -256,7 +257,7 @@ interface LockerStoreState {
   resetActiveDraft: () => void;
   prepareNextDelivery: () => void;
   resetDropOffSession: () => void;
-  completeCurrentDelivery: () => ShipmentItem;
+  completeCurrentDelivery: (confirmedPackage?: any) => ShipmentItem;
 
   // Actions bất đồng bộ gọi API thực tế Backend NestJS
   fetchLockerByCode: (code: string) => Promise<Locker | null>;
@@ -330,6 +331,7 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
   sessionDropOffHistory: [],
   currentLocker: null,
   lastCreatedPackage: null,
+  depositToken: null,
   isLoading: false,
   error: null,
 
@@ -442,10 +444,10 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
       activeDraft: DEFAULT_ACTIVE_DRAFT,
     }),
 
-  // Hoàn tất đơn gửi hàng nội bộ trong phiên sử dụng dữ liệu bưu phẩm thực tế từ Backend
-  completeCurrentDelivery: () => {
+  // Hoàn tất đơn gửi hàng nội bộ trong phiên, ưu tiên dữ liệu bưu phẩm đã được server xác nhận bằng cảm biến
+  completeCurrentDelivery: (confirmedPackage) => {
     const draft = get().activeDraft;
-    const realPkg = get().lastCreatedPackage;
+    const realPkg = confirmedPackage || get().lastCreatedPackage;
 
     const newShipment: ShipmentItem = {
       id: realPkg?._id || `shp-${Date.now()}`,
@@ -464,9 +466,7 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
         realPkg?.boxNumber || draft.selectedLockerCode || "04",
       ),
       lockerSize: draft.packageSize,
-      otpCode:
-        realPkg?.pinCode ||
-        `${Math.floor(100000 + Math.random() * 900000)}`,
+      otpCode: realPkg?.pinCode || "",
       status: "WAITING_FOR_PICKUP",
       createdAt: "Vừa xong",
       expiresInMinutes: 2880,
@@ -602,21 +602,17 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
         note: draft.note,
       });
 
-      // Cập nhật ngăn tủ vừa gửi thành OCCUPIED và chuyển bước phần cứng sang bước 2 (chờ kéo mở cửa)
+      // Chỉ giữ chỗ và mở cửa; ngăn chỉ được coi là có hàng sau khi server xác nhận bằng cảm biến
       set((state) => ({
         isLoading: false,
         lastCreatedPackage: response?.package || null,
+        depositToken: response?.depositToken || null,
         activeDraft: {
           ...state.activeDraft,
           hardwareStep: 2,
           isDoorOpen: false,
           isPackageDetected: false,
         },
-        lockers: state.lockers.map((l) =>
-          l.code === draft.selectedLockerCode
-            ? { ...l, status: "OCCUPIED", hasPackage: true }
-            : l,
-        ),
       }));
 
       return response;
