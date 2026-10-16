@@ -17,10 +17,20 @@ export interface HardwareStatusPayload {
   timestamp?: number;
 }
 
+// Kết quả lượt gửi hàng do server phát sau khi đối chiếu cảm biến
+export interface DepositResultPayload {
+  lockerCode: string;
+  packageId: string;
+  boxNumber: number;
+  status: "CONFIRMED" | "CANCELLED";
+  reason?: string;
+}
+
 interface UseLockerHardwareSocketOptions {
   lockerCode?: string;
   boxNumber?: number | string;
   onHardwareEvent?: (payload: HardwareStatusPayload) => void;
+  onDepositResult?: (payload: DepositResultPayload) => void;
   enabled?: boolean;
 }
 
@@ -29,15 +39,18 @@ export const useLockerHardwareSocket = ({
   lockerCode,
   boxNumber,
   onHardwareEvent,
+  onDepositResult,
   enabled = true,
 }: UseLockerHardwareSocketOptions) => {
   const [isConnected, setIsConnected] = useState(false);
   const socketRef = useRef<Socket | null>(null);
   const callbackRef = useRef(onHardwareEvent);
+  const depositCallbackRef = useRef(onDepositResult);
 
   useEffect(() => {
     callbackRef.current = onHardwareEvent;
-  }, [onHardwareEvent]);
+    depositCallbackRef.current = onDepositResult;
+  }, [onHardwareEvent, onDepositResult]);
 
   useEffect(() => {
     if (!enabled || !lockerCode) {
@@ -83,6 +96,13 @@ export const useLockerHardwareSocket = ({
         }
       }
     });
+
+    // Lắng nghe kết quả xác nhận hoặc hủy lượt gửi hàng từ server
+    const handleDepositResult = (data: DepositResultPayload) => {
+      if (data) depositCallbackRef.current?.(data);
+    };
+    socket.on("DEPOSIT_CONFIRMED", handleDepositResult);
+    socket.on("DEPOSIT_CANCELLED", handleDepositResult);
 
     return () => {
       socket.emit("leave_locker", { lockerCode: cleanLockerCode });
