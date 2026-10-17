@@ -15,28 +15,15 @@ export default function DropOffSessionSummaryScreen() {
   const {
     sessionDropOffHistory,
     resetDropOffSession,
+    shipperName,
     shipperPhone,
+    isShipperVerified,
     currentLocker,
   } = useLockerStore();
 
-  // Dữ liệu hiển thị fallback nếu phiên chưa có đơn
-  const items =
-    sessionDropOffHistory.length > 0
-      ? sessionDropOffHistory
-      : [
-          {
-            id: "fallback-01",
-            trackingCode: "SPX-539654",
-            receiverName: "Sarah Jenkins",
-            receiverPhone: "+84 987 654 321",
-            apartment: "Apt 12B, Tower A",
-            tower: "Tower A",
-            lockerCode: "04",
-            lockerSize: "M" as const,
-            carrier: "Shopee Xpress",
-            timestamp: "Just now",
-          },
-        ];
+  // Danh sách đơn thật của phiên giao hiện tại, đơn mới nhất ở đầu
+  const items = sessionDropOffHistory;
+  const courierLabel = shipperName || shipperPhone;
 
   // Chia sẻ hoặc lưu biên bản phiên giao
   const handleSaveProof = async () => {
@@ -95,7 +82,9 @@ export default function DropOffSessionSummaryScreen() {
             Delivery Session Summary
           </Text>
           <Text className="text-[13px] font-hanken text-on-surface-variant text-center mt-1">
-            Successfully deposited {items.length} parcel(s) into the locker
+            {items.length > 0
+              ? `Successfully deposited ${items.length} parcel(s) into the locker`
+              : "No parcels deposited in this session yet"}
           </Text>
         </View>
 
@@ -125,7 +114,7 @@ export default function DropOffSessionSummaryScreen() {
               Carrier:
             </Text>
             <Text className="text-[12px] font-geist-semibold text-on-surface">
-              {items[0]?.carrier || "Shopee Xpress"}
+              {items[0]?.carrier || "—"}
             </Text>
           </View>
 
@@ -134,7 +123,9 @@ export default function DropOffSessionSummaryScreen() {
               Courier:
             </Text>
             <Text className="text-[12px] font-geist-semibold text-primary">
-              {shipperPhone || "0988888888"} (Verified)
+              {courierLabel
+                ? `${courierLabel}${isShipperVerified ? " (Verified)" : ""}`
+                : "—"}
             </Text>
           </View>
 
@@ -195,7 +186,7 @@ export default function DropOffSessionSummaryScreen() {
                       color={COLORS.onSurfaceVariant}
                     />
                     <Text className="text-[12px] font-hanken text-on-surface-variant ml-1">
-                      {pkg.apartment}
+                      {pkg.apartment || "—"}
                     </Text>
                   </View>
                   <View className="flex-row items-center">

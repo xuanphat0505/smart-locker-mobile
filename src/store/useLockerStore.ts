@@ -318,14 +318,14 @@ interface LockerStoreState {
 
 // Cấu hình bản nháp bưu phẩm mặc định
 export const DEFAULT_ACTIVE_DRAFT: ActiveDeliveryDraft = {
-  lockerCode: "LK-S101-01",
+  lockerCode: "",
   trackingId: "",
   receiverName: "",
   receiverPhone: "",
   apartment: "",
-  carrier: "Shopee Xpress",
-  weight: "0.85 kg",
-  dimensions: "25 x 18 x 10 cm",
+  carrier: "",
+  weight: "",
+  dimensions: "",
   packageSize: "M",
   selectedLockerCode: "",
   hardwareStep: 1,
@@ -463,28 +463,39 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
     const draft = get().activeDraft;
     const realPkg = confirmedPackage || get().lastCreatedPackage;
 
+    const droppedOffAt = realPkg?.droppedOffAt || new Date().toISOString();
+    const expiredAt: string | undefined = realPkg?.expiredAt;
+    const expiresInMinutes = expiredAt
+      ? Math.max(
+          0,
+          Math.round((new Date(expiredAt).getTime() - Date.now()) / 60000),
+        )
+      : 0;
+
     const newShipment: ShipmentItem = {
       id: realPkg?._id || `shp-${Date.now()}`,
-      trackingCode:
-        realPkg?.trackingNumber ||
-        draft.trackingId ||
-        `PKG-${Math.floor(10000 + Math.random() * 90000)}`,
+      trackingCode: realPkg?.trackingNumber || draft.trackingId || "",
       title: "Standard parcel",
-      senderName: realPkg?.shipperName || "Delivery courier",
-      receiverName: realPkg?.receiverName || draft.receiverName || "Resident",
-      receiverPhone:
-        realPkg?.receiverPhone || draft.receiverPhone || "+84 987 654 321",
-      buildingName: get().currentLocker?.name || "Smart Locker Station",
-      tower: get().currentLocker?.locationDescription || "Main lobby",
-      lockerCode: String(
-        realPkg?.boxNumber || draft.selectedLockerCode || "04",
-      ),
+      senderName:
+        realPkg?.shipperName || get().shipperName || get().shipperPhone || "",
+      receiverName: realPkg?.receiverName || draft.receiverName || "",
+      receiverPhone: realPkg?.receiverPhone || draft.receiverPhone || "",
+      buildingName: get().currentLocker?.name || "",
+      tower: get().currentLocker?.locationDescription || "",
+      stationCode: get().currentLocker?.code,
+      boxNumber: realPkg?.boxNumber,
+      lockerCode: String(realPkg?.boxNumber ?? draft.selectedLockerCode ?? ""),
       lockerSize: draft.packageSize,
       otpCode: realPkg?.pinCode || "",
       status: "WAITING_FOR_PICKUP",
-      createdAt: "Just now",
-      expiresInMinutes: 2880,
-      carrier: draft.carrier || "Shopee Xpress",
+      createdAt: droppedOffAt,
+      droppedOffAt,
+      expiredAt,
+      expiresInMinutes,
+      carrier: draft.carrier,
+      shipperPhone: get().shipperPhone || undefined,
+      shipperName: realPkg?.shipperName || get().shipperName || undefined,
+      apartment: realPkg?.apartment || draft.apartment || undefined,
       weight: draft.weight,
       dimensions: draft.dimensions,
     };
@@ -494,12 +505,12 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
       trackingCode: newShipment.trackingCode,
       receiverName: newShipment.receiverName,
       receiverPhone: newShipment.receiverPhone,
-      apartment: draft.apartment || "Apartment",
-      tower: "Main lobby",
+      apartment: newShipment.apartment || "",
+      tower: newShipment.tower,
       lockerCode: newShipment.lockerCode,
       lockerSize: newShipment.lockerSize,
       carrier: newShipment.carrier,
-      timestamp: "Just now",
+      timestamp: droppedOffAt,
     };
 
     set((state) => ({
@@ -596,6 +607,15 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
     set({ isLoading: true, error: null });
     try {
       const boxNumber = parseInt(draft.selectedLockerCode, 10);
+      const { shipperPhone, shipperName, shipperSessionToken } = get();
+
+      // Mọi thông tin gửi lên đều phải có thật từ tài xế và đơn hàng, không tự điền giá trị thay thế
+      if (!draft.lockerCode) throw new Error("Locker station is not selected");
+      if (Number.isNaN(boxNumber)) throw new Error("Locker box is not selected");
+      if (!shipperPhone) throw new Error("Courier phone number is not verified");
+      if (!draft.carrier) throw new Error("Please choose the carrier of this parcel");
+      if (!draft.trackingId.trim()) throw new Error("Tracking number is missing");
+
       const sizeMap: Record<LockerSize, "SMALL" | "MEDIUM" | "LARGE"> = {
         S: "SMALL",
         M: "MEDIUM",
@@ -605,14 +625,13 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
       const response = await packageApi.dropOffPackage({
         lockerCode: draft.lockerCode,
         receiverPhone: draft.receiverPhone,
-        shipperPhone: get().shipperPhone || "0988888888",
-        shipperName: get().shipperName || "Delivery Courier",
-        carrierName: draft.carrier || "Shopee Xpress",
-        boxNumber: isNaN(boxNumber) ? 1 : boxNumber,
-        boxSize: sizeMap[draft.packageSize] || "MEDIUM",
-        trackingNumber:
-          draft.trackingId || `SPX-${Math.floor(100000 + Math.random() * 900000)}`,
-        sessionToken: get().shipperSessionToken || undefined,
+        shipperPhone,
+        shipperName: shipperName || undefined,
+        carrierName: draft.carrier,
+        boxNumber,
+        boxSize: sizeMap[draft.packageSize],
+        trackingNumber: draft.trackingId.trim(),
+        sessionToken: shipperSessionToken || undefined,
         note: draft.note,
       });
 
@@ -632,7 +651,9 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
       return response;
     } catch (err: any) {
       const errorMessage =
-        err?.response?.data?.message || "Failed to start parcel deposit";
+        err?.response?.data?.message ||
+        err?.message ||
+        "Failed to start parcel deposit";
       set({ error: errorMessage, isLoading: false });
       throw err;
     }

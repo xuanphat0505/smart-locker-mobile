@@ -159,10 +159,7 @@ export default function ShipperScanLockerScreen() {
     rememberLocker({ code: locker.code, name: locker.name });
 
     await fetchLockerBoxes(stationCode);
-    updateDraft({
-      lockerCode: stationCode,
-      carrier: "Shopee Xpress",
-    });
+    updateDraft({ lockerCode: stationCode });
 
     showSuccessToast(
       "Locker Recognized",

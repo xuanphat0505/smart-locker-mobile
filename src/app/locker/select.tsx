@@ -60,8 +60,8 @@ export default function SelectLockerScreen() {
 
   // Tải danh sách ngăn tủ thực tế khi vào màn hình hoặc khi đổi mã trạm tủ
   useEffect(() => {
-    const targetCode = activeDraft.lockerCode || "LK-S101-01";
-    fetchLockerBoxes(targetCode);
+    if (!activeDraft.lockerCode) return;
+    fetchLockerBoxes(activeDraft.lockerCode);
   }, [activeDraft.lockerCode, fetchLockerBoxes]);
 
   // Đổi kích thước bưu phẩm và kiểm tra hủy chọn ngăn cũ nếu bị quá nhỏ
@@ -189,6 +189,14 @@ export default function SelectLockerScreen() {
       return;
     }
 
+    if (!activeDraft.carrier) {
+      showErrorToast(
+        "Missing Carrier",
+        "Please choose the carrier of this parcel",
+      );
+      return;
+    }
+
     setIsSubmitting(true);
     try {
       const res = await submitDropOff();
@@ -206,6 +214,7 @@ export default function SelectLockerScreen() {
       setIsSubmitting(false);
       const msg =
         err?.response?.data?.message ||
+        err?.message ||
         "Failed to drop off parcel. Please try again.";
       showErrorToast("Drop-off Failed", msg);
     }
@@ -213,7 +222,7 @@ export default function SelectLockerScreen() {
 
   const stationTitle = currentLocker
     ? `${currentLocker.name} (${currentLocker.code})`
-    : `Smart Locker Station (${activeDraft.lockerCode || "LK-S101-01"})`;
+    : `Smart Locker Station${activeDraft.lockerCode ? ` (${activeDraft.lockerCode})` : ""}`;
 
   return (
     <View
