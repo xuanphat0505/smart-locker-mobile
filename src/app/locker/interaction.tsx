@@ -154,7 +154,7 @@ export default function LockerInteractionScreen() {
 
   // Kết nối socket lắng nghe sự kiện trạm tủ thời gian thực
   const { isConnected: isSocketConnected } = useLockerHardwareSocket({
-    lockerCode: activeDraft.lockerCode || "LK-S101-01",
+    lockerCode: activeDraft.lockerCode,
     boxNumber: activeDraft.selectedLockerCode,
     onHardwareEvent: handleHardwareEvent,
     onDepositResult: handleDepositResult,

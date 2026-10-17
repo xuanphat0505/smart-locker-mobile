@@ -23,6 +23,8 @@ export interface UsePickupFlowOptions {
   initialQrToken?: string;
   hasPendingFee?: boolean;
   loadingFee?: boolean;
+  // Mã bưu kiện đang nhận, dùng để mở màn thông tin bưu kiện khi hoàn tất
+  packageId?: string;
   // Tắt toàn bộ quét BLE và tự động mở khóa khi thiếu dữ liệu đơn hàng
   enabled?: boolean;
   onPaymentRequired?: (paymentData: any) => void;
@@ -37,6 +39,7 @@ export function usePickupFlow({
   initialQrToken,
   hasPendingFee = false,
   loadingFee = false,
+  packageId,
   enabled = true,
   onPaymentRequired,
 }: UsePickupFlowOptions) {
@@ -186,7 +189,7 @@ export function usePickupFlow({
     return () => loop.stop();
   }, [step, pulseScale]);
 
-  // Hoàn tất quá trình lấy hàng và điều hướng người dùng trở về trang chủ
+  // Hoàn tất quá trình lấy hàng và mở màn thông tin bưu kiện, không có mã bưu kiện thì về trang chủ
   const handleDone = useCallback(() => {
     if (autoFinishTimerRef.current) {
       clearTimeout(autoFinishTimerRef.current);
@@ -196,8 +199,12 @@ export function usePickupFlow({
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     } catch {}
     fetchMyPackages().catch(() => {});
-    router.replace("/(tabs)");
-  }, [router, fetchMyPackages]);
+    if (packageId) {
+      router.replace({ pathname: "/locker/parcel-info", params: { id: packageId } });
+    } else {
+      router.replace("/(tabs)");
+    }
+  }, [router, fetchMyPackages, packageId]);
 
   // Chạy hoạt ảnh chuyển sang trạng thái đã mở khóa và mở cánh cửa ba chiều
   const playUnlockedAnimation = useCallback(() => {

@@ -21,7 +21,32 @@ export default function LockerSuccessScreen() {
   }>();
 
   const isShipper = params.mode === "SHIPPER";
-  const sessionCount = Math.max(sessionDropOffHistory.length, 1);
+  const sessionCount = sessionDropOffHistory.length;
+
+  // Đơn vừa giao nằm đầu danh sách phiên; tham số đường dẫn ưu tiên khi có (luồng nhận hàng)
+  const latestDropOff = isShipper ? sessionDropOffHistory[0] : undefined;
+  const trackingCode = params.trackingCode || latestDropOff?.trackingCode;
+  const boxNumber = params.lockerCode || latestDropOff?.lockerCode;
+  const stationName = currentLocker?.name;
+
+  // Các dòng của biên nhận, chỉ hiển thị dòng nào có dữ liệu thật
+  const receiptRows: { label: string; value: string; isStatus?: boolean }[] = [
+    ...(trackingCode ? [{ label: "Tracking number", value: trackingCode }] : []),
+    ...(stationName ? [{ label: "Locker station", value: stationName }] : []),
+    ...(boxNumber
+      ? [{ label: "Compartment used", value: `Box #${boxNumber}` }]
+      : []),
+    // Màn này chỉ mở sau khi máy chủ xác nhận bằng cảm biến, nên trạng thái này là thật ở luồng gửi hàng
+    ...(isShipper
+      ? [
+          {
+            label: "Sensor status",
+            value: "Confirmed by sensors",
+            isStatus: true,
+          },
+        ]
+      : []),
+  ];
 
   // Xử lý khi Shipper chọn gửi tiếp đơn nữa
   const handleDropNextPackage = () => {
@@ -78,50 +103,30 @@ export default function LockerSuccessScreen() {
             </Text>
           </View>
 
-          <View className="flex-row justify-between items-center">
-            <Text className="text-[13px] font-hanken text-on-surface-variant">
-              Tracking number
-            </Text>
-            <Text className="text-[13px] font-geist-semibold text-on-surface">
-              {params.trackingCode || "SPX-539654"}
-            </Text>
-          </View>
-
-          <View className="h-[1px] bg-outline-variant my-3" />
-
-          <View className="flex-row justify-between items-center">
-            <Text className="text-[13px] font-hanken text-on-surface-variant">
-              Locker station
-            </Text>
-            <Text className="text-[13px] font-geist-semibold text-on-surface">
-              {currentLocker?.name || "Smart Locker station"}
-            </Text>
-          </View>
-
-          <View className="h-[1px] bg-outline-variant my-3" />
-
-          <View className="flex-row justify-between items-center">
-            <Text className="text-[13px] font-hanken text-on-surface-variant">
-              Compartment used
-            </Text>
-            <Text className="text-[13px] font-geist-semibold text-on-surface">
-              Box #{params.lockerCode || "--"}
-            </Text>
-          </View>
-
-          <View className="h-[1px] bg-outline-variant my-3" />
-
-          <View className="flex-row justify-between items-center">
-            <Text className="text-[13px] font-hanken text-on-surface-variant">
-              Sensor status
-            </Text>
-            <View className="flex-row items-center">
-              <View className="w-1.5 h-1.5 rounded-full bg-success mr-1.5" />
-              <Text className="text-[12px] font-geist-semibold text-success">
-                Reed & IR Synced
-              </Text>
+          {receiptRows.map((row, index) => (
+            <View key={row.label}>
+              {index > 0 ? (
+                <View className="h-[1px] bg-outline-variant my-3" />
+              ) : null}
+              <View className="flex-row justify-between items-center">
+                <Text className="text-[13px] font-hanken text-on-surface-variant">
+                  {row.label}
+                </Text>
+                {row.isStatus ? (
+                  <View className="flex-row items-center">
+                    <View className="w-1.5 h-1.5 rounded-full bg-success mr-1.5" />
+                    <Text className="text-[12px] font-geist-semibold text-success">
+                      {row.value}
+                    </Text>
+                  </View>
+                ) : (
+                  <Text className="text-[13px] font-geist-semibold text-on-surface">
+                    {row.value}
+                  </Text>
+                )}
+              </View>
             </View>
-          </View>
+          ))}
         </View>
 
         {/* Các nút hành động phân tách nghiệp vụ */}
