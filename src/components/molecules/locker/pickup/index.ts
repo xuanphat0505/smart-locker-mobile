@@ -7,3 +7,4 @@ export { PickupNavBar } from "./PickupNavBar";
 export { StationStatusRow } from "./StationStatusRow";
 export { PackageFeeBadge } from "./PackageFeeBadge";
 export { PaymentQrModal } from "./PaymentQrModal";
+export { ParcelReadyView } from "./ParcelReadyView";

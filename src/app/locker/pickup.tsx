@@ -24,6 +24,7 @@ import {
   PickupStatusHeader,
   HardwarePickupProgress,
   PickupActionFooter,
+  ParcelReadyView,
 } from "@/components/molecules/locker";
 
 // Màn hình nhận hàng thông minh tại trạm tủ tích hợp mở tủ BLE và phối cảnh 3D
@@ -206,6 +207,17 @@ export default function LockerPickupScreen() {
           </Text>
         </Pressable>
       </View>
+    );
+  }
+
+  // Tủ đã mở: chuyển sang màn hướng dẫn lấy hàng, logic cảm biến trong hook vẫn chạy phía sau
+  if (isUnlocked) {
+    return (
+      <ParcelReadyView
+        lockerCode={lockerCode}
+        onReceived={handleDone}
+        onNeedHelp={handleReportProblem}
+      />
     );
   }
 
