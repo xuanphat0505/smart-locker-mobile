@@ -208,7 +208,7 @@ export default function DashboardScreen() {
               ) : null}
 
               {/* Banner Smart Box và dãy phím tắt QuickActionRow luôn luôn hiển thị */}
-              <SmartBoxBanner onAccessLocker={handleOpenScan} />
+              <SmartBoxBanner />
               <QuickActionRow
                 onScanPress={handleOpenScan}
                 onKeypadPress={handleOpenKeypad}

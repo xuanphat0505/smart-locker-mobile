@@ -1,74 +1,53 @@
 import React from "react";
-import { View, Text, TouchableOpacity, ViewStyle } from "react-native";
+import { View, Text, ViewStyle } from "react-native";
+import { Image } from "expo-image";
 import { Ionicons } from "@expo/vector-icons";
-import * as Haptics from "expo-haptics";
 import { SHADOW } from "@/constants/theme";
 
+// Ảnh nền 2200x1000: tủ nằm ở bên phải, nửa trái để trống dành cho chữ
+const BANNER_IMAGE = require("../../../../assets/images/smart-locker-banner.png");
+
 interface SmartBoxBannerProps {
-  onAccessLocker: () => void;
   className?: string;
   style?: ViewStyle;
 }
 
-// Banner quảng bá tính năng tủ đồ thông minh Citibox Smart Box với nền xanh cobalt rực rỡ
+// Banner giới thiệu tủ đồ thông minh với ảnh nền đen trắng, chỉ gồm chữ nằm bên trái ảnh và không có thành phần bấm
 export const SmartBoxBanner: React.FC<SmartBoxBannerProps> = ({
-  onAccessLocker,
   className = "",
   style,
 }) => {
-  // Xử lý sự kiện bấm nút mở trạm tủ thông minh
-  const handlePress = () => {
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    } catch {}
-    onAccessLocker();
-  };
-
   return (
     <View
-      className={`bg-[#2563EB] rounded-[28px] p-4 mb-5 relative overflow-hidden ${className}`}
-      style={[SHADOW.tactile, style]}
+      className={`bg-neutral-950 rounded-[28px] mb-5 overflow-hidden min-h-[172px] justify-center ${className}`}
+      style={[SHADOW.darkCard, style]}
     >
-      {/* Khối hình nền hoạ tiết tủ thông minh bên góc phải */}
-      <View className="absolute -right-3 -bottom-4 w-36 h-40 bg-white/10 rounded-2xl rotate-12 flex-row p-2.5 gap-1.5 opacity-90 pointer-events-none">
-        <View className="flex-1 bg-white/15 rounded-lg items-center justify-center border border-white/20">
-          <Text className="text-[11px] font-geist-bold text-white/70">1</Text>
-        </View>
-        <View className="flex-1 bg-white/15 rounded-lg items-center justify-center border border-white/20">
-          <Text className="text-[11px] font-geist-bold text-white/70">2</Text>
-        </View>
-        <View className="flex-1 bg-white/15 rounded-lg items-center justify-center border border-white/20">
-          <Text className="text-[11px] font-geist-bold text-white/70">3</Text>
-        </View>
-      </View>
+      {/* Ảnh nền phủ kín, giữ phía bên phải để chiếc tủ không bị cắt khi banner hẹp */}
+      <Image
+        source={BANNER_IMAGE}
+        contentFit="cover"
+        contentPosition="right"
+        accessible={false}
+        style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0 }}
+      />
 
       {/* Nội dung chính bên trái banner */}
-      <View className="max-w-[70%] z-10">
-        <Text className="text-[11px] font-hanken-bold text-blue-100 uppercase tracking-wider">
+      <View className="max-w-[62%] p-5">
+        <Text className="text-[12px] font-hanken-bold text-white/60">
           Your Smart Box
         </Text>
-        <Text className="text-[20px] font-hanken-extrabold text-white leading-6 mt-1 mb-2.5">
-          Get Your Parcels{"\n"}With Ease
+        <Text className="text-[21px] font-hanken-extrabold text-white leading-[26px] mt-1 mb-3">
+          Get your parcels{"\n"}with ease
         </Text>
 
         {/* Nhãn an toàn bảo mật */}
-        <View className="flex-row items-center bg-black/20 px-2.5 py-1 rounded-full self-start mb-3 border border-white/15">
-          <Ionicons name="lock-closed" size={11} color="#93C5FD" className="mr-1" />
-          <Text className="text-[10px] font-geist-semibold text-blue-100 ml-1">
-            Secure & easy access | citibox
+        <View className="flex-row items-center self-start mb-2">
+          <Ionicons name="lock-closed" size={11} color="#FFFFFF99" />
+          <Text className="text-[11px] font-geist-semibold text-white/70 ml-1.5">
+            Secure access with Smart Locker
           </Text>
         </View>
 
-        {/* Nút hành động truy cập trạm tủ */}
-        <TouchableOpacity
-          activeOpacity={0.88}
-          onPress={handlePress}
-          className="bg-white px-4 py-2 rounded-full self-start shadow-sm"
-        >
-          <Text className="text-[11px] font-hanken-extrabold text-blue-600 tracking-wider">
-            ACCESS YOUR LOCKER
-          </Text>
-        </TouchableOpacity>
       </View>
     </View>
   );
