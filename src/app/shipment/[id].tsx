@@ -16,6 +16,7 @@ import * as Haptics from "expo-haptics";
 import * as Clipboard from "expo-clipboard";
 import { useLockerStore } from "@/store/useLockerStore";
 import { usePricingPolicy } from "@/hooks/usePayment";
+import { getSubscriberFreeHours } from "@/utils/pricing.util";
 import { GlowButton } from "@/components/atoms";
 import {
   TrackingTimeline,
@@ -299,7 +300,7 @@ export default function ShipmentDetailScreen() {
                 onPress={() =>
                   Alert.alert(
                     "Storage Policy",
-                    `Storage is free for the first ${policy.t1Hours} hours, then fees apply. Parcels are moved to the warehouse after ${policy.t3Hours} hours. For extended storage, please contact building management.`,
+                    `Storage is free for the first ${policy.t1Hours} hours, then fees apply. Pass members get ${getSubscriberFreeHours({ policy })} free hours and a reduced late fee. Parcels are moved to the warehouse after ${policy.t3Hours} hours. For extended storage, please contact building management.`,
                   )
                 }
                 className="bg-[#111315] px-3 py-1.5 rounded-full"

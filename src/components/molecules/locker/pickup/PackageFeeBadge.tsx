@@ -69,8 +69,8 @@ export const PackageFeeBadge: React.FC<PackageFeeBadgeProps> = ({
         iconColor: "#2563EB",
         titleColor: "text-blue-900",
         descColor: "text-blue-600",
-        title: `Free Storage Window (${policy.t1Hours}h)`,
-        desc: `Stored for ${feeInfo.hoursElapsed}h (First ${policy.t1Hours}h free)`,
+        title: `Free Storage Window (${feeInfo.freeUntilHours ?? policy.t1Hours}h)`,
+        desc: `Stored for ${feeInfo.hoursElapsed}h (First ${feeInfo.freeUntilHours ?? policy.t1Hours}h free)`,
         actionText: null,
       };
     }

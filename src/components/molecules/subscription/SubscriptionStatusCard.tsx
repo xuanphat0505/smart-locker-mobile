@@ -1,6 +1,7 @@
 import React from "react";
 import { View, Text } from "react-native";
 import { usePricingPolicy } from "@/hooks/usePayment";
+import { getSubscriberFreeHours } from "@/utils/pricing.util";
 
 export interface SubscriptionStatusCardProps {
   isActive: boolean;
@@ -93,7 +94,7 @@ export const SubscriptionStatusCard: React.FC<SubscriptionStatusCardProps> = ({
         </Text>
       ) : (
         <Text className="text-[13px] font-geist text-slate-500 mt-1 leading-5">
-          Free first {policy.t1Hours} hours storage on all parcels. Unlimited pickup quota every month.
+          Free first {getSubscriberFreeHours({ policy })} hours of storage on all parcels, then a reduced late fee until warehouse transfer.
         </Text>
       )}
     </View>

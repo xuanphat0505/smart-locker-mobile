@@ -4,6 +4,7 @@ import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { COLORS, SHADOW } from "@/constants/theme";
 import { usePricingPolicy } from "@/hooks/usePayment";
+import { getSubscriberFreeHours } from "@/utils/pricing.util";
 
 export interface ResidentPassCardProps {
   isActive: boolean;
@@ -97,7 +98,7 @@ export const ResidentPassCard: React.FC<ResidentPassCardProps> = ({
 
         <View className="pt-2.5 border-t border-slate-100 flex-row items-center justify-between">
           <Text className="text-[11px] font-geist text-slate-400">
-            Free first {policy.t1Hours}h storage • Unlimited quota
+            Free first {getSubscriberFreeHours({ policy })}h storage • Reduced late fee
           </Text>
           <View className="flex-row items-center">
             <Text className="text-[11px] font-geist-bold text-primary mr-0.5">
@@ -135,14 +136,14 @@ export const ResidentPassCard: React.FC<ResidentPassCardProps> = ({
               Resident Priority Pass
             </Text>
             <Text className="text-[11px] font-geist text-slate-500 mt-0.5" numberOfLines={1}>
-              Free first {policy.t1Hours}h • Unlimited quota
+              Free first {getSubscriberFreeHours({ policy })}h • Reduced late fee
             </Text>
           </View>
         </View>
 
         <View className="bg-primary px-3.5 py-2 rounded-full flex-row items-center shadow-sm">
           <Text className="text-[12px] font-hanken-extrabold text-white mr-1">
-            30k / mo
+            {Math.round(policy.monthlySubscriptionFee / 1000)}k / mo
           </Text>
           <Ionicons name="arrow-forward" size={12} color="#FFFFFF" />
         </View>

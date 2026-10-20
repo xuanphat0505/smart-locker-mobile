@@ -24,6 +24,16 @@ export interface PricingTierCard {
   badgeColor: string;
 }
 
+// Nhãn mức phí: bằng 0 thì ghi Free để dễ đọc, còn lại là số tiền
+const feeLabel = (amount: number): string =>
+  amount === 0 ? "Free" : formatCurrency(amount);
+
+// Mốc giờ lưu kho miễn phí của gói tháng, không bao giờ ngắn hơn mốc của cư dân thường
+export const getSubscriberFreeHours = ({
+  policy,
+}: Pick<PricingSnapshot, "policy">): number =>
+  Math.max(policy.t1Hours, policy.subscriberFreeHours ?? policy.t1Hours);
+
 // Dựng danh sách thẻ biểu phí 4 chặng hiển thị trong hộp thoại Storage Pricing
 export const buildPricingTierCards = ({
   tiers,
@@ -36,28 +46,26 @@ export const buildPricingTierCards = ({
   return [
     {
       range: `First ${free.toHours} hours`,
-      title: "Standard pickup window",
-      feeResident:
-        free.subscriberFee === 0
-          ? "Free (Citibox Pass)"
-          : formatCurrency(free.subscriberFee),
-      feeNormal: `${formatCurrency(free.retailFee)} / pickup`,
+      title: "Free pickup window",
+      feeResident: feeLabel(free.subscriberFee),
+      feeNormal:
+        free.retailFee === 0 ? "Free" : `${formatCurrency(free.retailFee)} / pickup`,
       badge: "Popular",
       badgeColor: "bg-emerald-50 text-emerald-700 border-emerald-200",
     },
     {
       range: `${tier1.fromHours} - ${tier1.toHours} hours`,
       title: "Tier 1: Overnight overdue",
-      feeResident: formatCurrency(tier1.subscriberFee),
-      feeNormal: formatCurrency(tier1.retailFee),
+      feeResident: feeLabel(tier1.subscriberFee),
+      feeNormal: feeLabel(tier1.retailFee),
       badge: "Overdue",
       badgeColor: "bg-blue-50 text-blue-700 border-blue-200",
     },
     {
       range: `${tier2.fromHours} - ${tier2.toHours} hours`,
       title: "Tier 2: 2nd day overdue",
-      feeResident: formatCurrency(tier2.subscriberFee),
-      feeNormal: formatCurrency(tier2.retailFee),
+      feeResident: feeLabel(tier2.subscriberFee),
+      feeNormal: feeLabel(tier2.retailFee),
       badge: "Notice",
       badgeColor: "bg-amber-50 text-amber-700 border-amber-200",
     },
@@ -80,39 +88,47 @@ export interface ComparisonItem {
 }
 
 // Dựng bảng so sánh quyền lợi giữa tài khoản thường và Citibox Pass từ biểu phí của tòa nhà
-export const buildComparisonItems = ({
-  policy,
-  tiers,
-}: PricingSnapshot): ComparisonItem[] => {
-  const free = findTier(tiers, "FREE");
+export const buildComparisonItems = (pricing: PricingSnapshot): ComparisonItem[] => {
+  const { policy, tiers } = pricing;
+  const tier1 = findTier(tiers, "TIER_1");
+  const tier2 = findTier(tiers, "TIER_2");
   const retrieval = findTier(tiers, "RETRIEVAL");
+
+  // Số tiền gói tháng tiết kiệm được mỗi lần lấy muộn, dùng để tính điểm hòa vốn
+  const savings = [
+    tier1.retailFee - tier1.subscriberFee,
+    tier2.retailFee - tier2.subscriberFee,
+  ].filter((value) => value > 0);
   const breakEven =
-    policy.perUseFee > 0
-      ? `From ${Math.ceil(policy.monthlySubscriptionFee / policy.perUseFee)} parcels / mo`
+    savings.length > 0 && policy.monthlySubscriptionFee > 0
+      ? (() => {
+          const fewest = Math.ceil(policy.monthlySubscriptionFee / Math.max(...savings));
+          const most = Math.ceil(policy.monthlySubscriptionFee / Math.min(...savings));
+          return fewest === most
+            ? `From ${fewest} late pickups / mo`
+            : `From ${fewest}-${most} late pickups / mo`;
+        })()
       : "—";
 
   return [
     {
-      feature: `Storage fee (First ${policy.t1Hours}h)`,
-      standard: `${formatCurrency(free.retailFee)} / parcel`,
-      pass:
-        free.subscriberFee === 0
-          ? "100% Free"
-          : formatCurrency(free.subscriberFee),
-    },
-    {
-      feature: "Parcel pickup quota",
-      standard: "Pay per parcel",
-      pass: "Unlimited",
+      feature: "Free storage window",
+      standard: `First ${policy.t1Hours}h`,
+      pass: `First ${getSubscriberFreeHours(pricing)}h`,
       passHighlight: true,
     },
     {
-      feature: `Pickup flow (First ${policy.t1Hours}h)`,
-      standard: `Scan QR (${formatCurrency(policy.perUseFee)})`,
-      pass: "Enter OTP to open",
+      feature: `Late fee (${tier1.fromHours}h - ${tier1.toHours}h)`,
+      standard: feeLabel(tier1.retailFee),
+      pass: feeLabel(tier1.subscriberFee),
     },
     {
-      feature: "Max overdue fee cap",
+      feature: `Late fee (${tier2.fromHours}h - ${tier2.toHours}h)`,
+      standard: feeLabel(tier2.retailFee),
+      pass: feeLabel(tier2.subscriberFee),
+    },
+    {
+      feature: "Warehouse retrieval fee",
       standard: formatCurrency(retrieval.retailFee),
       pass: formatCurrency(retrieval.subscriberFee),
     },
