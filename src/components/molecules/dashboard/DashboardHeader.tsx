@@ -30,7 +30,7 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
   };
 
   return (
-    <View className="px-5 mb-5">
+    <View className="px-5 pt-2 mb-5">
       {/* Hàng 1: Avatar người dùng - Logo thương hiệu - Nút thông báo */}
       <View className="flex-row items-center justify-between mb-4">
         {/* Avatar đại diện có viền tròn mềm mại */}
@@ -63,7 +63,14 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
         >
           <Ionicons name="notifications-outline" size={19} color="#1E293B" />
           {unreadNotifications > 0 && (
-            <View className="absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-primary border-2 border-white" />
+            <View
+              accessibilityLabel={`${unreadNotifications} unread notifications`}
+              className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-primary border-2 border-white items-center justify-center"
+            >
+              <Text className="text-[9px] font-geist-bold text-white">
+                {unreadNotifications > 99 ? "99+" : unreadNotifications}
+              </Text>
+            </View>
           )}
         </TouchableOpacity>
       </View>
