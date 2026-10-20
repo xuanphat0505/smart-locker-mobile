@@ -15,6 +15,8 @@ export interface FeeInfoResponse {
   hoursElapsed: number;
   currentTier: 'FREE' | 'TIER_1' | 'TIER_2' | 'RETRIEVAL';
   isPendingRetrieval: boolean;
+  // Mốc giờ lưu kho miễn phí áp dụng cho cư dân này (gói tháng có mốc dài hơn)
+  freeUntilHours?: number;
   baseFee: number;
   overdueFee: number;
   paidUntil?: string;
@@ -26,6 +28,7 @@ export interface FeeInfoResponse {
 export interface PricingPolicy {
   monthlySubscriptionFee: number;
   perUseFee: number;
+  subscriberFreeHours: number;
   t1Hours: number;
   t2Hours: number;
   t3Hours: number;

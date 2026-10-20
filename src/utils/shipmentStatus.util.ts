@@ -1,7 +1,12 @@
 import { ShipmentItem } from "@/store/useLockerStore";
 import { PricingSnapshot } from "@/types";
 import { DEFAULT_PRICING } from "@/constants/pricing";
-import { findTier, formatDong, getTierFee } from "@/utils/pricing.util";
+import {
+  findTier,
+  formatDong,
+  getSubscriberFreeHours,
+  getTierFee,
+} from "@/utils/pricing.util";
 
 export interface ShipmentUrgencyDisplay {
   bannerTitle: string;
@@ -57,8 +62,11 @@ export const getShipmentUrgencyDisplay = (
     };
   }
 
+  // Mốc giờ miễn phí của loại tài khoản này: gói tháng dài hơn cư dân thường
+  const freeHours = isVip ? getSubscriberFreeHours(pricing) : t1Hours;
+
   // Chặng 3: Từ T2 đến T3 - Hạn chót lấy hàng trước khi chuyển kho
-  if (hoursElapsed >= t2Hours) {
+  if (hoursElapsed >= t2Hours && hoursElapsed >= freeHours) {
     const hoursLeft = Math.max(1, t3Hours - hoursElapsed);
     const feeText = formatDong(getTierFee(tier2, isVip));
     return {
@@ -76,8 +84,8 @@ export const getShipmentUrgencyDisplay = (
   }
 
   // Chặng 2: Từ T1 đến T2 - Quá hạn lưu kho bước 1 phát sinh phí
-  if (hoursElapsed >= t1Hours) {
-    const overdueHours = Math.max(1, hoursElapsed - t1Hours);
+  if (hoursElapsed >= t1Hours && hoursElapsed >= freeHours) {
+    const overdueHours = Math.max(1, hoursElapsed - freeHours);
     const feeText = formatDong(getTierFee(tier1, isVip));
     return {
       bannerTitle: "Storage fee applied",
@@ -93,16 +101,17 @@ export const getShipmentUrgencyDisplay = (
     };
   }
 
-  // Chặng 1: T1 giờ đầu - Thời gian lưu kho tiêu chuẩn
-  const hoursRemaining = Math.max(1, t1Hours - hoursElapsed);
-  const retailFeeText = formatDong(freeTier.retailFee);
+  // Chặng 1: thời gian lưu kho miễn phí, thường 12 giờ và 24 giờ với gói tháng
+  const hoursRemaining = Math.max(1, freeHours - hoursElapsed);
+  const freeFee = isVip ? freeTier.subscriberFee : freeTier.retailFee;
+  const freeFeeText = formatDong(freeFee);
   if (isVip) {
     return {
       bannerTitle: "Ready for pickup",
-      badgeText: `Member · ${formatDong(freeTier.subscriberFee)}`,
+      badgeText: freeFee === 0 ? "Member · Free" : `Member · ${freeFeeText}`,
       badgeBg: "bg-emerald-500/20",
       badgeTextColor: "text-emerald-300",
-      timeSubtitle: `Free pickup · ${hoursRemaining}h standard left`,
+      timeSubtitle: `Free pickup · ${hoursRemaining}h of free storage left`,
       themeColor: "#10B981",
       iconName: "checkmark-circle-outline",
       isOverdue: false,
@@ -113,10 +122,13 @@ export const getShipmentUrgencyDisplay = (
 
   return {
     bannerTitle: "Ready for pickup",
-    badgeText: `${retailFeeText} / pickup`,
+    badgeText: freeFee === 0 ? "Free pickup" : `${freeFeeText} / pickup`,
     badgeBg: "bg-blue-500/20",
     badgeTextColor: "text-blue-300",
-    timeSubtitle: `${retailFeeText} fee · ${hoursRemaining}h before extra fee`,
+    timeSubtitle:
+      freeFee === 0
+        ? `${hoursRemaining}h of free storage left`
+        : `${freeFeeText} fee · ${hoursRemaining}h before extra fee`,
     themeColor: "#2F69FE",
     iconName: "cube-outline",
     isOverdue: false,
