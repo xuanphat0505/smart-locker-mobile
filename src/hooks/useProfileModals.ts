@@ -4,7 +4,7 @@ export type ProfileModal =
   | "support"
   | "guide"
   | "notifications"
-  | "pricing"
+  | "paymentGuide"
   | "history";
 
 // Quản lý hộp thoại đang mở trên màn hình hồ sơ (mỗi lần chỉ mở một hộp thoại)

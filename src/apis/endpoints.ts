@@ -75,8 +75,8 @@ export const ENDPOINTS = {
     ORDER_DETAIL: (orderCode: number) => `/payments/order/${orderCode}`,
     SANDBOX_CONFIRM: '/payments/sandbox-confirm',
     SUBSCRIPTION_CREATE_INTENT: '/payments/subscription/create-intent',
-    MY_HISTORY: '/payments/my-history',
     MY_PAYMENTS: '/payments/my-payments',
+    MY_INVOICES: '/payments/my-invoices',
     KIOSK_PICKUP: '/payments/kiosk-pickup',
   },
 } as const;
