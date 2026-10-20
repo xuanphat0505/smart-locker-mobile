@@ -21,7 +21,7 @@ import {
   GuideModal,
   NotificationSettingsModal,
   ResidentPassCard,
-  StoragePricingModal,
+  PaymentGuideModal,
   PaymentHistoryModal,
   ProfileHeaderInfo,
   ProfileMenuList,
@@ -50,10 +50,10 @@ const QUICK_ACTIONS = [
     subtitle: "SePay receipts & statements",
   },
   {
-    id: "pricing",
-    icon: "pricetag-outline",
-    title: "Storage Pricing",
-    subtitle: "4-tier storage fee policy",
+    id: "paymentGuide",
+    icon: "help-circle-outline",
+    title: "Payment Guide",
+    subtitle: "How to pay & what if short",
   },
 ] as const;
 
@@ -346,9 +346,9 @@ export default function ProfileScreen() {
         onClose={modals.close}
       />
 
-      {/* Hộp thoại biểu phí lưu kho trạm tủ thông minh */}
-      <StoragePricingModal
-        visible={modals.isOpen("pricing")}
+      {/* Hộp thoại hướng dẫn thanh toán phí lưu kho */}
+      <PaymentGuideModal
+        visible={modals.isOpen("paymentGuide")}
         onClose={modals.close}
       />
 

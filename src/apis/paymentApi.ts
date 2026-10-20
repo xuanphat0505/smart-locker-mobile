@@ -10,6 +10,7 @@ import {
   SandboxConfirmResponse,
   PaymentStatusResponse,
   ResidentPricingResponse,
+  MyInvoicesResponse,
 } from '@/types';
 
 // Các hàm tương tác với Payment API xử lý thanh toán SePay và gói tháng VIP
@@ -76,6 +77,18 @@ export const paymentApi = {
   // Lấy danh sách lịch sử giao dịch thanh toán của cư dân đang đăng nhập
   getMyPayments: async (): Promise<any[]> => {
     const response = await apiClient.get<any[]>(ENDPOINTS.PAYMENTS.MY_PAYMENTS);
+    return response.data;
+  },
+
+  // Lấy hóa đơn theo từng kiện hàng của cư dân, có phân trang
+  getMyInvoices: async (
+    page = 1,
+    limit = 20,
+  ): Promise<MyInvoicesResponse> => {
+    const response = await apiClient.get<MyInvoicesResponse>(
+      ENDPOINTS.PAYMENTS.MY_INVOICES,
+      { params: { page, limit } },
+    );
     return response.data;
   },
 };

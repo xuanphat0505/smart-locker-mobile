@@ -122,3 +122,64 @@ export interface SandboxConfirmResponse {
   subscriptionExpiresAt?: string;
   boxNumber?: number;
 }
+
+// Trạng thái hóa đơn theo kiện hàng
+export type InvoiceStatus = 'UNPAID' | 'PARTIAL' | 'PAID';
+
+// Một dòng thanh toán trong hóa đơn: đã PAID hoặc khoản đã nhận ở phiên chờ chưa đủ tiền
+export interface InvoicePayment {
+  orderCode: number;
+  amount: number;
+  paidAt?: string;
+  paymentType: string;
+  status: 'PAID' | 'RECEIVED_PENDING';
+}
+
+// Phiên chờ còn thiếu tiền kèm nội dung chuyển khoản để chuyển nốt
+export interface InvoicePendingPayment {
+  orderCode: number;
+  transferContent?: string;
+  remainingAmount: number;
+  expiresAt?: string;
+}
+
+// Hóa đơn phí lưu kho của một kiện hàng
+export interface Invoice {
+  packageId: string;
+  trackingNumber: string;
+  lockerName?: string;
+  boxNumber?: number;
+  packageStatus: string;
+  status: InvoiceStatus;
+  currentTier: 'FREE' | 'TIER_1' | 'TIER_2' | 'RETRIEVAL' | null;
+  totalFee: number;
+  paidAmount: number;
+  receivedPendingAmount: number;
+  dueAmount: number;
+  overpaidAmount: number;
+  needsRefundReview: boolean;
+  pendingPayment: InvoicePendingPayment | null;
+  payments: InvoicePayment[];
+}
+
+// Biên nhận mua gói tháng, tách riêng khỏi hóa đơn kiện hàng
+export interface SubscriptionReceipt {
+  orderCode: number;
+  amount: number;
+  paidAt?: string;
+  sepayTransactionId?: string;
+}
+
+// Phản hồi của API hóa đơn của cư dân
+export interface MyInvoicesResponse {
+  asOf: string;
+  invoices: Invoice[];
+  subscriptionReceipts: SubscriptionReceipt[];
+  pagination: {
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+    hasNext: boolean;
+  };
+}
