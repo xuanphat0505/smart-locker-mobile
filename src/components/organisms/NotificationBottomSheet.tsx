@@ -1,19 +1,16 @@
-import React, { useRef } from "react";
+import React from "react";
 import {
   View,
   Text,
-  Modal,
   TouchableOpacity,
-  TouchableWithoutFeedback,
   FlatList,
   RefreshControl,
   ActivityIndicator,
-  PanResponder,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import * as Clipboard from "expo-clipboard";
-import { COLORS, SHADOW } from "@/constants/theme";
+import { COLORS } from "@/constants/theme";
 import { formatRelativeTime } from "@/utils/format";
 import { getCategoryBadge } from "@/utils/badge-color";
 import { useNotifications } from "@/hooks/useNotifications";
@@ -21,6 +18,7 @@ import {
   NotificationItem,
   NotificationFilterType,
 } from "@/types/notification.interface";
+import { BottomSheetModal } from "@/components/molecules/common";
 import { showSuccessToast } from "@/config/toastConfig";
 
 interface NotificationBottomSheetProps {
@@ -34,7 +32,57 @@ interface NotificationBottomSheetProps {
   }) => void;
 }
 
-// Bảng trượt thông báo từ đáy màn hình theo phong cách công nghiệp Hallmark
+// Danh sách các tab lọc thông báo
+const FILTER_TABS: { id: NotificationFilterType; label: string }[] = [
+  { id: "ALL", label: "All" },
+  { id: "UNREAD", label: "Unread" },
+  { id: "PACKAGE", label: "Parcels" },
+  { id: "SYSTEM", label: "System" },
+];
+
+// Chỉ thông báo phần cứng mới dùng màu cảnh báo, các loại còn lại giữ tông trung tính
+const getCategoryIconColor = (category: string): string =>
+  category === "HARDWARE" ? COLORS.error : "#475569";
+
+// Thanh chọn bộ lọc dạng phân đoạn, đồng bộ với các hộp thoại thanh toán
+const FilterTabs: React.FC<{
+  active: NotificationFilterType;
+  unreadCount: number;
+  onChange: (id: NotificationFilterType) => void;
+}> = ({ active, unreadCount, onChange }) => (
+  <View className="flex-row bg-slate-100 rounded-xl p-1 mb-3">
+    {FILTER_TABS.map((tab) => {
+      const isActive = active === tab.id;
+      return (
+        <TouchableOpacity
+          key={tab.id}
+          activeOpacity={0.8}
+          onPress={() => {
+            try {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+            } catch {}
+            onChange(tab.id);
+          }}
+          className={`flex-1 py-2 rounded-lg items-center ${isActive ? "bg-white" : ""}`}
+        >
+          <Text
+            className={`text-[12px] ${
+              isActive
+                ? "font-hanken-bold text-slate-900"
+                : "font-geist text-slate-500"
+            }`}
+          >
+            {tab.id === "UNREAD" && unreadCount > 0
+              ? `${tab.label} (${unreadCount})`
+              : tab.label}
+          </Text>
+        </TouchableOpacity>
+      );
+    })}
+  </View>
+);
+
+// Bảng trượt thông báo từ đáy màn hình, tông trung tính đồng bộ với các hộp thoại hồ sơ
 export default function NotificationBottomSheet({
   visible,
   onClose,
@@ -53,28 +101,13 @@ export default function NotificationBottomSheet({
     deleteNotification,
   } = useNotifications();
 
-  // Nhận diện cử chỉ vuốt xuống trên thanh kéo để đóng bảng trượt
-  const panResponder = useRef(
-    PanResponder.create({
-      onStartShouldSetPanResponder: () => true,
-      onMoveShouldSetPanResponder: (_, gestureState) => gestureState.dy > 8,
-      onPanResponderRelease: (_, gestureState) => {
-        if (gestureState.dy > 45 || gestureState.vy > 0.4) {
-          try {
-            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-          } catch {}
-          onClose();
-        }
-      },
-    }),
-  ).current;
-
   // Xử lý sao chép mã OTP vào bộ nhớ tạm kèm phản hồi rung và thông báo
   const handleCopyOtp = async (otp?: string) => {
     if (!otp) return;
     try {
       await Clipboard.setStringAsync(otp);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      showSuccessToast("Code copied");
     } catch {}
   };
 
@@ -99,113 +132,102 @@ export default function NotificationBottomSheet({
     }
   };
 
-  // Render một thẻ thông báo chuẩn phong cách Industrial Basalt & Signal Amber
+  // Render một thẻ thông báo: chưa đọc nền trắng viền đậm kèm chấm, đã đọc nền xám nhạt
   const renderNotificationCard = ({ item }: { item: NotificationItem }) => {
     const badge = getCategoryBadge(item.category);
-    const isPackage = item.category === "PACKAGE";
-    const boxNumber = item.metadata?.boxNumber;
     const pinCode = item.metadata?.pinCode;
+    const boxNumber = item.metadata?.boxNumber;
+    const hasOtp = item.category === "PACKAGE" && !!pinCode;
 
     return (
       <TouchableOpacity
         activeOpacity={0.9}
         onPress={() => markAsRead(item.id)}
-        className={`mb-3 p-4 rounded-2xl border ${
-          item.isRead ? "bg-white border-slate-200" : "bg-white border-blue-200"
+        accessibilityLabel={`${badge.label} notification${item.isRead ? "" : ", unread"}`}
+        className={`rounded-2xl p-4 mb-3 border ${
+          item.isRead
+            ? "bg-slate-50 border-slate-100"
+            : "bg-white border-slate-300"
         }`}
-        style={SHADOW.card}
       >
-        {/* Hàng trên: Badge danh mục, Thời gian mono và Nút xóa */}
-        <View className="flex-row items-center justify-between mb-2">
-          <View className="flex-row items-center">
-            <View
-              className={`flex-row items-center px-2 py-0.5 rounded border mr-2 ${badge.bg} ${badge.border}`}
-            >
-              <Ionicons
-                name={badge.icon}
-                size={11}
-                color={
-                  badge.text === "text-primary"
-                    ? COLORS.primary
-                    : badge.text === "text-success"
-                      ? COLORS.success
-                      : badge.text === "text-error"
-                        ? COLORS.error
-                        : COLORS.info
-                }
-              />
-              <Text
-                className={`text-[10px] font-geist-semibold tracking-[0.4px] ml-1 ${badge.text}`}
-              >
-                {badge.label}
-              </Text>
-            </View>
-
-            {!item.isRead && (
-              <View className="flex-row items-center bg-primary/15 px-1.5 py-0.5 rounded-full border border-primary/30">
-                <View className="w-1.5 h-1.5 rounded-full bg-primary mr-1" />
-                <Text className="text-[9px] font-geist-semibold text-primary">
-                  MỚI
-                </Text>
-              </View>
-            )}
+        <View className="flex-row items-start">
+          <View className="w-9 h-9 rounded-xl bg-white border border-slate-100 items-center justify-center mr-3">
+            <Ionicons
+              name={badge.icon}
+              size={17}
+              color={getCategoryIconColor(item.category)}
+            />
           </View>
 
-          <View className="flex-row items-center">
-            <Text className="text-[11px] font-geist text-slate-400 mr-2">
-              {formatRelativeTime(item.createdAt)}
+          <View className="flex-1">
+            <View className="flex-row items-start justify-between">
+              <View className="flex-1 flex-row items-center mr-2">
+                {!item.isRead && (
+                  <View className="w-2 h-2 rounded-full bg-slate-900 mr-1.5" />
+                )}
+                <Text
+                  numberOfLines={2}
+                  className={`flex-1 text-[14px] ${
+                    item.isRead
+                      ? "font-hanken-bold text-slate-600"
+                      : "font-hanken-extrabold text-slate-900"
+                  }`}
+                >
+                  {item.title || badge.label}
+                </Text>
+              </View>
+              <TouchableOpacity
+                onPress={() => deleteNotification(item.id)}
+                hitSlop={{ top: 14, bottom: 14, left: 14, right: 14 }}
+                accessibilityLabel="Delete notification"
+              >
+                <Ionicons name="trash-outline" size={15} color="#CBD5E1" />
+              </TouchableOpacity>
+            </View>
+
+            <Text className="text-[11px] font-geist text-slate-400 mt-0.5">
+              {badge.label}, {formatRelativeTime(item.createdAt)}
             </Text>
-            <TouchableOpacity
-              onPress={() => deleteNotification(item.id)}
-              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-              className="p-1"
-            >
-              <Ionicons name="trash-outline" size={14} color="#94A3B8" />
-            </TouchableOpacity>
+
+            <Text className="text-[12px] font-geist text-slate-500 leading-5 mt-2">
+              {item.message}
+            </Text>
           </View>
         </View>
 
-        {/* Tiêu đề và nội dung thông báo */}
-        {item.title ? (
-          <Text
-            className={`text-[14px] font-hanken-extrabold mb-1 ${
-              item.isRead ? "text-slate-700" : "text-slate-900"
-            }`}
-          >
-            {item.title}
-          </Text>
-        ) : null}
-        <Text className="text-[13px] font-hanken text-slate-700 leading-5">
-          {item.message}
-        </Text>
-
-        {/* Thanh hành động nhanh vật lý dành cho bưu kiện có mã OTP */}
-        {isPackage && pinCode && (
-          <View className="flex-row items-center justify-between mt-3 pt-2.5 border-t border-slate-100">
-            {/* Chip hiển thị mã OTP kèm nút bấm sao chép */}
+        {/* Dải mã OTP và nút mở ngăn tủ cho thông báo bưu kiện */}
+        {hasOtp && (
+          <View className="flex-row items-center justify-between mt-3 pt-3 border-t border-slate-200/60">
             <TouchableOpacity
-              activeOpacity={0.8}
+              activeOpacity={0.7}
               onPress={() => handleCopyOtp(pinCode)}
-              className="flex-row items-center bg-slate-100 px-3 py-2 rounded-xl border border-slate-200"
+              accessibilityLabel="Copy pickup code"
+              className="flex-row items-center"
             >
-              <Text className="text-[11px] font-geist-bold text-slate-500 mr-1.5">
-                MÃ OTP:
-              </Text>
-              <Text className="text-[14px] font-geist-bold text-slate-900 tracking-[1.5px] mr-1.5">
-                {pinCode}
-              </Text>
-              <Ionicons name="copy-outline" size={13} color="#64748B" />
+              <View>
+                <Text className="text-[10px] font-geist text-slate-400">
+                  Pickup code
+                </Text>
+                <Text className="text-[16px] font-geist-bold text-slate-900 tracking-[2px] mt-0.5">
+                  {pinCode}
+                </Text>
+              </View>
+              <Ionicons
+                name="copy-outline"
+                size={14}
+                color="#94A3B8"
+                style={{ marginLeft: 8 }}
+              />
             </TouchableOpacity>
 
-            {/* Nút bấm vật lý trực tiếp mở ngăn tủ */}
             <TouchableOpacity
               activeOpacity={0.85}
               onPress={() => handleQuickPickup(item)}
-              className="flex-row items-center bg-primary px-3.5 py-2 rounded-xl"
+              className="flex-row items-center bg-slate-900 px-4 py-2.5 rounded-xl"
             >
-              <Ionicons name="flash" size={13} color="#FFFFFF" />
-              <Text className="text-[12px] font-hanken-bold text-white ml-1">
-                {boxNumber ? `Mở Ngăn #${boxNumber}` : "Mở Ngăn Tủ"}
+              <Ionicons name="lock-open-outline" size={13} color="#FFFFFF" />
+              <Text className="text-[12px] font-hanken-bold text-white ml-1.5">
+                {boxNumber ? `Open box ${boxNumber}` : "Open box"}
               </Text>
             </TouchableOpacity>
           </View>
@@ -214,127 +236,38 @@ export default function NotificationBottomSheet({
     );
   };
 
-  // Danh sách các tab lọc thông báo
-  const filterTabs: { id: NotificationFilterType; label: string }[] = [
-    { id: "ALL", label: "Tất cả" },
-    {
-      id: "UNREAD",
-      label: `Chưa đọc${unreadCount > 0 ? ` (${unreadCount})` : ""}`,
-    },
-    { id: "PACKAGE", label: "Bưu kiện" },
-    { id: "SYSTEM", label: "Hệ thống" },
-  ];
+  // Nội dung trạng thái trống theo bộ lọc đang chọn
+  const emptyCopy =
+    activeFilter === "UNREAD"
+      ? { title: "You are all caught up", hint: "No unread notifications." }
+      : {
+          title: "No notifications yet",
+          hint: "Parcel arrivals and account updates will show up here.",
+        };
 
   return (
-    <Modal
+    <BottomSheetModal
       visible={visible}
-      transparent
-      animationType="slide"
-      onRequestClose={onClose}
+      onClose={onClose}
+      title="Notifications"
+      subtitle={unreadCount > 0 ? `${unreadCount} unread` : "Nothing new"}
+      showCloseButton
+      containerClassName="h-[84%]"
     >
-      <View className="flex-1 justify-end bg-black/70">
-        {/* Nền mờ cho phép chạm ra ngoài để đóng */}
-        <TouchableWithoutFeedback onPress={onClose}>
-          <View className="flex-1" />
-        </TouchableWithoutFeedback>
+      {({ dismiss }) => (
+        <View className="flex-1">
+          <FilterTabs
+            active={activeFilter}
+            unreadCount={unreadCount}
+            onChange={setActiveFilter}
+          />
 
-        {/* Khung Bottom Sheet chính */}
-        <View
-          className="h-[84%] bg-white rounded-t-3xl border-t border-x border-slate-200 overflow-hidden flex-col"
-          style={SHADOW.card}
-        >
-          {/* Vùng thanh cầm kéo hỗ trợ vuốt xuống để đóng */}
-          <View
-            {...panResponder.panHandlers}
-            className="w-full pt-3 pb-2 items-center bg-white"
-          >
-            <View className="w-12 h-1 bg-slate-300 rounded-full" />
-          </View>
-
-          {/* Thanh tiêu đề đỉnh của Bottom Sheet */}
-          <View className="flex-row items-center justify-between px-5 pb-3 border-b border-slate-100">
-            <View className="flex-row items-center">
-              <Text className="text-[20px] font-hanken-extrabold text-slate-900 mr-2">
-                Thông Báo
-              </Text>
-              {unreadCount > 0 && (
-                <View className="bg-primary/10 border border-primary/25 px-2 py-0.5 rounded-full">
-                  <Text className="text-[11px] font-geist-semibold text-primary">
-                    {unreadCount} mới
-                  </Text>
-                </View>
-              )}
-            </View>
-
-            <View className="flex-row items-center gap-2">
-              {unreadCount > 0 && (
-                <TouchableOpacity
-                  activeOpacity={0.8}
-                  onPress={markAllAsRead}
-                  className="flex-row items-center bg-slate-100 px-2.5 py-1.5 rounded-lg border border-slate-200"
-                >
-                  <Ionicons
-                    name="checkmark-done-outline"
-                    size={13}
-                    color={COLORS.primary}
-                  />
-                  <Text className="text-[11px] font-hanken-bold text-primary ml-1">
-                    Đã đọc
-                  </Text>
-                </TouchableOpacity>
-              )}
-
-              <TouchableOpacity
-                activeOpacity={0.8}
-                onPress={onClose}
-                className="w-8 h-8 rounded-full bg-slate-100 justify-center items-center border border-slate-200"
-              >
-                <Ionicons name="close" size={16} color="#334155" />
-              </TouchableOpacity>
-            </View>
-          </View>
-
-          {/* Thanh nút lọc danh mục dạng trượt ngang */}
-          <View className="flex-row px-5 py-3 border-b border-slate-100 gap-2 bg-slate-50">
-            {filterTabs.map((tab) => {
-              const isActive = activeFilter === tab.id;
-              return (
-                <TouchableOpacity
-                  key={tab.id}
-                  activeOpacity={0.8}
-                  onPress={() => {
-                    try {
-                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                    } catch {}
-                    setActiveFilter(tab.id);
-                  }}
-                  className={`px-3 py-1.5 rounded-lg border ${
-                    isActive
-                      ? "bg-primary border-primary"
-                      : "bg-white border-slate-200"
-                  }`}
-                >
-                  <Text
-                    className={`text-[11px] ${
-                      isActive
-                        ? "font-hanken-bold text-white"
-                        : "font-hanken-semibold text-slate-600"
-                    }`}
-                  >
-                    {tab.label}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
-
-          {/* Danh sách thẻ thông báo */}
-          <View className="flex-1 px-5 pt-3">
+          <View className="flex-1">
             {isLoading ? (
-              <View className="flex-1 justify-center items-center">
+              <View className="flex-1 items-center justify-center">
                 <ActivityIndicator size="small" color={COLORS.primary} />
-                <Text className="text-[12px] font-hanken text-slate-500 mt-2">
-                  Đang tải thông báo...
+                <Text className="text-[13px] font-geist text-slate-400 mt-3">
+                  Loading notifications...
                 </Text>
               </View>
             ) : (
@@ -343,39 +276,46 @@ export default function NotificationBottomSheet({
                 keyExtractor={(item) => item.id}
                 renderItem={renderNotificationCard}
                 showsVerticalScrollIndicator={false}
-                contentContainerStyle={{ paddingBottom: 30 }}
                 refreshControl={
                   <RefreshControl
                     refreshing={isRefreshing}
                     onRefresh={refresh}
-                    tintColor={COLORS.primary}
-                    colors={[COLORS.primary]}
+                    tintColor="#0F172A"
+                    colors={["#0F172A"]}
                   />
                 }
                 ListEmptyComponent={
-                  <View className="py-14 items-center justify-center">
-                    <View className="w-14 h-14 rounded-2xl bg-slate-100 justify-center items-center mb-3 border border-slate-200">
+                  <View className="py-16 items-center justify-center">
+                    <View className="w-14 h-14 rounded-2xl bg-slate-100 items-center justify-center mb-3">
                       <Ionicons
-                        name="mail-open-outline"
-                        size={28}
+                        name="notifications-off-outline"
+                        size={26}
                         color="#94A3B8"
                       />
                     </View>
-                    <Text className="text-[15px] font-hanken-bold text-slate-900 mb-1">
-                      Hộp Thư Sạch Sẽ
+                    <Text className="text-[15px] font-hanken-extrabold text-slate-800">
+                      {emptyCopy.title}
                     </Text>
-                    <Text className="text-[12px] font-hanken text-slate-500 text-center max-w-[240px]">
-                      {activeFilter === "UNREAD"
-                        ? "Bạn không có thông báo chưa đọc nào."
-                        : "Hiện tại bạn không có thông báo nào cần xử lý."}
+                    <Text className="text-[12px] font-geist text-slate-400 mt-1 text-center px-6">
+                      {emptyCopy.hint}
                     </Text>
                   </View>
                 }
               />
             )}
           </View>
+
+          <TouchableOpacity
+            activeOpacity={0.85}
+            onPress={unreadCount > 0 ? markAllAsRead : dismiss}
+            className="w-full bg-slate-900 rounded-2xl py-3.5 items-center justify-center mt-2"
+          >
+            <Text className="text-[14px] font-hanken-bold text-white">
+              {unreadCount > 0 ? "Mark all as read" : "Close"}
+            </Text>
+          </TouchableOpacity>
         </View>
-      </View>
-    </Modal>
+      )}
+    </BottomSheetModal>
   );
 }

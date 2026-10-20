@@ -5,7 +5,7 @@ export const getCategoryBadge = (category: string) => {
   switch (category) {
     case "PACKAGE":
       return {
-        label: "BƯU KIỆN",
+        label: "Parcel",
         bg: "bg-primary/10",
         border: "border-primary/30",
         text: "text-primary",
@@ -13,7 +13,7 @@ export const getCategoryBadge = (category: string) => {
       };
     case "ACCOUNT":
       return {
-        label: "TÀI KHOẢN",
+        label: "Account",
         bg: "bg-success/10",
         border: "border-success/30",
         text: "text-success",
@@ -21,7 +21,7 @@ export const getCategoryBadge = (category: string) => {
       };
     case "HARDWARE":
       return {
-        label: "PHẦN CỨNG",
+        label: "Hardware",
         bg: "bg-error/10",
         border: "border-error/30",
         text: "text-error",
@@ -30,7 +30,7 @@ export const getCategoryBadge = (category: string) => {
     case "SYSTEM":
     default:
       return {
-        label: "HỆ THỐNG",
+        label: "System",
         bg: "bg-info/10",
         border: "border-info/30",
         text: "text-info",
