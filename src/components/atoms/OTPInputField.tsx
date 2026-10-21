@@ -93,7 +93,7 @@ export const OTPInputField: React.FC<OTPInputFieldProps> = ({
             key={index}
             className={`w-12 h-14 rounded-xl bg-white border justify-center items-center ${
               isCurrent
-                ? "border-primary bg-blue-50/40"
+                ? "border-primary bg-slate-100/40"
                 : hasValue
                   ? "border-slate-400 bg-white"
                   : "border-slate-200 bg-white"

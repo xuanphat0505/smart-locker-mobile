@@ -140,7 +140,7 @@ export const CameraScannerOverlay: React.FC<CameraScannerOverlayProps> = ({
   if (!permission.granted && !permission.canAskAgain) {
     return (
       <View className="flex-1 bg-background items-center justify-center px-8">
-        <View className="w-16 h-16 rounded-full bg-blue-50 items-center justify-center mb-4">
+        <View className="w-16 h-16 rounded-full bg-slate-100 items-center justify-center mb-4">
           <Ionicons name="camera-outline" size={32} color={COLORS.primary} />
         </View>
         <Text className="text-[18px] font-hanken-extrabold text-slate-800 text-center mb-2">
@@ -213,7 +213,7 @@ export const CameraScannerOverlay: React.FC<CameraScannerOverlayProps> = ({
             <Ionicons
               name={flashOn ? "flash" : "flash-off"}
               size={18}
-              color={flashOn ? COLORS.primary : "#FFFFFF"}
+              color={flashOn ? COLORS.warning : "#FFFFFF"}
             />
           </TouchableOpacity>
         </View>
@@ -225,10 +225,10 @@ export const CameraScannerOverlay: React.FC<CameraScannerOverlayProps> = ({
             style={{ width: SCAN_FRAME_SIZE, height: SCAN_FRAME_HEIGHT }}
           >
             {/* 4 góc viền bo cong neon blue theo thiết kế Citibox */}
-            <View className="absolute top-0 left-0 w-8 h-8 border-t-[3.5px] border-l-[3.5px] border-[#2F69FE] rounded-tl-2xl" />
-            <View className="absolute top-0 right-0 w-8 h-8 border-t-[3.5px] border-r-[3.5px] border-[#2F69FE] rounded-tr-2xl" />
-            <View className="absolute bottom-0 left-0 w-8 h-8 border-b-[3.5px] border-l-[3.5px] border-[#2F69FE] rounded-bl-2xl" />
-            <View className="absolute bottom-0 right-0 w-8 h-8 border-b-[3.5px] border-r-[3.5px] border-[#2F69FE] rounded-br-2xl" />
+            <View className="absolute top-0 left-0 w-8 h-8 border-t-[3.5px] border-l-[3.5px] border-white rounded-tl-2xl" />
+            <View className="absolute top-0 right-0 w-8 h-8 border-t-[3.5px] border-r-[3.5px] border-white rounded-tr-2xl" />
+            <View className="absolute bottom-0 left-0 w-8 h-8 border-b-[3.5px] border-l-[3.5px] border-white rounded-bl-2xl" />
+            <View className="absolute bottom-0 right-0 w-8 h-8 border-b-[3.5px] border-r-[3.5px] border-white rounded-br-2xl" />
 
             {/* Tia laser quét ngang chuyển động */}
             <Animated.View
@@ -238,9 +238,9 @@ export const CameraScannerOverlay: React.FC<CameraScannerOverlayProps> = ({
                 left: 12,
                 right: 12,
                 height: 2.5,
-                backgroundColor: "#2F69FE",
+                backgroundColor: "#FFFFFF",
                 borderRadius: 2,
-                shadowColor: "#2F69FE",
+                shadowColor: "#FFFFFF",
                 shadowOpacity: 0.9,
                 shadowRadius: 6,
                 elevation: 6,

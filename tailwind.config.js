@@ -7,11 +7,11 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        // Nhóm màu thương hiệu và hành động chính (Electric Cobalt Blue như Citibox)
+        // Nhóm màu hành động chính dùng tông slate đậm, màu ngữ nghĩa chỉ dành cho trạng thái
         primary: {
-          DEFAULT: '#2F69FE',
-          hover: '#1D4ED8',
-          container: 'rgba(47, 105, 254, 0.10)',
+          DEFAULT: '#0F172A',
+          hover: '#1E293B',
+          container: 'rgba(15, 23, 42, 0.06)',
         },
         'on-primary': '#FFFFFF',
 
@@ -45,7 +45,7 @@ module.exports = {
         outline: {
           DEFAULT: '#E2E8F0',
           variant: '#EDF2F7',
-          glow: 'rgba(47, 105, 254, 0.25)',
+          glow: 'rgba(15, 23, 42, 0.15)',
         },
 
         // Nhóm màu trạng thái chuẩn hóa
@@ -66,8 +66,8 @@ module.exports = {
           container: 'rgba(239, 68, 68, 0.12)',
         },
         info: {
-          DEFAULT: '#2F69FE',
-          container: 'rgba(47, 105, 254, 0.12)',
+          DEFAULT: '#475569',
+          container: 'rgba(71, 85, 105, 0.12)',
         },
       },
       borderRadius: {

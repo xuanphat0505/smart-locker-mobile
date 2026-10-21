@@ -266,13 +266,13 @@ export const PaymentQrModal: React.FC<PaymentQrModalProps> = ({
               )}
 
               {/* Khối thông báo Auto-Polling đang hoạt động thời gian thực */}
-              <View className="flex-row items-center bg-blue-50/80 border border-blue-200/70 rounded-2xl py-2.5 px-3 mb-3">
-                <ActivityIndicator size="small" color="#2563EB" />
+              <View className="flex-row items-center bg-slate-100/80 border border-slate-300/70 rounded-2xl py-2.5 px-3 mb-3">
+                <ActivityIndicator size="small" color="#475569" />
                 <View className="ml-2.5 flex-1">
-                  <Text className="text-[12px] font-hanken-bold text-blue-900">
+                  <Text className="text-[12px] font-hanken-bold text-slate-900">
                     Auto-detecting payment
                   </Text>
-                  <Text className="text-[11px] font-geist text-blue-700 leading-4">
+                  <Text className="text-[11px] font-geist text-slate-700 leading-4">
                     System will automatically verify and extend storage upon transfer confirmation.
                   </Text>
                 </View>
@@ -326,7 +326,7 @@ export const PaymentQrModal: React.FC<PaymentQrModalProps> = ({
                     <Text className="text-[12px] font-geist-mono font-bold text-primary mr-1.5">
                       {description || `LOCKER${orderCode || ""}`}
                     </Text>
-                    <Ionicons name="copy-outline" size={13} color="#2563EB" />
+                    <Ionicons name="copy-outline" size={13} color="#475569" />
                   </View>
                 </TouchableOpacity>
               </View>
@@ -341,7 +341,7 @@ export const PaymentQrModal: React.FC<PaymentQrModalProps> = ({
                   <View className="flex-row items-center flex-1 mr-2">
                     <View
                       style={{
-                        backgroundColor: activeBank ? activeBank.color : "#2563EB",
+                        backgroundColor: activeBank ? activeBank.color : "#475569",
                       }}
                       className="w-8 h-8 rounded-xl items-center justify-center mr-2.5"
                     >
@@ -387,7 +387,7 @@ export const PaymentQrModal: React.FC<PaymentQrModalProps> = ({
                     onPress={handleOpenWebCheckout}
                     className="items-center py-1 mt-1 flex-row justify-center"
                   >
-                    <Ionicons name="globe-outline" size={13} color="#2563EB" />
+                    <Ionicons name="globe-outline" size={13} color="#475569" />
                     <Text className="text-[11px] font-geist-medium text-primary ml-1 underline">
                       Or open SePay Checkout online
                     </Text>

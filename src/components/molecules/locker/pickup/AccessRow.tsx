@@ -75,7 +75,7 @@ export const AccessRow: React.FC<AccessRowProps> = ({
             <Ionicons name="close-circle" size={15} color="#EF4444" />
           </View>
         ) : checking ? (
-          <View className="flex-row items-center bg-blue-50 px-2.5 py-1 rounded-full border border-blue-100">
+          <View className="flex-row items-center bg-slate-100 px-2.5 py-1 rounded-full border border-slate-200">
             <Text className="text-[10px] font-geist-bold text-primary mr-1.5">
               CHECK
             </Text>

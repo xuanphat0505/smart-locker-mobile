@@ -107,7 +107,7 @@ export const ResidentHeroCard: React.FC<ResidentHeroCardProps> = ({
 
         {/* Nút hành động nhanh mở tủ trực tiếp */}
         <View className="w-9 h-9 rounded-full bg-primary/10 items-center justify-center">
-          <Ionicons name="arrow-forward" size={16} color="#2F69FE" />
+          <Ionicons name="arrow-forward" size={16} color="#0F172A" />
         </View>
       </TouchableOpacity>
     </View>

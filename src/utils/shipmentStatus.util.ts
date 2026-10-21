@@ -123,13 +123,13 @@ export const getShipmentUrgencyDisplay = (
   return {
     bannerTitle: "Ready for pickup",
     badgeText: freeFee === 0 ? "Free pickup" : `${freeFeeText} / pickup`,
-    badgeBg: "bg-blue-500/20",
-    badgeTextColor: "text-blue-300",
+    badgeBg: "bg-white/15",
+    badgeTextColor: "text-slate-200",
     timeSubtitle:
       freeFee === 0
         ? `${hoursRemaining}h of free storage left`
         : `${freeFeeText} fee · ${hoursRemaining}h before extra fee`,
-    themeColor: "#2F69FE",
+    themeColor: "#E2E8F0",
     iconName: "cube-outline",
     isOverdue: false,
     isFinalDay: false,

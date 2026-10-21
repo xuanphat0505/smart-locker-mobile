@@ -320,7 +320,7 @@ export default function ShipmentDetailScreen() {
         >
           <View className="flex-row items-center justify-between mb-3">
             <View className="flex-row items-center flex-1 mr-2">
-              <View className="w-10 h-10 rounded-2xl bg-blue-50 items-center justify-center mr-3 border border-blue-100">
+              <View className="w-10 h-10 rounded-2xl bg-slate-100 items-center justify-center mr-3 border border-slate-200">
                 <Ionicons name="cube-outline" size={18} color={COLORS.primary} />
               </View>
               <View className="flex-1">
@@ -336,7 +336,7 @@ export default function ShipmentDetailScreen() {
             <TouchableOpacity
               activeOpacity={0.8}
               onPress={handleOpen3DInspection}
-              className="flex-row items-center bg-blue-50/80 px-3 py-1.5 rounded-full border border-blue-100"
+              className="flex-row items-center bg-slate-100/80 px-3 py-1.5 rounded-full border border-slate-200"
             >
               <Ionicons name="scan-outline" size={13} color={COLORS.primary} />
               <Text className="text-[11px] font-hanken-bold text-primary ml-1">

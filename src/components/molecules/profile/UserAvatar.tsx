@@ -117,7 +117,7 @@ export function UserAvatar({
           {/* Lớp phủ xoay chờ khi đang truyền file ảnh lên máy chủ */}
           {isUploading && (
             <View className="absolute inset-0 bg-black/60 justify-center items-center">
-              <ActivityIndicator size="small" color="#2F69FE" />
+              <ActivityIndicator size="small" color="#0F172A" />
             </View>
           )}
         </View>

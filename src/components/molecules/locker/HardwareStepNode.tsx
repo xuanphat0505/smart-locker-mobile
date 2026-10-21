@@ -63,7 +63,7 @@ export const HardwareStepNode: React.FC<HardwareStepNodeProps> = ({
         const nodeClasses = isCompleted
           ? "bg-success"
           : isActive
-            ? "bg-primary border-2 border-blue-200"
+            ? "bg-primary border-2 border-slate-300"
             : "bg-surface-elevated border-[1.5px] border-outline";
 
         return (

@@ -81,7 +81,7 @@ export function Package3DModal({
                 <Text className="text-[18px] font-hanken-extrabold text-slate-900">
                   Package 3D Inspection
                 </Text>
-                <View className="ml-2 px-2 py-0.5 rounded-full bg-blue-50 border border-blue-100">
+                <View className="ml-2 px-2 py-0.5 rounded-full bg-slate-100 border border-slate-200">
                   <Text className="text-[10px] font-hanken-bold text-primary">
                     360°
                   </Text>

@@ -31,7 +31,7 @@ export const CameraPermissionView: React.FC<CameraPermissionViewProps> = ({
   if (!permission) {
     return (
       <View className="flex-1 bg-slate-950 items-center justify-center p-6">
-        <ActivityIndicator size="large" color="#2F69FE" />
+        <ActivityIndicator size="large" color="#FFFFFF" />
         <Text className="text-white text-sm font-geist mt-3">
           Preparing camera...
         </Text>
@@ -57,9 +57,9 @@ export const CameraPermissionView: React.FC<CameraPermissionViewProps> = ({
         onPress={
           permission.canAskAgain ? onRequestPermission : handleOpenAppSettings
         }
-        className="w-full bg-primary py-3.5 rounded-xl items-center justify-center mb-3"
+        className="w-full bg-white py-3.5 rounded-xl items-center justify-center mb-3"
       >
-        <Text className="text-white font-hanken-bold text-sm">
+        <Text className="text-slate-900 font-hanken-bold text-sm">
           {permission.canAskAgain
             ? "GRANT CAMERA PERMISSION"
             : "OPEN DEVICE SETTINGS"}

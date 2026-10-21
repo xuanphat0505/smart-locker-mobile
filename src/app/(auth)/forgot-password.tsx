@@ -95,7 +95,7 @@ export default function ForgotPasswordScreen() {
           <View>
             {/* Header tiêu đề */}
             <View className="mb-8">
-              <View className="w-14 h-14 rounded-2xl bg-blue-50 items-center justify-center mb-4 border border-blue-200">
+              <View className="w-14 h-14 rounded-2xl bg-slate-100 items-center justify-center mb-4 border border-slate-300">
                 <Ionicons name="key-outline" size={28} color={COLORS.primary} />
               </View>
               <Text className="text-2xl font-hanken-extrabold text-slate-900 mb-2">

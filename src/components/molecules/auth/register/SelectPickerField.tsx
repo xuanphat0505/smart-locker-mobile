@@ -94,7 +94,7 @@ export const SelectPickerField: React.FC<SelectPickerFieldProps> = ({
                   <TouchableOpacity
                     key={item.id}
                     className={`flex-row items-center py-3 px-3 rounded-xl mb-1.5 ${
-                      isSelected ? 'bg-blue-50/60 border border-blue-100' : ''
+                      isSelected ? 'bg-slate-100/60 border border-slate-200' : ''
                     }`}
                     onPress={() => handleSelectOption(item)}
                     activeOpacity={0.7}

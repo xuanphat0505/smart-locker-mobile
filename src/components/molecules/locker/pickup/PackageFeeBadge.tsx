@@ -63,12 +63,12 @@ export const PackageFeeBadge: React.FC<PackageFeeBadgeProps> = ({
 
     if (!feeInfo.isOverdue && feeInfo.feeDue === 0) {
       return {
-        bg: "bg-blue-50",
-        border: "border-blue-200",
+        bg: "bg-slate-100",
+        border: "border-slate-300",
         icon: "checkmark-circle" as const,
-        iconColor: "#2563EB",
-        titleColor: "text-blue-900",
-        descColor: "text-blue-600",
+        iconColor: "#475569",
+        titleColor: "text-slate-900",
+        descColor: "text-slate-600",
         title: `Free Storage Window (${feeInfo.freeUntilHours ?? policy.t1Hours}h)`,
         desc: `Stored for ${feeInfo.hoursElapsed}h (First ${feeInfo.freeUntilHours ?? policy.t1Hours}h free)`,
         actionText: null,

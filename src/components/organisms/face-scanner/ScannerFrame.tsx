@@ -110,10 +110,10 @@ export const ScannerFrame: React.FC<ScannerFrameProps> = ({
               justifyContent: "center",
             }}
           >
-            <ActivityIndicator size="large" color="#3B82F6" />
+            <ActivityIndicator size="large" color="#FFFFFF" />
             <Text
               style={{
-                color: "#93C5FD",
+                color: "#E2E8F0",
                 fontSize: 11,
                 fontFamily: "Geist",
                 marginTop: 10,

@@ -27,7 +27,7 @@ export const ProximityRadarCard: React.FC<ProximityRadarCardProps> = ({
         isNearby
           ? "bg-emerald-50/80 border-emerald-200"
           : isBleScanning
-          ? "bg-blue-50/80 border-blue-200"
+          ? "bg-slate-100/80 border-slate-300"
           : "bg-slate-100/90 border-slate-200"
       }`}
     >
@@ -55,7 +55,7 @@ export const ProximityRadarCard: React.FC<ProximityRadarCardProps> = ({
             isNearby
               ? "text-emerald-800"
               : isBleScanning
-              ? "text-blue-800"
+              ? "text-slate-800"
               : "text-slate-700"
           }`}
         >

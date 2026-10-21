@@ -35,7 +35,7 @@ export const StationDetectorBadge: React.FC<StationDetectorBadgeProps> = ({
   return (
     <View className="flex-row items-center justify-between bg-white px-3.5 py-2.5 rounded-2xl border border-slate-200/90 mb-4">
       <View className="flex-row items-center flex-1 mr-2">
-        <View className="w-8 h-8 rounded-xl bg-blue-50 border border-blue-100 items-center justify-center mr-2.5">
+        <View className="w-8 h-8 rounded-xl bg-slate-100 border border-slate-200 items-center justify-center mr-2.5">
           <Ionicons name="hardware-chip-outline" size={16} color={COLORS.primary} />
         </View>
         <View className="flex-1">
@@ -54,7 +54,7 @@ export const StationDetectorBadge: React.FC<StationDetectorBadgeProps> = ({
           isOnline
             ? "bg-emerald-50 border-emerald-100"
             : isScanning
-            ? "bg-blue-50 border-blue-100"
+            ? "bg-slate-100 border-slate-200"
             : "bg-slate-100 border-slate-200"
         }`}
       >

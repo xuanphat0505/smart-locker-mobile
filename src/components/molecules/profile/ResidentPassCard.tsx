@@ -128,7 +128,7 @@ export const ResidentPassCard: React.FC<ResidentPassCardProps> = ({
               <Text className="text-[10px] font-geist-bold uppercase tracking-wider text-primary mr-1.5">
                 CITIBOX PASS
               </Text>
-              <View className="bg-blue-50 px-1.5 py-0.5 rounded border border-blue-100">
+              <View className="bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200">
                 <Text className="text-[9px] font-geist-bold text-primary">PROMO</Text>
               </View>
             </View>

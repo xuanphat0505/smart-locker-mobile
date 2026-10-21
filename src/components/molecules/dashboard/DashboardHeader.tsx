@@ -51,7 +51,7 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
         {/* Logo thương hiệu citibox / SmartLocker ở chính giữa */}
         <View className="flex-row items-center">
           <Text className="text-[20px] font-hanken-extrabold tracking-tight text-slate-900">
-            citi<Text className="text-primary font-hanken-extrabold">box</Text>
+            citi<Text className="text-slate-400 font-hanken-extrabold">box</Text>
           </Text>
         </View>
 

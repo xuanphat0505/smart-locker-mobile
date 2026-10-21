@@ -39,7 +39,7 @@ export const LockerCell2D: React.FC<LockerCell2DProps> = ({
 
   // Kiểu dáng nền và đường viền theo trạng thái ô tủ
   const cellStateClasses = isSelected
-    ? "bg-blue-50 border-2 border-primary"
+    ? "bg-slate-100 border-2 border-primary"
     : isOccupied
       ? "bg-slate-100/90 border border-slate-200/80 opacity-70"
       : isMaintenance
@@ -86,7 +86,7 @@ export const LockerCell2D: React.FC<LockerCell2DProps> = ({
           <View
             className={`px-2 py-0.5 rounded ${
               isSelected
-                ? "bg-blue-100"
+                ? "bg-slate-200"
                 : isOccupied
                   ? "bg-slate-200/70"
                   : isMaintenance
@@ -167,7 +167,7 @@ export const LockerCell2D: React.FC<LockerCell2DProps> = ({
         <View
           className={`px-1.5 py-0.5 rounded ${
             isSelected
-              ? "bg-blue-100"
+              ? "bg-slate-200"
               : isOccupied
                 ? "bg-slate-200/70"
                 : isMaintenance

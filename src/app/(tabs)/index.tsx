@@ -253,7 +253,7 @@ export default function DashboardScreen() {
               className="bg-white rounded-[24px] p-5 border border-slate-100 items-center mb-5"
               style={SHADOW.card}
             >
-              <View className="w-12 h-12 rounded-2xl bg-blue-50 justify-center items-center mb-3 border border-blue-100/60">
+              <View className="w-12 h-12 rounded-2xl bg-slate-100 justify-center items-center mb-3 border border-slate-200/60">
                 <Ionicons
                   name="shield-checkmark-outline"
                   size={24}

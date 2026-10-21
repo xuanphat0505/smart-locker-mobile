@@ -141,7 +141,7 @@ export const ShipmentCard: React.FC<ShipmentCardProps> = ({
           <View
             className={`w-12 h-12 rounded-2xl justify-center items-center mr-3 border ${
               isReady
-                ? "bg-blue-50 border-blue-100"
+                ? "bg-slate-100 border-slate-200"
                 : isDelivered
                   ? "bg-emerald-50 border-emerald-100"
                   : "bg-amber-50 border-amber-100"
