@@ -67,7 +67,7 @@ export const ScannerBottomBar: React.FC<ScannerBottomBarProps> = ({
           }}
         >
           {isSubmitting || validationState === "validating" ? (
-            <ActivityIndicator size="small" color="#FFFFFF" />
+            <ActivityIndicator size="small" color="#0F172A" />
           ) : (
             <>
               <Ionicons
@@ -98,19 +98,19 @@ export const ScannerBottomBar: React.FC<ScannerBottomBarProps> = ({
         activeOpacity={0.85}
         disabled={isCapturing || isSubmitting}
         onPress={onCaptureFace}
-        className="w-full bg-[#2F69FE] py-4 rounded-2xl flex-row items-center justify-center"
+        className="w-full bg-white py-4 rounded-2xl flex-row items-center justify-center"
       >
         {isCapturing ? (
-          <ActivityIndicator size="small" color="#FFFFFF" />
+          <ActivityIndicator size="small" color="#0F172A" />
         ) : (
           <>
             <Ionicons
               name="camera"
               size={20}
-              color="#FFFFFF"
+              color="#0F172A"
               style={{ marginRight: 8 }}
             />
-            <Text className="text-white font-hanken-bold text-sm tracking-wide">
+            <Text className="text-slate-900 font-hanken-bold text-sm tracking-wide">
               CAPTURE FACE
             </Text>
           </>

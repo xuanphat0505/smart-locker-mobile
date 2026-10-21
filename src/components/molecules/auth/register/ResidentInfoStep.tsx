@@ -104,7 +104,7 @@ export const ResidentInfoStep: React.FC<ResidentInfoStepProps> = ({
         <TouchableOpacity
           onPress={onLocateNearby}
           disabled={isLocating || isFetchingBuildings}
-          className="flex-row items-center bg-blue-50 px-2.5 py-1 rounded-full border border-blue-200"
+          className="flex-row items-center bg-slate-100 px-2.5 py-1 rounded-full border border-slate-300"
           activeOpacity={0.7}
         >
           {isLocating ? (

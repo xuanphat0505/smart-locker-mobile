@@ -16,7 +16,7 @@ export const ApprovalHeader: React.FC<ApprovalHeaderProps> = ({
   return (
     <View className="flex-row justify-between items-center px-6 py-3 border-b border-slate-200/80 bg-white">
       <View className="flex-row items-center">
-        <View className="w-8 h-8 rounded-xl bg-blue-50 border border-blue-200 justify-center items-center mr-2.5">
+        <View className="w-8 h-8 rounded-xl bg-slate-100 border border-slate-300 justify-center items-center mr-2.5">
           <Ionicons name="shield-outline" size={16} color={COLORS.primary} />
         </View>
         <View>

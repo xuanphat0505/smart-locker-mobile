@@ -1,13 +1,13 @@
-// Hệ thống Design Tokens phong cách Citibox hiện đại với nền sáng, xanh cobalt và tương phản cao
+// Hệ thống Design Tokens với nền sáng, tông slate trung tính và tương phản cao
 export const COLORS = {
-  // Nhóm màu thương hiệu và hành động chính (Electric Cobalt Blue như ảnh Citibox)
-  primary: '#2F69FE',
-  secondary: '#2563EB',
-  accent: '#3B82F6',
-  primaryHover: '#1D4ED8',
-  primaryContainer: 'rgba(47, 105, 254, 0.10)',
+  // Nhóm màu hành động chính dùng tông slate đậm, màu ngữ nghĩa chỉ dành cho trạng thái
+  primary: '#0F172A',
+  secondary: '#1E293B',
+  accent: '#475569',
+  primaryHover: '#1E293B',
+  primaryContainer: 'rgba(15, 23, 42, 0.06)',
   onPrimary: '#FFFFFF',
-  primaryGlow: 'rgba(47, 105, 254, 0.25)',
+  primaryGlow: 'rgba(15, 23, 42, 0.15)',
 
   // Nhóm màu nền sáng hiện đại cao cấp
   background: '#F8F9FB',
@@ -19,7 +19,7 @@ export const COLORS = {
   surface: '#FFFFFF',
   surfaceElevated: '#FFFFFF',
   surfaceHighlight: '#F1F5F9',
-  surfaceTinted: 'rgba(47, 105, 254, 0.05)',
+  surfaceTinted: 'rgba(15, 23, 42, 0.04)',
   onSurface: '#0F172A',
   onSurfaceVariant: '#64748B',
   onSurfaceSubtle: '#94A3B8',
@@ -33,7 +33,7 @@ export const COLORS = {
   // Nhóm đường viền nhẹ nhàng
   outline: '#E2E8F0',
   outlineVariant: '#EDF2F7',
-  outlineGlow: 'rgba(47, 105, 254, 0.25)',
+  outlineGlow: 'rgba(15, 23, 42, 0.15)',
 
   // Nhóm màu trạng thái thông tin
   success: '#10B981',
@@ -48,8 +48,8 @@ export const COLORS = {
   errorContainer: 'rgba(239, 68, 68, 0.12)',
   onError: '#FFFFFF',
 
-  info: '#2F69FE',
-  infoContainer: 'rgba(47, 105, 254, 0.12)',
+  info: '#475569',
+  infoContainer: 'rgba(71, 85, 105, 0.12)',
   onInfo: '#FFFFFF',
 };
 

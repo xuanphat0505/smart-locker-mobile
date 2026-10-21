@@ -291,7 +291,7 @@ export default function EnterPinScreen() {
                         PIN: {item.otpCode}
                       </Text>
                     </View>
-                    <View className="bg-blue-50 px-2.5 py-1 rounded-full border border-blue-100">
+                    <View className="bg-slate-100 px-2.5 py-1 rounded-full border border-slate-200">
                       <Text className="text-[10px] font-geist-bold text-primary">
                         Use this PIN
                       </Text>

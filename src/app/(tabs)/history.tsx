@@ -57,8 +57,8 @@ const DEMO_HISTORY_GROUPS: HistoryDayGroup[] = [
         id: "demo-04-2",
         time: "15:47",
         statusText: "Deposited",
-        statusColor: "text-primary",
-        dotColor: "bg-primary",
+        statusColor: "text-amber-600",
+        dotColor: "bg-amber-500",
         title: "Shopee Xpress · SPX-458725",
         details: "Locker #13 · Ground Floor Lobby",
       },
@@ -84,8 +84,8 @@ const DEMO_HISTORY_GROUPS: HistoryDayGroup[] = [
         id: "demo-04-5",
         time: "10:12",
         statusText: "Deposited",
-        statusColor: "text-primary",
-        dotColor: "bg-primary",
+        statusColor: "text-amber-600",
+        dotColor: "bg-amber-500",
         title: "Shopee Xpress · SPX-992144",
         details: "Locker #15 · Ground Floor Lobby",
       },
@@ -93,8 +93,8 @@ const DEMO_HISTORY_GROUPS: HistoryDayGroup[] = [
         id: "demo-04-6",
         time: "10:04",
         statusText: "Deposited",
-        statusColor: "text-primary",
-        dotColor: "bg-primary",
+        statusColor: "text-amber-600",
+        dotColor: "bg-amber-500",
         title: "Lazada Express · LEX-881290",
         details: "Locker #01 · Ground Floor Lobby",
       },
@@ -109,8 +109,8 @@ const DEMO_HISTORY_GROUPS: HistoryDayGroup[] = [
         id: "demo-03-1",
         time: "14:20",
         statusText: "In Transit",
-        statusColor: "text-blue-500",
-        dotColor: "bg-blue-500",
+        statusColor: "text-slate-600",
+        dotColor: "bg-slate-600",
         title: "Shopee Xpress · SPX-458725",
         details: "Driver delivering to Locker Station",
       },
@@ -180,8 +180,8 @@ const convertShipmentsToHistory = (items: ShipmentItem[]): HistoryDayGroup[] => 
             id: `drop-${item.id}`,
             time: `${hours}:${minutes}`,
             statusText: "Deposited",
-            statusColor: "text-primary",
-            dotColor: "bg-primary",
+            statusColor: "text-amber-600",
+            dotColor: "bg-amber-500",
             title: `${item.carrier || "Parcel"} · ${item.trackingCode}`,
             details: `Locker #${item.lockerCode} · ${item.buildingName}`,
             shipmentId: item.id,
@@ -289,7 +289,7 @@ export default function HistoryScreen() {
       >
         {historyGroups.length === 0 ? (
           <View className="items-center justify-center py-20">
-            <View className="w-14 h-14 rounded-2xl bg-blue-50 items-center justify-center mb-3 border border-blue-100">
+            <View className="w-14 h-14 rounded-2xl bg-slate-100 items-center justify-center mb-3 border border-slate-200">
               <Ionicons name="time-outline" size={28} color={COLORS.primary} />
             </View>
             <Text className="text-[16px] font-hanken-extrabold text-slate-900 mb-1 text-center">

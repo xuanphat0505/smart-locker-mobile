@@ -182,7 +182,7 @@ export const PickupActionFooter: React.FC<PickupActionFooterProps> = ({
           <TouchableOpacity
             activeOpacity={0.85}
             onPress={onScanPress}
-            className="h-[48px] rounded-full bg-blue-50 border border-blue-200 items-center justify-center flex-row"
+            className="h-[48px] rounded-full bg-slate-100 border border-slate-300 items-center justify-center flex-row"
           >
             <Ionicons name="qr-code-outline" size={17} color={COLORS.primary} />
             <Text className="text-[13px] font-hanken-bold text-primary ml-2">

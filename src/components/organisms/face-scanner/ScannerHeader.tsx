@@ -26,9 +26,9 @@ export const ScannerHeader: React.FC<ScannerHeaderProps> = ({
       return { name: "close-circle-outline" as const, color: "#EF4444" };
     }
     if (hasPreview) {
-      return { name: "eye-outline" as const, color: "#2F69FE" };
+      return { name: "eye-outline" as const, color: "#E2E8F0" };
     }
-    return { name: "camera-outline" as const, color: "#2F69FE" };
+    return { name: "camera-outline" as const, color: "#E2E8F0" };
   };
 
   // Lấy văn bản nhãn tương ứng với từng trạng thái

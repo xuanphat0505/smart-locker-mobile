@@ -87,7 +87,7 @@ export const BankAppSelectorModal: React.FC<BankAppSelectorModalProps> = ({
                       onPress={() => handleSelect(bank)}
                       className={`flex-row items-center justify-between p-3 rounded-2xl border ${
                         selectedBankId === bank.id
-                          ? "bg-blue-50/80 border-primary"
+                          ? "bg-slate-100/80 border-primary"
                           : "bg-slate-50 border-slate-200/80"
                       }`}
                     >

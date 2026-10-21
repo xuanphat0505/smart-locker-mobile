@@ -76,7 +76,7 @@ export const SubscriptionBenefitsList: React.FC = () => {
 
       {/* Lời khuyên tối ưu chi phí */}
       <View className="mt-3 pt-3 border-t border-slate-100 flex-row items-center">
-        <Ionicons name="bulb-outline" size={16} color="#2563EB" />
+        <Ionicons name="bulb-outline" size={16} color="#475569" />
         <Text className="text-[11px] font-geist text-slate-500 ml-2 flex-1 leading-4">
           Residents receiving 2+ parcels per week save over 30% compared to
           standard pay-per-use fees.

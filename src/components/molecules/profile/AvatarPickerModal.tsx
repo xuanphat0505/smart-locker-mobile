@@ -111,8 +111,8 @@ export function AvatarPickerModal({
             onPress={handleViewAvatar}
             className="flex-row items-center py-3.5 px-4 rounded-2xl bg-slate-50 border border-slate-100 mb-2.5"
           >
-            <View className="w-10 h-10 rounded-full bg-blue-50 items-center justify-center mr-3.5">
-              <Ionicons name="eye-outline" size={20} color="#2F69FE" />
+            <View className="w-10 h-10 rounded-full bg-slate-100 items-center justify-center mr-3.5">
+              <Ionicons name="eye-outline" size={20} color="#0F172A" />
             </View>
             <Text className="text-[15px] font-hanken-bold text-slate-900 flex-1">
               View Current Avatar
@@ -126,8 +126,8 @@ export function AvatarPickerModal({
             onPress={handleTakePhoto}
             className="flex-row items-center py-3.5 px-4 rounded-2xl bg-slate-50 border border-slate-100 mb-2.5"
           >
-            <View className="w-10 h-10 rounded-full bg-blue-50 items-center justify-center mr-3.5">
-              <Ionicons name="camera-outline" size={20} color="#2F69FE" />
+            <View className="w-10 h-10 rounded-full bg-slate-100 items-center justify-center mr-3.5">
+              <Ionicons name="camera-outline" size={20} color="#0F172A" />
             </View>
             <Text className="text-[15px] font-hanken-bold text-slate-900 flex-1">
               Take New Photo
@@ -141,8 +141,8 @@ export function AvatarPickerModal({
             onPress={handlePickFromLibrary}
             className="flex-row items-center py-3.5 px-4 rounded-2xl bg-slate-50 border border-slate-100 mb-2.5"
           >
-            <View className="w-10 h-10 rounded-full bg-blue-50 items-center justify-center mr-3.5">
-              <Ionicons name="images-outline" size={20} color="#2F69FE" />
+            <View className="w-10 h-10 rounded-full bg-slate-100 items-center justify-center mr-3.5">
+              <Ionicons name="images-outline" size={20} color="#0F172A" />
             </View>
             <Text className="text-[15px] font-hanken-bold text-slate-900 flex-1">
               Choose from Library

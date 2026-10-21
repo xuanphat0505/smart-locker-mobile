@@ -43,7 +43,7 @@ export const QuickActionRow: React.FC<QuickActionRowProps> = ({
         className="flex-1 bg-white p-3.5 rounded-[22px] border border-slate-100/90 flex-row items-center"
         style={SHADOW.card}
       >
-        <View className="w-10 h-10 rounded-2xl bg-blue-50 border border-blue-100/80 items-center justify-center mr-3">
+        <View className="w-10 h-10 rounded-2xl bg-slate-100 border border-slate-200/80 items-center justify-center mr-3">
           <Ionicons name="qr-code-outline" size={20} color={COLORS.primary} />
         </View>
         <View className="flex-1">

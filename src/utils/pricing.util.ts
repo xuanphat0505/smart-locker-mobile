@@ -59,7 +59,7 @@ export const buildPricingTierCards = ({
       feeResident: feeLabel(tier1.subscriberFee),
       feeNormal: feeLabel(tier1.retailFee),
       badge: "Overdue",
-      badgeColor: "bg-blue-50 text-blue-700 border-blue-200",
+      badgeColor: "bg-slate-100 text-slate-700 border-slate-300",
     },
     {
       range: `${tier2.fromHours} - ${tier2.toHours} hours`,

@@ -250,7 +250,7 @@ export default function ShipperScanLockerScreen() {
                     <TouchableOpacity
                       key={item.code}
                       onPress={() => handleSelectRecentLocker(item.code)}
-                      className="bg-blue-50 px-2.5 py-1.5 rounded-md border border-blue-200 max-w-[48%]"
+                      className="bg-slate-100 px-2.5 py-1.5 rounded-md border border-slate-300 max-w-[48%]"
                     >
                       <Text className="text-[11px] font-geist-semibold text-primary">
                         {item.code}

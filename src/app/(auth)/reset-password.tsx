@@ -206,7 +206,7 @@ export default function ResetPasswordScreen() {
             {params.email ? (
               <View className="flex-row items-center justify-between p-3.5 bg-white rounded-xl border border-slate-200 mb-6">
                 <View className="flex-row items-center flex-1 mr-2">
-                  <View className="w-8 h-8 rounded-lg bg-blue-50 items-center justify-center mr-3 border border-blue-100">
+                  <View className="w-8 h-8 rounded-lg bg-slate-100 items-center justify-center mr-3 border border-slate-200">
                     <Ionicons name="mail-outline" size={16} color={COLORS.primary} />
                   </View>
                   <View className="flex-1">

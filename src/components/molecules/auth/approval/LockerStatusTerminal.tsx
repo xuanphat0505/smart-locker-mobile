@@ -36,13 +36,13 @@ export const LockerStatusTerminal: React.FC<LockerStatusTerminalProps> = ({
     ? "bg-emerald-50"
     : isRejected
       ? "bg-red-50"
-      : "bg-blue-50";
+      : "bg-white";
 
   const lockColor = isApproved
     ? "#10B981"
     : isRejected
       ? "#EF4444"
-      : "#2F69FE";
+      : "#0F172A";
 
   const textColor = isApproved
     ? "text-emerald-700"

@@ -162,7 +162,7 @@ export function GuideModal({ visible, onClose }: GuideModalProps) {
 
         {activeTab === "qr" && (
           <View className="bg-slate-50 rounded-2xl p-4 border border-slate-100 mb-4 items-center">
-            <View className="w-14 h-14 rounded-2xl border-2 border-dashed border-primary/60 items-center justify-center mb-2 bg-blue-50/50">
+            <View className="w-14 h-14 rounded-2xl border-2 border-dashed border-primary/60 items-center justify-center mb-2 bg-slate-100/50">
               <Ionicons
                 name="qr-code-outline"
                 size={26}

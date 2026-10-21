@@ -17,7 +17,7 @@ export const LockerSlot: React.FC<LockerSlotProps> = ({
     <View
       className={`h-[52px] rounded-xl border items-center justify-center ${
         active
-          ? "bg-blue-50 border-2 border-primary"
+          ? "bg-slate-100 border-2 border-primary"
           : "bg-slate-50 border border-slate-200/80"
       } ${className}`}
     >

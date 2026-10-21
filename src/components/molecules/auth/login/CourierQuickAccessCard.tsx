@@ -29,7 +29,7 @@ export const CourierQuickAccessCard: React.FC<CourierQuickAccessCardProps> = ({
         activeOpacity={0.8}
       >
         <View className="flex-row items-center flex-1 mr-2">
-          <View className="w-11 h-11 rounded-xl bg-blue-50 items-center justify-center mr-3 border border-blue-100">
+          <View className="w-11 h-11 rounded-xl bg-slate-100 items-center justify-center mr-3 border border-slate-200">
             <Ionicons name="qr-code-outline" size={22} color={COLORS.primary} />
           </View>
           <View className="flex-1">

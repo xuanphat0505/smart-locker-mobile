@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   TextInput,
   ActivityIndicator,
+  RefreshControl,
 } from "react-native";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -52,6 +53,7 @@ export default function SelectLockerScreen() {
   const [lookupError, setLookupError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [scannerVisible, setScannerVisible] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
 
   // Khôi phục phiên làm việc của tài xế khi mở màn hình
   useEffect(() => {
@@ -62,6 +64,14 @@ export default function SelectLockerScreen() {
   useEffect(() => {
     if (!activeDraft.lockerCode) return;
     fetchLockerBoxes(activeDraft.lockerCode);
+  }, [activeDraft.lockerCode, fetchLockerBoxes]);
+
+  // Kéo xuống để tải lại sơ đồ ngăn tủ mới nhất của trạm đang chọn
+  const handleRefresh = useCallback(async () => {
+    if (!activeDraft.lockerCode) return;
+    setRefreshing(true);
+    await fetchLockerBoxes(activeDraft.lockerCode);
+    setRefreshing(false);
   }, [activeDraft.lockerCode, fetchLockerBoxes]);
 
   // Đổi kích thước bưu phẩm và kiểm tra hủy chọn ngăn cũ nếu bị quá nhỏ
@@ -246,6 +256,14 @@ export default function SelectLockerScreen() {
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 110 }}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={handleRefresh}
+            tintColor={COLORS.primary}
+            colors={[COLORS.primary]}
+          />
+        }
       >
         {/* Card trạng thái xác thực tài xế */}
         {isShipperVerified ? (
