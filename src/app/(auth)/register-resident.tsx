@@ -50,6 +50,7 @@ export default function RegisterResidentScreen() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [agreedToTerms, setAgreedToTerms] = useState(false);
 
   const [errorMessage, setErrorMessage] = useState("");
   const [keyboardBottomInset, setKeyboardBottomInset] = useState(32);
@@ -157,6 +158,10 @@ export default function RegisterResidentScreen() {
     }
     if (!evaluation.isMatching) {
       setErrorMessage("Passwords do not match");
+      return;
+    }
+    if (!agreedToTerms) {
+      setErrorMessage("Please agree to the Terms of Use and Privacy Policy");
       return;
     }
 
@@ -282,6 +287,9 @@ export default function RegisterResidentScreen() {
               errorMessage={errorMessage}
               isLoading={isLoading}
               submitButtonTitle="CONTINUE: SET UP FACE ID"
+              agreedToTerms={agreedToTerms}
+              setAgreedToTerms={setAgreedToTerms}
+              onOpenLegal={(doc) => router.push(`/legal/${doc}` as any)}
               onFocusField={scrollToBottom}
               onSubmit={handleProceedToFaceEnroll}
             />

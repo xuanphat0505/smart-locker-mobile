@@ -39,7 +39,9 @@ type ProfileMenuId =
   | "security"
   | "support"
   | "report"
-  | "guide";
+  | "guide"
+  | "privacy"
+  | "terms";
 
 // Hai phím tiện ích thanh toán: mỗi phím mở hộp thoại cùng tên với id
 const QUICK_ACTIONS = [
@@ -83,6 +85,16 @@ const MENU_ITEMS: readonly ProfileMenuItem<ProfileMenuId>[] = [
     label: "User Guide",
     icon: "help-circle-outline",
   },
+  {
+    id: "privacy",
+    label: "Privacy Policy",
+    icon: "lock-closed-outline",
+  },
+  {
+    id: "terms",
+    label: "Terms of Use",
+    icon: "document-text-outline",
+  },
 ];
 
 // Màn hình quản lý thông tin tài khoản cá nhân và cài đặt ứng dụng dành cho cư dân
@@ -122,6 +134,11 @@ export default function ProfileScreen() {
 
     if (itemId === "report") {
       router.push("/issues/new");
+      return;
+    }
+
+    if (itemId === "privacy" || itemId === "terms") {
+      router.push(`/legal/${itemId}` as any);
       return;
     }
 
