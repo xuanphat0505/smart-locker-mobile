@@ -94,14 +94,20 @@ export default function DropOffSessionSummaryScreen() {
           style={SHADOW.card}
         >
           <View className="flex-row items-center justify-between mb-3">
-            <View className="flex-row items-center">
+            <View className="flex-row items-center flex-1 mr-2">
               <Ionicons name="business" size={18} color={COLORS.primary} />
-              <Text className="text-[14px] font-hanken-bold text-on-surface ml-2">
+              <Text
+                className="flex-1 text-[14px] font-hanken-bold text-on-surface ml-2"
+                numberOfLines={2}
+              >
                 {currentLocker?.name || "Smart Locker station"}
               </Text>
             </View>
             <View className="bg-primary/15 px-2.5 py-1 rounded-full">
-              <Text className="text-[11px] font-geist-semibold text-primary">
+              <Text
+                className="text-[11px] font-geist-semibold text-primary"
+                numberOfLines={1}
+              >
                 {currentLocker?.code || "--"}
               </Text>
             </View>
