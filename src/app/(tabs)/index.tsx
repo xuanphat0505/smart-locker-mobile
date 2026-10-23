@@ -21,7 +21,7 @@ import {
   ShipmentCardSkeleton,
 } from "@/components/molecules";
 import { NotificationBottomSheet } from "@/components/organisms";
-import { useNotifications } from "@/hooks/useNotifications";
+import { useNotificationStore } from "@/store/useNotificationStore";
 import { COLORS, SHADOW } from "@/constants/theme";
 import { sortShipmentsByUrgency } from "@/utils/shipmentStatus.util";
 
@@ -31,7 +31,7 @@ export default function DashboardScreen() {
   const router = useRouter();
   const { user } = useAuthStore();
   const { shipments, fetchMyPackages, isLoading } = useLockerStore();
-  const { unreadCount } = useNotifications();
+  const unreadCount = useNotificationStore((state) => state.unreadCount);
   const [refreshing, setRefreshing] = useState(false);
   const [isInitialLoading, setIsInitialLoading] = useState(
     shipments.length === 0,

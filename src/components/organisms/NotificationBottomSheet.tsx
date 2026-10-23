@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useMemo } from "react";
 import {
   View,
   Text,
@@ -13,7 +13,10 @@ import * as Clipboard from "expo-clipboard";
 import { COLORS } from "@/constants/theme";
 import { formatRelativeTime } from "@/utils/format";
 import { getCategoryBadge } from "@/utils/badge-color";
-import { useNotifications } from "@/hooks/useNotifications";
+import {
+  filterNotifications,
+  useNotificationStore,
+} from "@/store/useNotificationStore";
 import {
   NotificationItem,
   NotificationFilterType,
@@ -88,18 +91,32 @@ export default function NotificationBottomSheet({
   onClose,
   onOpenPickup,
 }: NotificationBottomSheetProps) {
-  const {
-    filteredNotifications,
-    unreadCount,
-    isLoading,
-    isRefreshing,
-    activeFilter,
-    setActiveFilter,
-    refresh,
-    markAsRead,
-    markAllAsRead,
-    deleteNotification,
-  } = useNotifications();
+  const notifications = useNotificationStore((state) => state.notifications);
+  const unreadCount = useNotificationStore((state) => state.unreadCount);
+  const isLoading = useNotificationStore((state) => state.isLoading);
+  const isRefreshing = useNotificationStore((state) => state.isRefreshing);
+  const activeFilter = useNotificationStore((state) => state.activeFilter);
+  const setActiveFilter = useNotificationStore(
+    (state) => state.setActiveFilter,
+  );
+  const refresh = useNotificationStore((state) => state.refresh);
+  const markAsRead = useNotificationStore((state) => state.markAsRead);
+  const markAllAsRead = useNotificationStore((state) => state.markAllAsRead);
+  const deleteNotification = useNotificationStore(
+    (state) => state.deleteNotification,
+  );
+
+  const filteredNotifications = useMemo(
+    () => filterNotifications(notifications, activeFilter),
+    [notifications, activeFilter],
+  );
+
+  // Tải lại danh sách mỗi lần mở bảng để không hiển thị dữ liệu cũ
+  useEffect(() => {
+    if (visible) {
+      useNotificationStore.getState().fetchNotifications();
+    }
+  }, [visible]);
 
   // Xử lý sao chép mã OTP vào bộ nhớ tạm kèm phản hồi rung và thông báo
   const handleCopyOtp = async (otp?: string) => {

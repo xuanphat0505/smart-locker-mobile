@@ -20,6 +20,7 @@ import {
 import Toast from "react-native-toast-message";
 import { toastConfig, showInfoToast } from "@/config/toastConfig";
 import { useAccountSuspendedSocket } from "@/hooks/useAccountSuspendedSocket";
+import { useNotificationSync } from "@/hooks/useNotificationSync";
 import "@/global.css";
 
 import { GestureHandlerRootView } from "react-native-gesture-handler";
@@ -36,6 +37,7 @@ export default function RootLayout() {
   );
 
   useAccountSuspendedSocket();
+  useNotificationSync();
 
   const [fontsLoaded] = useFonts({
     HankenGrotesk_400Regular,
