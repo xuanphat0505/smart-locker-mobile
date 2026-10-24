@@ -110,7 +110,6 @@ export default function LockerPickupScreen() {
     otpCode,
     hasQrProof,
     initialQrToken: params.qrToken,
-    packageId,
     hasPendingFee,
     loadingFee,
     enabled: !isMissingPickupData,

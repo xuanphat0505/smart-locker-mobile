@@ -24,7 +24,6 @@ export interface UsePickupFlowOptions {
   hasPendingFee?: boolean;
   loadingFee?: boolean;
   // Mã bưu kiện đang nhận, dùng để mở màn thông tin bưu kiện khi hoàn tất
-  packageId?: string;
   // Tắt toàn bộ quét BLE và tự động mở khóa khi thiếu dữ liệu đơn hàng
   enabled?: boolean;
   onPaymentRequired?: (paymentData: any) => void;
@@ -39,12 +38,10 @@ export function usePickupFlow({
   initialQrToken,
   hasPendingFee = false,
   loadingFee = false,
-  packageId,
   enabled = true,
   onPaymentRequired,
 }: UsePickupFlowOptions) {
   const router = useRouter();
-  const autoFinishTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hasAutoUnlockedRef = useRef(false);
   const isUnlockingRef = useRef(false);
   const isPaymentPendingRef = useRef(false);
@@ -118,16 +115,6 @@ export function usePickupFlow({
 
   const pulseScale = useRef(new Animated.Value(1)).current;
 
-  // Dọn bộ đếm tự thoát khi màn hình bị hủy để không điều hướng sau khi đã rời trang
-  useEffect(() => {
-    return () => {
-      if (autoFinishTimerRef.current) {
-        clearTimeout(autoFinishTimerRef.current);
-        autoFinishTimerRef.current = null;
-      }
-    };
-  }, []);
-
   // Khởi tạo hoạt ảnh trượt xuất hiện lần lượt cho ba bước kiểm tra phần cứng
   useEffect(() => {
     const staggerRow = (
@@ -189,22 +176,14 @@ export function usePickupFlow({
     return () => loop.stop();
   }, [step, pulseScale]);
 
-  // Hoàn tất quá trình lấy hàng và mở màn thông tin bưu kiện, không có mã bưu kiện thì về trang chủ
+  // Hoàn tất quá trình lấy hàng: làm mới danh sách bưu kiện rồi quay về trang chủ
   const handleDone = useCallback(() => {
-    if (autoFinishTimerRef.current) {
-      clearTimeout(autoFinishTimerRef.current);
-      autoFinishTimerRef.current = null;
-    }
     try {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     } catch {}
     fetchMyPackages().catch(() => {});
-    if (packageId) {
-      router.replace({ pathname: "/locker/parcel-info", params: { id: packageId } });
-    } else {
-      router.replace("/(tabs)");
-    }
-  }, [router, fetchMyPackages, packageId]);
+    router.replace("/(tabs)");
+  }, [router, fetchMyPackages]);
 
   // Chạy hoạt ảnh chuyển sang trạng thái đã mở khóa và mở cánh cửa ba chiều
   const playUnlockedAnimation = useCallback(() => {
@@ -521,10 +500,6 @@ export function usePickupFlow({
 
       if (event === "ITEM_DETECTED" || hasItem) {
         setAuthCheck("checking");
-        if (autoFinishTimerRef.current) {
-          clearTimeout(autoFinishTimerRef.current);
-          autoFinishTimerRef.current = null;
-        }
       }
 
       if ((event === "DOOR_CLOSED" || doorStatus === "CLOSED") && !hasItem) {
@@ -534,15 +509,9 @@ export function usePickupFlow({
         try {
           Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
         } catch {}
-
-        if (!autoFinishTimerRef.current) {
-          autoFinishTimerRef.current = setTimeout(() => {
-            handleDone();
-          }, 1500);
-        }
       }
     },
-    [step, hasPendingFee, handleDone],
+    [step, hasPendingFee],
   );
 
   // Kích hoạt kết nối socket đến trạm tủ theo dõi các sự kiện đóng mở thời gian thực
