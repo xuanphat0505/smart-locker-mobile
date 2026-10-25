@@ -1,8 +1,8 @@
-import React, { useMemo } from "react";
+import React, { useCallback, useMemo, useRef } from "react";
 import {
   View,
   Text,
-  ScrollView,
+  FlatList,
   TouchableOpacity,
   RefreshControl,
 } from "react-native";
@@ -221,6 +221,90 @@ const convertShipmentsToHistory = (items: ShipmentItem[]): HistoryDayGroup[] => 
   }));
 };
 
+// Một nhóm ngày trong dòng thời gian, bọc memo để chỉ dựng lại khi dữ liệu nhóm đổi
+const HistoryDayGroupRow = React.memo(function HistoryDayGroupRow({
+  group,
+  onSelectShipment,
+}: {
+  group: HistoryDayGroup;
+  onSelectShipment: (id?: string) => void;
+}) {
+  return (
+    <View className="flex-row mb-6">
+      {/* Cột mốc ngày tháng bên trái */}
+      <View className="w-12 items-center pt-1 mr-3 shrink-0">
+        <Text className="text-[20px] font-hanken-extrabold text-slate-900 leading-tight">
+          {group.day}
+        </Text>
+        <Text className="text-[11px] font-geist-bold text-slate-400 uppercase mt-0.5">
+          {group.month}
+        </Text>
+      </View>
+
+      {/* Hộp nội dung sự kiện bên phải với thanh timeline kết nối các đơn hàng trong ngày */}
+      <View
+        className="flex-1 bg-white rounded-[24px] p-4 border border-slate-100/90"
+        style={SHADOW.card}
+      >
+        {group.events.map((event, eventIndex) => {
+          const isLast = eventIndex === group.events.length - 1;
+
+          return (
+            <View key={event.id} className="flex-row items-stretch">
+              {/* Cột thanh timeline dọc kết nối các sự kiện trong ngày */}
+              <View className="items-center mr-3 w-4 shrink-0">
+                {/* Nút mốc trạng thái */}
+                <View className="w-3.5 h-3.5 rounded-full items-center justify-center mt-1 bg-slate-50 border border-slate-200">
+                  <View
+                    className={`w-2 h-2 rounded-full ${event.dotColor}`}
+                  />
+                </View>
+
+                {/* Thanh kẻ dọc liên kết đến sự kiện tiếp theo */}
+                {!isLast && (
+                  <View className="w-[1.5px] bg-slate-200 flex-1 my-1" />
+                )}
+              </View>
+
+              {/* Nội dung chi tiết của sự kiện */}
+              <TouchableOpacity
+                activeOpacity={0.8}
+                onPress={() => onSelectShipment(event.shipmentId)}
+                className={`flex-1 ${!isLast ? "pb-4" : ""}`}
+              >
+                <View className="flex-row items-center justify-between mb-0.5">
+                  <Text className="text-[11px] font-geist-medium text-slate-400">
+                    {event.time}
+                  </Text>
+                  <Text
+                    className={`text-[11px] font-geist-bold uppercase tracking-wide ${event.statusColor}`}
+                  >
+                    {event.statusText}
+                  </Text>
+                </View>
+                <Text
+                  className="text-[14px] font-hanken-extrabold text-slate-900"
+                  numberOfLines={1}
+                >
+                  {event.title}
+                </Text>
+                {event.details && (
+                  <Text
+                    className="text-[12px] font-hanken text-slate-500 mt-0.5"
+                    numberOfLines={1}
+                  >
+                    {event.details}
+                  </Text>
+                )}
+              </TouchableOpacity>
+            </View>
+          );
+        })}
+      </View>
+    </View>
+  );
+});
+
 // Màn hình nhật ký lịch sử thiết kế chuẩn phong cách Citibox trên nền sáng
 export default function HistoryScreen() {
   const insets = useSafeAreaInsets();
@@ -234,20 +318,35 @@ export default function HistoryScreen() {
     return DEMO_HISTORY_GROUPS;
   }, [shipments]);
 
+  // Giữ danh sách kiện mới nhất trong ref để hàm chọn kiện không đổi qua các lần render
+  const shipmentsRef = useRef(shipments);
+  shipmentsRef.current = shipments;
+
   // Điều hướng xem chi tiết bưu kiện kèm phản hồi rung xúc giác
-  const handleSelectShipment = (id?: string) => {
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch {}
-    const target =
-      (id ? shipments.find((s) => s.id === id) : null) || shipments[0];
-    if (target) {
-      router.push({
-        pathname: "/shipment/[id]",
-        params: { id: target.id },
-      });
-    }
-  };
+  const handleSelectShipment = useCallback(
+    (id?: string) => {
+      try {
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      } catch {}
+      const list = shipmentsRef.current;
+      const target = (id ? list.find((s) => s.id === id) : null) || list[0];
+      if (target) {
+        router.push({
+          pathname: "/shipment/[id]",
+          params: { id: target.id },
+        });
+      }
+    },
+    [router],
+  );
+
+  // Dựng một nhóm ngày
+  const renderGroup = useCallback(
+    ({ item }: { item: HistoryDayGroup }) => (
+      <HistoryDayGroupRow group={item} onSelectShipment={handleSelectShipment} />
+    ),
+    [handleSelectShipment],
+  );
 
   return (
     <View
@@ -274,8 +373,15 @@ export default function HistoryScreen() {
         </TouchableOpacity>
       </View>
 
-      {/* Dòng thời gian nhóm theo ngày tháng */}
-      <ScrollView
+      {/* Dòng thời gian nhóm theo ngày tháng, chỉ dựng những nhóm đang hiển thị */}
+      <FlatList
+        data={historyGroups}
+        keyExtractor={(group) => group.id}
+        renderItem={renderGroup}
+        initialNumToRender={4}
+        maxToRenderPerBatch={4}
+        windowSize={7}
+        removeClippedSubviews
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 110 }}
         refreshControl={
@@ -286,8 +392,7 @@ export default function HistoryScreen() {
             colors={[COLORS.primary]}
           />
         }
-      >
-        {historyGroups.length === 0 ? (
+        ListEmptyComponent={
           <View className="items-center justify-center py-20">
             <View className="w-14 h-14 rounded-2xl bg-slate-100 items-center justify-center mb-3 border border-slate-200">
               <Ionicons name="time-outline" size={28} color={COLORS.primary} />
@@ -299,83 +404,8 @@ export default function HistoryScreen() {
               Your parcel pickup and locker drop-off activity will be recorded here automatically.
             </Text>
           </View>
-        ) : (
-          historyGroups.map((group) => (
-            <View key={group.id} className="flex-row mb-6">
-              {/* Cột mốc ngày tháng bên trái */}
-              <View className="w-12 items-center pt-1 mr-3 shrink-0">
-                <Text className="text-[20px] font-hanken-extrabold text-slate-900 leading-tight">
-                  {group.day}
-                </Text>
-                <Text className="text-[11px] font-geist-bold text-slate-400 uppercase mt-0.5">
-                  {group.month}
-                </Text>
-              </View>
-
-              {/* Hộp nội dung sự kiện bên phải với thanh timeline kết nối các đơn hàng trong ngày */}
-              <View
-                className="flex-1 bg-white rounded-[24px] p-4 border border-slate-100/90"
-                style={SHADOW.card}
-              >
-                {group.events.map((event, eventIndex) => {
-                  const isLast = eventIndex === group.events.length - 1;
-
-                  return (
-                    <View key={event.id} className="flex-row items-stretch">
-                      {/* Cột thanh timeline dọc kết nối các sự kiện trong ngày */}
-                      <View className="items-center mr-3 w-4 shrink-0">
-                        {/* Nút mốc trạng thái */}
-                        <View className="w-3.5 h-3.5 rounded-full items-center justify-center mt-1 bg-slate-50 border border-slate-200">
-                          <View
-                            className={`w-2 h-2 rounded-full ${event.dotColor}`}
-                          />
-                        </View>
-
-                        {/* Thanh kẻ dọc liên kết đến sự kiện tiếp theo */}
-                        {!isLast && (
-                          <View className="w-[1.5px] bg-slate-200 flex-1 my-1" />
-                        )}
-                      </View>
-
-                      {/* Nội dung chi tiết của sự kiện */}
-                      <TouchableOpacity
-                        activeOpacity={0.8}
-                        onPress={() => handleSelectShipment(event.shipmentId)}
-                        className={`flex-1 ${!isLast ? "pb-4" : ""}`}
-                      >
-                        <View className="flex-row items-center justify-between mb-0.5">
-                          <Text className="text-[11px] font-geist-medium text-slate-400">
-                            {event.time}
-                          </Text>
-                          <Text
-                            className={`text-[11px] font-geist-bold uppercase tracking-wide ${event.statusColor}`}
-                          >
-                            {event.statusText}
-                          </Text>
-                        </View>
-                        <Text
-                          className="text-[14px] font-hanken-extrabold text-slate-900"
-                          numberOfLines={1}
-                        >
-                          {event.title}
-                        </Text>
-                        {event.details && (
-                          <Text
-                            className="text-[12px] font-hanken text-slate-500 mt-0.5"
-                            numberOfLines={1}
-                          >
-                            {event.details}
-                          </Text>
-                        )}
-                      </TouchableOpacity>
-                    </View>
-                  );
-                })}
-              </View>
-            </View>
-          ))
-        )}
-      </ScrollView>
+        }
+      />
     </View>
   );
 }

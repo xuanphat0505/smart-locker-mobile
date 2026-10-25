@@ -26,7 +26,7 @@ interface ShipmentCardProps {
 }
 
 // Thẻ bưu phẩm đa biến thể hỗ trợ chế độ lấy hàng nhanh chuẩn Citibox và thẻ chi tiết tra cứu quốc tế
-export const ShipmentCard: React.FC<ShipmentCardProps> = ({
+const ShipmentCardBase: React.FC<ShipmentCardProps> = ({
   item,
   onPress,
   onQuickAction,
@@ -237,3 +237,6 @@ export const ShipmentCard: React.FC<ShipmentCardProps> = ({
     </TouchableOpacity>
   );
 };
+
+// Bọc memo để danh sách dài không dựng lại những thẻ có dữ liệu và hàm xử lý không đổi
+export const ShipmentCard = React.memo(ShipmentCardBase);

@@ -1,8 +1,9 @@
-import React, { useState } from "react";
+import React, { useCallback, useMemo, useState } from "react";
 import {
   View,
   Text,
   ScrollView,
+  FlatList,
   TouchableOpacity,
   RefreshControl,
   TextInput,
@@ -30,6 +31,42 @@ interface TabItem {
   count: number;
 }
 
+// Một dòng trong danh sách: tiêu đề nhóm hoặc một kiện hàng
+type ShipmentRow =
+  | { type: "header"; key: string; label: string; tone: "slate" | "amber"; isFirst: boolean }
+  | { type: "item"; key: string; shipment: ShipmentItem; canQuickAction: boolean };
+
+// Làm phẳng các nhóm đã lọc thành danh sách dòng để FlatList chỉ dựng những dòng đang hiển thị
+const buildShipmentRows = (items: ShipmentItem[]): ShipmentRow[] => {
+  const groups = groupShipments(items);
+  const sections = [
+    { key: "ready", label: "READY FOR PICKUP", tone: "slate" as const, list: groups.ready, canQuickAction: true },
+    { key: "overdue", label: "OVERDUE", tone: "amber" as const, list: groups.overdue, canQuickAction: true },
+    { key: "delivered", label: "PICKED UP", tone: "slate" as const, list: groups.delivered, canQuickAction: false },
+  ];
+
+  const rows: ShipmentRow[] = [];
+  sections.forEach((section) => {
+    if (section.list.length === 0) return;
+    rows.push({
+      type: "header",
+      key: `header-${section.key}`,
+      label: section.label,
+      tone: section.tone,
+      isFirst: rows.length === 0,
+    });
+    section.list.forEach((shipment) => {
+      rows.push({
+        type: "item",
+        key: shipment.id,
+        shipment,
+        canQuickAction: section.canQuickAction,
+      });
+    });
+  });
+  return rows;
+};
+
 // Màn hình quản lý danh sách bưu phẩm thiết kế chuẩn phong cách Citibox trên nền sáng bằng tiếng Anh
 export default function ShipmentsScreen() {
   const insets = useSafeAreaInsets();
@@ -56,46 +93,76 @@ export default function ShipmentsScreen() {
   };
 
   // Mở màn hình nhận hàng với mã OTP
-  const handleOpenPickup = (shipment: ShipmentItem) => {
-    router.push({
-      pathname: "/locker/pickup",
-      params: {
-        id: shipment.id,
-        otp: shipment.otpCode || "788011",
-        locker: shipment.lockerCode || "01",
-        stationCode: shipment.stationCode || "LK-S101-01",
-      },
-    });
-  };
+  const handleOpenPickup = useCallback(
+    (shipment: ShipmentItem) => {
+      router.push({
+        pathname: "/locker/pickup",
+        params: {
+          id: shipment.id,
+          otp: shipment.otpCode || "788011",
+          locker: shipment.lockerCode || "01",
+          stationCode: shipment.stationCode || "LK-S101-01",
+        },
+      });
+    },
+    [router],
+  );
 
   // Xem chi tiết bưu kiện
-  const handleSelectShipment = (shipment: ShipmentItem) => {
-    router.push({
-      pathname: "/shipment/[id]",
-      params: { id: shipment.id },
+  const handleSelectShipment = useCallback(
+    (shipment: ShipmentItem) => {
+      router.push({
+        pathname: "/shipment/[id]",
+        params: { id: shipment.id },
+      });
+    },
+    [router],
+  );
+
+  // Lọc danh sách kiện hàng theo tab đang chọn và từ khóa tìm kiếm rồi làm phẳng thành các dòng hiển thị
+  const rows = useMemo(() => {
+    const keyword = searchQuery.toLowerCase();
+    const filtered = shipments.filter((s) => {
+      let matchesFilter = true;
+      if (activeFilter === "ready") matchesFilter = isShipmentReady(s);
+      else if (activeFilter === "delivered") matchesFilter = isShipmentDelivered(s);
+      else if (activeFilter === "overdue") matchesFilter = isShipmentOverdue(s);
+
+      const matchesSearch =
+        (s.title || "").toLowerCase().includes(keyword) ||
+        (s.trackingCode || "").toLowerCase().includes(keyword);
+      return matchesFilter && matchesSearch;
     });
-  };
+    return buildShipmentRows(filtered);
+  }, [shipments, activeFilter, searchQuery]);
 
-  // Lọc danh sách kiện hàng theo tab đang chọn và từ khóa tìm kiếm
-  const filteredShipments = shipments.filter((s) => {
-    let matchesFilter = true;
-    if (activeFilter === "ready") matchesFilter = isShipmentReady(s);
-    else if (activeFilter === "delivered") matchesFilter = isShipmentDelivered(s);
-    else if (activeFilter === "overdue") matchesFilter = isShipmentOverdue(s);
-
-    const matchesSearch =
-      (s.title || "").toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (s.trackingCode || "").toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesFilter && matchesSearch;
-  });
-
-  // Phân nhóm hiển thị tái sử dụng hàm tiện ích dùng chung từ hook
-  const {
-    ready: readyShipments,
-    overdue: overdueShipments,
-    delivered: deliveredShipments,
-  } = groupShipments(filteredShipments);
   const showSkeleton = isLoading && !refreshing && shipments.length === 0;
+
+  // Dựng một dòng: tiêu đề nhóm hoặc thẻ bưu kiện
+  const renderRow = useCallback(
+    ({ item }: { item: ShipmentRow }) => {
+      if (item.type === "header") {
+        return (
+          <Text
+            className={`text-[11px] font-geist-bold uppercase tracking-wider mb-2.5 ${
+              item.isFirst ? "" : "mt-4"
+            } ${item.tone === "amber" ? "text-amber-500" : "text-slate-400"}`}
+          >
+            {item.label}
+          </Text>
+        );
+      }
+      return (
+        <ShipmentCard
+          item={item.shipment}
+          variant="card"
+          onPress={handleSelectShipment}
+          onQuickAction={item.canQuickAction ? handleOpenPickup : undefined}
+        />
+      );
+    },
+    [handleSelectShipment, handleOpenPickup],
+  );
 
   return (
     <View
@@ -193,8 +260,15 @@ export default function ShipmentsScreen() {
         </ScrollView>
       </View>
 
-      {/* Danh sách bưu phẩm phân nhóm */}
-      <ScrollView
+      {/* Danh sách bưu phẩm phân nhóm, chỉ dựng những dòng đang hiển thị */}
+      <FlatList
+        data={showSkeleton ? [] : rows}
+        keyExtractor={(row) => row.key}
+        renderItem={renderRow}
+        initialNumToRender={6}
+        maxToRenderPerBatch={6}
+        windowSize={7}
+        removeClippedSubviews
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 120 }}
         refreshControl={
@@ -205,84 +279,26 @@ export default function ShipmentsScreen() {
             colors={[COLORS.primary]}
           />
         }
-      >
-        {showSkeleton ? (
-          <View>
-            <ShipmentCardSkeleton />
-            <ShipmentCardSkeleton />
-            <ShipmentCardSkeleton />
-          </View>
-        ) : filteredShipments.length === 0 ? (
-          <View className="items-center justify-center py-16">
-            <Ionicons
-              name="cube-outline"
-              size={48}
-              color="#CBD5E1"
-            />
-            <Text className="text-[15px] font-hanken-bold text-slate-800 mt-3 mb-1">
-              No Shipments Found
-            </Text>
-            <Text className="text-[13px] font-hanken text-slate-500 text-center max-w-[260px]">
-              When new parcels arrive at the locker, they will appear here automatically.
-            </Text>
-          </View>
-        ) : (
-          <>
-            {/* Nhóm READY FOR PICKUP */}
-            {readyShipments.length > 0 && (
-              <View className="mb-4">
-                <Text className="text-[11px] font-geist-bold text-slate-400 uppercase tracking-wider mb-2.5">
-                  READY FOR PICKUP
-                </Text>
-                {readyShipments.map((item) => (
-                  <ShipmentCard
-                    key={item.id}
-                    item={item}
-                    variant="card"
-                    onPress={handleSelectShipment}
-                    onQuickAction={handleOpenPickup}
-                  />
-                ))}
-              </View>
-            )}
-
-            {/* Nhóm OVERDUE */}
-            {overdueShipments.length > 0 && (
-              <View className="mb-4">
-                <Text className="text-[11px] font-geist-bold text-amber-500 uppercase tracking-wider mb-2.5">
-                  OVERDUE
-                </Text>
-                {overdueShipments.map((item) => (
-                  <ShipmentCard
-                    key={item.id}
-                    item={item}
-                    variant="card"
-                    onPress={handleSelectShipment}
-                    onQuickAction={handleOpenPickup}
-                  />
-                ))}
-              </View>
-            )}
-
-            {/* Nhóm PICKED UP */}
-            {deliveredShipments.length > 0 && (
-              <View className="mb-4">
-                <Text className="text-[11px] font-geist-bold text-slate-400 uppercase tracking-wider mb-2.5">
-                  PICKED UP
-                </Text>
-                {deliveredShipments.map((item) => (
-                  <ShipmentCard
-                    key={item.id}
-                    item={item}
-                    variant="card"
-                    onPress={handleSelectShipment}
-                  />
-                ))}
-              </View>
-            )}
-          </>
-        )}
-      </ScrollView>
+        ListEmptyComponent={
+          showSkeleton ? (
+            <View>
+              <ShipmentCardSkeleton />
+              <ShipmentCardSkeleton />
+              <ShipmentCardSkeleton />
+            </View>
+          ) : (
+            <View className="items-center justify-center py-16">
+              <Ionicons name="cube-outline" size={48} color="#CBD5E1" />
+              <Text className="text-[15px] font-hanken-bold text-slate-800 mt-3 mb-1">
+                No Shipments Found
+              </Text>
+              <Text className="text-[13px] font-hanken text-slate-500 text-center max-w-[260px]">
+                When new parcels arrive at the locker, they will appear here automatically.
+              </Text>
+            </View>
+          )
+        }
+      />
     </View>
   );
 }

@@ -51,7 +51,10 @@ export const groupShipments = (items: ShipmentItem[]): ShipmentGroups => ({
 export function useShipments(
   options: UseShipmentsOptions = { autoFetch: true },
 ): UseShipmentsReturn {
-  const { shipments, fetchMyPackages, isLoading, error } = useLockerStore();
+  const shipments = useLockerStore((state) => state.shipments);
+  const fetchMyPackages = useLockerStore((state) => state.fetchMyPackages);
+  const isLoading = useLockerStore((state) => state.isLoading);
+  const error = useLockerStore((state) => state.error);
   const [refreshing, setRefreshing] = useState(false);
   const [isInitialLoading, setIsInitialLoading] = useState(
     options.autoFetch ? shipments.length === 0 : false,

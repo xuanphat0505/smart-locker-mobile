@@ -8,7 +8,8 @@ import { useLockerStore } from "@/store/useLockerStore";
 // Màn hình quét mã QR trạm tủ nhận hàng trực tiếp dành cho Cư Dân theo phong cách Citibox
 export default function ResidentScanScreen() {
   const router = useRouter();
-  const { shipments, fetchMyPackages } = useLockerStore();
+  const shipments = useLockerStore((state) => state.shipments);
+  const fetchMyPackages = useLockerStore((state) => state.fetchMyPackages);
 
   useEffect(() => {
     fetchMyPackages();

@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { PackageStatus } from "../constants/theme";
 import { lockerApi, packageApi } from "@/apis";
 import * as SecureStore from "expo-secure-store";
+import { isSameShipmentList } from "@/utils/shipment-compare";
 import {
   Locker,
   Box,
@@ -665,7 +666,13 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
     try {
       const items = await packageApi.getMyPackages();
       const mapped = items.map(mapPackageToShipmentItem);
-      set({ shipments: mapped, isLoading: false });
+      // Dữ liệu không đổi thì giữ nguyên mảng cũ để các màn hình danh sách không phải dựng lại
+      const isUnchanged = isSameShipmentList(get().shipments, mapped);
+      set(
+        isUnchanged
+          ? { isLoading: false }
+          : { shipments: mapped, isLoading: false },
+      );
       return mapped;
     } catch (err: any) {
       const errorMessage =
