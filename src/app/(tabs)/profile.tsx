@@ -201,18 +201,6 @@ export default function ProfileScreen() {
         <Text className="text-[26px] font-hanken-extrabold text-slate-900 tracking-tight">
           Profile
         </Text>
-
-        <TouchableOpacity
-          activeOpacity={0.8}
-          onPress={handleToggleTheme}
-          className="w-10 h-10 rounded-full bg-white justify-center items-center border border-slate-200"
-        >
-          <Ionicons
-            name={isDarkMode ? "sunny-outline" : "moon-outline"}
-            size={19}
-            color="#0F172A"
-          />
-        </TouchableOpacity>
       </View>
 
       <ScrollView
