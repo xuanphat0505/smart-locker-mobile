@@ -21,6 +21,7 @@ export const ENDPOINTS = {
   // user endpoints
   USERS: {
     ENROLL_FACE: '/users/enroll-face',
+    REMOVE_FACE: '/users/me/face',
     PROFILE: '/users/profile',
     UPDATE_PROFILE: '/users/profile',
     AVATAR: '/users/avatar',

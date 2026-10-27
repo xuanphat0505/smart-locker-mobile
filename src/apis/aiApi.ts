@@ -37,6 +37,11 @@ export const aiApi = {
     return response.data.data;
   },
 
+  // Xóa dữ liệu khuôn mặt Face ID đã đăng ký của người dùng hiện tại
+  removeFace: async (): Promise<void> => {
+    await apiClient.delete(ENDPOINTS.USERS.REMOVE_FACE);
+  },
+
   // Kiểm tra độ chân thực chống giả mạo của một ảnh khuôn mặt đơn lẻ
   checkLiveness: async (
     imageBase64: string,
