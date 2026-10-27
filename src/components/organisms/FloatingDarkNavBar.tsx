@@ -2,6 +2,7 @@ import React from "react";
 import { View, TouchableOpacity, Platform } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
+import { safeImpact } from "@/utils/haptics";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { SHADOW } from "@/constants/theme";
 
@@ -62,9 +63,7 @@ export const FloatingDarkNavBar: React.FC<FloatingDarkNavBarProps> = ({
 
   // Xử lý rung xúc giác và chuyển đổi tab
   const handlePress = (tab: TabName) => {
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Light);
     onTabPress(tab);
   };
 

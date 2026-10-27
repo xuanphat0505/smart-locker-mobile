@@ -1,7 +1,7 @@
 import React from "react";
 import { View, Text } from "react-native";
 import { usePricingPolicy } from "@/hooks/usePayment";
-import { getSubscriberFreeHours } from "@/utils/pricing.util";
+import { getSubscriberFreeHours } from "@/utils/pricing";
 
 export interface SubscriptionStatusCardProps {
   isActive: boolean;

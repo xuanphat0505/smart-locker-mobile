@@ -2,15 +2,16 @@ import React from "react";
 import { TouchableOpacity, Text, View, ViewStyle } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
+import { safeImpact } from "@/utils/haptics";
 import { ShipmentItem } from "@/store/useLockerStore";
+import { COLORS, SHADOW } from "@/constants/theme";
+import { formatRelativeTime } from "@/utils/format";
 import {
+  getShipmentUrgencyDisplay,
   isShipmentReady,
   isShipmentOverdue,
   isShipmentDelivered,
-} from "@/hooks/useShipments";
-import { COLORS, SHADOW } from "@/constants/theme";
-import { formatRelativeTime } from "@/utils/format";
-import { getShipmentUrgencyDisplay } from "@/utils/shipmentStatus.util";
+} from "@/utils/shipmentStatus";
 import { usePricingPolicy } from "@/hooks/usePayment";
 
 export type ShipmentCardVariant = "pickup" | "card" | "ledger";
@@ -43,9 +44,7 @@ const ShipmentCardBase: React.FC<ShipmentCardProps> = ({
 
   // Xử lý xem chi tiết bưu phẩm kèm phản hồi rung xúc giác
   const handlePress = () => {
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Light);
     onPress(item);
   };
 
@@ -53,9 +52,7 @@ const ShipmentCardBase: React.FC<ShipmentCardProps> = ({
   const handleQuickAction = (e: any) => {
     e?.stopPropagation?.();
     if (onQuickAction) {
-      try {
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-      } catch {}
+      safeImpact(Haptics.ImpactFeedbackStyle.Medium);
       onQuickAction(item);
     }
   };

@@ -2,6 +2,7 @@ import React from "react";
 import { TouchableOpacity, Text, View, ViewStyle } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
+import { safeImpact } from "@/utils/haptics";
 import { LockerItem } from "@/store/useLockerStore";
 import { COLORS, SHADOW } from "@/constants/theme";
 
@@ -31,9 +32,7 @@ export const LockerCell2D: React.FC<LockerCell2DProps> = ({
   // Xử lý khi người dùng chạm chọn ngăn tủ trống
   const handlePress = () => {
     if (isOccupied || isMaintenance) return;
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Medium);
     onPress(item.code);
   };
 

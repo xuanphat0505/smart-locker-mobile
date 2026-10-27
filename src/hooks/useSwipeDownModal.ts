@@ -6,6 +6,7 @@ import {
   GestureResponderHandlers,
 } from "react-native";
 import * as Haptics from "expo-haptics";
+import { safeImpact } from "@/utils/haptics";
 
 const { height: SCREEN_HEIGHT } = Dimensions.get("window");
 
@@ -46,9 +47,7 @@ export function useSwipeDownModal({
   const handleDismiss = useCallback(() => {
     if (isDismissingRef.current) return;
     isDismissingRef.current = true;
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Light);
     Animated.timing(translateY, {
       toValue: SCREEN_HEIGHT,
       duration,
@@ -76,9 +75,7 @@ export function useSwipeDownModal({
         if (isDismissingRef.current) return;
         if (gestureState.dy > threshold || gestureState.vy > velocityThreshold) {
           isDismissingRef.current = true;
-          try {
-            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-          } catch {}
+          safeImpact(Haptics.ImpactFeedbackStyle.Light);
           Animated.timing(translateY, {
             toValue: SCREEN_HEIGHT,
             duration,

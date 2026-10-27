@@ -6,7 +6,7 @@ import {
   formatDong,
   getSubscriberFreeHours,
   getTierFee,
-} from "@/utils/pricing.util";
+} from "@/utils/pricing";
 
 export interface ShipmentUrgencyDisplay {
   bannerTitle: string;
@@ -150,3 +150,32 @@ export const sortShipmentsByUrgency = (shipments: ShipmentItem[]): ShipmentItem[
     return aMin - bMin;
   });
 };
+
+export interface ShipmentGroups {
+  ready: ShipmentItem[];
+  overdue: ShipmentItem[];
+  delivered: ShipmentItem[];
+}
+
+// Kiểm tra kiện hàng còn trong hạn chờ lấy tại tủ
+export const isShipmentReady = (s: ShipmentItem): boolean =>
+  s.status === "WAITING_FOR_PICKUP" || s.status === "ready";
+
+// Kiểm tra kiện hàng đã quá thời hạn lưu tủ
+export const isShipmentOverdue = (s: ShipmentItem): boolean =>
+  s.status === "OVERDUE" || s.status === "overdue";
+
+// Kiểm tra kiện hàng đã được người nhận lấy thành công
+export const isShipmentDelivered = (s: ShipmentItem): boolean =>
+  s.status === "PICKED_UP" || s.status === "delivered";
+
+// Kiểm tra kiện hàng có thể mở tủ để nhận: còn chờ lấy hoặc đã quá hạn lưu kho
+export const canUnlockShipment = (s: ShipmentItem): boolean =>
+  isShipmentReady(s) || isShipmentOverdue(s);
+
+// Phân nhóm danh sách bưu kiện thành ba nhóm trạng thái tương ứng
+export const groupShipments = (items: ShipmentItem[]): ShipmentGroups => ({
+  ready: items.filter(isShipmentReady),
+  overdue: items.filter(isShipmentOverdue),
+  delivered: items.filter(isShipmentDelivered),
+});

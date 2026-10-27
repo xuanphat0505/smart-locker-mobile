@@ -2,6 +2,7 @@ import React from "react";
 import { View, TextInput, TouchableOpacity, ViewStyle } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
+import { safeImpact } from "@/utils/haptics";
 import { COLORS } from "@/constants/theme";
 
 interface SearchScanBarProps {
@@ -23,9 +24,7 @@ export const SearchScanBar: React.FC<SearchScanBarProps> = ({
   style,
 }) => {
   const handleScanPress = () => {
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Light);
     onScanPress();
   };
 

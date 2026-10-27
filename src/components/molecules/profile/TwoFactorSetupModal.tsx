@@ -14,6 +14,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
+import { safeImpact, safeNotification } from "@/utils/haptics";
 import * as Clipboard from 'expo-clipboard';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { COLORS } from '@/constants/theme';
@@ -90,18 +91,14 @@ export function TwoFactorSetupModal({
   // Sao chép khóa bí mật vào bộ nhớ tạm
   const handleCopySecret = async () => {
     if (!secret) return;
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Light);
     await Clipboard.setStringAsync(secret);
     showSuccessToast('Copied', 'Secret key copied to clipboard.');
   };
 
   // Mở ứng dụng xác thực trên thiết bị qua liên kết sâu
   const handleOpenAuthenticator = async () => {
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Light);
     const uri =
       otpauthUri ||
       `otpauth://totp/SmartLocker?secret=${secret}&issuer=SmartLocker`;
@@ -119,9 +116,7 @@ export function TwoFactorSetupModal({
 
   // Chuyển sang bước nhập mã 6 số
   const handleProceedToVerify = () => {
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Light);
     setErrorMessage('');
     setStep(2);
   };
@@ -136,18 +131,14 @@ export function TwoFactorSetupModal({
 
     setVerifying(true);
     setErrorMessage('');
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Medium);
 
     try {
       const res = await authApi.turnOn2fa({ code: cleanCode });
       setRecoveryCodes(res.recoveryCodes || []);
       updateTwoFactorStatus(true);
       setStep(3);
-      try {
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      } catch {}
+      safeNotification(Haptics.NotificationFeedbackType.Success);
       showSuccessToast(
         '2FA Activated',
         'Please save your emergency recovery codes.',
@@ -158,9 +149,7 @@ export function TwoFactorSetupModal({
           ? err.message
           : 'Invalid or expired verification code';
       setErrorMessage(msg);
-      try {
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-      } catch {}
+      safeNotification(Haptics.NotificationFeedbackType.Error);
     } finally {
       setVerifying(false);
     }
@@ -175,9 +164,7 @@ export function TwoFactorSetupModal({
   // Sao chép toàn bộ 8 mã khôi phục dự phòng vào bộ nhớ tạm
   const handleCopyAllRecoveryCodes = async () => {
     if (recoveryCodes.length === 0) return;
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Light);
     const formatted = recoveryCodes.join('\n');
     await Clipboard.setStringAsync(
       `SMART LOCKER - 2FA BACKUP RECOVERY CODES:\n${formatted}\n(Each code can only be used once)`,
@@ -191,9 +178,7 @@ export function TwoFactorSetupModal({
 
   // Đóng hộp thoại và xác nhận hoàn thành
   const handleFinish = () => {
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Light);
     onSuccess();
     onClose();
   };

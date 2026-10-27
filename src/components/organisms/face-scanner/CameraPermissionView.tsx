@@ -3,6 +3,7 @@ import { View, Text, TouchableOpacity, ActivityIndicator, Linking } from "react-
 import { PermissionResponse } from "expo-camera";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
+import { safeImpact } from "@/utils/haptics";
 
 interface CameraPermissionViewProps {
   permission: PermissionResponse | null;
@@ -22,9 +23,7 @@ export const CameraPermissionView: React.FC<CameraPermissionViewProps> = ({
 }) => {
   // Mở màn hình cài đặt của thiết bị khi người dùng chặn quyền camera
   const handleOpenAppSettings = () => {
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Light);
     Linking.openSettings().catch(() => {});
   };
 

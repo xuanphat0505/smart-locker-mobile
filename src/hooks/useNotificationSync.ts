@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { AppState } from "react-native";
 import * as Haptics from "expo-haptics";
+import { safeNotification } from "@/utils/haptics";
 import { useAuthStore } from "@/store/useAuthStore";
 import { useNotificationStore } from "@/store/useNotificationStore";
 import { createNotificationSocket } from "@/services/socket";
@@ -32,9 +33,7 @@ export const useNotificationSync = () => {
       const before = useNotificationStore.getState().unreadCount;
       await fetchNotifications();
       if (useNotificationStore.getState().unreadCount > before) {
-        try {
-          Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
-        } catch {}
+        safeNotification(Haptics.NotificationFeedbackType.Warning);
       }
     };
 

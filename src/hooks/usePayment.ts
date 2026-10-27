@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { Alert, AppState, Linking } from "react-native";
 import * as Haptics from "expo-haptics";
+import { safeImpact } from "@/utils/haptics";
 
 import { paymentApi } from "@/apis/paymentApi";
 import { useAuthStore } from "@/store/useAuthStore";
@@ -16,9 +17,7 @@ interface CheckoutIntent {
 }
 
 const lightHaptic = () => {
-  try {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-  } catch {}
+  safeImpact(Haptics.ImpactFeedbackStyle.Light);
 };
 
 // Gọi lại callback mỗi khi ứng dụng quay về foreground (ví dụ sau khi thanh toán ở ngân hàng hoặc trình duyệt)

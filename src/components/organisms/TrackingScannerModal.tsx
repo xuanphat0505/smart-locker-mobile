@@ -5,7 +5,7 @@ import { CameraScannerOverlay } from "@/components/organisms/CameraScannerOverla
 import {
   parseTrackingCode,
   type TrackingParseResult,
-} from "@/utils/tracking.util";
+} from "@/utils/tracking";
 
 interface TrackingScannerModalProps {
   visible: boolean;

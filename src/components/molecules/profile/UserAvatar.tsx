@@ -4,6 +4,7 @@ import { Image } from "expo-image";
 import { Ionicons } from "@expo/vector-icons";
 import Toast from "react-native-toast-message";
 import * as Haptics from "expo-haptics";
+import { safeImpact } from "@/utils/haptics";
 import { useAuthStore } from "@/store/useAuthStore";
 import { userApi } from "@/apis/userApi";
 import { getErrorMessage } from "@/apis/client";
@@ -42,9 +43,7 @@ export function UserAvatar({
   // Xử lý đóng mở bảng chọn phương thức ảnh đại diện
   const handleOpenModal = () => {
     if (isUploading) return;
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Light);
     setModalVisible(true);
   };
 

@@ -2,6 +2,7 @@ import React, { useEffect } from "react";
 import { View, Alert } from "react-native";
 import { useRouter } from "expo-router";
 import * as Haptics from "expo-haptics";
+import { safeImpact } from "@/utils/haptics";
 import { CameraScannerOverlay, type ScanMode } from "@/components/organisms";
 import { useLockerStore } from "@/store/useLockerStore";
 
@@ -17,9 +18,7 @@ export default function ResidentScanScreen() {
 
   // Xử lý khi camera giải mã thành công chuỗi dữ liệu mã QR trạm tủ
   const handleScanSuccess = (rawData: string, _mode: ScanMode) => {
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Heavy);
 
     const trimmed = rawData.trim();
     let stationCode = "LK-TECCO-01";

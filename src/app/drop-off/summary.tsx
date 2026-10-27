@@ -4,6 +4,7 @@ import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Haptics from "expo-haptics";
+import { safeImpact } from "@/utils/haptics";
 import { useLockerStore } from "@/store/useLockerStore";
 import { GlowButton } from "@/components/atoms/GlowButton";
 import { COLORS, SHADOW } from "@/constants/theme";
@@ -27,9 +28,7 @@ export default function DropOffSessionSummaryScreen() {
 
   // Chia sẻ hoặc lưu biên bản phiên giao
   const handleSaveProof = async () => {
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Light);
 
     const textContent = items
       .map(
@@ -54,9 +53,7 @@ export default function DropOffSessionSummaryScreen() {
 
   // Hoàn tất phiên giao hàng và quay về màn hình Login
   const handleFinishSession = () => {
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Medium);
 
     resetDropOffSession();
     router.replace("/(auth)/login");

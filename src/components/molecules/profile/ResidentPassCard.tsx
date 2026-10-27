@@ -2,9 +2,10 @@ import React from "react";
 import { View, Text, TouchableOpacity } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
+import { safeImpact } from "@/utils/haptics";
 import { COLORS, SHADOW } from "@/constants/theme";
 import { usePricingPolicy } from "@/hooks/usePayment";
-import { getSubscriberFreeHours } from "@/utils/pricing.util";
+import { getSubscriberFreeHours } from "@/utils/pricing";
 
 export interface ResidentPassCardProps {
   isActive: boolean;
@@ -39,9 +40,7 @@ export const ResidentPassCard: React.FC<ResidentPassCardProps> = ({
 
   // Xử lý chạm thẻ kèm rung phản hồi xúc giác nhẹ nhàng
   const handlePressCard = () => {
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Light);
     onPress();
   };
 

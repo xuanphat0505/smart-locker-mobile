@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
+import { safeImpact, safeNotification } from "@/utils/haptics";
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { COLORS } from '@/constants/theme';
 import { authApi } from '@/apis/authApi';
@@ -66,9 +67,7 @@ export function TwoFactorDisableModal({
 
     try {
       setLoading(true);
-      try {
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-      } catch {}
+      safeImpact(Haptics.ImpactFeedbackStyle.Medium);
 
       await authApi.turnOff2fa({
         currentPassword: currentPassword.trim(),
@@ -76,9 +75,7 @@ export function TwoFactorDisableModal({
 
       updateTwoFactorStatus(false);
 
-      try {
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      } catch {}
+      safeNotification(Haptics.NotificationFeedbackType.Success);
 
       showSuccessToast(
         '2FA Disabled',
@@ -93,9 +90,7 @@ export function TwoFactorDisableModal({
         error?.message ||
         'Failed to disable 2FA. Please verify your password.';
       setErrorMessage(serverMessage);
-      try {
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-      } catch {}
+      safeNotification(Haptics.NotificationFeedbackType.Error);
       showErrorToast('Disable 2FA Failed', serverMessage);
     } finally {
       setLoading(false);

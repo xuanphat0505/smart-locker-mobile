@@ -9,6 +9,7 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
+import { safeImpact } from "@/utils/haptics";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { COLORS } from "@/constants/theme";
 import { ShipmentItem } from "@/store/useLockerStore";
@@ -44,17 +45,13 @@ export function Package3DModal({
 
   // Xử lý thay đổi góc nhìn 3D kèm phản hồi rung
   const handleSelectAngle = (angle: PackageViewAngle) => {
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Light);
     setSelectedAngle(angle);
   };
 
   // Đóng modal kiểm tra 3D kèm phản hồi rung
   const handleClose = () => {
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Medium);
     onClose();
   };
 

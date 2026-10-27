@@ -1,6 +1,7 @@
 import React from "react";
 import { TouchableOpacity, View, ViewStyle } from "react-native";
 import * as Haptics from "expo-haptics";
+import { safeImpact } from "@/utils/haptics";
 import { SHADOW } from "@/constants/theme";
 
 interface IconButtonProps {
@@ -26,9 +27,7 @@ export const IconButton: React.FC<IconButtonProps> = ({
 }) => {
   const handlePress = () => {
     if (disabled) return;
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Light);
     onPress();
   };
 

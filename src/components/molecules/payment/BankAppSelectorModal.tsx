@@ -8,6 +8,7 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
+import { safeImpact } from "@/utils/haptics";
 import { BankApp, POPULAR_BANK_APPS } from "@/constants/bankApps";
 
 export interface BankAppSelectorModalProps {
@@ -28,9 +29,7 @@ export const BankAppSelectorModal: React.FC<BankAppSelectorModalProps> = ({
 }) => {
   // Xử lý khi người dùng chọn một ứng dụng ngân hàng cụ thể
   const handleSelect = (bank: BankApp) => {
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Light);
     onSelectBank(bank);
     onClose();
   };

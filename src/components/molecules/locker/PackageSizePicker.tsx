@@ -2,6 +2,7 @@ import React from "react";
 import { View, Text, TouchableOpacity, ViewStyle } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
+import { safeImpact } from "@/utils/haptics";
 import { LockerSize } from "@/store/useLockerStore";
 import { COLORS } from "@/constants/theme";
 
@@ -56,9 +57,7 @@ export const PackageSizePicker: React.FC<PackageSizePickerProps> = ({
   style,
 }) => {
   const handleSelect = (size: LockerSize) => {
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Light);
     onSelectSize(size);
   };
 
