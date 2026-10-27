@@ -10,8 +10,9 @@ import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Haptics from "expo-haptics";
+import { safeImpact } from "@/utils/haptics";
 import { useAuthStore } from "@/store/useAuthStore";
-import { isPassActive } from "@/utils/profile.util";
+import { isPassActive } from "@/utils/profile";
 import { formatCurrency } from "@/utils/format";
 import {
   useSubscriptionPayment,
@@ -38,9 +39,7 @@ export default function SubscriptionScreen() {
   // Tải lại thông tin hồ sơ và trạng thái gói tháng
   const handleRefresh = useCallback(async () => {
     setRefreshing(true);
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Light);
     await fetchProfile();
     setRefreshing(false);
   }, [fetchProfile]);

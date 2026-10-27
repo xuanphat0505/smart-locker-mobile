@@ -13,6 +13,7 @@ import { useRouter, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
+import { safeImpact, safeNotification } from "@/utils/haptics";
 import { OTPInputField, GlowButton } from '@/components/atoms';
 import { COLORS } from '@/constants/theme';
 import { authApi } from '@/apis/authApi';
@@ -64,9 +65,7 @@ export default function Verify2FaScreen() {
     setIsLoading(true);
 
     try {
-      try {
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-      } catch {}
+      safeImpact(Haptics.ImpactFeedbackStyle.Medium);
 
       const response = await authApi.authenticate2fa({
         tempToken,
@@ -80,9 +79,7 @@ export default function Verify2FaScreen() {
         response.refreshToken,
       );
 
-      try {
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      } catch {}
+      safeNotification(Haptics.NotificationFeedbackType.Success);
 
       showSuccessToast(
         'Login Successful',
@@ -101,9 +98,7 @@ export default function Verify2FaScreen() {
         err?.message ||
         'Invalid or expired verification code';
       setErrorMessage(msg);
-      try {
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-      } catch {}
+      safeNotification(Haptics.NotificationFeedbackType.Error);
       showErrorToast('Verification Failed', msg);
     } finally {
       setIsLoading(false);
@@ -118,9 +113,7 @@ export default function Verify2FaScreen() {
 
   // Chuyển đổi giữa chế độ OTP và mã khôi phục
   const handleToggleAuthMode = (mode: 'totp' | 'recovery') => {
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Light);
     setAuthMode(mode);
     setErrorMessage('');
     setTotpCode('');
@@ -129,9 +122,7 @@ export default function Verify2FaScreen() {
 
   // Quay về màn hình đăng nhập chính
   const handleBackToLogin = () => {
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Light);
     router.replace('/(auth)/login' as any);
   };
 

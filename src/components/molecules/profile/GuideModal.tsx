@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { View, Text, TouchableOpacity, ScrollView } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
+import { safeImpact } from "@/utils/haptics";
 import { COLORS } from "@/constants/theme";
 import { BottomSheetModal } from "@/components/molecules/common";
 import { usePricingPolicy } from "@/hooks/usePayment";
@@ -96,9 +97,7 @@ export function GuideModal({ visible, onClose }: GuideModalProps) {
 
   // Chuyển đổi tab hướng dẫn thao tác kèm phản hồi xúc giác nhẹ
   const handleSelectTab = (tabId: GuideTabType) => {
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Light);
     setActiveTab(tabId);
   };
 

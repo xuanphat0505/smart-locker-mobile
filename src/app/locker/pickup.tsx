@@ -10,6 +10,7 @@ import {
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Haptics from "expo-haptics";
+import { safeNotification } from "@/utils/haptics";
 
 import { useLockerStore } from "@/store/useLockerStore";
 import { usePickupFlow } from "@/hooks/usePickupFlow";
@@ -161,9 +162,7 @@ export default function LockerPickupScreen() {
     }
 
     if (scannedStation !== targetStation.toUpperCase()) {
-      try {
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
-      } catch {}
+      safeNotification(Haptics.NotificationFeedbackType.Warning);
       Alert.alert(
         "Locker Mismatch",
         `You scanned locker ${scannedStation}, but this parcel is at locker ${targetStation}. Please scan the correct locker.`,
@@ -171,9 +170,7 @@ export default function LockerPickupScreen() {
       return;
     }
 
-    try {
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    } catch {}
+    safeNotification(Haptics.NotificationFeedbackType.Success);
 
     isScanningLockedRef.current = true;
     setIsScannerOpen(false);

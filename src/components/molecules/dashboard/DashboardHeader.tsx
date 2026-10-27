@@ -2,6 +2,7 @@ import React from "react";
 import { View, Text, TouchableOpacity, Image } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
+import { safeImpact } from "@/utils/haptics";
 import { COLORS } from "@/constants/theme";
 
 interface DashboardHeaderProps {
@@ -23,9 +24,7 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
 }) => {
   // Xử lý rung xúc giác nhẹ khi người dùng chạm vào nút chuông thông báo
   const handleNotificationPress = () => {
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Light);
     onNotificationPress();
   };
 

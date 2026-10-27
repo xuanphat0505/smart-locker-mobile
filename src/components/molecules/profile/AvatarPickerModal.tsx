@@ -3,6 +3,7 @@ import { View, Text, TouchableOpacity, Alert } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 import * as Haptics from "expo-haptics";
+import { safeImpact } from "@/utils/haptics";
 import { BottomSheetModal } from "@/components/molecules/common";
 
 interface AvatarPickerModalProps {
@@ -88,9 +89,7 @@ export function AvatarPickerModal({
 
   // Xử lý chuyển tiếp sang xem ảnh đại diện phóng to
   const handleViewAvatar = () => {
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Light);
     onClose();
     onViewAvatar?.();
   };

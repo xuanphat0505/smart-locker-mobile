@@ -3,6 +3,7 @@ import { View, Animated } from "react-native";
 import { CameraView } from "expo-camera";
 import * as ImageManipulator from "expo-image-manipulator";
 import * as Haptics from "expo-haptics";
+import { safeImpact, safeNotification } from "@/utils/haptics";
 import { aiApi } from "@/apis/aiApi";
 import {
   BORDER_COLOR,
@@ -67,9 +68,7 @@ export const useFaceCapture = ({
 
   // Đặt lại toàn bộ trạng thái về chế độ camera trực tiếp để người dùng chụp lại
   const handleRetake = useCallback(() => {
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Light);
     setPreviewUri(null);
     setPreviewBase64(null);
     setValidationState("idle");
@@ -82,9 +81,7 @@ export const useFaceCapture = ({
 
     try {
       setIsCapturing(true);
-      try {
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-      } catch {}
+      safeImpact(Haptics.ImpactFeedbackStyle.Medium);
 
       const photo = await cameraRef.current.takePictureAsync({
         quality: 0.85,
@@ -171,9 +168,7 @@ export const useFaceCapture = ({
 
     try {
       setValidationState("validating");
-      try {
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-      } catch {}
+      safeImpact(Haptics.ImpactFeedbackStyle.Light);
 
       const result = await aiApi.checkLiveness(previewBase64);
 
@@ -182,9 +177,7 @@ export const useFaceCapture = ({
         setErrorMessage(
           "No valid face detected. Please keep still and retake the photo.",
         );
-        try {
-          Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-        } catch {}
+        safeNotification(Haptics.NotificationFeedbackType.Error);
 
         setTimeout(() => {
           setPreviewUri(null);
@@ -196,9 +189,7 @@ export const useFaceCapture = ({
       }
 
       setValidationState("success");
-      try {
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      } catch {}
+      safeNotification(Haptics.NotificationFeedbackType.Success);
 
       await onComplete(previewBase64);
     } catch (err) {
@@ -206,9 +197,7 @@ export const useFaceCapture = ({
       setErrorMessage(
         "Unable to connect to server for verification. Please check your network and try again.",
       );
-      try {
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-      } catch {}
+      safeNotification(Haptics.NotificationFeedbackType.Error);
 
       setTimeout(() => {
         setValidationState("idle");

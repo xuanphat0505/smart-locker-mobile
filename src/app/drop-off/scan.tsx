@@ -10,6 +10,7 @@ import {
 import { useRouter, useFocusEffect } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
+import { safeImpact } from "@/utils/haptics";
 import * as SecureStore from "expo-secure-store";
 import { useLockerStore } from "@/store/useLockerStore";
 import { CameraScannerOverlay, type ScanMode } from "@/components/organisms";
@@ -121,9 +122,7 @@ export default function ShipperScanLockerScreen() {
     hasNavigatedRef.current = true;
     setIsProcessing(true);
 
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Heavy);
 
     const trimmed = rawData.trim();
     let stationCode = "";

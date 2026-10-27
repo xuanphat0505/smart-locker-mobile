@@ -12,6 +12,7 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import * as Notifications from "expo-notifications";
 import * as Haptics from "expo-haptics";
+import { safeImpact, safeNotification } from "@/utils/haptics";
 import * as SecureStore from "expo-secure-store";
 import Toast from "react-native-toast-message";
 import { COLORS } from "@/constants/theme";
@@ -98,18 +99,14 @@ export function NotificationSettingsModal({
     key: keyof NotificationPreferences,
     value: boolean,
   ) => {
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Light);
     const updated = { ...preferences, [key]: value };
     savePreferences(updated);
   };
 
   // Kích hoạt xin cấp quyền hoặc điều hướng sang trang cài đặt của hệ điều hành
   const handleRequestOrOpenSettings = async () => {
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Medium);
 
     if (permissionStatus === "denied") {
       await Linking.openSettings();
@@ -128,9 +125,7 @@ export function NotificationSettingsModal({
 
     if (status === "granted") {
       await registerAndSyncPushToken();
-      try {
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      } catch {}
+      safeNotification(Haptics.NotificationFeedbackType.Success);
     }
   };
 
@@ -155,9 +150,7 @@ export function NotificationSettingsModal({
         trigger: null,
       });
 
-      try {
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      } catch {}
+      safeNotification(Haptics.NotificationFeedbackType.Success);
     } catch (err) {
       Toast.show({
         type: "error",

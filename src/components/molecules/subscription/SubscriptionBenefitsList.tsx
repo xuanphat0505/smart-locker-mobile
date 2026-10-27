@@ -3,7 +3,7 @@ import { View, Text } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { SHADOW } from "@/constants/theme";
 import { usePricingPolicy } from "@/hooks/usePayment";
-import { buildComparisonItems } from "@/utils/pricing.util";
+import { buildComparisonItems } from "@/utils/pricing";
 // Bảng so sánh quyền lợi và bài toán chi phí giữa tài khoản thường và Citibox Pass
 export const SubscriptionBenefitsList: React.FC = () => {
   const pricing = usePricingPolicy();

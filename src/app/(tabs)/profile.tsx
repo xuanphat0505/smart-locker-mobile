@@ -31,7 +31,7 @@ import {
   type ProfileMenuItem,
 } from "@/components/molecules/profile";
 import { safeImpact } from "@/utils/haptics";
-import { isPassActive, getLockerInfoAlert } from "@/utils/profile.util";
+import { isPassActive, getLockerInfoAlert } from "@/utils/profile";
 import { getLockerStatusConfig } from "@/utils/badge-color";
 
 type ProfileMenuId =

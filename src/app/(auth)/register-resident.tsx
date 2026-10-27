@@ -10,6 +10,7 @@ import {
 import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import * as Haptics from "expo-haptics";
+import { safeImpact, safeNotification } from "@/utils/haptics";
 import {
   StepProgressBar,
   ResidentInfoStep,
@@ -104,9 +105,7 @@ export default function RegisterResidentScreen() {
       return;
     }
     setErrorMessage("");
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Light);
     setCurrentStep(2);
     setTimeout(() => {
       scrollViewRef.current?.scrollTo({ y: 0, animated: false });
@@ -116,9 +115,7 @@ export default function RegisterResidentScreen() {
   // Xử lý quay lại bước trước hoặc thoát màn hình
   const handlePrevStep = () => {
     setErrorMessage("");
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Light);
     if (currentStep === 3) {
       setCurrentStep(2);
     } else if (currentStep === 2) {
@@ -167,9 +164,7 @@ export default function RegisterResidentScreen() {
 
     Keyboard.dismiss();
     setErrorMessage("");
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Light);
     setCurrentStep(3);
   };
 
@@ -187,9 +182,7 @@ export default function RegisterResidentScreen() {
         apartment: apartment.trim(),
         faceImageBase64,
       });
-      try {
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      } catch {}
+      safeNotification(Haptics.NotificationFeedbackType.Success);
 
       // Tự động chuyển hướng ngay về màn hình Đăng Nhập kèm email điền sẵn và cờ vừa đăng ký
       router.replace({

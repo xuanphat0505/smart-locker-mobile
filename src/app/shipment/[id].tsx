@@ -13,16 +13,18 @@ import { useRouter, useLocalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Haptics from "expo-haptics";
+import { safeImpact } from "@/utils/haptics";
 import * as Clipboard from "expo-clipboard";
 import { useLockerStore } from "@/store/useLockerStore";
 import { usePricingPolicy } from "@/hooks/usePayment";
-import { getSubscriberFreeHours } from "@/utils/pricing.util";
+import { getSubscriberFreeHours } from "@/utils/pricing";
 import { GlowButton } from "@/components/atoms";
 import { showErrorToast } from "@/config/toastConfig";
+import { canUnlockShipment } from "@/utils/shipmentStatus";
 import {
   buildPickupShareMessage,
   canSharePickupCode,
-} from "@/utils/shipment-share.util";
+} from "@/utils/shipment-share";
 import {
   TrackingTimeline,
   Package3DModal,
@@ -62,18 +64,12 @@ export default function ShipmentDetailScreen() {
     loadDetail();
   }, [loadDetail]);
 
-  const canUnlock =
-    shipment?.status === "ready" ||
-    shipment?.status === "WAITING_FOR_PICKUP" ||
-    shipment?.status === "overdue" ||
-    shipment?.status === "OVERDUE";
+  const canUnlock = shipment ? canUnlockShipment(shipment) : false;
 
   // Mở màn hình nhận hàng với mã OTP và thông tin tủ đồ
   const handleOpenPickup = () => {
     if (!shipment) return;
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Heavy);
     router.push({
       pathname: "/locker/pickup",
       params: {
@@ -87,9 +83,7 @@ export default function ShipmentDetailScreen() {
 
   // Mở modal kiểm tra mô hình 3D bưu phẩm và thông số chi tiết
   const handleOpen3DInspection = () => {
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Light);
     setShow3DModal(true);
   };
 

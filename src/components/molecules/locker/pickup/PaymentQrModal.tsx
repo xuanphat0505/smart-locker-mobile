@@ -12,11 +12,12 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
+import { safeNotification } from "@/utils/haptics";
 import * as Clipboard from "expo-clipboard";
 import { paymentApi } from "@/apis/paymentApi";
 import { PaymentRecipientAccount } from "@/types";
 import { BankApp, POPULAR_BANK_APPS } from "@/constants/bankApps";
-import { detectInstalledBanks, openBankApp } from "@/utils/deeplink.util";
+import { detectInstalledBanks, openBankApp } from "@/utils/deeplink";
 import { BankAppSelectorModal } from "@/components/molecules/payment";
 
 export interface PaymentQrModalProps {
@@ -87,9 +88,7 @@ export const PaymentQrModal: React.FC<PaymentQrModalProps> = ({
         if (!isMounted) return;
 
         if (res.status === "PAID") {
-          try {
-            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-          } catch {}
+          safeNotification(Haptics.NotificationFeedbackType.Success);
           setIsSuccess(true);
           setPaidUntilResult(res.paidUntil);
         } else if (

@@ -19,7 +19,7 @@ import { GlowButton } from "@/components/atoms/GlowButton";
 import { COLORS, SHADOW } from "@/constants/theme";
 import { showSuccessToast, showErrorToast } from "@/config/toastConfig";
 import { CARRIER_REGISTRY } from "@/constants/carriers";
-import type { TrackingParseResult } from "@/utils/tracking.util";
+import type { TrackingParseResult } from "@/utils/tracking";
 
 const SIZE_RANK: Record<LockerSize, number> = {
   S: 1,

@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { Animated, Easing } from "react-native";
 import * as Haptics from "expo-haptics";
+import { safeImpact, safeNotification } from "@/utils/haptics";
 
 interface UseApprovalAnimationOptions {
   isInitiallyActive: boolean;
@@ -45,9 +46,7 @@ export const useApprovalAnimation = ({
 
   // Kích hoạt chuỗi xoay 180 độ mở quai khóa và rung phản hồi xúc giác
   const triggerApprovalSequence = useCallback(() => {
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Medium);
 
     Animated.timing(lockRotateAnim, {
       toValue: 1,
@@ -57,9 +56,7 @@ export const useApprovalAnimation = ({
     }).start(() => {
       setIsShackleOpen(true);
 
-      try {
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      } catch {}
+      safeNotification(Haptics.NotificationFeedbackType.Success);
 
       Animated.sequence([
         Animated.spring(lockScaleAnim, {

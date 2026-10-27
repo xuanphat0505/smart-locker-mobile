@@ -14,6 +14,7 @@ import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
+import { safeImpact, safeNotification } from "@/utils/haptics";
 
 import { SHADOW } from "@/constants/theme";
 import { useAuthStore } from "@/store/useAuthStore";
@@ -97,9 +98,7 @@ export default function EnterPinScreen() {
   // Chọn nhanh bưu kiện có sẵn từ danh sách gợi ý và chuyển tiếp sang màn hình mở tủ có kiểm tra cự ly BLE
   const handleSelectSuggestion = useCallback(
     (item: (typeof pendingShipments)[0]) => {
-      try {
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-      } catch {}
+      safeImpact(Haptics.ImpactFeedbackStyle.Light);
       setPinCode(item.otpCode);
       router.replace({
         pathname: "/locker/pickup",
@@ -144,9 +143,7 @@ export default function EnterPinScreen() {
       }
 
       if (matched) {
-        try {
-          Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-        } catch {}
+        safeNotification(Haptics.NotificationFeedbackType.Success);
 
         router.replace({
           pathname: "/locker/pickup",
@@ -162,9 +159,7 @@ export default function EnterPinScreen() {
       }
 
       // Trường hợp nhận hộ chuyển tiếp sang màn hình mở tủ có kiểm tra cự ly BLE
-      try {
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      } catch {}
+      safeNotification(Haptics.NotificationFeedbackType.Success);
 
       router.replace({
         pathname: "/locker/pickup",
@@ -175,9 +170,7 @@ export default function EnterPinScreen() {
         },
       });
     } catch {
-      try {
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-      } catch {}
+      safeNotification(Haptics.NotificationFeedbackType.Error);
 
       setErrorMessage("Invalid or expired pickup code");
     } finally {

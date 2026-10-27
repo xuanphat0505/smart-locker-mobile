@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { Animated, Easing } from "react-native";
 import { useRouter } from "expo-router";
 import * as Haptics from "expo-haptics";
+import { safeImpact, safeNotification } from "@/utils/haptics";
 
 import { useLockerStore } from "@/store/useLockerStore";
 import {
@@ -178,9 +179,7 @@ export function usePickupFlow({
 
   // Hoàn tất quá trình lấy hàng: làm mới danh sách bưu kiện rồi quay về trang chủ
   const handleDone = useCallback(() => {
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Medium);
     fetchMyPackages().catch(() => {});
     router.replace("/(tabs)");
   }, [router, fetchMyPackages]);
@@ -287,11 +286,7 @@ export function usePickupFlow({
           isNearby || hasQrProof || forceProximity || Boolean(scannedToken);
 
         if (!isProximityVerified) {
-          try {
-            await Haptics.notificationAsync(
-              Haptics.NotificationFeedbackType.Warning,
-            );
-          } catch {}
+          safeNotification(Haptics.NotificationFeedbackType.Warning,);
           setErrorMessage(
             "Bạn đang ở ngoài bán kính 1-3m của trạm tủ. Vui lòng đến gần trạm tủ hoặc quét mã QR dán trên thân tủ để mở khóa.",
           );
@@ -308,11 +303,7 @@ export function usePickupFlow({
             "Quét vân tay để mở ngăn tủ",
           );
           if (!authenticated) {
-            try {
-              await Haptics.notificationAsync(
-                Haptics.NotificationFeedbackType.Warning,
-              );
-            } catch {}
+            safeNotification(Haptics.NotificationFeedbackType.Warning,);
             setStep("idle");
             setStationCheck("waiting");
             setAuthCheck("waiting");
@@ -363,11 +354,7 @@ export function usePickupFlow({
           hasAutoUnlockedRef.current = true;
           isPaymentPendingRef.current = true;
 
-          try {
-            await Haptics.notificationAsync(
-              Haptics.NotificationFeedbackType.Warning,
-            );
-          } catch {}
+          safeNotification(Haptics.NotificationFeedbackType.Warning,);
 
           if (onPaymentRequired) {
             onPaymentRequired(res);
@@ -380,22 +367,14 @@ export function usePickupFlow({
         setActuatorCheck("waiting");
         isPaymentPendingRef.current = false;
 
-        try {
-          await Haptics.notificationAsync(
-            Haptics.NotificationFeedbackType.Success,
-          );
-        } catch {}
+        safeNotification(Haptics.NotificationFeedbackType.Success,);
 
         playUnlockedAnimation();
       } catch (err: any) {
         isUnlockingRef.current = false;
         hasAutoUnlockedRef.current = false;
 
-        try {
-          await Haptics.notificationAsync(
-            Haptics.NotificationFeedbackType.Error,
-          );
-        } catch {}
+        safeNotification(Haptics.NotificationFeedbackType.Error,);
 
         const msg =
           err?.response?.data?.message ||
@@ -506,9 +485,7 @@ export function usePickupFlow({
         setAuthCheck("passed");
         setActuatorCheck("passed");
 
-        try {
-          Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-        } catch {}
+        safeNotification(Haptics.NotificationFeedbackType.Success);
       }
     },
     [step, hasPendingFee],

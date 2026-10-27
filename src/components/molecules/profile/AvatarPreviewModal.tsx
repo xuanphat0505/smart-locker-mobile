@@ -10,6 +10,7 @@ import { Image } from "expo-image";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Haptics from "expo-haptics";
+import { safeImpact } from "@/utils/haptics";
 import {
   GestureHandlerRootView,
   GestureDetector,
@@ -69,9 +70,7 @@ export function AvatarPreviewModal({
 
   // Đóng màn hình xem ảnh kèm phản hồi xúc giác
   const handleClose = () => {
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Light);
     onClose();
   };
 

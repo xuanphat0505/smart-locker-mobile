@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import * as Location from "expo-location";
 import * as Haptics from "expo-haptics";
+import { safeNotification } from "@/utils/haptics";
 import { buildingApi } from "@/apis/buildingApi";
 import { SelectOption } from "@/components/molecules/auth";
 import { formatDistance } from "@/utils/format";
@@ -83,9 +84,7 @@ export const useBuildingSelection = () => {
         setBuildingOptions(options);
         setSelectedBuilding(options[0]);
         setIsGpsDetected(true);
-        try {
-          Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-        } catch {}
+        safeNotification(Haptics.NotificationFeedbackType.Success);
       } else {
         setLocationError(
           "Không tìm thấy tòa nhà nào trong bán kính 15km quanh bạn",

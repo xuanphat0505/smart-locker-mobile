@@ -1,4 +1,5 @@
 import type { ShipmentItem } from "@/store/useLockerStore";
+import { canUnlockShipment } from "@/utils/shipmentStatus";
 
 // Định dạng hạn lấy hàng thành ngày giờ ngắn gọn, trả về rỗng nếu thiếu hoặc không hợp lệ
 function formatPickupDeadline(iso?: string): string {
@@ -15,12 +16,7 @@ function formatPickupDeadline(iso?: string): string {
 
 // Chỉ cho chia sẻ mã nhận hàng khi kiện còn nằm trong tủ và đã có mã OTP
 export function canSharePickupCode(shipment: ShipmentItem): boolean {
-  const isWaiting =
-    shipment.status === "ready" ||
-    shipment.status === "WAITING_FOR_PICKUP" ||
-    shipment.status === "overdue" ||
-    shipment.status === "OVERDUE";
-  return isWaiting && Boolean(shipment.otpCode);
+  return canUnlockShipment(shipment) && Boolean(shipment.otpCode);
 }
 
 // Soạn nội dung gửi cho người đại diện: mã OTP, vị trí tủ, số ngăn và hạn lấy hàng

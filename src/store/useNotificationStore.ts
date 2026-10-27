@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import * as Haptics from "expo-haptics";
+import { safeImpact, safeNotification } from "@/utils/haptics";
 import { useAuthStore } from "@/store/useAuthStore";
 import {
   getMyNotificationsApi,
@@ -29,13 +30,6 @@ interface NotificationState {
   deleteNotification: (id: string) => Promise<void>;
   reset: () => void;
 }
-
-// Phát rung nhẹ, bỏ qua lỗi trên thiết bị không hỗ trợ
-const safeHaptic = (action: () => Promise<void>) => {
-  try {
-    action().catch(() => {});
-  } catch {}
-};
 
 // Lọc danh sách thông báo theo chip đang chọn; dùng cùng useMemo ở component để không tạo mảng mới mỗi lần render
 export const filterNotifications = (
@@ -100,9 +94,7 @@ export const useNotificationStore = create<NotificationState>((set, get) => ({
     const target = get().notifications.find((item) => item.id === id);
     if (!target || target.isRead) return;
 
-    safeHaptic(() =>
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light),
-    );
+    safeImpact(Haptics.ImpactFeedbackStyle.Light);
 
     set((state) => ({
       notifications: state.notifications.map((item) =>
@@ -122,9 +114,7 @@ export const useNotificationStore = create<NotificationState>((set, get) => ({
 
   // Đánh dấu toàn bộ thông báo là đã đọc
   markAllAsRead: async () => {
-    safeHaptic(() =>
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success),
-    );
+    safeNotification(Haptics.NotificationFeedbackType.Success);
 
     set((state) => ({
       notifications: state.notifications.map((item) => ({
@@ -144,9 +134,7 @@ export const useNotificationStore = create<NotificationState>((set, get) => ({
 
   // Xóa một thông báo khỏi danh sách và trừ số chưa đọc nếu thông báo đó chưa đọc
   deleteNotification: async (id) => {
-    safeHaptic(() =>
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium),
-    );
+    safeImpact(Haptics.ImpactFeedbackStyle.Medium);
 
     const target = get().notifications.find((item) => item.id === id);
     set((state) => ({

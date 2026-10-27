@@ -2,9 +2,10 @@ import React from "react";
 import { View, Text, TouchableOpacity, ViewStyle } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
+import { safeImpact } from "@/utils/haptics";
 import { ShipmentItem } from "@/store/useLockerStore";
 import { SHADOW } from "@/constants/theme";
-import { getShipmentUrgencyDisplay } from "@/utils/shipmentStatus.util";
+import { getShipmentUrgencyDisplay } from "@/utils/shipmentStatus";
 import { usePricingPolicy } from "@/hooks/usePayment";
 
 interface ResidentHeroCardProps {
@@ -27,9 +28,7 @@ export const ResidentHeroCard: React.FC<ResidentHeroCardProps> = ({
 
   // Xử lý mở tủ khi chạm vào thẻ kèm phản hồi xúc giác
   const handlePress = () => {
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Medium);
     onOpenLocker(shipment);
   };
 

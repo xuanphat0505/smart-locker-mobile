@@ -2,6 +2,7 @@ import React from "react";
 import { View, Text, TouchableOpacity, ViewStyle } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
+import { safeImpact } from "@/utils/haptics";
 import { COLORS, SHADOW } from "@/constants/theme";
 
 interface QuickActionRowProps {
@@ -20,17 +21,13 @@ export const QuickActionRow: React.FC<QuickActionRowProps> = ({
 }) => {
   // Xử lý mở máy quét camera kèm rung xúc giác nhẹ
   const handleScanPress = () => {
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Light);
     onScanPress();
   };
 
   // Xử lý mở bàn phím nhập mã PIN kèm rung xúc giác nhẹ
   const handleKeypadPress = () => {
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Light);
     onKeypadPress();
   };
 

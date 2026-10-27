@@ -12,7 +12,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Haptics from "expo-haptics";
-import * as SecureStore from "expo-secure-store";
+import { safeImpact, safeNotification } from "@/utils/haptics";
 import { COLORS } from "@/constants/theme";
 import {
   ChangePasswordModal,
@@ -59,9 +59,7 @@ export default function SecurityScreen() {
 
   // Xử lý mở hộp thoại kích hoạt hoặc vô hiệu hóa xác thực hai bước
   const handleToggle2FA = (targetState: boolean) => {
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Light);
     if (targetState) {
       setIs2FaSetupVisible(true);
     } else {
@@ -71,9 +69,7 @@ export default function SecurityScreen() {
 
   // Xử lý bật tắt bảo vệ an toàn khi kích hoạt mở tủ bằng vân tay
   const handleToggleBiometricLocker = async (targetState: boolean) => {
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Light);
 
     if (!targetState) {
       setBiometricLockerEnabled(false);
@@ -105,26 +101,20 @@ export default function SecurityScreen() {
     if (success) {
       setBiometricLockerEnabled(true);
       await setBiometricLockerProtection(true);
-      try {
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      } catch {}
+      safeNotification(Haptics.NotificationFeedbackType.Success);
       Alert.alert(
         "Protection Enabled",
         "Fingerprint unlock protection is now active.",
       );
     } else {
       setBiometricLockerEnabled(false);
-      try {
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
-      } catch {}
+      safeNotification(Haptics.NotificationFeedbackType.Warning);
     }
   };
 
   // Mở hộp thoại đổi mật khẩu tài khoản cá nhân
   const handleOpenChangePassword = () => {
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Light);
     setIsChangePasswordVisible(true);
   };
 
@@ -134,9 +124,7 @@ export default function SecurityScreen() {
     try {
       const result = await aiApi.enrollFace(faceImageBase64);
       updateFaceAuthStatus(true, result.enrolledAt);
-      try {
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      } catch {}
+      safeNotification(Haptics.NotificationFeedbackType.Success);
       Alert.alert(
         "Success",
         "Face ID biometric data has been updated successfully!",
@@ -155,9 +143,7 @@ export default function SecurityScreen() {
 
   // Trở về màn hình trước kèm phản hồi rung nhẹ
   const handleBack = () => {
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Light);
     router.back();
   };
 

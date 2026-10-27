@@ -20,6 +20,7 @@ import {
 import { useIsFocused } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
+import { safeImpact } from "@/utils/haptics";
 import { COLORS } from "@/constants/theme";
 
 export type ScanMode = "BARCODE" | "QR_CODE";
@@ -100,9 +101,7 @@ export const CameraScannerOverlay: React.FC<CameraScannerOverlayProps> = ({
 
   // Bật hoặc tắt đèn flash máy ảnh
   const toggleFlash = () => {
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Light);
     setFlashOn((prev) => !prev);
   };
 
@@ -112,9 +111,7 @@ export const CameraScannerOverlay: React.FC<CameraScannerOverlayProps> = ({
     if (!result.data || result.data.trim().length === 0) return;
     isLockedRef.current = true;
 
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Heavy);
  
     const mode: ScanMode = result.type === "qr" ? "QR_CODE" : "BARCODE";
     onScanSuccess(result.data.trim(), mode, result.type);

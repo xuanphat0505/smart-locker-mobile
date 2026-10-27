@@ -16,6 +16,7 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
+import { safeNotification } from "@/utils/haptics";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { COLORS } from "@/constants/theme";
 import { userApi } from "@/apis/userApi";
@@ -101,9 +102,7 @@ export function ChangePasswordModal({
         newPassword: newPassword.trim(),
       });
 
-      try {
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      } catch {}
+      safeNotification(Haptics.NotificationFeedbackType.Success);
 
       handleDismiss();
 
@@ -117,9 +116,7 @@ export function ChangePasswordModal({
         error?.response?.data?.message ||
         "Unable to change password. Please check your current password.";
       setErrorMessage(serverMessage);
-      try {
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-      } catch {}
+      safeNotification(Haptics.NotificationFeedbackType.Error);
     } finally {
       setLoading(false);
     }

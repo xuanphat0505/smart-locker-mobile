@@ -9,6 +9,7 @@ import {
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
+import { safeImpact } from "@/utils/haptics";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ShipmentItem } from "@/store/useLockerStore";
 import { useShipments } from "@/hooks/useShipments";
@@ -325,9 +326,7 @@ export default function HistoryScreen() {
   // Điều hướng xem chi tiết bưu kiện kèm phản hồi rung xúc giác
   const handleSelectShipment = useCallback(
     (id?: string) => {
-      try {
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-      } catch {}
+      safeImpact(Haptics.ImpactFeedbackStyle.Light);
       const list = shipmentsRef.current;
       const target = (id ? list.find((s) => s.id === id) : null) || list[0];
       if (target) {

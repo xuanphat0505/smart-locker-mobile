@@ -9,6 +9,7 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
+import { safeImpact } from "@/utils/haptics";
 import * as Clipboard from "expo-clipboard";
 import { COLORS } from "@/constants/theme";
 import { formatRelativeTime } from "@/utils/format";
@@ -61,9 +62,7 @@ const FilterTabs: React.FC<{
           key={tab.id}
           activeOpacity={0.8}
           onPress={() => {
-            try {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-            } catch {}
+            safeImpact(Haptics.ImpactFeedbackStyle.Light);
             onChange(tab.id);
           }}
           className={`flex-1 py-2 rounded-lg items-center ${isActive ? "bg-white" : ""}`}
@@ -130,9 +129,7 @@ export default function NotificationBottomSheet({
 
   // Xử lý mở màn hình nhận hàng trực tiếp từ thông báo bưu kiện
   const handleQuickPickup = (item: NotificationItem) => {
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Medium);
 
     markAsRead(item.id);
     onClose();

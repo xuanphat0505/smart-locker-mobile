@@ -11,15 +11,15 @@ import {
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import * as Haptics from "expo-haptics";
+import { safeSelection } from "@/utils/haptics";
 import { ShipmentItem } from "@/store/useLockerStore";
+import { useShipments } from "@/hooks/useShipments";
 import {
-  useShipments,
   isShipmentReady,
   isShipmentOverdue,
   isShipmentDelivered,
   groupShipments,
-} from "@/hooks/useShipments";
+} from "@/utils/shipmentStatus";
 import { ShipmentCard, ShipmentCardSkeleton } from "@/components/molecules";
 import { COLORS, SHADOW } from "@/constants/theme";
 
@@ -86,9 +86,7 @@ export default function ShipmentsScreen() {
 
   // Chuyển đổi tab lọc trạng thái
   const handleFilterChange = (filter: FilterTab) => {
-    try {
-      Haptics.selectionAsync();
-    } catch {}
+    safeSelection();
     setActiveFilter(filter);
   };
 
