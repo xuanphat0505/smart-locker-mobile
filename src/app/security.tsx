@@ -46,6 +46,7 @@ export default function SecurityScreen() {
   const [is2FaDisableVisible, setIs2FaDisableVisible] = useState(false);
   const [isFaceScanVisible, setIsFaceScanVisible] = useState(false);
   const [isEnrollingFace, setIsEnrollingFace] = useState(false);
+  const [isRemovingFace, setIsRemovingFace] = useState(false);
 
   // Tải cấu hình công tắc bảo vệ mở tủ và đồng bộ hồ sơ người dùng mới nhất từ máy chủ
   useEffect(() => {
@@ -139,6 +140,38 @@ export default function SecurityScreen() {
     } finally {
       setIsEnrollingFace(false);
     }
+  };
+
+  // Gọi máy chủ xóa dữ liệu Face ID rồi cập nhật trạng thái cục bộ về chưa thiết lập
+  const removeFaceId = async () => {
+    setIsRemovingFace(true);
+    try {
+      await aiApi.removeFace();
+      updateFaceAuthStatus(false);
+      safeNotification(Haptics.NotificationFeedbackType.Success);
+      Alert.alert("Removed", "Your Face ID data has been deleted.");
+    } catch (err: any) {
+      const msg =
+        err?.response?.data?.message ||
+        err?.message ||
+        "Could not remove Face ID. Please try again.";
+      Alert.alert("Face ID Error", msg);
+    } finally {
+      setIsRemovingFace(false);
+    }
+  };
+
+  // Hỏi xác nhận trước khi xóa vì sau đó phải quét lại khuôn mặt mới mở tủ bằng Face ID được
+  const handleRemoveFaceId = () => {
+    safeImpact(Haptics.ImpactFeedbackStyle.Light);
+    Alert.alert(
+      "Remove Face ID?",
+      "Your facial data will be deleted. You will need to scan again to unlock lockers with your face.",
+      [
+        { text: "Cancel", style: "cancel" },
+        { text: "Remove", style: "destructive", onPress: removeFaceId },
+      ],
+    );
   };
 
   // Trở về màn hình trước kèm phản hồi rung nhẹ
@@ -268,6 +301,26 @@ export default function SecurityScreen() {
                 <Ionicons name="chevron-forward" size={16} color="#64748B" />
               </View>
             </TouchableOpacity>
+
+            {/* Hàng xóa dữ liệu Face ID, chỉ hiện khi đã đăng ký */}
+            {user.faceAuth?.enabled && (
+              <TouchableOpacity
+                activeOpacity={0.75}
+                disabled={isRemovingFace}
+                onPress={handleRemoveFaceId}
+                className="flex-row items-center p-4 border-b border-slate-100"
+              >
+                <Ionicons
+                  name="trash-outline"
+                  size={16}
+                  color="#DC2626"
+                  style={{ marginRight: 8 }}
+                />
+                <Text className="text-[14px] font-hanken-bold text-red-600">
+                  {isRemovingFace ? "Removing..." : "Remove Face ID data"}
+                </Text>
+              </TouchableOpacity>
+            )}
 
             {/* Hàng cấu hình Xác thực 2 bước (2FA) */}
             <TouchableOpacity
