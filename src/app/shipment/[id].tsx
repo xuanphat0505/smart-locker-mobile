@@ -18,6 +18,11 @@ import { useLockerStore } from "@/store/useLockerStore";
 import { usePricingPolicy } from "@/hooks/usePayment";
 import { getSubscriberFreeHours } from "@/utils/pricing.util";
 import { GlowButton } from "@/components/atoms";
+import { showErrorToast } from "@/config/toastConfig";
+import {
+  buildPickupShareMessage,
+  canSharePickupCode,
+} from "@/utils/shipment-share.util";
 import {
   TrackingTimeline,
   Package3DModal,
@@ -107,7 +112,32 @@ export default function ShipmentDetailScreen() {
       await Share.share({
         message: `Tracking ID: ${shipment.trackingCode} at Locker #${shipment.lockerCode}`,
       });
-    } catch {}
+    } catch {
+      // Người dùng đóng hộp chia sẻ không ném lỗi, nên vào đây là lỗi thật
+      showErrorToast("Unable to share", "Please try again in a moment.");
+    }
+  };
+
+  // Hỏi xác nhận rồi chia sẻ mã nhận hàng cho người đại diện, vì ai có mã đều mở được ngăn tủ
+  const handleSharePickupCode = () => {
+    if (!shipment) return;
+    Alert.alert(
+      "Share pickup code?",
+      `Anyone with this code can open box ${shipment.lockerCode} and collect your parcel. Only share it with someone you trust.`,
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Share",
+          onPress: async () => {
+            try {
+              await Share.share({ message: buildPickupShareMessage(shipment) });
+            } catch {
+              showErrorToast("Unable to share", "Please try again in a moment.");
+            }
+          },
+        },
+      ],
+    );
   };
 
   // Gọi điện tới số điện thoại tài xế giao hàng thực tế
@@ -220,7 +250,7 @@ export default function ShipmentDetailScreen() {
 
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 120 }}
+        contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: canUnlock ? 190 : 120 }}
       >
         {/* Khối 1: Thẻ thông tin ngăn tủ và hạn lưu bưu phẩm */}
         <View
@@ -444,6 +474,24 @@ export default function ShipmentDetailScreen() {
             className="rounded-full"
             icon={<Ionicons name="lock-open-outline" size={20} color="#FFFFFF" />}
           />
+
+          {/* Phím phụ: gửi mã nhận hàng cho người đại diện, chỉ hiện khi kiện còn trong tủ và có mã OTP */}
+          {canSharePickupCode(shipment) && (
+            <GlowButton
+              variant="secondary"
+              title="Share pickup code"
+              onPress={handleSharePickupCode}
+              size="md"
+              className="rounded-full mt-2.5"
+              icon={
+                <Ionicons
+                  name="share-social-outline"
+                  size={18}
+                  color={COLORS.onSurface}
+                />
+              }
+            />
+          )}
         </View>
       )}
 

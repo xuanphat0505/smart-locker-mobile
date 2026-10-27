@@ -44,9 +44,10 @@ export default function DropOffSessionSummaryScreen() {
         message: `Smart Locker Delivery Report - ${currentLocker?.name || "Smart Locker"}\nTotal: ${items.length} parcel(s)\n\n${textContent}\n\nLatch lock confirmed by sensors.`,
       });
     } catch {
+      // Người dùng đóng hộp chia sẻ không ném lỗi, nên vào đây là lỗi thật và báo đúng sự thật
       Alert.alert(
-        "Report saved",
-        "The electronic report has been recorded as proof of delivery."
+        "Unable to share",
+        "The delivery report could not be shared. Please try again."
       );
     }
   };

@@ -76,14 +76,15 @@ const GUIDE_STEPS: Record<GuideTabType, StepItem[]> = {
   share: [
     {
       num: "01",
-      action: "Share Pickup Access",
-      detail: "Open the required shipment and generate a secure one-time pickup pass.",
+      action: "Open the Parcel Details",
+      detail:
+        "Select a parcel that is ready for pickup and tap Share pickup code at the bottom of the screen.",
     },
     {
       num: "02",
-      action: "Send Pass to Contact",
+      action: "Send the Code to Your Representative",
       detail:
-        "Your representative enters the shared code at the kiosk to collect the parcel on your behalf.",
+        "They enter the code on the locker keypad to collect the parcel on your behalf. Only share it with someone you trust.",
     },
   ],
 };
@@ -208,7 +209,7 @@ export function GuideModal({ visible, onClose }: GuideModalProps) {
               </Text>
             </View>
             <Text className="text-[12px] font-geist text-slate-500 text-center">
-              Share access codes securely without sharing account login credentials.
+              Share the pickup code of one parcel without sharing your account login.
             </Text>
           </View>
         )}
