@@ -376,10 +376,13 @@ export function usePickupFlow({
 
         safeNotification(Haptics.NotificationFeedbackType.Error,);
 
+        // Máy chủ trả 429 khi nhập sai quá nhiều lần nên báo người dùng chờ rồi thử lại
         const msg =
-          err?.response?.data?.message ||
-          err?.message ||
-          "Mã OTP không hợp lệ hoặc kiện hàng đã được nhận";
+          err?.response?.status === 429
+            ? "Bạn đã thử quá nhiều lần. Vui lòng chờ một lúc rồi thử lại."
+            : err?.response?.data?.message ||
+              err?.message ||
+              "Mã OTP không hợp lệ hoặc kiện hàng đã được nhận";
         setErrorMessage(msg);
         setStep("error");
       }
