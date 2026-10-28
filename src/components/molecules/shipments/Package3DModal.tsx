@@ -102,7 +102,7 @@ export function Package3DModal({
             {/* Khung vẽ 3D Studio Canvas */}
             <View className="mb-3">
               <Package3DBox
-                carrier={shipment.carrier || "Shopee Express"}
+                carrier={shipment.carrier || "Other"}
                 trackingCode={shipment.trackingCode}
                 viewAngle={selectedAngle}
                 autoRotate={selectedAngle === "auto"}
