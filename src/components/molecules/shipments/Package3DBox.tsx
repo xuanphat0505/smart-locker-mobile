@@ -5,6 +5,7 @@ import { Canvas, useFrame } from "@react-three/fiber/native";
 import { useGLTF } from "@react-three/drei/native";
 import * as THREE from "three";
 import defaultPackageModel from "../../../../assets/models/package-2.glb";
+import { applyCarrierText } from "./package3DCarrierText";
 
 // Nạp trước mô hình 3D vào bộ nhớ đệm RAM ngay khi ứng dụng nạp module
 useGLTF.preload(defaultPackageModel as unknown as string);
@@ -85,10 +86,12 @@ function StudioLighting() {
 // Component hiển thị mô hình 3D thực tế từ file .glb được tải về
 function ModelPackage({
   modelSource,
+  carrier,
   autoRotate = true,
   viewAngle = "auto",
 }: {
   modelSource: any;
+  carrier?: string;
   autoRotate?: boolean;
   viewAngle?: PackageViewAngle;
 }) {
@@ -138,7 +141,7 @@ function ModelPackage({
           (currentMat.color &&
             currentMat.color.r === 0 &&
             currentMat.color.g === 0 &&
-            currentMat.color.b === 0 &&
+            currentMat.color.b === 0 && 
             !currentMat.map);
 
         if (isBlackOrMissing) {
@@ -168,8 +171,12 @@ function ModelPackage({
       }
     });
 
-    return cloned;
-  }, [gltf?.scene]);
+    // Bọc mô hình cùng chữ tên hãng vào một nhóm để chữ không bị ảnh hưởng bởi tỷ lệ co của mô hình
+    const root = new THREE.Group();
+    root.add(cloned);
+    applyCarrierText(cloned, carrier).forEach((textMesh) => root.add(textMesh));
+    return root;
+  }, [gltf?.scene, carrier]);
 
   // Cập nhật góc xoay và độ lơ lửng của hộp theo từng khung hình
   useFrame((state) => {
@@ -209,7 +216,7 @@ function ModelPackage({
 
 // Component mô phỏng khối bưu phẩm dạng hộp carton 3D dự phòng khi file glb chưa sẵn sàng
 function ProceduralPackage({
-  carrier = "SHOPEE EXPRESS",
+  carrier = "OTHER",
   autoRotate = true,
   viewAngle = "auto",
 }: {
@@ -293,7 +300,7 @@ function ProceduralPackage({
 
 // Component giao diện chính hiển thị bưu kiện 3D tương tác trong thẻ chi tiết
 export function Package3DBox({
-  carrier = "Shopee Express",
+  carrier = "Other",
   trackingCode,
   modelSource = defaultPackageModel,
   autoRotate = true,
@@ -331,6 +338,7 @@ export function Package3DBox({
           >
             <ModelPackage
               modelSource={modelSource}
+              carrier={carrier}
               autoRotate={autoRotate}
               viewAngle={viewAngle}
             />

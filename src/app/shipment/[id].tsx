@@ -98,19 +98,6 @@ export default function ShipmentDetailScreen() {
     } catch {}
   };
 
-  // Chia sẻ thông tin bưu phẩm qua ứng dụng khác
-  const handleShare = async () => {
-    if (!shipment) return;
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-      await Share.share({
-        message: `Tracking ID: ${shipment.trackingCode} at Locker #${shipment.lockerCode}`,
-      });
-    } catch {
-      // Người dùng đóng hộp chia sẻ không ném lỗi, nên vào đây là lỗi thật
-      showErrorToast("Unable to share", "Please try again in a moment.");
-    }
-  };
 
   // Hỏi xác nhận rồi chia sẻ mã nhận hàng cho người đại diện, vì ai có mã đều mở được ngăn tủ
   const handleSharePickupCode = () => {
@@ -235,7 +222,7 @@ export default function ShipmentDetailScreen() {
 
         <TouchableOpacity
           activeOpacity={0.8}
-          onPress={handleShare}
+          onPress={handleSharePickupCode}
           className="w-10 h-10 rounded-full bg-white justify-center items-center border border-slate-200"
         >
           <Ionicons name="share-social-outline" size={18} color="#0F172A" />
