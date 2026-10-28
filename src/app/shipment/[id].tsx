@@ -254,7 +254,7 @@ export default function ShipmentDetailScreen() {
           {/* Nhãn điểm giao nhận */}
           <View className="flex-row items-center justify-between bg-slate-50 px-3 py-1.5 rounded-full self-start mb-3 border border-slate-100">
             <Text className="text-[11px] font-geist-semibold text-slate-700 mr-2">
-              {isPickedUp ? "✅ Picked up from" : "🚚 Delivered to"} {shipment.buildingName}
+              {isPickedUp ? "Picked up from" : "Delivered to"} {shipment.buildingName}
             </Text>
             <Ionicons name="location-sharp" size={12} color={COLORS.primary} />
           </View>

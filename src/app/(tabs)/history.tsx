@@ -11,216 +11,9 @@ import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { safeImpact } from "@/utils/haptics";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { ShipmentItem } from "@/store/useLockerStore";
 import { useShipments } from "@/hooks/useShipments";
 import { COLORS, SHADOW } from "@/constants/theme";
-
-interface HistoryEvent {
-  id: string;
-  time: string;
-  statusText: string;
-  statusColor: string;
-  dotColor: string;
-  title: string;
-  details?: string;
-  shipmentId?: string;
-}
-
-interface HistoryDayGroup {
-  id: string;
-  day: string;
-  month: string;
-  events: HistoryEvent[];
-}
-
-const MONTH_NAMES = [
-  "JAN", "FEB", "MAR", "APR", "MAY", "JUN",
-  "JUL", "AUG", "SEP", "OCT", "NOV", "DEC",
-];
-
-// Dữ liệu mẫu demo dự phòng theo phong cách tiếng Anh quốc tế Citibox
-const DEMO_HISTORY_GROUPS: HistoryDayGroup[] = [
-  {
-    id: "demo-04-09",
-    day: "04",
-    month: "SEP",
-    events: [
-      {
-        id: "demo-04-1",
-        time: "15:50",
-        statusText: "Picked Up",
-        statusColor: "text-emerald-600",
-        dotColor: "bg-emerald-500",
-        title: "Shopee Xpress · SPX-458725",
-        details: "Locker #13 · Size M",
-      },
-      {
-        id: "demo-04-2",
-        time: "15:47",
-        statusText: "Deposited",
-        statusColor: "text-amber-600",
-        dotColor: "bg-amber-500",
-        title: "Shopee Xpress · SPX-458725",
-        details: "Locker #13 · Ground Floor Lobby",
-      },
-      {
-        id: "demo-04-3",
-        time: "15:42",
-        statusText: "Picked Up",
-        statusColor: "text-emerald-600",
-        dotColor: "bg-emerald-500",
-        title: "Lazada Express · LEX-881290",
-        details: "Locker #01 · Size S",
-      },
-      {
-        id: "demo-04-4",
-        time: "10:25",
-        statusText: "Picked Up",
-        statusColor: "text-emerald-600",
-        dotColor: "bg-emerald-500",
-        title: "Shopee Xpress · SPX-992144",
-        details: "Locker #15 · Size L",
-      },
-      {
-        id: "demo-04-5",
-        time: "10:12",
-        statusText: "Deposited",
-        statusColor: "text-amber-600",
-        dotColor: "bg-amber-500",
-        title: "Shopee Xpress · SPX-992144",
-        details: "Locker #15 · Ground Floor Lobby",
-      },
-      {
-        id: "demo-04-6",
-        time: "10:04",
-        statusText: "Deposited",
-        statusColor: "text-amber-600",
-        dotColor: "bg-amber-500",
-        title: "Lazada Express · LEX-881290",
-        details: "Locker #01 · Ground Floor Lobby",
-      },
-    ],
-  },
-  {
-    id: "demo-03-09",
-    day: "03",
-    month: "SEP",
-    events: [
-      {
-        id: "demo-03-1",
-        time: "14:20",
-        statusText: "In Transit",
-        statusColor: "text-slate-600",
-        dotColor: "bg-slate-600",
-        title: "Shopee Xpress · SPX-458725",
-        details: "Driver delivering to Locker Station",
-      },
-      {
-        id: "demo-03-2",
-        time: "09:15",
-        statusText: "Sorting Hub",
-        statusColor: "text-slate-500",
-        dotColor: "bg-slate-400",
-        title: "Tan Binh Hub → Thu Duc Center",
-        details: "Package dispatched from sorting facility",
-      },
-    ],
-  },
-  {
-    id: "demo-02-09",
-    day: "02",
-    month: "SEP",
-    events: [
-      {
-        id: "demo-02-1",
-        time: "09:05",
-        statusText: "Order Placed",
-        statusColor: "text-slate-500",
-        dotColor: "bg-slate-400",
-        title: "Shopee Xpress · SPX-458725",
-        details: "Sender has handed over package to carrier",
-      },
-    ],
-  },
-];
-
-// Chuyển đổi danh sách bưu kiện từ API sang cấu trúc dòng thời gian nhóm theo ngày
-const convertShipmentsToHistory = (items: ShipmentItem[]): HistoryDayGroup[] => {
-  const allEvents: { date: Date; event: HistoryEvent }[] = [];
-
-  items.forEach((item) => {
-    if (item.pickedUpAt) {
-      const pickedDate = new Date(item.pickedUpAt);
-      if (!isNaN(pickedDate.getTime())) {
-        const hours = String(pickedDate.getHours()).padStart(2, "0");
-        const minutes = String(pickedDate.getMinutes()).padStart(2, "0");
-        allEvents.push({
-          date: pickedDate,
-          event: {
-            id: `pickup-${item.id}`,
-            time: `${hours}:${minutes}`,
-            statusText: "Picked Up",
-            statusColor: "text-emerald-600",
-            dotColor: "bg-emerald-500",
-            title: `${item.carrier || "Parcel"} · ${item.trackingCode}`,
-            details: `Locker #${item.lockerCode} · Size ${item.lockerSize}`,
-            shipmentId: item.id,
-          },
-        });
-      }
-    }
-
-    if (item.createdAt) {
-      const dropDate = new Date(item.createdAt);
-      if (!isNaN(dropDate.getTime())) {
-        const hours = String(dropDate.getHours()).padStart(2, "0");
-        const minutes = String(dropDate.getMinutes()).padStart(2, "0");
-        allEvents.push({
-          date: dropDate,
-          event: {
-            id: `drop-${item.id}`,
-            time: `${hours}:${minutes}`,
-            statusText: "Deposited",
-            statusColor: "text-amber-600",
-            dotColor: "bg-amber-500",
-            title: `${item.carrier || "Parcel"} · ${item.trackingCode}`,
-            details: `Locker #${item.lockerCode} · ${item.buildingName}`,
-            shipmentId: item.id,
-          },
-        });
-      }
-    }
-  });
-
-  if (allEvents.length === 0) {
-    return [];
-  }
-
-  allEvents.sort((a, b) => b.date.getTime() - a.date.getTime());
-
-  const groupMap = new Map<
-    string,
-    { day: string; month: string; events: HistoryEvent[] }
-  >();
-
-  allEvents.forEach(({ date, event }) => {
-    const day = String(date.getDate()).padStart(2, "0");
-    const month = MONTH_NAMES[date.getMonth()] || "SEP";
-    const key = `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
-
-    if (!groupMap.has(key)) {
-      groupMap.set(key, { day, month, events: [] });
-    }
-    groupMap.get(key)!.events.push(event);
-  });
-
-  return Array.from(groupMap.entries()).map(([key, value]) => ({
-    id: key,
-    day: value.day,
-    month: value.month,
-    events: value.events,
-  }));
-};
+import { HistoryDayGroup, convertShipmentsToHistory } from "@/utils/historyTimeline";
 
 // Một nhóm ngày trong dòng thời gian, bọc memo để chỉ dựng lại khi dữ liệu nhóm đổi
 const HistoryDayGroupRow = React.memo(function HistoryDayGroupRow({
@@ -240,6 +33,9 @@ const HistoryDayGroupRow = React.memo(function HistoryDayGroupRow({
         <Text className="text-[11px] font-geist-bold text-slate-400 uppercase mt-0.5">
           {group.month}
         </Text>
+        {group.year !== String(new Date().getFullYear()) && (
+          <Text className="text-[10px] font-geist-medium text-slate-300">{group.year}</Text>
+        )}
       </View>
 
       {/* Hộp nội dung sự kiện bên phải với thanh timeline kết nối các đơn hàng trong ngày */}
@@ -286,6 +82,7 @@ const HistoryDayGroupRow = React.memo(function HistoryDayGroupRow({
                 <Text
                   className="text-[14px] font-hanken-extrabold text-slate-900"
                   numberOfLines={1}
+                  ellipsizeMode="middle"
                 >
                   {event.title}
                 </Text>
@@ -313,11 +110,7 @@ export default function HistoryScreen() {
   const { shipments, refreshing, onRefresh } = useShipments();
 
   // Chuyển đổi dữ liệu đơn hàng thực tế sang các mốc timeline
-  const historyGroups = useMemo(() => {
-    const derived = convertShipmentsToHistory(shipments);
-    if (derived.length > 0) return derived;
-    return DEMO_HISTORY_GROUPS;
-  }, [shipments]);
+  const historyGroups = useMemo(() => convertShipmentsToHistory(shipments), [shipments]);
 
   // Giữ danh sách kiện mới nhất trong ref để hàm chọn kiện không đổi qua các lần render
   const shipmentsRef = useRef(shipments);
@@ -327,8 +120,7 @@ export default function HistoryScreen() {
   const handleSelectShipment = useCallback(
     (id?: string) => {
       safeImpact(Haptics.ImpactFeedbackStyle.Light);
-      const list = shipmentsRef.current;
-      const target = (id ? list.find((s) => s.id === id) : null) || list[0];
+      const target = id ? shipmentsRef.current.find((s) => s.id === id) : null;
       if (target) {
         router.push({
           pathname: "/shipment/[id]",
