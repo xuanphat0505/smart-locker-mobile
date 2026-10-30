@@ -16,7 +16,7 @@ import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { safeImpact, safeNotification } from "@/utils/haptics";
 
-import { SHADOW } from "@/constants/theme";
+import { COLORS, SHADOW } from "@/constants/theme";
 import { useAuthStore } from "@/store/useAuthStore";
 import { useLockerStore } from "@/store/useLockerStore";
 import {
@@ -203,7 +203,7 @@ export default function EnterPinScreen() {
               className="w-10 h-10 rounded-2xl bg-white border border-slate-200/80 items-center justify-center"
               style={SHADOW.card}
             >
-              <Ionicons name="arrow-back" size={20} color="#1E293B" />
+              <Ionicons name="arrow-back" size={20} color={COLORS.secondary} />
             </TouchableOpacity>
 
             <Text className="text-[16px] font-hanken-extrabold text-slate-800">
@@ -309,7 +309,7 @@ export default function EnterPinScreen() {
               style={pinCode.length === 6 ? SHADOW.darkCard : undefined}
             >
               {isVerifying ? (
-                <ActivityIndicator size="small" color="#FFFFFF" />
+                <ActivityIndicator size="small" color={COLORS.onPrimary} />
               ) : (
                 <View className="flex-row items-center">
                   <Text

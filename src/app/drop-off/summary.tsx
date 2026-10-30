@@ -231,7 +231,7 @@ export default function DropOffSessionSummaryScreen() {
             onPress={handleFinishSession}
             variant="primary"
             size="lg"
-            icon={<Ionicons name="log-out-outline" size={20} color="#FFFFFF" />}
+            icon={<Ionicons name="log-out-outline" size={20} color={COLORS.onPrimary} />}
           />
         </View>
       </ScrollView>

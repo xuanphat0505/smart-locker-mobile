@@ -2,6 +2,7 @@ import React from "react";
 import { View, Text } from "react-native";
 import { usePricingPolicy } from "@/hooks/usePayment";
 import { getSubscriberFreeHours } from "@/utils/pricing";
+import { formatDate, getDaysRemaining } from "@/utils/format";
 
 export interface SubscriptionStatusCardProps {
   isActive: boolean;
@@ -16,23 +17,6 @@ export const SubscriptionStatusCard: React.FC<SubscriptionStatusCardProps> = ({
   expiresAt,
 }) => {
   const { policy } = usePricingPolicy();
-
-  // Định dạng ngày hết hạn gói theo ngày tháng năm chuẩn
-  const formatExpiryDate = (dateString?: string) => {
-    if (!dateString) return "N/A";
-    const date = new Date(dateString);
-    const day = date.getDate().toString().padStart(2, "0");
-    const month = (date.getMonth() + 1).toString().padStart(2, "0");
-    const year = date.getFullYear();
-    return `${day}/${month}/${year}`;
-  };
-
-  // Tính số ngày sử dụng còn lại của gói dịch vụ
-  const getDaysRemaining = (dateString?: string) => {
-    if (!dateString) return 0;
-    const diffMs = new Date(dateString).getTime() - Date.now();
-    return Math.max(0, Math.ceil(diffMs / (24 * 3600 * 1000)));
-  };
 
   const daysRemaining = getDaysRemaining(expiresAt);
   const isExpiringSoon = isActive && daysRemaining <= 3;
@@ -90,7 +74,7 @@ export const SubscriptionStatusCard: React.FC<SubscriptionStatusCardProps> = ({
       {/* Thông số phụ không dùng khung thẻ */}
       {isActive ? (
         <Text className="text-[13px] font-geist text-slate-500 mt-1">
-          Valid until <Text className="font-geist-bold text-slate-800">{formatExpiryDate(expiresAt)}</Text> • <Text className="font-geist-bold text-primary">{daysRemaining} {daysRemaining === 1 ? "day" : "days"} left</Text>
+          Valid until <Text className="font-geist-bold text-slate-800">{formatDate(expiresAt)}</Text> • <Text className="font-geist-bold text-primary">{daysRemaining} {daysRemaining === 1 ? "day" : "days"} left</Text>
         </Text>
       ) : (
         <Text className="text-[13px] font-geist text-slate-500 mt-1 leading-5">

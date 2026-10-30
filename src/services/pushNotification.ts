@@ -2,6 +2,8 @@ import { Platform } from "react-native";
 import * as Notifications from "expo-notifications";
 import Constants from "expo-constants";
 import { userApi } from "@/apis/userApi";
+import { describeErrorForLog } from "@/apis/client";
+import { COLORS } from "@/constants/theme";
 
 // Cấu hình trình xử lý hiển thị banner cửa sổ thông báo khi ứng dụng đang mở
 Notifications.setNotificationHandler({
@@ -22,7 +24,7 @@ export const setupNotificationChannelsAsync = async (): Promise<void> => {
     name: "Trạng thái phê duyệt hồ sơ",
     importance: Notifications.AndroidImportance.MAX,
     vibrationPattern: [0, 250, 250, 250],
-    lightColor: "#10B981",
+    lightColor: COLORS.success,
     enableVibrate: true,
     showBadge: true,
     sound: "default",
@@ -87,7 +89,7 @@ export const registerForPushNotificationsAsync = async (): Promise<
 
     return tokenData.data;
   } catch (error) {
-    console.warn("Không thể lấy mã Push Token của thiết bị:", error);
+    console.warn("Không thể lấy mã Push Token của thiết bị:", describeErrorForLog(error));
     return null;
   }
 };
@@ -101,7 +103,7 @@ export const registerAndSyncPushToken = async (): Promise<string | null> => {
     }
     return pushToken;
   } catch (error) {
-    console.warn("Lỗi khi đồng bộ mã push token lên máy chủ:", error);
+    console.warn("Lỗi khi đồng bộ mã push token lên máy chủ:", describeErrorForLog(error));
     return null;
   }
 };

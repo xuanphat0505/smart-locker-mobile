@@ -171,9 +171,30 @@ apiClient.interceptors.response.use(
   },
 );
 
+// Rút gọn lỗi thành một dòng gồm phương thức, đường dẫn, mã trạng thái và thông báo để ghi log mà không lộ token hay dữ liệu đã gửi
+export const describeErrorForLog = (error: unknown): string => {
+  if (isAxiosError(error)) {
+    const method = error.config?.method?.toUpperCase() ?? "";
+    const url = error.config?.url ?? "";
+    const status = error.response?.status ?? error.code ?? "NO_RESPONSE";
+    return `${method} ${url} -> ${status}: ${error.message}`;
+  }
+  return error instanceof Error ? error.message : String(error);
+};
+
+// Lấy riêng thông báo lỗi do máy chủ trả về, gộp thành một chuỗi khi máy chủ gửi nhiều thông báo
+export const getServerMessage = (error: unknown): string | undefined => {
+  const message = (
+    error as { response?: { data?: { message?: string | string[] } } } | undefined
+  )?.response?.data?.message;
+  return Array.isArray(message) ? message.join(", ") : message;
+};
+
 // Trích xuất thông báo lỗi dễ đọc từ AxiosError
 export const getErrorMessage = (error: unknown): string => {
-  console.log("[ApiClient] Error occurred with BASE_URL:", BASE_URL, error);
+  if (__DEV__) {
+    console.log("[ApiClient] Error occurred with BASE_URL:", BASE_URL, describeErrorForLog(error));
+  }
   if (isAxiosError(error)) {
     const data = error.response?.data as {
       message?: string | string[];

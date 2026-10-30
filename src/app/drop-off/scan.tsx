@@ -17,6 +17,7 @@ import { CameraScannerOverlay, type ScanMode } from "@/components/organisms";
 import { GlowButton } from "@/components/atoms";
 import { COLORS } from "@/constants/theme";
 import { showSuccessToast, showErrorToast } from "@/config/toastConfig";
+import { parseLockerQr } from "@/utils/normalize";
 
 // Một trạm tủ shipper đã quét hoặc nhập thành công, dùng để gợi ý lại ở lần sau
 interface RecentLocker {
@@ -124,23 +125,7 @@ export default function ShipperScanLockerScreen() {
 
     safeImpact(Haptics.ImpactFeedbackStyle.Heavy);
 
-    const trimmed = rawData.trim();
-    let stationCode = "";
-
-    if (trimmed.includes(":")) {
-      const parts = trimmed.split(":");
-      stationCode = parts[0].trim().toUpperCase();
-    } else if (trimmed.startsWith("smartlocker://")) {
-      try {
-        const url = new URL(trimmed);
-        const pathParts = url.pathname.replace(/^\//, "").split("/");
-        stationCode = pathParts[pathParts.length - 1]?.toUpperCase() || "";
-      } catch {
-        stationCode = trimmed.toUpperCase();
-      }
-    } else {
-      stationCode = trimmed.toUpperCase();
-    }
+    const { stationCode } = parseLockerQr(rawData);
 
     const locker = await fetchLockerByCode(stationCode);
 

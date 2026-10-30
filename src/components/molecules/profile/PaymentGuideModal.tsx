@@ -2,6 +2,7 @@ import React from "react";
 import { View, Text, TouchableOpacity, ScrollView } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { BottomSheetModal } from "@/components/molecules/common";
+import { COLORS } from "@/constants/theme";
 
 export interface PaymentGuideModalProps {
   visible: boolean;
@@ -65,7 +66,7 @@ export const PaymentGuideModal: React.FC<PaymentGuideModalProps> = ({
               className="bg-slate-50 rounded-2xl p-4 mb-3 border border-slate-100 flex-row"
             >
               <View className="w-9 h-9 rounded-xl bg-white items-center justify-center mr-3 border border-slate-100">
-                <Ionicons name={item.icon} size={18} color="#0F172A" />
+                <Ionicons name={item.icon} size={18} color={COLORS.primary} />
               </View>
               <View className="flex-1">
                 <Text className="text-[14px] font-hanken-extrabold text-slate-900">

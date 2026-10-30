@@ -3,6 +3,7 @@ import { View, Text, TouchableOpacity } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 
 import { OptionCard } from "./OptionCard";
+import { COLORS } from "@/constants/theme";
 
 export interface ProfileMenuItem<Id extends string = string> {
   id: Id;
@@ -32,12 +33,12 @@ export function ProfileMenuList<Id extends string>({
           }`}
         >
           <View className="flex-row items-center">
-            <Ionicons name={item.icon} size={18} color="#475569" />
+            <Ionicons name={item.icon} size={18} color={COLORS.accent} />
             <Text className="text-[14px] font-hanken-bold text-slate-800 ml-3">
               {item.label}
             </Text>
           </View>
-          <Ionicons name="chevron-forward" size={16} color="#94A3B8" />
+          <Ionicons name="chevron-forward" size={16} color={COLORS.onSurfaceSubtle} />
         </TouchableOpacity>
       ))}
     </OptionCard>

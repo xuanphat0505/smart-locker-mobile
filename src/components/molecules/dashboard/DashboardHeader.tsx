@@ -60,7 +60,7 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
           onPress={handleNotificationPress}
           className="w-10 h-10 rounded-full bg-white justify-center items-center border border-slate-200 shadow-sm relative"
         >
-          <Ionicons name="notifications-outline" size={19} color="#1E293B" />
+          <Ionicons name="notifications-outline" size={19} color={COLORS.secondary} />
           {unreadNotifications > 0 && (
             <View
               accessibilityLabel={`${unreadNotifications} unread notifications`}

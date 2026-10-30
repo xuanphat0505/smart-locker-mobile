@@ -11,6 +11,7 @@ import {
   PricingSnapshot,
   ResidentPricingResponse,
 } from "@/types";
+import { getServerMessage } from "@/apis/client";
 
 interface CheckoutIntent {
   paymentUrl?: string;
@@ -78,9 +79,7 @@ function usePaymentCheckout() {
           );
         }
       } catch (err) {
-        const serverMessage = (
-          err as { response?: { data?: { message?: string } } }
-        )?.response?.data?.message;
+        const serverMessage = getServerMessage(err);
         Alert.alert(
           "Payment Initialization Error",
           serverMessage || "Failed to initialize payment session",

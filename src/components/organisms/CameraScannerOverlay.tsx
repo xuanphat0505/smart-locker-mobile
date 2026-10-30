@@ -195,7 +195,7 @@ export const CameraScannerOverlay: React.FC<CameraScannerOverlayProps> = ({
             onPress={onClose}
             className="w-10 h-10 rounded-full bg-black/40 justify-center items-center border border-white/20"
           >
-            <Ionicons name="arrow-back" size={20} color="#FFFFFF" />
+            <Ionicons name="arrow-back" size={20} color={COLORS.onPrimary} />
           </TouchableOpacity>
 
           <Text className="text-[17px] font-hanken-extrabold text-white">
@@ -235,9 +235,9 @@ export const CameraScannerOverlay: React.FC<CameraScannerOverlayProps> = ({
                 left: 12,
                 right: 12,
                 height: 2.5,
-                backgroundColor: "#FFFFFF",
+                backgroundColor: COLORS.onPrimary,
                 borderRadius: 2,
-                shadowColor: "#FFFFFF",
+                shadowColor: COLORS.onPrimary,
                 shadowOpacity: 0.9,
                 shadowRadius: 6,
                 elevation: 6,

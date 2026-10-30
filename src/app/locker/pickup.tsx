@@ -27,6 +27,7 @@ import {
   PickupActionFooter,
   ParcelReadyView,
 } from "@/components/molecules/locker";
+import { parseLockerQr } from "@/utils/normalize";
 
 // Màn hình nhận hàng thông minh tại trạm tủ tích hợp mở tủ BLE và phối cảnh 3D
 export default function LockerPickupScreen() {
@@ -140,26 +141,7 @@ export default function LockerPickupScreen() {
   const handleQrScanSuccess = (rawData: string, _mode: ScanMode) => {
     if (isScanningLockedRef.current) return;
 
-    const trimmed = rawData.trim();
-    let scannedStation = "";
-    let token: string | undefined = undefined;
-
-    if (trimmed.includes(":")) {
-      const parts = trimmed.split(":");
-      scannedStation = parts[0].trim().toUpperCase();
-      token = parts[1]?.trim().toUpperCase();
-    } else if (trimmed.startsWith("smartlocker://")) {
-      try {
-        const url = new URL(trimmed);
-        const pathParts = url.pathname.replace(/^\//, "").split("/");
-        scannedStation = pathParts[pathParts.length - 1]?.toUpperCase() || "";
-        token = url.searchParams.get("token")?.toUpperCase() || undefined;
-      } catch {
-        scannedStation = trimmed.toUpperCase();
-      }
-    } else {
-      scannedStation = trimmed.toUpperCase();
-    }
+    const { stationCode: scannedStation, token } = parseLockerQr(rawData);
 
     if (scannedStation !== targetStation.toUpperCase()) {
       safeNotification(Haptics.NotificationFeedbackType.Warning);

@@ -75,7 +75,7 @@ export default function LockerSuccessScreen() {
         {/* Biểu tượng thành công phát sáng xanh lục bảo */}
         <View className="my-6" style={SHADOW.glowSuccess}>
           <View className="w-22 h-22 rounded-full bg-success justify-center items-center border-4 border-[#34D399]">
-            <Ionicons name="checkmark" size={48} color="#FFFFFF" />
+            <Ionicons name="checkmark" size={48} color={COLORS.onPrimary} />
           </View>
         </View>
 
@@ -139,7 +139,7 @@ export default function LockerSuccessScreen() {
                 onPress={handleDropNextPackage}
                 variant="primary"
                 size="lg"
-                icon={<Ionicons name="add-circle" size={20} color="#FFFFFF" />}
+                icon={<Ionicons name="add-circle" size={20} color={COLORS.onPrimary} />}
                 className="mb-3"
               />
 
@@ -160,7 +160,7 @@ export default function LockerSuccessScreen() {
                 onPress={() => router.replace("/(tabs)")}
                 variant="primary"
                 size="lg"
-                icon={<Ionicons name="home" size={20} color="#FFFFFF" />}
+                icon={<Ionicons name="home" size={20} color={COLORS.onPrimary} />}
                 className="mb-3"
               />
 

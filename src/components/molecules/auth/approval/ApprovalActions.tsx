@@ -2,6 +2,7 @@ import React from "react";
 import { View, Text, TouchableOpacity } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { ApprovalStatus } from "@/types/auth.interface";
+import { COLORS } from "@/constants/theme";
 
 interface ApprovalActionsProps {
   status: ApprovalStatus;
@@ -29,7 +30,7 @@ export const ApprovalActions: React.FC<ApprovalActionsProps> = ({
           <Ionicons
             name="refresh-outline"
             size={18}
-            color="#FFFFFF"
+            color={COLORS.onPrimary}
             style={{
               transform: [{ rotate: isChecking ? "180deg" : "0deg" }],
             }}
@@ -45,7 +46,7 @@ export const ApprovalActions: React.FC<ApprovalActionsProps> = ({
         activeOpacity={0.7}
         className="h-[50px] bg-white rounded-2xl justify-center items-center flex-row border border-slate-200"
       >
-        <Ionicons name="call-outline" size={16} color="#0F172A" />
+        <Ionicons name="call-outline" size={16} color={COLORS.primary} />
         <Text className="text-[13px] font-geist-semibold text-slate-700 ml-2">
           Management Office Hotline: 1900 8888
         </Text>

@@ -244,7 +244,7 @@ export function GuideModal({ visible, onClose }: GuideModalProps) {
           <Ionicons
             name="time-outline"
             size={14}
-            color="#94A3B8"
+            color={COLORS.onSurfaceSubtle}
             style={{ marginRight: 6 }}
           />
           <Text className="text-[11px] font-geist text-slate-400 flex-1">

@@ -113,7 +113,7 @@ export const GlowButton: React.FC<GlowButtonProps> = ({
         >
           {loading ? (
             <View className="flex-row items-center justify-center">
-              <ActivityIndicator color="#FFFFFF" size="small" style={{ marginRight: 8 }} />
+              <ActivityIndicator color={COLORS.onPrimary} size="small" style={{ marginRight: 8 }} />
               <Text
                 className={`text-white font-hanken-extrabold tracking-[0.3px] ${textSizeClasses}`}
                 style={textStyle}

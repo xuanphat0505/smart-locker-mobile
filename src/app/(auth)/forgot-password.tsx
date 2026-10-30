@@ -14,6 +14,7 @@ import { AppTextInput, GlowButton } from "@/components/atoms";
 import { COLORS } from "@/constants/theme";
 import { authApi } from "@/apis/authApi";
 import { showErrorToast, showSuccessToast } from "@/config/toastConfig";
+import { getServerMessage } from "@/apis/client";
 
 // Màn hình Yêu cầu Gửi Mã OTP Đặt lại Mật khẩu qua Email cho cư dân
 export default function ForgotPasswordScreen() {
@@ -51,7 +52,7 @@ export default function ForgotPasswordScreen() {
       });
     } catch (error: any) {
       const errorMsg =
-        error?.response?.data?.message ||
+        getServerMessage(error) ||
         "Failed to send verification code. Please try again.";
       setErrorMessage(errorMsg);
       showErrorToast("Request Failed", errorMsg);
@@ -89,7 +90,7 @@ export default function ForgotPasswordScreen() {
             className="w-10 h-10 rounded-full bg-white items-center justify-center mb-6 border border-slate-200"
             activeOpacity={0.7}
           >
-            <Ionicons name="arrow-back" size={20} color="#0F172A" />
+            <Ionicons name="arrow-back" size={20} color={COLORS.primary} />
           </TouchableOpacity>
 
           <View>

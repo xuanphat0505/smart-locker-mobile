@@ -15,6 +15,7 @@ import {
   getBiometricLockerProtection,
   authenticateWithFingerprint,
 } from "@/utils/biometricAuth";
+import { getServerMessage } from "@/apis/client";
 
 export interface UsePickupFlowOptions {
   stationCode: string;
@@ -380,7 +381,7 @@ export function usePickupFlow({
         const msg =
           err?.response?.status === 429
             ? "Bạn đã thử quá nhiều lần. Vui lòng chờ một lúc rồi thử lại."
-            : err?.response?.data?.message ||
+            : getServerMessage(err) ||
               err?.message ||
               "Mã OTP không hợp lệ hoặc kiện hàng đã được nhận";
         setErrorMessage(msg);

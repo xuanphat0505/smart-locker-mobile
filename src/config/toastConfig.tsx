@@ -2,6 +2,7 @@ import React from "react";
 import { View, Text } from "react-native";
 import Toast, { ToastConfig, BaseToastProps } from "react-native-toast-message";
 import { Ionicons } from "@expo/vector-icons";
+import { COLORS } from "@/constants/theme";
 
 interface BaseToastItemProps extends BaseToastProps {
   borderColor: string;
@@ -52,7 +53,7 @@ export const SuccessToast: React.FC<BaseToastProps> = (props) => (
     badgeBg="bg-[#10B981]/15"
     badgeBorder="border-[#10B981]/30"
     iconName="checkmark-circle"
-    iconColor="#10B981"
+    iconColor={COLORS.success}
   />
 );
 
@@ -64,7 +65,7 @@ export const ErrorToast: React.FC<BaseToastProps> = (props) => (
     badgeBg="bg-[#EF4444]/15"
     badgeBorder="border-[#EF4444]/30"
     iconName="alert-circle"
-    iconColor="#EF4444"
+    iconColor={COLORS.error}
   />
 );
 

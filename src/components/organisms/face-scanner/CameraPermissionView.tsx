@@ -4,6 +4,7 @@ import { PermissionResponse } from "expo-camera";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { safeImpact } from "@/utils/haptics";
+import { COLORS } from "@/constants/theme";
 
 interface CameraPermissionViewProps {
   permission: PermissionResponse | null;
@@ -30,7 +31,7 @@ export const CameraPermissionView: React.FC<CameraPermissionViewProps> = ({
   if (!permission) {
     return (
       <View className="flex-1 bg-slate-950 items-center justify-center p-6">
-        <ActivityIndicator size="large" color="#FFFFFF" />
+        <ActivityIndicator size="large" color={COLORS.onPrimary} />
         <Text className="text-white text-sm font-geist mt-3">
           Preparing camera...
         </Text>
@@ -41,7 +42,7 @@ export const CameraPermissionView: React.FC<CameraPermissionViewProps> = ({
   return (
     <View className="flex-1 bg-slate-950 items-center justify-center p-6">
       <View className="w-16 h-16 rounded-full bg-slate-800 items-center justify-center mb-4">
-        <Ionicons name="camera-reverse-outline" size={32} color="#94A3B8" />
+        <Ionicons name="camera-reverse-outline" size={32} color={COLORS.onSurfaceSubtle} />
       </View>
       <Text className="text-white text-lg font-hanken-bold text-center mb-2">
         Camera Permission Required

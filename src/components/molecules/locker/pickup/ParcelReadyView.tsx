@@ -71,7 +71,7 @@ export const ParcelReadyView: React.FC<ParcelReadyViewProps> = ({
               className="absolute left-3 top-3 flex-row items-center bg-on-surface rounded-full px-3 py-1.5"
               accessibilityLabel={`Box ${lockerCode} is open`}
             >
-              <Ionicons name="lock-open-outline" size={14} color="#FFFFFF" />
+              <Ionicons name="lock-open-outline" size={14} color={COLORS.onPrimary} />
               <Text className="text-[13px] font-geist-semibold text-white ml-1.5">
                 Box {lockerCode}
               </Text>

@@ -2,6 +2,7 @@ import React from "react";
 import { View, Text, TouchableOpacity, Linking, Alert } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
+import { safeImpact } from "@/utils/haptics";
 import { COLORS } from "@/constants/theme";
 import { BottomSheetModal } from "@/components/molecules/common";
 
@@ -27,7 +28,7 @@ export function SupportModal({
   // Thực hiện cuộc gọi tới số điện thoại hotline của ban quản lý
   const handleMakeCall = async (phoneNumber: string) => {
     try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      safeImpact(Haptics.ImpactFeedbackStyle.Light);
       const cleanPhone = phoneNumber.replace(/[^0-9+]/g, "");
       const url = `tel:${cleanPhone}`;
       const canOpen = await Linking.canOpenURL(url);
@@ -50,7 +51,7 @@ export function SupportModal({
   // Mở ứng dụng thư điện tử để gửi yêu cầu hỗ trợ tới ban quản lý tòa nhà
   const handleSendEmail = async () => {
     try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      safeImpact(Haptics.ImpactFeedbackStyle.Light);
       const targetEmail = email || DEFAULT_SUPPORT_EMAIL;
       const subject = encodeURIComponent(
         `[Smart Locker] Resident Support - ${buildingName || "Apartment"}`,
@@ -128,7 +129,7 @@ export function SupportModal({
             onPress={handleSendEmail}
             className="w-10 h-10 rounded-full bg-white border border-slate-200 items-center justify-center"
           >
-            <Ionicons name="mail-outline" size={17} color="#0F172A" />
+            <Ionicons name="mail-outline" size={17} color={COLORS.primary} />
           </TouchableOpacity>
         </View>
       </View>
@@ -138,7 +139,7 @@ export function SupportModal({
         <Ionicons
           name="location-outline"
           size={14}
-          color="#64748B"
+          color={COLORS.onSurfaceVariant}
           style={{ marginRight: 6 }}
         />
         <Text className="text-[11px] font-geist text-slate-500 flex-1">

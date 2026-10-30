@@ -5,5 +5,4 @@ export * from "./shipments";
 export * from "./locker";
 export * from "./auth";
 export * from "./profile";
-export * from "./payment";
 

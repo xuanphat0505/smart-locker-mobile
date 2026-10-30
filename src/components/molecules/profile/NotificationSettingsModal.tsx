@@ -138,7 +138,7 @@ export function NotificationSettingsModal({
 
     setIsSendingTest(true);
     try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      safeImpact(Haptics.ImpactFeedbackStyle.Medium);
 
       await Notifications.scheduleNotificationAsync({
         content: {
@@ -277,7 +277,7 @@ export function NotificationSettingsModal({
                 handleTogglePreference("parcelArrival", val)
               }
               trackColor={{ false: COLORS.outline, true: COLORS.primary }}
-              thumbColor="#FFFFFF"
+              thumbColor={COLORS.onPrimary}
             />
           </View>
 
@@ -307,7 +307,7 @@ export function NotificationSettingsModal({
                 handleTogglePreference("overdueAlert", val)
               }
               trackColor={{ false: COLORS.outline, true: COLORS.primary }}
-              thumbColor="#FFFFFF"
+              thumbColor={COLORS.onPrimary}
             />
           </View>
 
@@ -337,7 +337,7 @@ export function NotificationSettingsModal({
                 handleTogglePreference("systemUpdate", val)
               }
               trackColor={{ false: COLORS.outline, true: COLORS.primary }}
-              thumbColor="#FFFFFF"
+              thumbColor={COLORS.onPrimary}
             />
           </View>
         </View>

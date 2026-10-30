@@ -72,7 +72,7 @@ export const AccessRow: React.FC<AccessRowProps> = ({
             <Text className="text-[10px] font-geist-bold text-rose-600 mr-1.5">
               FAIL
             </Text>
-            <Ionicons name="close-circle" size={15} color="#EF4444" />
+            <Ionicons name="close-circle" size={15} color={COLORS.error} />
           </View>
         ) : checking ? (
           <View className="flex-row items-center bg-slate-100 px-2.5 py-1 rounded-full border border-slate-200">
@@ -86,14 +86,14 @@ export const AccessRow: React.FC<AccessRowProps> = ({
             <Text className="text-[9px] font-geist-bold text-slate-400 mr-1">
               BLOCKED
             </Text>
-            <Ionicons name="remove-circle-outline" size={13} color="#94A3B8" />
+            <Ionicons name="remove-circle-outline" size={13} color={COLORS.onSurfaceSubtle} />
           </View>
         ) : (
           <View className="flex-row items-center bg-slate-50 px-2.5 py-1 rounded-full border border-slate-200/80">
             <Text className="text-[9px] font-geist-bold text-slate-400 mr-1">
               WAIT
             </Text>
-            <Ionicons name="ellipsis-horizontal" size={13} color="#94A3B8" />
+            <Ionicons name="ellipsis-horizontal" size={13} color={COLORS.onSurfaceSubtle} />
           </View>
         )}
       </View>

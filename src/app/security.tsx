@@ -28,6 +28,7 @@ import {
   getBiometricLockerProtection,
   setBiometricLockerProtection,
 } from "@/utils/biometricAuth";
+import { getServerMessage } from "@/apis/client";
 
 // Màn hình quản lý trung tâm cài đặt bảo mật và phiên đăng nhập của người dùng
 export default function SecurityScreen() {
@@ -133,7 +134,7 @@ export default function SecurityScreen() {
       setIsFaceScanVisible(false);
     } catch (err: any) {
       const msg =
-        err?.response?.data?.message ||
+        getServerMessage(err) ||
         err?.message ||
         "Face ID enrollment failed. Please try again.";
       Alert.alert("Face ID Error", msg);
@@ -152,7 +153,7 @@ export default function SecurityScreen() {
       Alert.alert("Removed", "Your Face ID data has been deleted.");
     } catch (err: any) {
       const msg =
-        err?.response?.data?.message ||
+        getServerMessage(err) ||
         err?.message ||
         "Could not remove Face ID. Please try again.";
       Alert.alert("Face ID Error", msg);
@@ -192,7 +193,7 @@ export default function SecurityScreen() {
           onPress={handleBack}
           className="w-10 h-10 rounded-full bg-white items-center justify-center border border-slate-200 mr-3"
         >
-          <Ionicons name="arrow-back" size={20} color="#0F172A" />
+          <Ionicons name="arrow-back" size={20} color={COLORS.primary} />
         </TouchableOpacity>
 
         <Text className="text-[20px] font-hanken-extrabold text-slate-900">
@@ -237,7 +238,7 @@ export default function SecurityScreen() {
                 </View>
               </View>
 
-              <Ionicons name="chevron-forward" size={16} color="#64748B" />
+              <Ionicons name="chevron-forward" size={16} color={COLORS.onSurfaceVariant} />
             </TouchableOpacity>
           </View>
         </View>
@@ -298,7 +299,7 @@ export default function SecurityScreen() {
                     {user.faceAuth?.enabled ? "Active" : "Not Set"}
                   </Text>
                 </View>
-                <Ionicons name="chevron-forward" size={16} color="#64748B" />
+                <Ionicons name="chevron-forward" size={16} color={COLORS.onSurfaceVariant} />
               </View>
             </TouchableOpacity>
 
@@ -352,7 +353,7 @@ export default function SecurityScreen() {
                     false: "#E2E8F0",
                     true: COLORS.primary,
                   }}
-                  thumbColor="#FFFFFF"
+                  thumbColor={COLORS.onPrimary}
                 />
               </View>
             </TouchableOpacity>
@@ -387,7 +388,7 @@ export default function SecurityScreen() {
                     false: "#E2E8F0",
                     true: COLORS.primary,
                   }}
-                  thumbColor="#FFFFFF"
+                  thumbColor={COLORS.onPrimary}
                 />
               </View>
             </TouchableOpacity>
@@ -399,7 +400,7 @@ export default function SecurityScreen() {
           <Ionicons
             name="phone-portrait-outline"
             size={18}
-            color="#64748B"
+            color={COLORS.onSurfaceVariant}
             style={{ marginTop: 2, marginRight: 10 }}
           />
           <View className="flex-1">

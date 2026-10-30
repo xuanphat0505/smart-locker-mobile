@@ -4,13 +4,14 @@ import { Image } from "expo-image";
 import { Ionicons } from "@expo/vector-icons";
 import Toast from "react-native-toast-message";
 import * as Haptics from "expo-haptics";
-import { safeImpact } from "@/utils/haptics";
+import { safeImpact, safeNotification } from "@/utils/haptics";
 import { useAuthStore } from "@/store/useAuthStore";
 import { userApi } from "@/apis/userApi";
 import { getErrorMessage } from "@/apis/client";
 import { DEFAULT_AVATAR_URL } from "@/constants";
 import { AvatarPickerModal } from "./AvatarPickerModal";
 import { AvatarPreviewModal } from "./AvatarPreviewModal";
+import { COLORS } from "@/constants/theme";
 
 interface UserAvatarProps {
   size?: number;
@@ -70,14 +71,14 @@ export function UserAvatar({
       const response = await userApi.updateAvatar(formData);
       updateAvatar(response.avatar);
 
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      safeNotification(Haptics.NotificationFeedbackType.Success);
       Toast.show({
         type: "success",
         text1: "Thành công",
         text2: "Cập nhật ảnh đại diện thành công",
       });
     } catch (err) {
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+      safeNotification(Haptics.NotificationFeedbackType.Error);
       const errorMessage = getErrorMessage(err);
       Toast.show({
         type: "error",
@@ -116,7 +117,7 @@ export function UserAvatar({
           {/* Lớp phủ xoay chờ khi đang truyền file ảnh lên máy chủ */}
           {isUploading && (
             <View className="absolute inset-0 bg-black/60 justify-center items-center">
-              <ActivityIndicator size="small" color="#0F172A" />
+              <ActivityIndicator size="small" color={COLORS.primary} />
             </View>
           )}
         </View>
@@ -127,7 +128,7 @@ export function UserAvatar({
             className="absolute bottom-0 right-0 rounded-full bg-primary justify-center items-center border-2 border-white"
             style={{ width: badgeSize, height: badgeSize }}
           >
-            <Ionicons name="camera" size={iconSize} color="#FFFFFF" />
+            <Ionicons name="camera" size={iconSize} color={COLORS.onPrimary} />
           </View>
         )}
       </TouchableOpacity>

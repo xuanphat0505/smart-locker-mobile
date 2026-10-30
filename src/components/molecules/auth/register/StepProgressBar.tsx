@@ -35,7 +35,7 @@ export const StepProgressBar: React.FC<StepProgressBarProps> = ({
           onPress={onBack}
           activeOpacity={0.7}
         >
-          <Ionicons name="arrow-back" size={20} color="#0F172A" />
+          <Ionicons name="arrow-back" size={20} color={COLORS.primary} />
         </TouchableOpacity>
       </View>
 
