@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useRef, useEffect } from "react";
+import React, { useState, useCallback } from "react";
 import { View, Text, ScrollView, TouchableOpacity } from "react-native";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -9,13 +9,23 @@ import { COLORS } from "@/constants/theme";
 import {
   useLockerHardwareSocket,
   HardwareStatusPayload,
+  DepositResultPayload,
 } from "@/hooks/useLockerHardwareSocket";
+import { useDepositConfirmation } from "@/hooks/useDepositConfirmation";
+import { showErrorToast, showInfoToast } from "@/config/toastConfig";
+import { DepositStatusResponse } from "@/types";
+
+// Lý do hủy lượt gửi do server trả về, chuyển thành thông báo dễ hiểu
+const CANCEL_MESSAGES: Record<string, string> = {
+  EXPIRED_EMPTY: "No package was detected in the compartment in time.",
+  EXPIRED_NO_SENSOR_DATA: "No sensor data was received from the locker.",
+  MISSING_UNLOCK_TIME: "The deposit session is invalid.",
+};
 
 // Màn hình theo dõi và điều khiển tương tác phần cứng IoT trực tiếp thời gian thực
 export default function LockerInteractionScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const autoFinishTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [isDevMode, setIsDevMode] = useState(false);
 
   const {
@@ -23,34 +33,70 @@ export default function LockerInteractionScreen() {
     simulateHardwareNextStep,
     completeCurrentDelivery,
     setHardwareStepBySensor,
+    setHardwareStep,
+    lastCreatedPackage,
+    depositToken,
   } = useLockerStore();
 
-  // Dọn dẹp timer khi rời màn hình
-  useEffect(() => {
-    return () => {
-      if (autoFinishTimerRef.current) {
-        clearTimeout(autoFinishTimerRef.current);
-      }
-    };
-  }, []);
+  // Server đã xác nhận bằng cảm biến: ghi nhận đơn với dữ liệu thật và chuyển sang màn hình thành công
+  const handleDepositConfirmed = useCallback(
+    (status: DepositStatusResponse) => {
+      const newShipment = completeCurrentDelivery(status.package);
+      router.replace({
+        pathname: "/locker/success",
+        params: {
+          trackingCode: newShipment.trackingCode,
+          lockerCode: newShipment.lockerCode,
+          otpCode: newShipment.otpCode,
+          mode: "SHIPPER",
+        },
+      });
+    },
+    [completeCurrentDelivery, router],
+  );
 
-  // Hoàn tất quá trình gửi hàng và chuyển sang màn hình thành công
-  const handleFinishDelivery = useCallback(() => {
-    if (autoFinishTimerRef.current) {
-      clearTimeout(autoFinishTimerRef.current);
-      autoFinishTimerRef.current = null;
+  // Server hủy lượt gửi vì không phát hiện hàng: báo lỗi và quay lại màn chọn ngăn
+  const handleDepositCancelled = useCallback(
+    (status: DepositStatusResponse) => {
+      showErrorToast(
+        "Deposit Cancelled",
+        CANCEL_MESSAGES[status.cancelReason || ""] ||
+          "The deposit was cancelled. Please try again.",
+      );
+      setHardwareStep(1);
+      router.replace("/locker/select");
+    },
+    [router, setHardwareStep],
+  );
+
+  // Theo dõi kết quả xác nhận từ server bằng cách hỏi định kỳ
+  const { checkNow } = useDepositConfirmation({
+    packageId: lastCreatedPackage?._id,
+    depositToken,
+    onConfirmed: handleDepositConfirmed,
+    onCancelled: handleDepositCancelled,
+  });
+
+  // Khi server báo kết quả qua socket thì hỏi lại ngay để lấy dữ liệu đầy đủ
+  const handleDepositResult = useCallback(
+    (data: DepositResultPayload) => {
+      if (data.packageId === lastCreatedPackage?._id) {
+        checkNow();
+      }
+    },
+    [lastCreatedPackage?._id, checkNow],
+  );
+
+  // Người dùng bấm xác nhận: chỉ hoàn tất khi server đã xác nhận, nếu chưa thì báo đang chờ
+  const handleFinishDelivery = useCallback(async () => {
+    const status = await checkNow();
+    if (status?.status === "PENDING_DEPOSIT") {
+      showInfoToast(
+        "Waiting for confirmation",
+        "The system is verifying the package with the locker sensors.",
+      );
     }
-    const newShipment = completeCurrentDelivery();
-    router.replace({
-      pathname: "/locker/success",
-      params: {
-        trackingCode: newShipment.trackingCode,
-        lockerCode: newShipment.lockerCode,
-        otpCode: newShipment.otpCode,
-        mode: "SHIPPER",
-      },
-    });
-  }, [completeCurrentDelivery, router]);
+  }, [checkNow]);
 
   // Xử lý sự kiện cảm biến từ phần cứng ESP32 gửi lên qua Socket.IO
   const handleHardwareEvent = useCallback(
@@ -81,10 +127,6 @@ export default function LockerInteractionScreen() {
         activeDraft.hardwareStep === 4 &&
         doorStatus === "OPEN"
       ) {
-        if (autoFinishTimerRef.current) {
-          clearTimeout(autoFinishTimerRef.current);
-          autoFinishTimerRef.current = null;
-        }
         setHardwareStepBySensor(3, true, false);
       }
 
@@ -99,29 +141,23 @@ export default function LockerInteractionScreen() {
         (event === "DOOR_CLOSED" || doorStatus === "CLOSED") &&
         activeDraft.hardwareStep >= 3
       ) {
+        // Chỉ cập nhật giao diện; việc hoàn tất do server xác nhận
         setHardwareStepBySensor(4, false, true);
-
-        // Tự động chuyển hướng sang màn hình thành công sau 1.5 giây
-        if (!autoFinishTimerRef.current) {
-          autoFinishTimerRef.current = setTimeout(() => {
-            handleFinishDelivery();
-          }, 1500);
-        }
       }
     },
     [
       activeDraft.hardwareStep,
       activeDraft.isPackageDetected,
       setHardwareStepBySensor,
-      handleFinishDelivery,
     ],
   );
 
   // Kết nối socket lắng nghe sự kiện trạm tủ thời gian thực
   const { isConnected: isSocketConnected } = useLockerHardwareSocket({
-    lockerCode: activeDraft.lockerCode || "LK-S101-01",
+    lockerCode: activeDraft.lockerCode,
     boxNumber: activeDraft.selectedLockerCode,
     onHardwareEvent: handleHardwareEvent,
+    onDepositResult: handleDepositResult,
   });
 
   return (

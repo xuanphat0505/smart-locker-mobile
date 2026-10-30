@@ -18,6 +18,7 @@ import { evaluatePassword } from "@/utils/password";
 import { COLORS } from "@/constants/theme";
 import { authApi } from "@/apis/authApi";
 import { showErrorToast, showSuccessToast } from "@/config/toastConfig";
+import { getServerMessage } from "@/apis/client";
 
 // Màn hình Xác thực Mã OTP và Đặt lại Mật khẩu Mới cho cư dân
 export default function ResetPasswordScreen() {
@@ -96,7 +97,7 @@ export default function ResetPasswordScreen() {
       );
     } catch (error: any) {
       const errorMsg =
-        error?.response?.data?.message ||
+        getServerMessage(error) ||
         "Failed to resend code. Please try again shortly.";
       setErrorMessage(errorMsg);
       showErrorToast("Request Failed", errorMsg);
@@ -155,7 +156,7 @@ export default function ResetPasswordScreen() {
       });
     } catch (error: any) {
       const errorMsg =
-        error?.response?.data?.message ||
+        getServerMessage(error) ||
         "Failed to reset password. Please check your verification code.";
       setErrorMessage(errorMsg);
       showErrorToast("Reset Failed", errorMsg);
@@ -188,7 +189,7 @@ export default function ResetPasswordScreen() {
             className="w-10 h-10 rounded-full bg-white items-center justify-center mb-6 border border-slate-200"
             activeOpacity={0.7}
           >
-            <Ionicons name="arrow-back" size={20} color="#0F172A" />
+            <Ionicons name="arrow-back" size={20} color={COLORS.primary} />
           </TouchableOpacity>
 
           <View>
@@ -206,7 +207,7 @@ export default function ResetPasswordScreen() {
             {params.email ? (
               <View className="flex-row items-center justify-between p-3.5 bg-white rounded-xl border border-slate-200 mb-6">
                 <View className="flex-row items-center flex-1 mr-2">
-                  <View className="w-8 h-8 rounded-lg bg-blue-50 items-center justify-center mr-3 border border-blue-100">
+                  <View className="w-8 h-8 rounded-lg bg-slate-100 items-center justify-center mr-3 border border-slate-200">
                     <Ionicons name="mail-outline" size={16} color={COLORS.primary} />
                   </View>
                   <View className="flex-1">

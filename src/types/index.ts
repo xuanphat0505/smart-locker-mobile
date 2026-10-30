@@ -4,3 +4,4 @@ export * from './building.interface';
 export * from './locker.interface';
 export * from './package.interface';
 export * from './payment.interface';
+export * from './issue.interface';

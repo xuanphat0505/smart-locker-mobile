@@ -1,5 +1,11 @@
 import React, { useRef } from 'react';
-import { View, Text, TextInput, ActivityIndicator } from 'react-native';
+import {
+  View,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  ActivityIndicator,
+} from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import Animated, { FadeInRight } from 'react-native-reanimated';
 import { AppTextInput, GlowButton } from '@/components/atoms';
@@ -17,6 +23,9 @@ interface PasswordSecurityStepProps {
   errorMessage?: string;
   isLoading?: boolean;
   submitButtonTitle?: string;
+  agreedToTerms: boolean;
+  setAgreedToTerms: (val: boolean) => void;
+  onOpenLegal: (doc: 'privacy' | 'terms') => void;
   onFocusField?: () => void;
   onSubmit: () => void;
 }
@@ -32,6 +41,9 @@ export const PasswordSecurityStep: React.FC<PasswordSecurityStepProps> = ({
   errorMessage,
   isLoading = false,
   submitButtonTitle = 'COMPLETE REGISTRATION',
+  agreedToTerms,
+  setAgreedToTerms,
+  onOpenLegal,
   onFocusField,
   onSubmit,
 }) => {
@@ -127,6 +139,39 @@ export const PasswordSecurityStep: React.FC<PasswordSecurityStepProps> = ({
           </Text>
         </View>
       )}
+
+      {/* Đồng ý Điều khoản sử dụng và Chính sách quyền riêng tư */}
+      <View className="flex-row items-start mb-4">
+        <TouchableOpacity
+          activeOpacity={0.8}
+          onPress={() => setAgreedToTerms(!agreedToTerms)}
+          hitSlop={8}
+          className="mt-0.5"
+        >
+          <Ionicons
+            name={agreedToTerms ? 'checkbox' : 'square-outline'}
+            size={22}
+            color={agreedToTerms ? COLORS.primary : '#94A3B8'}
+          />
+        </TouchableOpacity>
+        <Text className="flex-1 text-[13px] font-hanken text-slate-500 ml-2.5 leading-5">
+          I agree to the{' '}
+          <Text
+            className="font-hanken-bold text-slate-900 underline"
+            onPress={() => onOpenLegal('terms')}
+          >
+            Terms of Use
+          </Text>{' '}
+          and{' '}
+          <Text
+            className="font-hanken-bold text-slate-900 underline"
+            onPress={() => onOpenLegal('privacy')}
+          >
+            Privacy Policy
+          </Text>
+          , including the use of my Face ID data.
+        </Text>
+      </View>
 
       {/* Thông báo lỗi nếu có */}
       {!!errorMessage && (

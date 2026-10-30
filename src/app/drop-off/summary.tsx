@@ -4,67 +4,56 @@ import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Haptics from "expo-haptics";
+import { safeImpact } from "@/utils/haptics";
 import { useLockerStore } from "@/store/useLockerStore";
 import { GlowButton } from "@/components/atoms/GlowButton";
 import { COLORS, SHADOW } from "@/constants/theme";
 
-// Màn hình Bảng Tổng Kết Phiên Giao Hàng Hàng Loạt dành cho Tài Xế Shipper
+// Màn hình Bảng Delivery Session Summary Hàng Loạt dành cho Tài Xế Shipper
 export default function DropOffSessionSummaryScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { sessionDropOffHistory, resetDropOffSession, shipperPhone } =
-    useLockerStore();
+  const {
+    sessionDropOffHistory,
+    resetDropOffSession,
+    shipperName,
+    shipperPhone,
+    isShipperVerified,
+    currentLocker,
+  } = useLockerStore();
 
-  // Dữ liệu hiển thị fallback nếu phiên chưa có đơn
-  const items =
-    sessionDropOffHistory.length > 0
-      ? sessionDropOffHistory
-      : [
-          {
-            id: "fallback-01",
-            trackingCode: "SPX-539654",
-            receiverName: "Sarah Jenkins",
-            receiverPhone: "+84 987 654 321",
-            apartment: "Căn hộ 12B, Tòa A",
-            tower: "Tòa Tháp A",
-            lockerCode: "04",
-            lockerSize: "M" as const,
-            carrier: "Shopee Xpress",
-            timestamp: "Vừa xong",
-          },
-        ];
+  // Danh sách đơn thật của phiên giao hiện tại, đơn mới nhất ở đầu
+  const items = sessionDropOffHistory;
+  const courierLabel = shipperName || shipperPhone;
 
   // Chia sẻ hoặc lưu biên bản phiên giao
   const handleSaveProof = async () => {
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Light);
 
     const textContent = items
       .map(
         (it, idx) =>
-          `${idx + 1}. [${it.trackingCode}] -> Căn ${it.apartment} -> Ngăn #${it.lockerCode} (${it.lockerSize})`
+          `${idx + 1}. [${it.trackingCode}] -> Apt ${it.apartment} -> Box #${it.lockerCode} (${it.lockerSize})`
       )
       .join("\n");
 
     try {
       await Share.share({
-        title: "Biên Bản Giao Hàng Smart Locker",
-        message: `Biên Bản Giao Tủ Smart Locker - Green Park Tòa A\nTổng: ${items.length} kiện\n\n${textContent}\n\nĐã xác nhận cảm biến chốt khóa an toàn.`,
+        title: "Smart Locker Delivery Report",
+        message: `Smart Locker Delivery Report - ${currentLocker?.name || "Smart Locker"}\nTotal: ${items.length} parcel(s)\n\n${textContent}\n\nLatch lock confirmed by sensors.`,
       });
     } catch {
+      // Người dùng đóng hộp chia sẻ không ném lỗi, nên vào đây là lỗi thật và báo đúng sự thật
       Alert.alert(
-        "Đã lưu biên bản",
-        "Biên bản điện tử đã được ghi nhận vào hệ thống để làm bằng chứng đối soát khi cần."
+        "Unable to share",
+        "The delivery report could not be shared. Please try again."
       );
     }
   };
 
   // Hoàn tất phiên giao hàng và quay về màn hình Login
   const handleFinishSession = () => {
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Medium);
 
     resetDropOffSession();
     router.replace("/(auth)/login");
@@ -88,10 +77,12 @@ export default function DropOffSessionSummaryScreen() {
             <Ionicons name="checkmark-done" size={32} color={COLORS.success} />
           </View>
           <Text className="text-[22px] font-hanken-extrabold text-on-surface text-center">
-            Tổng Kết Phiên Giao Hàng
+            Delivery Session Summary
           </Text>
           <Text className="text-[13px] font-hanken text-on-surface-variant text-center mt-1">
-            Đã bàn giao thành công {items.length} bưu phẩm vào trạm tủ
+            {items.length > 0
+              ? `Successfully deposited ${items.length} parcel(s) into the locker`
+              : "No parcels deposited in this session yet"}
           </Text>
         </View>
 
@@ -101,15 +92,21 @@ export default function DropOffSessionSummaryScreen() {
           style={SHADOW.card}
         >
           <View className="flex-row items-center justify-between mb-3">
-            <View className="flex-row items-center">
+            <View className="flex-row items-center flex-1 mr-2">
               <Ionicons name="business" size={18} color={COLORS.primary} />
-              <Text className="text-[14px] font-hanken-bold text-on-surface ml-2">
-                Trạm Tủ Green Park (Tòa A)
+              <Text
+                className="flex-1 text-[14px] font-hanken-bold text-on-surface ml-2"
+                numberOfLines={2}
+              >
+                {currentLocker?.name || "Smart Locker station"}
               </Text>
             </View>
             <View className="bg-primary/15 px-2.5 py-1 rounded-full">
-              <Text className="text-[11px] font-geist-semibold text-primary">
-                LK-S101-01
+              <Text
+                className="text-[11px] font-geist-semibold text-primary"
+                numberOfLines={1}
+              >
+                {currentLocker?.code || "--"}
               </Text>
             </View>
           </View>
@@ -118,28 +115,30 @@ export default function DropOffSessionSummaryScreen() {
 
           <View className="flex-row justify-between items-center py-1">
             <Text className="text-[12px] font-hanken text-on-surface-variant">
-              Đơn vị vận chuyển:
+              Carrier:
             </Text>
             <Text className="text-[12px] font-geist-semibold text-on-surface">
-              {items[0]?.carrier || "Shopee Xpress"}
+              {items[0]?.carrier || "—"}
             </Text>
           </View>
 
           <View className="flex-row justify-between items-center py-1">
             <Text className="text-[12px] font-hanken text-on-surface-variant">
-              Tài xế bàn giao:
+              Courier:
             </Text>
             <Text className="text-[12px] font-geist-semibold text-primary">
-              {shipperPhone || "0988888888"} (Đã xác thực)
+              {courierLabel
+                ? `${courierLabel}${isShipperVerified ? " (Verified)" : ""}`
+                : "—"}
             </Text>
           </View>
 
           <View className="flex-row justify-between items-center py-1">
             <Text className="text-[12px] font-hanken text-on-surface-variant">
-              Tổng số bưu kiện:
+              Total parcels:
             </Text>
             <Text className="text-[12px] font-geist-bold text-success">
-              {items.length} Kiện đã vào tủ
+              {items.length} deposited
             </Text>
           </View>
         </View>
@@ -147,7 +146,7 @@ export default function DropOffSessionSummaryScreen() {
         {/* Danh sách các kiện hàng đã gửi trong phiên */}
         <View className="mb-6">
           <Text className="text-[15px] font-hanken-bold text-on-surface mb-3">
-            Danh Sách Bưu Kiện Đã Giao ({items.length})
+            Delivered Parcels ({items.length})
           </Text>
 
           <View className="gap-2.5">
@@ -178,7 +177,7 @@ export default function DropOffSessionSummaryScreen() {
                       color={COLORS.success}
                     />
                     <Text className="text-[10px] font-geist-semibold text-success ml-1">
-                      ĐÃ VÀO TỦ
+                      DEPOSITED
                     </Text>
                   </View>
                 </View>
@@ -191,7 +190,7 @@ export default function DropOffSessionSummaryScreen() {
                       color={COLORS.onSurfaceVariant}
                     />
                     <Text className="text-[12px] font-hanken text-on-surface-variant ml-1">
-                      {pkg.apartment}
+                      {pkg.apartment || "—"}
                     </Text>
                   </View>
                   <View className="flex-row items-center">
@@ -201,7 +200,7 @@ export default function DropOffSessionSummaryScreen() {
                       color={COLORS.primary}
                     />
                     <Text className="text-[12px] font-geist-semibold text-primary ml-1">
-                      Ngăn #{pkg.lockerCode} ({pkg.lockerSize})
+                      Box #{pkg.lockerCode} ({pkg.lockerSize})
                     </Text>
                   </View>
                 </View>
@@ -223,16 +222,16 @@ export default function DropOffSessionSummaryScreen() {
               color={COLORS.primary}
             />
             <Text className="text-[14px] font-hanken-bold text-primary ml-2">
-              LƯU / CHIA SẺ BIÊN BẢN GIAO
+              SAVE / SHARE DELIVERY REPORT
             </Text>
           </TouchableOpacity>
 
           <GlowButton
-            title="HOÀN TẤT & RỜI KHỎI TỦ"
+            title="FINISH & LEAVE LOCKER"
             onPress={handleFinishSession}
             variant="primary"
             size="lg"
-            icon={<Ionicons name="log-out-outline" size={20} color="#FFFFFF" />}
+            icon={<Ionicons name="log-out-outline" size={20} color={COLORS.onPrimary} />}
           />
         </View>
       </ScrollView>

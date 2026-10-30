@@ -141,7 +141,7 @@ export const PinCodeDisplay: React.FC<PinCodeDisplayProps> = ({
             cellBg = "bg-rose-50/40";
           } else if (isCurrent) {
             cellBorder = "border-primary";
-            cellBg = "bg-blue-50/20";
+            cellBg = "bg-slate-100/20";
           } else if (isFilled) {
             cellBorder = "border-slate-300";
             cellBg = "bg-slate-50/60";

@@ -6,24 +6,21 @@ import {
   TouchableOpacity,
   TextInput,
   ActivityIndicator,
+  RefreshControl,
 } from "react-native";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useLockerStore, LockerSize } from "@/store/useLockerStore";
 import { LockerGrid2D, ShipperAuthModal } from "@/components/organisms";
+import { TrackingScannerModal } from "@/components/organisms/TrackingScannerModal";
 import { PackageSizePicker } from "@/components/molecules";
 import { GlowButton } from "@/components/atoms/GlowButton";
 import { COLORS, SHADOW } from "@/constants/theme";
 import { showSuccessToast, showErrorToast } from "@/config/toastConfig";
-
-const CARRIERS = [
-  "Shopee Xpress",
-  "GHTK",
-  "GHN",
-  "Viettel Post",
-  "Other",
-];
+import { CARRIER_REGISTRY } from "@/constants/carriers";
+import type { TrackingParseResult } from "@/utils/tracking";
+import { getServerMessage } from "@/apis/client";
 
 const SIZE_RANK: Record<LockerSize, number> = {
   S: 1,
@@ -56,6 +53,8 @@ export default function SelectLockerScreen() {
   const [isLookingUp, setIsLookingUp] = useState(false);
   const [lookupError, setLookupError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [scannerVisible, setScannerVisible] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
 
   // Khôi phục phiên làm việc của tài xế khi mở màn hình
   useEffect(() => {
@@ -64,8 +63,16 @@ export default function SelectLockerScreen() {
 
   // Tải danh sách ngăn tủ thực tế khi vào màn hình hoặc khi đổi mã trạm tủ
   useEffect(() => {
-    const targetCode = activeDraft.lockerCode || "LK-S101-01";
-    fetchLockerBoxes(targetCode);
+    if (!activeDraft.lockerCode) return;
+    fetchLockerBoxes(activeDraft.lockerCode);
+  }, [activeDraft.lockerCode, fetchLockerBoxes]);
+
+  // Kéo xuống để tải lại sơ đồ ngăn tủ mới nhất của trạm đang chọn
+  const handleRefresh = useCallback(async () => {
+    if (!activeDraft.lockerCode) return;
+    setRefreshing(true);
+    await fetchLockerBoxes(activeDraft.lockerCode);
+    setRefreshing(false);
   }, [activeDraft.lockerCode, fetchLockerBoxes]);
 
   // Đổi kích thước bưu phẩm và kiểm tra hủy chọn ngăn cũ nếu bị quá nhỏ
@@ -126,6 +133,24 @@ export default function SelectLockerScreen() {
     [activeDraft.lockerCode, lookupReceiverPhone, updateDraft],
   );
 
+  // Nhận mã vận đơn vừa quét: điền vào bản nháp, tự chọn hãng nếu nhận ra và đóng màn quét
+  const handleTrackingScanned = useCallback(
+    (result: TrackingParseResult) => {
+      updateDraft({
+        trackingId: result.trackingId,
+        ...(result.carrierName ? { carrier: result.carrierName } : {}),
+      });
+      setScannerVisible(false);
+      showSuccessToast(
+        "Tracking Code Scanned",
+        result.carrierName
+          ? `${result.carrierName} · ${result.trackingId}`
+          : result.trackingId,
+      );
+    },
+    [updateDraft],
+  );
+
   // Xác nhận gửi hàng và mở chốt khóa ngăn tủ
   const handleConfirmDropOff = async () => {
     if (!activeDraft.selectedLockerCode) {
@@ -170,7 +195,15 @@ export default function SelectLockerScreen() {
     if (!activeDraft.trackingId.trim()) {
       showErrorToast(
         "Missing Tracking ID",
-        "Please enter or generate a tracking ID for this parcel",
+        "Please scan or enter a tracking ID for this parcel",
+      );
+      return;
+    }
+
+    if (!activeDraft.carrier) {
+      showErrorToast(
+        "Missing Carrier",
+        "Please choose the carrier of this parcel",
       );
       return;
     }
@@ -182,8 +215,8 @@ export default function SelectLockerScreen() {
 
       if (res) {
         showSuccessToast(
-          "Locker Door Opened",
-          `Compartment #${activeDraft.selectedLockerCode} door has been unlocked!`,
+          "Locker Door Unlocked",
+          `Open compartment #${activeDraft.selectedLockerCode} and place the parcel inside.`,
         );
 
         router.push("/locker/interaction");
@@ -191,7 +224,8 @@ export default function SelectLockerScreen() {
     } catch (err: any) {
       setIsSubmitting(false);
       const msg =
-        err?.response?.data?.message ||
+        getServerMessage(err) ||
+        err?.message ||
         "Failed to drop off parcel. Please try again.";
       showErrorToast("Drop-off Failed", msg);
     }
@@ -199,7 +233,7 @@ export default function SelectLockerScreen() {
 
   const stationTitle = currentLocker
     ? `${currentLocker.name} (${currentLocker.code})`
-    : `Smart Locker Station (${activeDraft.lockerCode || "LK-S101-01"})`;
+    : `Smart Locker Station${activeDraft.lockerCode ? ` (${activeDraft.lockerCode})` : ""}`;
 
   return (
     <View
@@ -223,6 +257,14 @@ export default function SelectLockerScreen() {
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 110 }}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={handleRefresh}
+            tintColor={COLORS.primary}
+            colors={[COLORS.primary]}
+          />
+        }
       >
         {/* Card trạng thái xác thực tài xế */}
         {isShipperVerified ? (
@@ -232,7 +274,7 @@ export default function SelectLockerScreen() {
           >
             <View className="flex-row items-center gap-3 flex-1">
               <View className="w-9 h-9 rounded-full bg-emerald-500/15 items-center justify-center">
-                <Ionicons name="shield-checkmark" size={20} color="#10B981" />
+                <Ionicons name="shield-checkmark" size={20} color={COLORS.success} />
               </View>
               <View className="flex-1">
                 <View className="flex-row items-center gap-1.5">
@@ -378,15 +420,12 @@ export default function SelectLockerScreen() {
               className="flex-1 text-[13px] font-geist-semibold text-on-surface ml-2"
             />
             <TouchableOpacity
-              onPress={() =>
-                updateDraft({
-                  trackingId: `SPX-${Math.floor(100000 + Math.random() * 900000)}`,
-                })
-              }
-              className="bg-primary/20 px-2 py-1 rounded"
+              onPress={() => setScannerVisible(true)}
+              className="flex-row items-center bg-primary px-2.5 py-1.5 rounded ml-1"
             >
-              <Text className="text-[11px] font-geist-semibold text-primary">
-                Auto Generate
+              <Ionicons name="scan-outline" size={14} color={COLORS.onPrimary} />
+              <Text className="text-[11px] font-geist-semibold text-white ml-1">
+                Scan
               </Text>
             </TouchableOpacity>
           </View>
@@ -400,22 +439,22 @@ export default function SelectLockerScreen() {
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={{ gap: 8 }}
           >
-            {CARRIERS.map((c) => (
+            {CARRIER_REGISTRY.map((c) => (
               <TouchableOpacity
-                key={c}
-                onPress={() => updateDraft({ carrier: c })}
+                key={c.id}
+                onPress={() => updateDraft({ carrier: c.name })}
                 className={`px-3 py-1.5 rounded-md border ${
-                  activeDraft.carrier === c
+                  activeDraft.carrier === c.name
                     ? "bg-primary border-primary"
                     : "bg-surface-elevated border-outline"
                 }`}
               >
                 <Text
                   className={`text-[12px] font-geist-semibold ${
-                    activeDraft.carrier === c ? "text-white" : "text-on-surface-variant"
+                    activeDraft.carrier === c.name ? "text-white" : "text-on-surface-variant"
                   }`}
                 >
-                  {c}
+                  {c.name}
                 </Text>
               </TouchableOpacity>
             ))}
@@ -467,13 +506,20 @@ export default function SelectLockerScreen() {
           size="lg"
           rightIcon={
             isSubmitting ? (
-              <ActivityIndicator size="small" color="#FFFFFF" />
+              <ActivityIndicator size="small" color={COLORS.onPrimary} />
             ) : (
-              <Ionicons name="lock-open" size={20} color="#FFFFFF" />
+              <Ionicons name="lock-open" size={20} color={COLORS.onPrimary} />
             )
           }
         />
       </View>
+
+      {/* Modal quét mã vạch mã vận đơn */}
+      <TrackingScannerModal
+        visible={scannerVisible}
+        onClose={() => setScannerVisible(false)}
+        onResult={handleTrackingScanned}
+      />
 
       {/* Modal xác thực tài xế giao hàng */}
       <ShipperAuthModal

@@ -10,6 +10,7 @@ import {
 import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import * as Haptics from "expo-haptics";
+import { safeImpact, safeNotification } from "@/utils/haptics";
 import {
   StepProgressBar,
   ResidentInfoStep,
@@ -50,6 +51,7 @@ export default function RegisterResidentScreen() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [agreedToTerms, setAgreedToTerms] = useState(false);
 
   const [errorMessage, setErrorMessage] = useState("");
   const [keyboardBottomInset, setKeyboardBottomInset] = useState(32);
@@ -103,9 +105,7 @@ export default function RegisterResidentScreen() {
       return;
     }
     setErrorMessage("");
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Light);
     setCurrentStep(2);
     setTimeout(() => {
       scrollViewRef.current?.scrollTo({ y: 0, animated: false });
@@ -115,9 +115,7 @@ export default function RegisterResidentScreen() {
   // Xử lý quay lại bước trước hoặc thoát màn hình
   const handlePrevStep = () => {
     setErrorMessage("");
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Light);
     if (currentStep === 3) {
       setCurrentStep(2);
     } else if (currentStep === 2) {
@@ -159,12 +157,14 @@ export default function RegisterResidentScreen() {
       setErrorMessage("Passwords do not match");
       return;
     }
+    if (!agreedToTerms) {
+      setErrorMessage("Please agree to the Terms of Use and Privacy Policy");
+      return;
+    }
 
     Keyboard.dismiss();
     setErrorMessage("");
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Light);
     setCurrentStep(3);
   };
 
@@ -182,9 +182,7 @@ export default function RegisterResidentScreen() {
         apartment: apartment.trim(),
         faceImageBase64,
       });
-      try {
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      } catch {}
+      safeNotification(Haptics.NotificationFeedbackType.Success);
 
       // Tự động chuyển hướng ngay về màn hình Đăng Nhập kèm email điền sẵn và cờ vừa đăng ký
       router.replace({
@@ -282,6 +280,9 @@ export default function RegisterResidentScreen() {
               errorMessage={errorMessage}
               isLoading={isLoading}
               submitButtonTitle="CONTINUE: SET UP FACE ID"
+              agreedToTerms={agreedToTerms}
+              setAgreedToTerms={setAgreedToTerms}
+              onOpenLegal={(doc) => router.push(`/legal/${doc}` as any)}
               onFocusField={scrollToBottom}
               onSubmit={handleProceedToFaceEnroll}
             />

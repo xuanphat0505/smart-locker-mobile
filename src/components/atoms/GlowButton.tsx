@@ -8,6 +8,7 @@ import {
   TextStyle,
 } from 'react-native';
 import * as Haptics from 'expo-haptics';
+import { safeImpact } from "@/utils/haptics";
 import { COLORS, SHADOW } from '@/constants/theme';
 
 export type ButtonVariant = 'primary' | 'dark' | 'secondary' | 'outline' | 'ghost' | 'danger';
@@ -46,9 +47,7 @@ export const GlowButton: React.FC<GlowButtonProps> = ({
   // Xử lý sự kiện bấm kèm phản hồi rung nhẹ
   const handlePress = () => {
     if (disabled || loading) return;
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Light);
     onPress();
   };
 
@@ -114,7 +113,7 @@ export const GlowButton: React.FC<GlowButtonProps> = ({
         >
           {loading ? (
             <View className="flex-row items-center justify-center">
-              <ActivityIndicator color="#FFFFFF" size="small" style={{ marginRight: 8 }} />
+              <ActivityIndicator color={COLORS.onPrimary} size="small" style={{ marginRight: 8 }} />
               <Text
                 className={`text-white font-hanken-extrabold tracking-[0.3px] ${textSizeClasses}`}
                 style={textStyle}

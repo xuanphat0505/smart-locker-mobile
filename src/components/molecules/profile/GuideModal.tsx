@@ -2,8 +2,10 @@ import React, { useState } from "react";
 import { View, Text, TouchableOpacity, ScrollView } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
+import { safeImpact } from "@/utils/haptics";
 import { COLORS } from "@/constants/theme";
 import { BottomSheetModal } from "@/components/molecules/common";
+import { usePricingPolicy } from "@/hooks/usePayment";
 
 interface GuideModalProps {
   visible: boolean;
@@ -75,14 +77,15 @@ const GUIDE_STEPS: Record<GuideTabType, StepItem[]> = {
   share: [
     {
       num: "01",
-      action: "Share Pickup Access",
-      detail: "Open the required shipment and generate a secure one-time pickup pass.",
+      action: "Open the Parcel Details",
+      detail:
+        "Select a parcel that is ready for pickup and tap Share pickup code at the bottom of the screen.",
     },
     {
       num: "02",
-      action: "Send Pass to Contact",
+      action: "Send the Code to Your Representative",
       detail:
-        "Your representative enters the shared code at the kiosk to collect the parcel on your behalf.",
+        "They enter the code on the locker keypad to collect the parcel on your behalf. Only share it with someone you trust.",
     },
   ],
 };
@@ -90,12 +93,11 @@ const GUIDE_STEPS: Record<GuideTabType, StepItem[]> = {
 // Hộp thoại hướng dẫn quy trình nhận kiện hàng với bố cục tối giản chuẩn typography
 export function GuideModal({ visible, onClose }: GuideModalProps) {
   const [activeTab, setActiveTab] = useState<GuideTabType>("otp");
+  const { policy } = usePricingPolicy();
 
   // Chuyển đổi tab hướng dẫn thao tác kèm phản hồi xúc giác nhẹ
   const handleSelectTab = (tabId: GuideTabType) => {
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Light);
     setActiveTab(tabId);
   };
 
@@ -160,7 +162,7 @@ export function GuideModal({ visible, onClose }: GuideModalProps) {
 
         {activeTab === "qr" && (
           <View className="bg-slate-50 rounded-2xl p-4 border border-slate-100 mb-4 items-center">
-            <View className="w-14 h-14 rounded-2xl border-2 border-dashed border-primary/60 items-center justify-center mb-2 bg-blue-50/50">
+            <View className="w-14 h-14 rounded-2xl border-2 border-dashed border-primary/60 items-center justify-center mb-2 bg-slate-100/50">
               <Ionicons
                 name="qr-code-outline"
                 size={26}
@@ -206,7 +208,7 @@ export function GuideModal({ visible, onClose }: GuideModalProps) {
               </Text>
             </View>
             <Text className="text-[12px] font-geist text-slate-500 text-center">
-              Share access codes securely without sharing account login credentials.
+              Share the pickup code of one parcel without sharing your account login.
             </Text>
           </View>
         )}
@@ -242,11 +244,11 @@ export function GuideModal({ visible, onClose }: GuideModalProps) {
           <Ionicons
             name="time-outline"
             size={14}
-            color="#94A3B8"
+            color={COLORS.onSurfaceSubtle}
             style={{ marginRight: 6 }}
           />
           <Text className="text-[11px] font-geist text-slate-400 flex-1">
-            Free 48-hour storage · Firmly close locker door after collecting parcel
+            {policy.t3Hours}-hour storage limit · Firmly close locker door after collecting parcel
           </Text>
         </View>
       </ScrollView>

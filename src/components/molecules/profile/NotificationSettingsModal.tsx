@@ -12,11 +12,13 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import * as Notifications from "expo-notifications";
 import * as Haptics from "expo-haptics";
+import { safeImpact, safeNotification } from "@/utils/haptics";
 import * as SecureStore from "expo-secure-store";
 import Toast from "react-native-toast-message";
 import { COLORS } from "@/constants/theme";
 import { registerAndSyncPushToken } from "@/services/pushNotification";
 import { BottomSheetModal } from "@/components/molecules/common";
+import { usePricingPolicy } from "@/hooks/usePayment";
 
 interface NotificationSettingsModalProps {
   visible: boolean;
@@ -42,6 +44,7 @@ export function NotificationSettingsModal({
   visible,
   onClose,
 }: NotificationSettingsModalProps) {
+  const { policy } = usePricingPolicy();
   const [permissionStatus, setPermissionStatus] =
     useState<string>("undetermined");
   const [isLoadingPermission, setIsLoadingPermission] = useState<boolean>(true);
@@ -96,18 +99,14 @@ export function NotificationSettingsModal({
     key: keyof NotificationPreferences,
     value: boolean,
   ) => {
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Light);
     const updated = { ...preferences, [key]: value };
     savePreferences(updated);
   };
 
   // Kích hoạt xin cấp quyền hoặc điều hướng sang trang cài đặt của hệ điều hành
   const handleRequestOrOpenSettings = async () => {
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Medium);
 
     if (permissionStatus === "denied") {
       await Linking.openSettings();
@@ -126,9 +125,7 @@ export function NotificationSettingsModal({
 
     if (status === "granted") {
       await registerAndSyncPushToken();
-      try {
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      } catch {}
+      safeNotification(Haptics.NotificationFeedbackType.Success);
     }
   };
 
@@ -141,7 +138,7 @@ export function NotificationSettingsModal({
 
     setIsSendingTest(true);
     try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      safeImpact(Haptics.ImpactFeedbackStyle.Medium);
 
       await Notifications.scheduleNotificationAsync({
         content: {
@@ -153,9 +150,7 @@ export function NotificationSettingsModal({
         trigger: null,
       });
 
-      try {
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      } catch {}
+      safeNotification(Haptics.NotificationFeedbackType.Success);
     } catch (err) {
       Toast.show({
         type: "error",
@@ -282,11 +277,11 @@ export function NotificationSettingsModal({
                 handleTogglePreference("parcelArrival", val)
               }
               trackColor={{ false: COLORS.outline, true: COLORS.primary }}
-              thumbColor="#FFFFFF"
+              thumbColor={COLORS.onPrimary}
             />
           </View>
 
-          {/* Tùy chọn 2: Cảnh báo lưu kho quá hạn 48h */}
+          {/* Tùy chọn 2: Cảnh báo lưu kho quá hạn theo mốc T3 của tòa nhà */}
           <View className="flex-row items-center justify-between py-3.5 border-b border-slate-100">
             <View className="flex-1 mr-4">
               <View className="flex-row items-center mb-0.5">
@@ -301,8 +296,8 @@ export function NotificationSettingsModal({
                 </Text>
               </View>
               <Text className="text-[12px] font-geist text-slate-500 leading-[17px]">
-                Reminders before packages exceed the 48-hour free locker
-                storage limit
+                Reminders before packages exceed the {policy.t3Hours}-hour
+                locker storage limit
               </Text>
             </View>
 
@@ -312,7 +307,7 @@ export function NotificationSettingsModal({
                 handleTogglePreference("overdueAlert", val)
               }
               trackColor={{ false: COLORS.outline, true: COLORS.primary }}
-              thumbColor="#FFFFFF"
+              thumbColor={COLORS.onPrimary}
             />
           </View>
 
@@ -342,7 +337,7 @@ export function NotificationSettingsModal({
                 handleTogglePreference("systemUpdate", val)
               }
               trackColor={{ false: COLORS.outline, true: COLORS.primary }}
-              thumbColor="#FFFFFF"
+              thumbColor={COLORS.onPrimary}
             />
           </View>
         </View>

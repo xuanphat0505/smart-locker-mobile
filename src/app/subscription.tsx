@@ -4,42 +4,43 @@ import {
   Text,
   ScrollView,
   TouchableOpacity,
-  Alert,
   RefreshControl,
-  AppState,
-  Linking,
 } from "react-native";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Haptics from "expo-haptics";
+import { safeImpact } from "@/utils/haptics";
 import { useAuthStore } from "@/store/useAuthStore";
-import { paymentApi } from "@/apis/paymentApi";
+import { isPassActive } from "@/utils/profile";
+import { formatCurrency } from "@/utils/format";
+import {
+  useSubscriptionPayment,
+  useRefreshOnForeground,
+  usePricingPolicy,
+} from "@/hooks/usePayment";
 import {
   SubscriptionStatusCard,
   SubscriptionBenefitsList,
 } from "@/components/molecules/subscription";
+import { COLORS } from "@/constants/theme";
 
 // Màn hình trung tâm quản lý và đăng ký gói cư dân Citibox Pass với bảng so sánh trực quan
 export default function SubscriptionScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { user, fetchProfile } = useAuthStore();
+  const { policy } = usePricingPolicy();
 
   const [refreshing, setRefreshing] = useState<boolean>(false);
-  const [isSubscribing, setIsSubscribing] = useState<boolean>(false);
+  const { isSubscribing, subscribe } = useSubscriptionPayment(user?.buildingId);
 
-  const isActive =
-    user?.subscriptionStatus === "ACTIVE" &&
-    Boolean(user?.subscriptionExpiresAt) &&
-    new Date(user.subscriptionExpiresAt!).getTime() > Date.now();
+  const isActive = isPassActive(user);
 
   // Tải lại thông tin hồ sơ và trạng thái gói tháng
   const handleRefresh = useCallback(async () => {
     setRefreshing(true);
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Light);
     await fetchProfile();
     setRefreshing(false);
   }, [fetchProfile]);
@@ -49,54 +50,7 @@ export default function SubscriptionScreen() {
   }, [fetchProfile]);
 
   // Tự động đồng bộ lại hồ sơ khi người dùng quay lại ứng dụng từ ngân hàng hoặc trình duyệt
-  useEffect(() => {
-    const appStateSubscription = AppState.addEventListener(
-      "change",
-      (nextAppState) => {
-        if (nextAppState === "active") {
-          fetchProfile();
-        }
-      },
-    );
-
-    return () => {
-      appStateSubscription.remove();
-    };
-  }, [fetchProfile]);
-
-  // Khởi tạo phiên thanh toán SePay và mở trực tiếp Cổng thanh toán trực tuyến
-  const handleCreateSubscriptionIntent = async () => {
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch {}
-
-    setIsSubscribing(true);
-    try {
-      const res = await paymentApi.createSubscriptionIntent({
-        buildingId: user?.buildingId,
-      });
-
-      if (res.paymentUrl) {
-        // Mở trực tiếp Cổng thanh toán SePay Checkout trên ứng dụng Google Chrome độc lập
-        const canOpen = await Linking.canOpenURL(res.paymentUrl);
-        if (canOpen) {
-          await Linking.openURL(res.paymentUrl);
-        } else {
-          Alert.alert("Error", "Device cannot open browser link");
-        }
-      } else {
-        Alert.alert("Error", "SePay payment link not found");
-      }
-    } catch (err: any) {
-      Alert.alert(
-        "Initialization Error",
-        err?.response?.data?.message ||
-          "Failed to initialize subscription checkout session",
-      );
-    } finally {
-      setIsSubscribing(false);
-    }
-  };
+  useRefreshOnForeground(fetchProfile);
 
   return (
     <View
@@ -110,7 +64,7 @@ export default function SubscriptionScreen() {
           onPress={() => router.back()}
           className="w-10 h-10 rounded-full bg-white justify-center items-center border border-slate-200"
         >
-          <Ionicons name="chevron-back" size={20} color="#0F172A" />
+          <Ionicons name="chevron-back" size={20} color={COLORS.primary} />
         </TouchableOpacity>
 
         <Text className="text-[17px] font-hanken-extrabold text-slate-900">
@@ -130,7 +84,7 @@ export default function SubscriptionScreen() {
           <RefreshControl
             refreshing={refreshing}
             onRefresh={handleRefresh}
-            tintColor="#0F172A"
+            tintColor={COLORS.primary}
           />
         }
       >
@@ -155,7 +109,7 @@ export default function SubscriptionScreen() {
             RESIDENT PASS
           </Text>
           <Text className="text-[17px] font-hanken-extrabold text-slate-900">
-            30,000 VND{" "}
+            {formatCurrency(policy.monthlySubscriptionFee)}{" "}
             <Text className="text-[11px] font-geist text-slate-400">
               / 30 days
             </Text>
@@ -164,14 +118,14 @@ export default function SubscriptionScreen() {
 
         <TouchableOpacity
           activeOpacity={0.85}
-          onPress={handleCreateSubscriptionIntent}
+          onPress={() => subscribe()}
           disabled={isSubscribing}
           className={`px-5 py-3 rounded-2xl flex-row items-center justify-center shadow-sm bg-slate-900`}
         >
           <Ionicons
             name={isActive ? "refresh-outline" : "arrow-forward"}
             size={16}
-            color="#FFFFFF"
+            color={COLORS.onPrimary}
           />
           <Text className="text-[13px] font-hanken-extrabold text-white ml-1.5">
             {isSubscribing

@@ -14,8 +14,9 @@ import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
+import { safeImpact, safeNotification } from "@/utils/haptics";
 
-import { SHADOW } from "@/constants/theme";
+import { COLORS, SHADOW } from "@/constants/theme";
 import { useAuthStore } from "@/store/useAuthStore";
 import { useLockerStore } from "@/store/useLockerStore";
 import {
@@ -97,9 +98,7 @@ export default function EnterPinScreen() {
   // Chọn nhanh bưu kiện có sẵn từ danh sách gợi ý và chuyển tiếp sang màn hình mở tủ có kiểm tra cự ly BLE
   const handleSelectSuggestion = useCallback(
     (item: (typeof pendingShipments)[0]) => {
-      try {
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-      } catch {}
+      safeImpact(Haptics.ImpactFeedbackStyle.Light);
       setPinCode(item.otpCode);
       router.replace({
         pathname: "/locker/pickup",
@@ -144,9 +143,7 @@ export default function EnterPinScreen() {
       }
 
       if (matched) {
-        try {
-          Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-        } catch {}
+        safeNotification(Haptics.NotificationFeedbackType.Success);
 
         router.replace({
           pathname: "/locker/pickup",
@@ -162,9 +159,7 @@ export default function EnterPinScreen() {
       }
 
       // Trường hợp nhận hộ chuyển tiếp sang màn hình mở tủ có kiểm tra cự ly BLE
-      try {
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      } catch {}
+      safeNotification(Haptics.NotificationFeedbackType.Success);
 
       router.replace({
         pathname: "/locker/pickup",
@@ -175,15 +170,21 @@ export default function EnterPinScreen() {
         },
       });
     } catch {
-      try {
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-      } catch {}
+      safeNotification(Haptics.NotificationFeedbackType.Error);
 
       setErrorMessage("Invalid or expired pickup code");
     } finally {
       setIsVerifying(false);
     }
   }, [pinCode, isVerifying, shipments, fetchMyPackages, router, targetStation]);
+
+  // Mở biểu mẫu báo lỗi với nhóm OTP và mã trạm tủ hiện tại
+  const handleReportOtpIssue = useCallback(() => {
+    router.push({
+      pathname: "/issues/new",
+      params: { category: "OTP", lockerCode: targetStation },
+    });
+  }, [router, targetStation]);
 
 
   return (
@@ -202,7 +203,7 @@ export default function EnterPinScreen() {
               className="w-10 h-10 rounded-2xl bg-white border border-slate-200/80 items-center justify-center"
               style={SHADOW.card}
             >
-              <Ionicons name="arrow-back" size={20} color="#1E293B" />
+              <Ionicons name="arrow-back" size={20} color={COLORS.secondary} />
             </TouchableOpacity>
 
             <Text className="text-[16px] font-hanken-extrabold text-slate-800">
@@ -246,6 +247,19 @@ export default function EnterPinScreen() {
               autoFocus
             />
 
+            {/* Liên kết báo lỗi OTP khi nhập mã không thành công */}
+            {errorMessage ? (
+              <TouchableOpacity
+                activeOpacity={0.7}
+                onPress={handleReportOtpIssue}
+                className="self-center py-2"
+              >
+                <Text className="text-[12px] font-hanken-bold text-primary">
+                  Report an OTP issue
+                </Text>
+              </TouchableOpacity>
+            ) : null}
+
             {/* Thẻ gợi ý mã bưu phẩm chờ nhận */}
             {pendingShipments.length > 0 && pinCode.length === 0 ? (
               <View className="bg-white p-3 rounded-2xl border border-slate-100 my-2">
@@ -270,7 +284,7 @@ export default function EnterPinScreen() {
                         PIN: {item.otpCode}
                       </Text>
                     </View>
-                    <View className="bg-blue-50 px-2.5 py-1 rounded-full border border-blue-100">
+                    <View className="bg-slate-100 px-2.5 py-1 rounded-full border border-slate-200">
                       <Text className="text-[10px] font-geist-bold text-primary">
                         Use this PIN
                       </Text>
@@ -295,7 +309,7 @@ export default function EnterPinScreen() {
               style={pinCode.length === 6 ? SHADOW.darkCard : undefined}
             >
               {isVerifying ? (
-                <ActivityIndicator size="small" color="#FFFFFF" />
+                <ActivityIndicator size="small" color={COLORS.onPrimary} />
               ) : (
                 <View className="flex-row items-center">
                   <Text

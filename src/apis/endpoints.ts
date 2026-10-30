@@ -21,6 +21,7 @@ export const ENDPOINTS = {
   // user endpoints
   USERS: {
     ENROLL_FACE: '/users/enroll-face',
+    REMOVE_FACE: '/users/me/face',
     PROFILE: '/users/profile',
     UPDATE_PROFILE: '/users/profile',
     AVATAR: '/users/avatar',
@@ -44,6 +45,7 @@ export const ENDPOINTS = {
   // package endpoints
   PACKAGES: {
     DROP_OFF: '/packages/drop-off',
+    DEPOSIT_STATUS: (id: string) => `/packages/${id}/deposit-status`,
     MY_PACKAGES: '/packages/my-packages',
     DETAIL: (id: string) => `/packages/${id}`,
     QR_TOKEN: (id: string) => `/packages/${id}/qr-token`,
@@ -61,16 +63,21 @@ export const ENDPOINTS = {
     MARK_ALL_READ: '/notifications/read-all',
     DELETE: (id: string) => `/notifications/${id}`,
   },
+  // issue endpoints
+  ISSUES: {
+    CREATE: '/issues',
+  },
   // payment endpoints
   PAYMENTS: {
     CHECK_FEE: (packageId: string) => `/payments/package/${packageId}/fee`,
+    PRICING_POLICY: '/payments/pricing-policy',
     CREATE_INTENT: '/payments/create-intent',
     STATUS: (orderCode: number) => `/payments/status/${orderCode}`,
     ORDER_DETAIL: (orderCode: number) => `/payments/order/${orderCode}`,
     SANDBOX_CONFIRM: '/payments/sandbox-confirm',
     SUBSCRIPTION_CREATE_INTENT: '/payments/subscription/create-intent',
-    MY_HISTORY: '/payments/my-history',
     MY_PAYMENTS: '/payments/my-payments',
+    MY_INVOICES: '/payments/my-invoices',
     KIOSK_PICKUP: '/payments/kiosk-pickup',
   },
 } as const;

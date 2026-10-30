@@ -2,6 +2,8 @@ import React from "react";
 import { View, Text, TouchableOpacity } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
+import { safeImpact } from "@/utils/haptics";
+import { COLORS } from "@/constants/theme";
 
 
 interface PinKeypadProps {
@@ -21,27 +23,21 @@ export const PinKeypad: React.FC<PinKeypadProps> = ({
   // Xử lý khi bấm phím số kèm rung nhẹ
   const handleNumberPress = (num: string) => {
     if (disabled) return;
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Light);
     onKeyPress(num);
   };
 
   // Xử lý khi bấm phím xóa lùi kèm rung vừa
   const handleDeletePress = () => {
     if (disabled) return;
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Medium);
     onDelete();
   };
 
   // Xử lý khi bấm phím xóa trắng toàn bộ
   const handleClearPress = () => {
     if (disabled) return;
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Heavy);
     onClear();
   };
 
@@ -111,7 +107,7 @@ export const PinKeypad: React.FC<PinKeypadProps> = ({
             disabled ? "opacity-40" : ""
           }`}
         >
-          <Ionicons name="backspace-outline" size={22} color="#475569" />
+          <Ionicons name="backspace-outline" size={22} color={COLORS.accent} />
         </TouchableOpacity>
       </View>
     </View>

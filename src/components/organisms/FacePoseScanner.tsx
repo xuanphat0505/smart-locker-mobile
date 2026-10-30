@@ -10,6 +10,7 @@ import {
   ScannerFrame,
   ScannerBottomBar,
 } from "./face-scanner";
+import { COLORS } from "@/constants/theme";
 
 export type { FacePoseScannerProps };
 
@@ -79,7 +80,7 @@ export const FacePoseScanner: React.FC<FacePoseScannerProps> = ({
         style={[
           StyleSheet.absoluteFillObject,
           {
-            backgroundColor: "#FFFFFF",
+            backgroundColor: COLORS.onPrimary,
             opacity: flashAnim,
           },
         ]}

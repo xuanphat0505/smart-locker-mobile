@@ -26,6 +26,7 @@ export interface PickupActionFooterProps {
   handleVerifyAndUnlock: () => void;
   onScanPress: () => void;
   onBackPress: () => void;
+  onReportPress?: () => void;
   hasPendingFee?: boolean;
   feeAmount?: number;
   onPayPress?: () => void;
@@ -48,6 +49,7 @@ export const PickupActionFooter: React.FC<PickupActionFooterProps> = ({
   handleVerifyAndUnlock,
   onScanPress,
   onBackPress,
+  onReportPress,
   hasPendingFee = false,
   feeAmount,
   onPayPress,
@@ -70,7 +72,7 @@ export const PickupActionFooter: React.FC<PickupActionFooterProps> = ({
             <Ionicons
               name={actuatorCheck === "passed" ? "checkmark-done" : "checkmark"}
               size={18}
-              color="#FFFFFF"
+              color={COLORS.onPrimary}
               className="mr-1.5"
             />
             <Text className="text-[15px] font-hanken-extrabold text-white tracking-wide ml-1.5">
@@ -90,11 +92,24 @@ export const PickupActionFooter: React.FC<PickupActionFooterProps> = ({
             className="h-[54px] rounded-full bg-[#111315] border border-[#272A30] items-center justify-center flex-row"
             style={SHADOW.darkCard}
           >
-            <Ionicons name="refresh" size={18} color="#FFFFFF" />
+            <Ionicons name="refresh" size={18} color={COLORS.onPrimary} />
             <Text className="text-[15px] font-hanken-extrabold text-white ml-2">
               Retry Unlock
             </Text>
           </TouchableOpacity>
+
+          {onReportPress && (
+            <TouchableOpacity
+              activeOpacity={0.8}
+              onPress={onReportPress}
+              className="h-[48px] rounded-full bg-rose-50 border border-rose-200 items-center justify-center flex-row"
+            >
+              <Ionicons name="flag-outline" size={16} color={COLORS.error} />
+              <Text className="text-[14px] font-geist-bold text-rose-600 ml-2">
+                Report a Problem
+              </Text>
+            </TouchableOpacity>
+          )}
 
           <TouchableOpacity
             activeOpacity={0.8}
@@ -114,7 +129,7 @@ export const PickupActionFooter: React.FC<PickupActionFooterProps> = ({
             className="h-[54px] rounded-full bg-emerald-600 border border-emerald-700 items-center justify-center flex-row shadow-lg"
             style={SHADOW.darkCard}
           >
-            <Ionicons name="card-outline" size={20} color="#FFFFFF" />
+            <Ionicons name="card-outline" size={20} color={COLORS.onPrimary} />
             <Text className="text-[15px] font-hanken-extrabold text-white tracking-wider ml-2">
               {feeAmount
                 ? `Pay Storage Fee (${feeAmount.toLocaleString("en-US")} VND)`
@@ -148,7 +163,7 @@ export const PickupActionFooter: React.FC<PickupActionFooterProps> = ({
           className="h-[54px] rounded-full bg-[#111315] border border-[#272A30] items-center justify-center flex-row shadow-lg"
           style={SHADOW.darkCard}
         >
-          <Ionicons name="lock-open-outline" size={20} color="#FFFFFF" />
+          <Ionicons name="lock-open-outline" size={20} color={COLORS.onPrimary} />
           <Text className="text-[15px] font-hanken-extrabold text-white tracking-wider ml-2">
             1-Tap Unlock Locker #{lockerCode}
           </Text>
@@ -156,7 +171,7 @@ export const PickupActionFooter: React.FC<PickupActionFooterProps> = ({
       ) : (
         <View className="gap-2.5">
           <View className="h-[54px] rounded-full bg-slate-100 border border-slate-200 items-center justify-center flex-row px-4">
-            <Ionicons name="radio-outline" size={18} color="#94A3B8" />
+            <Ionicons name="radio-outline" size={18} color={COLORS.onSurfaceSubtle} />
             <Text className="text-[13px] font-hanken-bold text-slate-400 ml-2">
               {isBleScanning
                 ? "Searching station signal (1-3m)..."
@@ -167,7 +182,7 @@ export const PickupActionFooter: React.FC<PickupActionFooterProps> = ({
           <TouchableOpacity
             activeOpacity={0.85}
             onPress={onScanPress}
-            className="h-[48px] rounded-full bg-blue-50 border border-blue-200 items-center justify-center flex-row"
+            className="h-[48px] rounded-full bg-slate-100 border border-slate-300 items-center justify-center flex-row"
           >
             <Ionicons name="qr-code-outline" size={17} color={COLORS.primary} />
             <Text className="text-[13px] font-hanken-bold text-primary ml-2">

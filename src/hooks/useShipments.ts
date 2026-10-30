@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { useLockerStore, ShipmentItem } from "@/store/useLockerStore";
+import { groupShipments } from "@/utils/shipmentStatus";
 
 interface UseShipmentsOptions {
   autoFetch?: boolean;
@@ -22,36 +23,14 @@ interface UseShipmentsReturn {
   refetch: () => Promise<ShipmentItem[]>;
 }
 
-export interface ShipmentGroups {
-  ready: ShipmentItem[];
-  overdue: ShipmentItem[];
-  delivered: ShipmentItem[];
-}
-
-// Kiểm tra kiện hàng còn trong hạn chờ lấy tại tủ
-export const isShipmentReady = (s: ShipmentItem): boolean =>
-  s.status === "WAITING_FOR_PICKUP" || s.status === "ready";
-
-// Kiểm tra kiện hàng đã quá thời hạn lưu tủ
-export const isShipmentOverdue = (s: ShipmentItem): boolean =>
-  s.status === "OVERDUE" || s.status === "overdue";
-
-// Kiểm tra kiện hàng đã được người nhận lấy thành công
-export const isShipmentDelivered = (s: ShipmentItem): boolean =>
-  s.status === "PICKED_UP" || s.status === "delivered";
-
-// Phân nhóm danh sách bưu kiện thành ba nhóm trạng thái tương ứng
-export const groupShipments = (items: ShipmentItem[]): ShipmentGroups => ({
-  ready: items.filter(isShipmentReady),
-  overdue: items.filter(isShipmentOverdue),
-  delivered: items.filter(isShipmentDelivered),
-});
-
 // Hook dùng chung xử lý gọi API lấy danh sách bưu kiện và quản lý trạng thái làm mới
 export function useShipments(
   options: UseShipmentsOptions = { autoFetch: true },
 ): UseShipmentsReturn {
-  const { shipments, fetchMyPackages, isLoading, error } = useLockerStore();
+  const shipments = useLockerStore((state) => state.shipments);
+  const fetchMyPackages = useLockerStore((state) => state.fetchMyPackages);
+  const isLoading = useLockerStore((state) => state.isLoading);
+  const error = useLockerStore((state) => state.error);
   const [refreshing, setRefreshing] = useState(false);
   const [isInitialLoading, setIsInitialLoading] = useState(
     options.autoFetch ? shipments.length === 0 : false,

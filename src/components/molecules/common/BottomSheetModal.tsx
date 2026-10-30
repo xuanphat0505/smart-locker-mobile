@@ -6,10 +6,13 @@ import {
   TouchableOpacity,
   Pressable,
   Animated,
+  KeyboardAvoidingView,
+  Platform,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useSwipeDownModal } from "@/hooks/useSwipeDownModal";
+import { COLORS } from "@/constants/theme";
 
 export interface BottomSheetModalChildrenProps {
   dismiss: () => void;
@@ -21,6 +24,7 @@ export interface BottomSheetModalProps {
   title?: string;
   subtitle?: string;
   tag?: string;
+  tagClassName?: string;
   titleAlign?: "left" | "center";
   titleClassName?: string;
   subtitleClassName?: string;
@@ -32,6 +36,7 @@ export interface BottomSheetModalProps {
   maxHeightClass?: string;
   minBottomPadding?: number;
   containerClassName?: string;
+  avoidKeyboard?: boolean;
   children?:
     | React.ReactNode
     | ((props: BottomSheetModalChildrenProps) => React.ReactNode);
@@ -44,6 +49,7 @@ export function BottomSheetModal({
   title,
   subtitle,
   tag,
+  tagClassName = "text-primary",
   titleAlign = "left",
   titleClassName = "",
   subtitleClassName = "",
@@ -53,6 +59,7 @@ export function BottomSheetModal({
   maxHeightClass = "",
   minBottomPadding = 24,
   containerClassName = "",
+  avoidKeyboard = false,
   children,
 }: BottomSheetModalProps) {
   const insets = useSafeAreaInsets();
@@ -68,7 +75,12 @@ export function BottomSheetModal({
       animationType="none"
       onRequestClose={handleDismiss}
     >
-      <View className="flex-1 justify-end">
+      {/* Khi có ô nhập liệu, đẩy hộp thoại lên trên bàn phím */}
+      <KeyboardAvoidingView
+        enabled={avoidKeyboard}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        className="flex-1 justify-end"
+      >
         {/* Lớp nền mờ đồng bộ độ mờ theo khoảng cách kéo */}
         <Animated.View
           style={{ opacity: backdropOpacity }}
@@ -111,7 +123,7 @@ export function BottomSheetModal({
               <View className="flex-row items-start justify-between mb-4">
                 <View className="flex-1 mr-3">
                   {tag ? (
-                    <Text className="text-[11px] font-geist-bold uppercase tracking-wider text-primary mb-0.5">
+                    <Text className={`text-[11px] font-geist-bold uppercase tracking-wider mb-0.5 ${tagClassName}`}>
                       {tag}
                     </Text>
                   ) : null}
@@ -137,7 +149,7 @@ export function BottomSheetModal({
                     onPress={handleDismiss}
                     className="w-8 h-8 rounded-full bg-slate-100 items-center justify-center border border-slate-200 mt-0.5"
                   >
-                    <Ionicons name="close" size={16} color="#475569" />
+                    <Ionicons name="close" size={16} color={COLORS.accent} />
                   </TouchableOpacity>
                 ) : null}
               </View>
@@ -149,7 +161,7 @@ export function BottomSheetModal({
             ? children({ dismiss: handleDismiss })
             : children}
         </Animated.View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }

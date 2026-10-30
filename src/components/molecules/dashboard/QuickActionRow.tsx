@@ -2,6 +2,7 @@ import React from "react";
 import { View, Text, TouchableOpacity, ViewStyle } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
+import { safeImpact } from "@/utils/haptics";
 import { COLORS, SHADOW } from "@/constants/theme";
 
 interface QuickActionRowProps {
@@ -20,17 +21,13 @@ export const QuickActionRow: React.FC<QuickActionRowProps> = ({
 }) => {
   // Xử lý mở máy quét camera kèm rung xúc giác nhẹ
   const handleScanPress = () => {
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Light);
     onScanPress();
   };
 
   // Xử lý mở bàn phím nhập mã PIN kèm rung xúc giác nhẹ
   const handleKeypadPress = () => {
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Light);
     onKeypadPress();
   };
 
@@ -43,7 +40,7 @@ export const QuickActionRow: React.FC<QuickActionRowProps> = ({
         className="flex-1 bg-white p-3.5 rounded-[22px] border border-slate-100/90 flex-row items-center"
         style={SHADOW.card}
       >
-        <View className="w-10 h-10 rounded-2xl bg-blue-50 border border-blue-100/80 items-center justify-center mr-3">
+        <View className="w-10 h-10 rounded-2xl bg-slate-100 border border-slate-200/80 items-center justify-center mr-3">
           <Ionicons name="qr-code-outline" size={20} color={COLORS.primary} />
         </View>
         <View className="flex-1">

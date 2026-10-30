@@ -13,9 +13,18 @@ import { useRouter, useLocalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Haptics from "expo-haptics";
+import { safeImpact } from "@/utils/haptics";
 import * as Clipboard from "expo-clipboard";
 import { useLockerStore } from "@/store/useLockerStore";
+import { usePricingPolicy } from "@/hooks/usePayment";
+import { getSubscriberFreeHours } from "@/utils/pricing";
 import { GlowButton } from "@/components/atoms";
+import { showErrorToast } from "@/config/toastConfig";
+import { canUnlockShipment } from "@/utils/shipmentStatus";
+import {
+  buildPickupShareMessage,
+  canSharePickupCode,
+} from "@/utils/shipment-share";
 import {
   TrackingTimeline,
   Package3DModal,
@@ -29,6 +38,7 @@ export default function ShipmentDetailScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{ id?: string }>();
   const { shipments, fetchPackageDetail } = useLockerStore();
+  const { policy } = usePricingPolicy();
   const [copied, setCopied] = useState(false);
   const [show3DModal, setShow3DModal] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -54,18 +64,12 @@ export default function ShipmentDetailScreen() {
     loadDetail();
   }, [loadDetail]);
 
-  const canUnlock =
-    shipment?.status === "ready" ||
-    shipment?.status === "WAITING_FOR_PICKUP" ||
-    shipment?.status === "overdue" ||
-    shipment?.status === "OVERDUE";
+  const canUnlock = shipment ? canUnlockShipment(shipment) : false;
 
   // Mở màn hình nhận hàng với mã OTP và thông tin tủ đồ
   const handleOpenPickup = () => {
     if (!shipment) return;
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Heavy);
     router.push({
       pathname: "/locker/pickup",
       params: {
@@ -79,9 +83,7 @@ export default function ShipmentDetailScreen() {
 
   // Mở modal kiểm tra mô hình 3D bưu phẩm và thông số chi tiết
   const handleOpen3DInspection = () => {
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Light);
     setShow3DModal(true);
   };
 
@@ -89,22 +91,34 @@ export default function ShipmentDetailScreen() {
   const handleCopyTrackingCode = async () => {
     if (!shipment) return;
     try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      safeImpact(Haptics.ImpactFeedbackStyle.Light);
       await Clipboard.setStringAsync(shipment.trackingCode);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {}
   };
 
-  // Chia sẻ thông tin bưu phẩm qua ứng dụng khác
-  const handleShare = async () => {
+
+  // Hỏi xác nhận rồi chia sẻ mã nhận hàng cho người đại diện, vì ai có mã đều mở được ngăn tủ
+  const handleSharePickupCode = () => {
     if (!shipment) return;
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-      await Share.share({
-        message: `Tracking ID: ${shipment.trackingCode} at Locker #${shipment.lockerCode}`,
-      });
-    } catch {}
+    Alert.alert(
+      "Share pickup code?",
+      `Anyone with this code can open box ${shipment.lockerCode} and collect your parcel. Only share it with someone you trust.`,
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Share",
+          onPress: async () => {
+            try {
+              await Share.share({ message: buildPickupShareMessage(shipment) });
+            } catch {
+              showErrorToast("Unable to share", "Please try again in a moment.");
+            }
+          },
+        },
+      ],
+    );
   };
 
   // Gọi điện tới số điện thoại tài xế giao hàng thực tế
@@ -154,7 +168,7 @@ export default function ShipmentDetailScreen() {
         style={{ paddingTop: insets.top }}
       >
         <View className="w-16 h-16 rounded-full bg-slate-100 items-center justify-center mb-4">
-          <Ionicons name="cube-outline" size={32} color="#94A3B8" />
+          <Ionicons name="cube-outline" size={32} color={COLORS.onSurfaceSubtle} />
         </View>
         <Text className="text-[17px] font-hanken-extrabold text-slate-900 mb-2 text-center">
           Parcel not found
@@ -199,7 +213,7 @@ export default function ShipmentDetailScreen() {
           onPress={() => router.back()}
           className="w-10 h-10 rounded-full bg-white justify-center items-center border border-slate-200"
         >
-          <Ionicons name="arrow-back" size={20} color="#0F172A" />
+          <Ionicons name="arrow-back" size={20} color={COLORS.primary} />
         </TouchableOpacity>
 
         <Text className="text-[17px] font-hanken-extrabold text-slate-900">
@@ -208,16 +222,16 @@ export default function ShipmentDetailScreen() {
 
         <TouchableOpacity
           activeOpacity={0.8}
-          onPress={handleShare}
+          onPress={handleSharePickupCode}
           className="w-10 h-10 rounded-full bg-white justify-center items-center border border-slate-200"
         >
-          <Ionicons name="share-social-outline" size={18} color="#0F172A" />
+          <Ionicons name="share-social-outline" size={18} color={COLORS.primary} />
         </TouchableOpacity>
       </View>
 
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 120 }}
+        contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: canUnlock ? 190 : 120 }}
       >
         {/* Khối 1: Thẻ thông tin ngăn tủ và hạn lưu bưu phẩm */}
         <View
@@ -227,7 +241,7 @@ export default function ShipmentDetailScreen() {
           {/* Nhãn điểm giao nhận */}
           <View className="flex-row items-center justify-between bg-slate-50 px-3 py-1.5 rounded-full self-start mb-3 border border-slate-100">
             <Text className="text-[11px] font-geist-semibold text-slate-700 mr-2">
-              {isPickedUp ? "✅ Picked up from" : "🚚 Delivered to"} {shipment.buildingName}
+              {isPickedUp ? "Picked up from" : "Delivered to"} {shipment.buildingName}
             </Text>
             <Ionicons name="location-sharp" size={12} color={COLORS.primary} />
           </View>
@@ -297,7 +311,7 @@ export default function ShipmentDetailScreen() {
                 onPress={() =>
                   Alert.alert(
                     "Storage Policy",
-                    "Free storage is provided for 48 hours. For extended storage, please contact building management.",
+                    `Storage is free for the first ${policy.t1Hours} hours, then fees apply. Pass members get ${getSubscriberFreeHours({ policy })} free hours and a reduced late fee. Parcels are moved to the warehouse after ${policy.t3Hours} hours. For extended storage, please contact building management.`,
                   )
                 }
                 className="bg-[#111315] px-3 py-1.5 rounded-full"
@@ -317,7 +331,7 @@ export default function ShipmentDetailScreen() {
         >
           <View className="flex-row items-center justify-between mb-3">
             <View className="flex-row items-center flex-1 mr-2">
-              <View className="w-10 h-10 rounded-2xl bg-blue-50 items-center justify-center mr-3 border border-blue-100">
+              <View className="w-10 h-10 rounded-2xl bg-slate-100 items-center justify-center mr-3 border border-slate-200">
                 <Ionicons name="cube-outline" size={18} color={COLORS.primary} />
               </View>
               <View className="flex-1">
@@ -333,7 +347,7 @@ export default function ShipmentDetailScreen() {
             <TouchableOpacity
               activeOpacity={0.8}
               onPress={handleOpen3DInspection}
-              className="flex-row items-center bg-blue-50/80 px-3 py-1.5 rounded-full border border-blue-100"
+              className="flex-row items-center bg-slate-100/80 px-3 py-1.5 rounded-full border border-slate-200"
             >
               <Ionicons name="scan-outline" size={13} color={COLORS.primary} />
               <Text className="text-[11px] font-hanken-bold text-primary ml-1">
@@ -439,8 +453,26 @@ export default function ShipmentDetailScreen() {
             onPress={handleOpenPickup}
             size="lg"
             className="rounded-full"
-            icon={<Ionicons name="lock-open-outline" size={20} color="#FFFFFF" />}
+            icon={<Ionicons name="lock-open-outline" size={20} color={COLORS.onPrimary} />}
           />
+
+          {/* Phím phụ: gửi mã nhận hàng cho người đại diện, chỉ hiện khi kiện còn trong tủ và có mã OTP */}
+          {canSharePickupCode(shipment) && (
+            <GlowButton
+              variant="secondary"
+              title="Share pickup code"
+              onPress={handleSharePickupCode}
+              size="md"
+              className="rounded-full mt-2.5"
+              icon={
+                <Ionicons
+                  name="share-social-outline"
+                  size={18}
+                  color={COLORS.onSurface}
+                />
+              }
+            />
+          )}
         </View>
       )}
 

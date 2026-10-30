@@ -12,7 +12,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Haptics from "expo-haptics";
-import * as SecureStore from "expo-secure-store";
+import { safeImpact, safeNotification } from "@/utils/haptics";
 import { COLORS } from "@/constants/theme";
 import {
   ChangePasswordModal,
@@ -28,6 +28,7 @@ import {
   getBiometricLockerProtection,
   setBiometricLockerProtection,
 } from "@/utils/biometricAuth";
+import { getServerMessage } from "@/apis/client";
 
 // Màn hình quản lý trung tâm cài đặt bảo mật và phiên đăng nhập của người dùng
 export default function SecurityScreen() {
@@ -46,6 +47,7 @@ export default function SecurityScreen() {
   const [is2FaDisableVisible, setIs2FaDisableVisible] = useState(false);
   const [isFaceScanVisible, setIsFaceScanVisible] = useState(false);
   const [isEnrollingFace, setIsEnrollingFace] = useState(false);
+  const [isRemovingFace, setIsRemovingFace] = useState(false);
 
   // Tải cấu hình công tắc bảo vệ mở tủ và đồng bộ hồ sơ người dùng mới nhất từ máy chủ
   useEffect(() => {
@@ -59,9 +61,7 @@ export default function SecurityScreen() {
 
   // Xử lý mở hộp thoại kích hoạt hoặc vô hiệu hóa xác thực hai bước
   const handleToggle2FA = (targetState: boolean) => {
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Light);
     if (targetState) {
       setIs2FaSetupVisible(true);
     } else {
@@ -71,9 +71,7 @@ export default function SecurityScreen() {
 
   // Xử lý bật tắt bảo vệ an toàn khi kích hoạt mở tủ bằng vân tay
   const handleToggleBiometricLocker = async (targetState: boolean) => {
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Light);
 
     if (!targetState) {
       setBiometricLockerEnabled(false);
@@ -105,26 +103,20 @@ export default function SecurityScreen() {
     if (success) {
       setBiometricLockerEnabled(true);
       await setBiometricLockerProtection(true);
-      try {
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      } catch {}
+      safeNotification(Haptics.NotificationFeedbackType.Success);
       Alert.alert(
         "Protection Enabled",
         "Fingerprint unlock protection is now active.",
       );
     } else {
       setBiometricLockerEnabled(false);
-      try {
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
-      } catch {}
+      safeNotification(Haptics.NotificationFeedbackType.Warning);
     }
   };
 
   // Mở hộp thoại đổi mật khẩu tài khoản cá nhân
   const handleOpenChangePassword = () => {
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Light);
     setIsChangePasswordVisible(true);
   };
 
@@ -134,9 +126,7 @@ export default function SecurityScreen() {
     try {
       const result = await aiApi.enrollFace(faceImageBase64);
       updateFaceAuthStatus(true, result.enrolledAt);
-      try {
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      } catch {}
+      safeNotification(Haptics.NotificationFeedbackType.Success);
       Alert.alert(
         "Success",
         "Face ID biometric data has been updated successfully!",
@@ -144,7 +134,7 @@ export default function SecurityScreen() {
       setIsFaceScanVisible(false);
     } catch (err: any) {
       const msg =
-        err?.response?.data?.message ||
+        getServerMessage(err) ||
         err?.message ||
         "Face ID enrollment failed. Please try again.";
       Alert.alert("Face ID Error", msg);
@@ -153,11 +143,41 @@ export default function SecurityScreen() {
     }
   };
 
+  // Gọi máy chủ xóa dữ liệu Face ID rồi cập nhật trạng thái cục bộ về chưa thiết lập
+  const removeFaceId = async () => {
+    setIsRemovingFace(true);
+    try {
+      await aiApi.removeFace();
+      updateFaceAuthStatus(false);
+      safeNotification(Haptics.NotificationFeedbackType.Success);
+      Alert.alert("Removed", "Your Face ID data has been deleted.");
+    } catch (err: any) {
+      const msg =
+        getServerMessage(err) ||
+        err?.message ||
+        "Could not remove Face ID. Please try again.";
+      Alert.alert("Face ID Error", msg);
+    } finally {
+      setIsRemovingFace(false);
+    }
+  };
+
+  // Hỏi xác nhận trước khi xóa vì sau đó phải quét lại khuôn mặt mới mở tủ bằng Face ID được
+  const handleRemoveFaceId = () => {
+    safeImpact(Haptics.ImpactFeedbackStyle.Light);
+    Alert.alert(
+      "Remove Face ID?",
+      "Your facial data will be deleted. You will need to scan again to unlock lockers with your face.",
+      [
+        { text: "Cancel", style: "cancel" },
+        { text: "Remove", style: "destructive", onPress: removeFaceId },
+      ],
+    );
+  };
+
   // Trở về màn hình trước kèm phản hồi rung nhẹ
   const handleBack = () => {
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Light);
     router.back();
   };
 
@@ -173,7 +193,7 @@ export default function SecurityScreen() {
           onPress={handleBack}
           className="w-10 h-10 rounded-full bg-white items-center justify-center border border-slate-200 mr-3"
         >
-          <Ionicons name="arrow-back" size={20} color="#0F172A" />
+          <Ionicons name="arrow-back" size={20} color={COLORS.primary} />
         </TouchableOpacity>
 
         <Text className="text-[20px] font-hanken-extrabold text-slate-900">
@@ -218,7 +238,7 @@ export default function SecurityScreen() {
                 </View>
               </View>
 
-              <Ionicons name="chevron-forward" size={16} color="#64748B" />
+              <Ionicons name="chevron-forward" size={16} color={COLORS.onSurfaceVariant} />
             </TouchableOpacity>
           </View>
         </View>
@@ -279,9 +299,29 @@ export default function SecurityScreen() {
                     {user.faceAuth?.enabled ? "Active" : "Not Set"}
                   </Text>
                 </View>
-                <Ionicons name="chevron-forward" size={16} color="#64748B" />
+                <Ionicons name="chevron-forward" size={16} color={COLORS.onSurfaceVariant} />
               </View>
             </TouchableOpacity>
+
+            {/* Hàng xóa dữ liệu Face ID, chỉ hiện khi đã đăng ký */}
+            {user.faceAuth?.enabled && (
+              <TouchableOpacity
+                activeOpacity={0.75}
+                disabled={isRemovingFace}
+                onPress={handleRemoveFaceId}
+                className="flex-row items-center p-4 border-b border-slate-100"
+              >
+                <Ionicons
+                  name="trash-outline"
+                  size={16}
+                  color="#DC2626"
+                  style={{ marginRight: 8 }}
+                />
+                <Text className="text-[14px] font-hanken-bold text-red-600">
+                  {isRemovingFace ? "Removing..." : "Remove Face ID data"}
+                </Text>
+              </TouchableOpacity>
+            )}
 
             {/* Hàng cấu hình Xác thực 2 bước (2FA) */}
             <TouchableOpacity
@@ -313,7 +353,7 @@ export default function SecurityScreen() {
                     false: "#E2E8F0",
                     true: COLORS.primary,
                   }}
-                  thumbColor="#FFFFFF"
+                  thumbColor={COLORS.onPrimary}
                 />
               </View>
             </TouchableOpacity>
@@ -348,7 +388,7 @@ export default function SecurityScreen() {
                     false: "#E2E8F0",
                     true: COLORS.primary,
                   }}
-                  thumbColor="#FFFFFF"
+                  thumbColor={COLORS.onPrimary}
                 />
               </View>
             </TouchableOpacity>
@@ -360,7 +400,7 @@ export default function SecurityScreen() {
           <Ionicons
             name="phone-portrait-outline"
             size={18}
-            color="#64748B"
+            color={COLORS.onSurfaceVariant}
             style={{ marginTop: 2, marginRight: 10 }}
           />
           <View className="flex-1">

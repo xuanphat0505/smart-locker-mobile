@@ -2,13 +2,16 @@ import React, { useEffect } from "react";
 import { View, Alert } from "react-native";
 import { useRouter } from "expo-router";
 import * as Haptics from "expo-haptics";
+import { safeImpact } from "@/utils/haptics";
 import { CameraScannerOverlay, type ScanMode } from "@/components/organisms";
 import { useLockerStore } from "@/store/useLockerStore";
+import { parseLockerQr } from "@/utils/normalize";
 
 // Màn hình quét mã QR trạm tủ nhận hàng trực tiếp dành cho Cư Dân theo phong cách Citibox
 export default function ResidentScanScreen() {
   const router = useRouter();
-  const { shipments, fetchMyPackages } = useLockerStore();
+  const shipments = useLockerStore((state) => state.shipments);
+  const fetchMyPackages = useLockerStore((state) => state.fetchMyPackages);
 
   useEffect(() => {
     fetchMyPackages();
@@ -16,30 +19,9 @@ export default function ResidentScanScreen() {
 
   // Xử lý khi camera giải mã thành công chuỗi dữ liệu mã QR trạm tủ
   const handleScanSuccess = (rawData: string, _mode: ScanMode) => {
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Heavy);
 
-    const trimmed = rawData.trim();
-    let stationCode = "LK-TECCO-01";
-    let token: string | undefined = undefined;
-
-    if (trimmed.includes(":")) {
-      const parts = trimmed.split(":");
-      stationCode = parts[0].trim().toUpperCase();
-      token = parts[1]?.trim().toUpperCase();
-    } else if (trimmed.startsWith("smartlocker://")) {
-      try {
-        const url = new URL(trimmed);
-        const pathParts = url.pathname.replace(/^\//, "").split("/");
-        stationCode = pathParts[pathParts.length - 1]?.toUpperCase() || stationCode;
-        token = url.searchParams.get("token")?.toUpperCase() || undefined;
-      } catch {
-        stationCode = trimmed.toUpperCase();
-      }
-    } else if (trimmed.startsWith("LK-")) {
-      stationCode = trimmed.toUpperCase();
-    }
+    const { stationCode, token } = parseLockerQr(rawData, "LK-TECCO-01");
 
     // Tìm kiếm các kiện hàng của cư dân đang chờ lấy tại trạm tủ vừa quét
     const matchingShipments = shipments.filter((s) => {
@@ -55,9 +37,9 @@ export default function ResidentScanScreen() {
 
     if (matchingShipments.length === 0) {
       Alert.alert(
-        "Không tìm thấy bưu kiện",
-        `Không có kiện hàng nào của bạn đang chờ nhận tại trạm tủ ${stationCode}. Vui lòng kiểm tra lại.`,
-        [{ text: "Đóng", style: "cancel" }],
+        "Parcel not found",
+        `You have no parcels waiting for pickup at locker station ${stationCode}. Please check again.`,
+        [{ text: "Close", style: "cancel" }],
       );
       return;
     }

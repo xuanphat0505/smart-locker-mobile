@@ -8,3 +8,46 @@ export const normalizeRole = (roleStr: string): UserRole => {
   if (upper === "BQL") return "BQL";
   return "RESIDENT";
 };
+
+// Kết quả phân tích mã QR của trạm tủ gồm mã trạm và mã xác thực đi kèm nếu có
+export interface ParsedLockerQr {
+  stationCode: string;
+  token?: string;
+}
+
+// Lấy mã trạm tủ từ giá trị nhập hoặc quét, bỏ phần mã xác thực sau dấu hai chấm và viết hoa
+export const normalizeLockerCode = (code: string): string =>
+  code.split(":")[0].trim().toUpperCase();
+
+// Phân tích nội dung QR của trạm tủ theo các dạng "MÃ:TOKEN", liên kết smartlocker:// hoặc mã trần
+// Khi truyền fallbackStation, nội dung không phải mã trạm (không bắt đầu bằng LK-) sẽ dùng trạm dự phòng đó
+export const parseLockerQr = (
+  rawData: string,
+  fallbackStation?: string,
+): ParsedLockerQr => {
+  const trimmed = rawData.trim();
+
+  if (trimmed.includes(":")) {
+    const parts = trimmed.split(":");
+    return {
+      stationCode: parts[0].trim().toUpperCase(),
+      token: parts[1]?.trim().toUpperCase(),
+    };
+  }
+
+  if (trimmed.startsWith("smartlocker://")) {
+    try {
+      const url = new URL(trimmed);
+      const pathParts = url.pathname.replace(/^\//, "").split("/");
+      return {
+        stationCode: pathParts[pathParts.length - 1]?.toUpperCase() || fallbackStation || "",
+        token: url.searchParams.get("token")?.toUpperCase() || undefined,
+      };
+    } catch {
+      return { stationCode: trimmed.toUpperCase() };
+    }
+  }
+
+  const isUnrecognized = fallbackStation !== undefined && !trimmed.startsWith("LK-");
+  return { stationCode: isUnrecognized ? fallbackStation : trimmed.toUpperCase() };
+};

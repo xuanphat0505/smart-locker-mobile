@@ -12,6 +12,7 @@ import {
   STROKE_WIDTH,
   ValidationState,
 } from "./types";
+import { COLORS } from "@/constants/theme";
 
 interface ScannerFrameProps {
   ovalRef: React.RefObject<View | null>;
@@ -110,10 +111,10 @@ export const ScannerFrame: React.FC<ScannerFrameProps> = ({
               justifyContent: "center",
             }}
           >
-            <ActivityIndicator size="large" color="#3B82F6" />
+            <ActivityIndicator size="large" color={COLORS.onPrimary} />
             <Text
               style={{
-                color: "#93C5FD",
+                color: COLORS.outline,
                 fontSize: 11,
                 fontFamily: "Geist",
                 marginTop: 10,

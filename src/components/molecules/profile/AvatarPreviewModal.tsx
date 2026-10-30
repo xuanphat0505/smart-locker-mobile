@@ -10,6 +10,7 @@ import { Image } from "expo-image";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Haptics from "expo-haptics";
+import { safeImpact } from "@/utils/haptics";
 import {
   GestureHandlerRootView,
   GestureDetector,
@@ -21,6 +22,7 @@ import Animated, {
   withSpring,
 } from "react-native-reanimated";
 import { DEFAULT_AVATAR_URL } from "@/constants";
+import { COLORS } from "@/constants/theme";
 
 interface AvatarPreviewModalProps {
   visible: boolean;
@@ -69,9 +71,7 @@ export function AvatarPreviewModal({
 
   // Đóng màn hình xem ảnh kèm phản hồi xúc giác
   const handleClose = () => {
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Light);
     onClose();
   };
 
@@ -159,7 +159,7 @@ export function AvatarPreviewModal({
               onPress={handleClose}
               className="w-10 h-10 rounded-full bg-white/10 items-center justify-center border border-white/15"
             >
-              <Ionicons name="close" size={22} color="#FFFFFF" />
+              <Ionicons name="close" size={22} color={COLORS.onPrimary} />
             </TouchableOpacity>
           </View>
 

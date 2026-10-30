@@ -11,24 +11,37 @@ import {
   Linking,
   Platform,
 } from "react-native";
-import { CameraView, useCameraPermissions, type BarcodeScanningResult } from "expo-camera";
+import {
+  CameraView,
+  useCameraPermissions,
+  type BarcodeScanningResult,
+  type BarcodeType,
+} from "expo-camera";
 import { useIsFocused } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
+import { safeImpact } from "@/utils/haptics";
 import { COLORS } from "@/constants/theme";
 
 export type ScanMode = "BARCODE" | "QR_CODE";
 
 interface CameraScannerOverlayProps {
-  onScanSuccess: (data: string, mode: ScanMode) => void;
+  onScanSuccess: (data: string, mode: ScanMode, rawType?: string) => void;
   onClose: () => void;
   onManualInputPress: () => void;
   className?: string;
+  // Các loại mã được quét; mặc định chỉ QR để các màn hình hiện có không đổi hành vi
+  barcodeTypes?: BarcodeType[];
+  title?: string;
+  hint?: string;
+  hintIsError?: boolean;
+  manualLabel?: string;
 }
 
 const { width, height: screenHeight } = Dimensions.get("window");
 const SCAN_FRAME_SIZE = width * 0.76;
 const SCAN_FRAME_HEIGHT = SCAN_FRAME_SIZE * 0.9;
+const DEFAULT_BARCODE_TYPES: BarcodeType[] = ["qr"];
 
 // Khung ngắm quét mã camera chuẩn phong cách Citibox tích hợp CameraView và hiệu ứng tia laser
 export const CameraScannerOverlay: React.FC<CameraScannerOverlayProps> = ({
@@ -36,6 +49,11 @@ export const CameraScannerOverlay: React.FC<CameraScannerOverlayProps> = ({
   onClose,
   onManualInputPress,
   className = "",
+  barcodeTypes = DEFAULT_BARCODE_TYPES,
+  title = "QR Code Scan",
+  hint = "Point the camera at the QR code on the locker",
+  hintIsError = false,
+  manualLabel = "Enter code manually",
 }) => {
   const isFocused = useIsFocused();
   const [permission, requestPermission] = useCameraPermissions();
@@ -83,9 +101,7 @@ export const CameraScannerOverlay: React.FC<CameraScannerOverlayProps> = ({
 
   // Bật hoặc tắt đèn flash máy ảnh
   const toggleFlash = () => {
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Light);
     setFlashOn((prev) => !prev);
   };
 
@@ -95,12 +111,10 @@ export const CameraScannerOverlay: React.FC<CameraScannerOverlayProps> = ({
     if (!result.data || result.data.trim().length === 0) return;
     isLockedRef.current = true;
 
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Heavy);
  
     const mode: ScanMode = result.type === "qr" ? "QR_CODE" : "BARCODE";
-    onScanSuccess(result.data.trim(), mode);
+    onScanSuccess(result.data.trim(), mode, result.type);
 
     setTimeout(() => {
       isLockedRef.current = false;
@@ -113,7 +127,7 @@ export const CameraScannerOverlay: React.FC<CameraScannerOverlayProps> = ({
       <View className="flex-1 bg-black items-center justify-center">
         <ActivityIndicator size="large" color={COLORS.primary} />
         <Text className="text-white text-[13px] font-hanken mt-3">
-          Đang khởi động camera...
+          Starting camera...
         </Text>
       </View>
     );
@@ -123,14 +137,14 @@ export const CameraScannerOverlay: React.FC<CameraScannerOverlayProps> = ({
   if (!permission.granted && !permission.canAskAgain) {
     return (
       <View className="flex-1 bg-background items-center justify-center px-8">
-        <View className="w-16 h-16 rounded-full bg-blue-50 items-center justify-center mb-4">
+        <View className="w-16 h-16 rounded-full bg-slate-100 items-center justify-center mb-4">
           <Ionicons name="camera-outline" size={32} color={COLORS.primary} />
         </View>
         <Text className="text-[18px] font-hanken-extrabold text-slate-800 text-center mb-2">
-          Cần quyền truy cập máy ảnh
+          Camera Access Required
         </Text>
         <Text className="text-[13px] font-hanken text-slate-500 text-center leading-5 mb-6">
-          Quyền máy ảnh hiện đang bị tắt. Vui lòng mở Cài đặt hệ thống và cho phép ứng dụng truy cập camera để quét mã QR trạm tủ.
+          Camera permission is turned off. Please open system settings and allow camera access to scan the locker QR code.
         </Text>
 
         <TouchableOpacity
@@ -139,7 +153,7 @@ export const CameraScannerOverlay: React.FC<CameraScannerOverlayProps> = ({
           className="w-full h-12 rounded-full bg-primary items-center justify-center mb-3"
         >
           <Text className="text-[14px] font-hanken-extrabold text-white">
-            Mở Cài đặt hệ thống
+            Open Settings
           </Text>
         </TouchableOpacity>
 
@@ -149,7 +163,7 @@ export const CameraScannerOverlay: React.FC<CameraScannerOverlayProps> = ({
           className="w-full h-12 rounded-full bg-slate-100 items-center justify-center"
         >
           <Text className="text-[14px] font-geist-bold text-slate-600">
-            Quay lại
+            Go Back
           </Text>
         </TouchableOpacity>
       </View>
@@ -166,7 +180,7 @@ export const CameraScannerOverlay: React.FC<CameraScannerOverlayProps> = ({
           zoom={0.06}
           enableTorch={flashOn}
           barcodeScannerSettings={{
-            barcodeTypes: ["qr"],
+            barcodeTypes,
           }}
           onBarcodeScanned={isFocused ? handleBarcodeScanned : undefined}
         />
@@ -181,11 +195,11 @@ export const CameraScannerOverlay: React.FC<CameraScannerOverlayProps> = ({
             onPress={onClose}
             className="w-10 h-10 rounded-full bg-black/40 justify-center items-center border border-white/20"
           >
-            <Ionicons name="arrow-back" size={20} color="#FFFFFF" />
+            <Ionicons name="arrow-back" size={20} color={COLORS.onPrimary} />
           </TouchableOpacity>
 
           <Text className="text-[17px] font-hanken-extrabold text-white">
-            QR Code Scan
+            {title}
           </Text>
 
           <TouchableOpacity
@@ -196,7 +210,7 @@ export const CameraScannerOverlay: React.FC<CameraScannerOverlayProps> = ({
             <Ionicons
               name={flashOn ? "flash" : "flash-off"}
               size={18}
-              color={flashOn ? COLORS.primary : "#FFFFFF"}
+              color={flashOn ? COLORS.warning : "#FFFFFF"}
             />
           </TouchableOpacity>
         </View>
@@ -208,10 +222,10 @@ export const CameraScannerOverlay: React.FC<CameraScannerOverlayProps> = ({
             style={{ width: SCAN_FRAME_SIZE, height: SCAN_FRAME_HEIGHT }}
           >
             {/* 4 góc viền bo cong neon blue theo thiết kế Citibox */}
-            <View className="absolute top-0 left-0 w-8 h-8 border-t-[3.5px] border-l-[3.5px] border-[#2F69FE] rounded-tl-2xl" />
-            <View className="absolute top-0 right-0 w-8 h-8 border-t-[3.5px] border-r-[3.5px] border-[#2F69FE] rounded-tr-2xl" />
-            <View className="absolute bottom-0 left-0 w-8 h-8 border-b-[3.5px] border-l-[3.5px] border-[#2F69FE] rounded-bl-2xl" />
-            <View className="absolute bottom-0 right-0 w-8 h-8 border-b-[3.5px] border-r-[3.5px] border-[#2F69FE] rounded-br-2xl" />
+            <View className="absolute top-0 left-0 w-8 h-8 border-t-[3.5px] border-l-[3.5px] border-white rounded-tl-2xl" />
+            <View className="absolute top-0 right-0 w-8 h-8 border-t-[3.5px] border-r-[3.5px] border-white rounded-tr-2xl" />
+            <View className="absolute bottom-0 left-0 w-8 h-8 border-b-[3.5px] border-l-[3.5px] border-white rounded-bl-2xl" />
+            <View className="absolute bottom-0 right-0 w-8 h-8 border-b-[3.5px] border-r-[3.5px] border-white rounded-br-2xl" />
 
             {/* Tia laser quét ngang chuyển động */}
             <Animated.View
@@ -221,9 +235,9 @@ export const CameraScannerOverlay: React.FC<CameraScannerOverlayProps> = ({
                 left: 12,
                 right: 12,
                 height: 2.5,
-                backgroundColor: "#2F69FE",
+                backgroundColor: COLORS.onPrimary,
                 borderRadius: 2,
-                shadowColor: "#2F69FE",
+                shadowColor: COLORS.onPrimary,
                 shadowOpacity: 0.9,
                 shadowRadius: 6,
                 elevation: 6,
@@ -231,8 +245,12 @@ export const CameraScannerOverlay: React.FC<CameraScannerOverlayProps> = ({
               }}
             />
           </View>
-          <Text className="text-[13px] font-hanken text-white/80 mt-3 text-center">
-            Hướng camera về phía mã QR trên trạm tủ
+          <Text
+            className={`text-[13px] font-hanken mt-3 text-center ${
+              hintIsError ? "text-red-300" : "text-white/80"
+            }`}
+          >
+            {hint}
           </Text>
         </View>
 
@@ -244,7 +262,7 @@ export const CameraScannerOverlay: React.FC<CameraScannerOverlayProps> = ({
             className="w-full py-4 rounded-2xl bg-black/50 border border-white/20 items-center justify-center"
           >
             <Text className="text-[14px] font-hanken-extrabold text-white tracking-wide">
-              Nhập mã nhận hàng thủ công
+              {manualLabel}
             </Text>
           </TouchableOpacity>
         </View>

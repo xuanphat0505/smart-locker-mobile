@@ -5,7 +5,7 @@ export const getCategoryBadge = (category: string) => {
   switch (category) {
     case "PACKAGE":
       return {
-        label: "BƯU KIỆN",
+        label: "Parcel",
         bg: "bg-primary/10",
         border: "border-primary/30",
         text: "text-primary",
@@ -13,7 +13,7 @@ export const getCategoryBadge = (category: string) => {
       };
     case "ACCOUNT":
       return {
-        label: "TÀI KHOẢN",
+        label: "Account",
         bg: "bg-success/10",
         border: "border-success/30",
         text: "text-success",
@@ -21,7 +21,7 @@ export const getCategoryBadge = (category: string) => {
       };
     case "HARDWARE":
       return {
-        label: "PHẦN CỨNG",
+        label: "Hardware",
         bg: "bg-error/10",
         border: "border-error/30",
         text: "text-error",
@@ -30,7 +30,7 @@ export const getCategoryBadge = (category: string) => {
     case "SYSTEM":
     default:
       return {
-        label: "HỆ THỐNG",
+        label: "System",
         bg: "bg-info/10",
         border: "border-info/30",
         text: "text-info",
@@ -60,6 +60,15 @@ export const getApprovalBadgeConfig = (status?: string) => {
         borderColor: "border-error/30",
         textColor: "text-error",
       };
+    case "SUSPENDED":
+      return {
+        label: "Tài khoản bị tạm khóa",
+        icon: "ban" as const,
+        color: COLORS.error,
+        bgColor: "bg-error/12",
+        borderColor: "border-error/30",
+        textColor: "text-error",
+      };
     case "ACTIVE":
     default:
       return {
@@ -70,6 +79,21 @@ export const getApprovalBadgeConfig = (status?: string) => {
         borderColor: "border-success/30",
         textColor: "text-success",
       };
+  }
+};
+
+// Nhãn tiếng Anh hiển thị trên màn hình hồ sơ cho trạng thái xác thực tài khoản
+export const getApprovalLabel = (status?: string) => {
+  switch (status) {
+    case "PENDING":
+      return "Pending Approval";
+    case "REJECTED":
+      return "Approval Rejected";
+    case "SUSPENDED":
+      return "Account Suspended";
+    case "ACTIVE":
+    default:
+      return "Verified Resident";
   }
 };
 

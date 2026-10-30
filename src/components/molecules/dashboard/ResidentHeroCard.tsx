@@ -2,9 +2,11 @@ import React from "react";
 import { View, Text, TouchableOpacity, ViewStyle } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
+import { safeImpact } from "@/utils/haptics";
 import { ShipmentItem } from "@/store/useLockerStore";
-import { SHADOW } from "@/constants/theme";
-import { getShipmentUrgencyDisplay } from "@/utils/shipmentStatus.util";
+import { COLORS, SHADOW } from "@/constants/theme";
+import { getShipmentUrgencyDisplay } from "@/utils/shipmentStatus";
+import { usePricingPolicy } from "@/hooks/usePayment";
 
 interface ResidentHeroCardProps {
   shipment: ShipmentItem;
@@ -22,15 +24,15 @@ export const ResidentHeroCard: React.FC<ResidentHeroCardProps> = ({
   className = "",
   style,
 }) => {
+  const pricing = usePricingPolicy();
+
   // Xử lý mở tủ khi chạm vào thẻ kèm phản hồi xúc giác
   const handlePress = () => {
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Medium);
     onOpenLocker(shipment);
   };
 
-  const urgency = getShipmentUrgencyDisplay(shipment, isVip);
+  const urgency = getShipmentUrgencyDisplay(shipment, isVip, pricing);
   const boxTitle = `Box #${shipment.boxNumber || shipment.lockerCode || "01"}`;
   const carrierTitle = shipment.carrier || "Shopee Xpress";
 
@@ -104,7 +106,7 @@ export const ResidentHeroCard: React.FC<ResidentHeroCardProps> = ({
 
         {/* Nút hành động nhanh mở tủ trực tiếp */}
         <View className="w-9 h-9 rounded-full bg-primary/10 items-center justify-center">
-          <Ionicons name="arrow-forward" size={16} color="#2F69FE" />
+          <Ionicons name="arrow-forward" size={16} color={COLORS.primary} />
         </View>
       </TouchableOpacity>
     </View>

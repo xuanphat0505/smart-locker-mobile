@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useCallback } from "react";
+import React, { useState, useRef } from "react";
 import {
   View,
   Text,
@@ -6,18 +6,15 @@ import {
   ScrollView,
   Modal,
   Alert,
-  AppState,
-  Linking,
 } from "react-native";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Haptics from "expo-haptics";
-import * as WebBrowser from "expo-web-browser";
+import { safeNotification } from "@/utils/haptics";
 
 import { useLockerStore } from "@/store/useLockerStore";
 import { usePickupFlow } from "@/hooks/usePickupFlow";
-import { paymentApi } from "@/apis/paymentApi";
-import { FeeInfoResponse } from "@/types";
+import { usePickupPayment } from "@/hooks/usePayment";
 import { CameraScannerOverlay, type ScanMode } from "@/components/organisms";
 import {
   PickupNavBar,
@@ -28,7 +25,9 @@ import {
   PickupStatusHeader,
   HardwarePickupProgress,
   PickupActionFooter,
+  ParcelReadyView,
 } from "@/components/molecules/locker";
+import { parseLockerQr } from "@/utils/normalize";
 
 // Màn hình nhận hàng thông minh tại trạm tủ tích hợp mở tủ BLE và phối cảnh 3D
 export default function LockerPickupScreen() {
@@ -46,8 +45,6 @@ export default function LockerPickupScreen() {
   }>();
 
   const [isScannerOpen, setIsScannerOpen] = useState<boolean>(false);
-  const [isOpeningCheckout, setIsOpeningCheckout] = useState<boolean>(false);
-  const [feeInfo, setFeeInfo] = useState<FeeInfoResponse | null>(null);
 
   const isScanningLockedRef = useRef<boolean>(false);
   const resetUnlockRef = useRef<() => void>(() => {});
@@ -58,8 +55,6 @@ export default function LockerPickupScreen() {
     string | undefined
   >(params.id || currentShipment?.id);
   const packageId = resolvedPackageId || params.id || currentShipment?.id;
-  // Đang chờ tải biểu phí ngay từ đầu để không tự mở khóa trước khi biết đơn có nợ phí hay không
-  const [loadingFee, setLoadingFee] = useState<boolean>(Boolean(packageId));
   const lockerCode =
     params.locker || params.box || currentShipment?.lockerCode || "";
   const targetStation =
@@ -69,84 +64,14 @@ export default function LockerPickupScreen() {
   // Số ngăn có thể chưa biết (nhập PIN thủ công, server tự xác định ngăn từ OTP) nên chỉ bắt buộc trạm và OTP
   const isMissingPickupData = !targetStation || !otpCode;
 
-  // Kiểm tra xem kiện hàng có đang nợ phí lưu kho hoặc phí theo lượt hay không
-  const hasPendingFee = Boolean(feeInfo && feeInfo.feeDue > 0);
-
-  // Tải thông tin biểu phí và thời hạn lưu kho của kiện hàng
-  const loadFeeInfo = useCallback(async () => {
-    if (!packageId) return;
-    setLoadingFee(true);
-    try {
-      const data = await paymentApi.checkFee(packageId);
-      setFeeInfo(data);
-      // Chỉ khi phí bằng 0 mới cho phép kích hoạt lại cờ mở tủ (hook tự bỏ qua nếu không đang chờ thanh toán)
-      if (data && data.feeDue === 0) {
-        resetUnlockRef.current();
-      }
-    } catch {
-      // Lỗi mạng không chặn người dùng: server vẫn kiểm tra phí và trả requiresPayment khi mở tủ
-    } finally {
-      setLoadingFee(false);
-    }
-  }, [packageId]);
-
-  useEffect(() => {
-    loadFeeInfo();
-  }, [loadFeeInfo]);
-
-  // Tự động kiểm tra lại cước phí khi người dùng quay lại ứng dụng từ ngân hàng hoặc trình duyệt
-  useEffect(() => {
-    const subscription = AppState.addEventListener("change", (nextAppState) => {
-      if (nextAppState === "active") {
-        loadFeeInfo();
-      }
-    });
-
-    return () => {
-      subscription.remove();
-    };
-  }, [loadFeeInfo]);
-
-  // Mở trực tiếp Cổng thanh toán SePay Checkout trên In-App Browser hoặc trình duyệt hệ thống
-  const openPaymentBrowser = useCallback(async (paymentUrl: string) => {
-    if (!paymentUrl) return;
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch {}
-
-    try {
-      await Linking.openURL(paymentUrl);
-    } catch {
-      Alert.alert("Lỗi", "Không thể mở trang thanh toán trên trình duyệt");
-    }
-  }, []);
-
-  // Khởi tạo phiên thanh toán mở tủ quá hạn và mở Cổng thanh toán SePay Checkout
-  const handleOpenPaymentCheckout = async (targetPkgId?: unknown) => {
-    // Chỉ nhận mã đơn dạng chuỗi, tránh nhận nhầm sự kiện chạm khi gắn trực tiếp vào onPress
-    const pkgId = typeof targetPkgId === "string" ? targetPkgId : packageId;
-    if (!pkgId || isOpeningCheckout) return;
-    setIsOpeningCheckout(true);
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-      const intent = await paymentApi.createPaymentIntent({
-        packageId: pkgId,
-        paymentType: "OVERDUE_PICKUP",
-      });
-      if (intent?.paymentUrl) {
-        await openPaymentBrowser(intent.paymentUrl);
-      } else {
-        Alert.alert("Lỗi thanh toán", "Không tạo được đường dẫn thanh toán");
-      }
-    } catch (err: any) {
-      Alert.alert(
-        "Lỗi khởi tạo thanh toán",
-        err?.response?.data?.message || "Không thể khởi tạo phiên thanh toán",
-      );
-    } finally {
-      setIsOpeningCheckout(false);
-    }
-  };
+  // Phí lưu kho và thanh toán mở tủ quá hạn; khi phí về 0 thì cho phép hook mở tủ kích hoạt lại
+  const {
+    feeInfo,
+    loadingFee,
+    hasPendingFee,
+    openPaymentBrowser,
+    openPaymentCheckout,
+  } = usePickupPayment(packageId, () => resetUnlockRef.current());
 
   // Hook điều phối toàn bộ luồng nghiệp vụ mở tủ kết nối phần cứng và hoạt ảnh 3D
   const {
@@ -197,52 +122,37 @@ export default function LockerPickupScreen() {
       if (data?.paymentUrl) {
         await openPaymentBrowser(data.paymentUrl);
       } else if (data?.packageId) {
-        await handleOpenPaymentCheckout(data.packageId);
+        await openPaymentCheckout(data.packageId);
       }
     },
   });
 
   resetUnlockRef.current = resetUnlock;
 
+  // Mở biểu mẫu báo lỗi với nhóm tủ và mã trạm của đơn đang nhận
+  const handleReportProblem = () => {
+    router.push({
+      pathname: "/issues/new",
+      params: { category: "LOCKER", lockerCode: targetStation },
+    });
+  };
+
   // Xử lý khi camera quét trúng mã QR trạm tủ
   const handleQrScanSuccess = (rawData: string, _mode: ScanMode) => {
     if (isScanningLockedRef.current) return;
 
-    const trimmed = rawData.trim();
-    let scannedStation = "";
-    let token: string | undefined = undefined;
-
-    if (trimmed.includes(":")) {
-      const parts = trimmed.split(":");
-      scannedStation = parts[0].trim().toUpperCase();
-      token = parts[1]?.trim().toUpperCase();
-    } else if (trimmed.startsWith("smartlocker://")) {
-      try {
-        const url = new URL(trimmed);
-        const pathParts = url.pathname.replace(/^\//, "").split("/");
-        scannedStation = pathParts[pathParts.length - 1]?.toUpperCase() || "";
-        token = url.searchParams.get("token")?.toUpperCase() || undefined;
-      } catch {
-        scannedStation = trimmed.toUpperCase();
-      }
-    } else {
-      scannedStation = trimmed.toUpperCase();
-    }
+    const { stationCode: scannedStation, token } = parseLockerQr(rawData);
 
     if (scannedStation !== targetStation.toUpperCase()) {
-      try {
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
-      } catch {}
+      safeNotification(Haptics.NotificationFeedbackType.Warning);
       Alert.alert(
-        "Mã trạm không trùng khớp",
-        `Bạn đang quét trạm ${scannedStation}, nhưng đơn hàng này ở trạm ${targetStation}. Vui lòng quét đúng trạm!`,
+        "Locker Mismatch",
+        `You scanned locker ${scannedStation}, but this parcel is at locker ${targetStation}. Please scan the correct locker.`,
       );
       return;
     }
 
-    try {
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    } catch {}
+    safeNotification(Haptics.NotificationFeedbackType.Success);
 
     isScanningLockedRef.current = true;
     setIsScannerOpen(false);
@@ -275,6 +185,17 @@ export default function LockerPickupScreen() {
           </Text>
         </Pressable>
       </View>
+    );
+  }
+
+  // Tủ đã mở: chuyển sang màn hướng dẫn lấy hàng, logic cảm biến trong hook vẫn chạy phía sau
+  if (isUnlocked) {
+    return (
+      <ParcelReadyView
+        lockerCode={lockerCode}
+        onReceived={handleDone}
+        onNeedHelp={handleReportProblem}
+      />
     );
   }
 
@@ -311,7 +232,7 @@ export default function LockerPickupScreen() {
         <PackageFeeBadge
           feeInfo={feeInfo}
           loading={loadingFee}
-          onPressPay={() => handleOpenPaymentCheckout()}
+          onPressPay={() => openPaymentCheckout()}
         />
 
         {/* Thẻ radar báo khoảng cách BLE hoặc mã QR */}
@@ -390,9 +311,10 @@ export default function LockerPickupScreen() {
             setIsScannerOpen(true);
           }}
           onBackPress={() => router.back()}
+          onReportPress={handleReportProblem}
           hasPendingFee={hasPendingFee}
           feeAmount={feeInfo?.feeDue}
-          onPayPress={() => handleOpenPaymentCheckout()}
+          onPayPress={() => openPaymentCheckout()}
         />
       </ScrollView>
 

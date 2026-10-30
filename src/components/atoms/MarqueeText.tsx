@@ -16,6 +16,7 @@ import {
   ViewStyle,
 } from "react-native";
 import * as Haptics from "expo-haptics";
+import { safeImpact } from "@/utils/haptics";
 
 export interface MarqueeTextRef {
   triggerScroll: () => void;
@@ -95,9 +96,7 @@ export const MarqueeText = forwardRef<MarqueeTextRef, MarqueeTextProps>(
     const triggerScroll = useCallback(() => {
       if (!isOverflow) return;
 
-      try {
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-      } catch {}
+      safeImpact(Haptics.ImpactFeedbackStyle.Light);
 
       startAutoScroll();
     }, [isOverflow, startAutoScroll]);

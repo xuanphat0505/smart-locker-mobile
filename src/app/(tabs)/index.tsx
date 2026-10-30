@@ -9,6 +9,7 @@ import {
 import { useRouter, useFocusEffect } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
+import { safeImpact } from "@/utils/haptics";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuthStore } from "@/store/useAuthStore";
 import { useLockerStore, ShipmentItem } from "@/store/useLockerStore";
@@ -21,17 +22,23 @@ import {
   ShipmentCardSkeleton,
 } from "@/components/molecules";
 import { NotificationBottomSheet } from "@/components/organisms";
-import { useNotifications } from "@/hooks/useNotifications";
+import { useNotificationStore } from "@/store/useNotificationStore";
 import { COLORS, SHADOW } from "@/constants/theme";
-import { sortShipmentsByUrgency } from "@/utils/shipmentStatus.util";
+import {
+  canUnlockShipment,
+  isShipmentDelivered,
+  sortShipmentsByUrgency,
+} from "@/utils/shipmentStatus";
 
 // Màn hình trang chủ cư dân thiết kế chuẩn phong cách Citibox hỗ trợ chuyển đổi giao diện linh hoạt
 export default function DashboardScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { user } = useAuthStore();
-  const { shipments, fetchMyPackages, isLoading } = useLockerStore();
-  const { unreadCount } = useNotifications();
+  const shipments = useLockerStore((state) => state.shipments);
+  const fetchMyPackages = useLockerStore((state) => state.fetchMyPackages);
+  const isLoading = useLockerStore((state) => state.isLoading);
+  const unreadCount = useNotificationStore((state) => state.unreadCount);
   const [refreshing, setRefreshing] = useState(false);
   const [isInitialLoading, setIsInitialLoading] = useState(
     shipments.length === 0,
@@ -62,21 +69,13 @@ export default function DashboardScreen() {
 
   // Phân tách bưu phẩm chờ nhận và sắp xếp ưu tiên kiện hàng khẩn cấp lên trước
   const pendingShipments = sortShipmentsByUrgency(
-    shipments.filter(
-      (s) =>
-        s.status === "WAITING_FOR_PICKUP" ||
-        s.status === "OVERDUE" ||
-        s.status === "ready" ||
-        s.status === "overdue",
-    ),
+    shipments.filter(canUnlockShipment),
   );
   const urgentShipment = pendingShipments[0];
   const secondaryPending = pendingShipments[1];
   const remainingShipments = pendingShipments.slice(2);
 
-  const deliveredShipments = shipments.filter(
-    (s) => s.status === "PICKED_UP" || s.status === "delivered",
-  );
+  const deliveredShipments = shipments.filter(isShipmentDelivered);
 
   const showSkeleton =
     (isLoading || isInitialLoading) && !refreshing && shipments.length === 0;
@@ -110,17 +109,13 @@ export default function DashboardScreen() {
 
   // Mở màn hình máy ảnh quét mã QR trạm tủ
   const handleOpenScan = () => {
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Light);
     router.push("/(tabs)/scan");
   };
 
   // Mở màn hình nhập mã PIN nhận hàng thủ công
   const handleOpenKeypad = () => {
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Light);
     const defaultStation = user?.assignedLocker?.code || urgentShipment?.stationCode;
     router.push({
       pathname: "/locker/enter-pin",
@@ -208,7 +203,7 @@ export default function DashboardScreen() {
               ) : null}
 
               {/* Banner Smart Box và dãy phím tắt QuickActionRow luôn luôn hiển thị */}
-              <SmartBoxBanner onAccessLocker={handleOpenScan} />
+              <SmartBoxBanner />
               <QuickActionRow
                 onScanPress={handleOpenScan}
                 onKeypadPress={handleOpenKeypad}
@@ -253,7 +248,7 @@ export default function DashboardScreen() {
               className="bg-white rounded-[24px] p-5 border border-slate-100 items-center mb-5"
               style={SHADOW.card}
             >
-              <View className="w-12 h-12 rounded-2xl bg-blue-50 justify-center items-center mb-3 border border-blue-100/60">
+              <View className="w-12 h-12 rounded-2xl bg-slate-100 justify-center items-center mb-3 border border-slate-200/60">
                 <Ionicons
                   name="shield-checkmark-outline"
                   size={24}

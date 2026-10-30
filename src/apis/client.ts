@@ -75,6 +75,21 @@ const processQueue = (
   failedQueue = [];
 };
 
+// Hàm xử lý do store đăng ký, được gọi khi phiên đăng nhập không thể khôi phục
+let sessionExpiredHandler: (() => void) | null = null;
+
+// Đăng ký hàm xử lý hết phiên bằng callback để tránh import vòng giữa client và store
+export const setSessionExpiredHandler = (handler: (() => void) | null) => {
+  sessionExpiredHandler = handler;
+};
+
+// Xác định refresh token đã bị từ chối thật sự: thiếu token hoặc máy chủ trả 401/403, còn lỗi mạng và timeout thì giữ phiên
+const isRefreshRejected = (error: unknown): boolean => {
+  if (!isAxiosError(error)) return true;
+  const status = error.response?.status;
+  return status === 401 || status === 403;
+};
+
 // Response Interceptor: Tự động làm mới Token khi gặp mã 401 Unauthorized
 apiClient.interceptors.response.use(
   (response) => response,
@@ -145,7 +160,10 @@ apiClient.interceptors.response.use(
       return apiClient(originalRequest);
     } catch (refreshError) {
       processQueue(refreshError as AxiosError, null);
-      await clearStoredTokens();
+      if (isRefreshRejected(refreshError)) {
+        await clearStoredTokens();
+        sessionExpiredHandler?.();
+      }
       return Promise.reject(refreshError);
     } finally {
       isRefreshing = false;
@@ -153,9 +171,30 @@ apiClient.interceptors.response.use(
   },
 );
 
+// Rút gọn lỗi thành một dòng gồm phương thức, đường dẫn, mã trạng thái và thông báo để ghi log mà không lộ token hay dữ liệu đã gửi
+export const describeErrorForLog = (error: unknown): string => {
+  if (isAxiosError(error)) {
+    const method = error.config?.method?.toUpperCase() ?? "";
+    const url = error.config?.url ?? "";
+    const status = error.response?.status ?? error.code ?? "NO_RESPONSE";
+    return `${method} ${url} -> ${status}: ${error.message}`;
+  }
+  return error instanceof Error ? error.message : String(error);
+};
+
+// Lấy riêng thông báo lỗi do máy chủ trả về, gộp thành một chuỗi khi máy chủ gửi nhiều thông báo
+export const getServerMessage = (error: unknown): string | undefined => {
+  const message = (
+    error as { response?: { data?: { message?: string | string[] } } } | undefined
+  )?.response?.data?.message;
+  return Array.isArray(message) ? message.join(", ") : message;
+};
+
 // Trích xuất thông báo lỗi dễ đọc từ AxiosError
 export const getErrorMessage = (error: unknown): string => {
-  console.log("[ApiClient] Error occurred with BASE_URL:", BASE_URL, error);
+  if (__DEV__) {
+    console.log("[ApiClient] Error occurred with BASE_URL:", BASE_URL, describeErrorForLog(error));
+  }
   if (isAxiosError(error)) {
     const data = error.response?.data as {
       message?: string | string[];

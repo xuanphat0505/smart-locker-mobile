@@ -2,6 +2,7 @@ import React from "react";
 import { TouchableOpacity, Text, View, ViewStyle } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
+import { safeImpact } from "@/utils/haptics";
 import { LockerItem } from "@/store/useLockerStore";
 import { COLORS, SHADOW } from "@/constants/theme";
 
@@ -31,15 +32,13 @@ export const LockerCell2D: React.FC<LockerCell2DProps> = ({
   // Xử lý khi người dùng chạm chọn ngăn tủ trống
   const handlePress = () => {
     if (isOccupied || isMaintenance) return;
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Medium);
     onPress(item.code);
   };
 
   // Kiểu dáng nền và đường viền theo trạng thái ô tủ
   const cellStateClasses = isSelected
-    ? "bg-blue-50 border-2 border-primary"
+    ? "bg-slate-100 border-2 border-primary"
     : isOccupied
       ? "bg-slate-100/90 border border-slate-200/80 opacity-70"
       : isMaintenance
@@ -86,7 +85,7 @@ export const LockerCell2D: React.FC<LockerCell2DProps> = ({
           <View
             className={`px-2 py-0.5 rounded ${
               isSelected
-                ? "bg-blue-100"
+                ? "bg-slate-200"
                 : isOccupied
                   ? "bg-slate-200/70"
                   : isMaintenance
@@ -167,7 +166,7 @@ export const LockerCell2D: React.FC<LockerCell2DProps> = ({
         <View
           className={`px-1.5 py-0.5 rounded ${
             isSelected
-              ? "bg-blue-100"
+              ? "bg-slate-200"
               : isOccupied
                 ? "bg-slate-200/70"
                 : isMaintenance

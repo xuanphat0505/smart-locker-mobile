@@ -2,7 +2,11 @@ import React from "react";
 import { View, Text, TouchableOpacity } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
+import { safeImpact } from "@/utils/haptics";
 import { COLORS, SHADOW } from "@/constants/theme";
+import { usePricingPolicy } from "@/hooks/usePayment";
+import { getSubscriberFreeHours } from "@/utils/pricing";
+import { formatDate, getDaysRemaining } from "@/utils/format";
 
 export interface ResidentPassCardProps {
   isActive: boolean;
@@ -16,32 +20,15 @@ export const ResidentPassCard: React.FC<ResidentPassCardProps> = ({
   expiresAt,
   onPress,
 }) => {
-  // Tính số ngày sử dụng còn lại của gói dịch vụ
-  const calculateDaysRemaining = (dateString?: string) => {
-    if (!dateString) return 0;
-    const diffMs = new Date(dateString).getTime() - Date.now();
-    return Math.max(0, Math.ceil(diffMs / (24 * 3600 * 1000)));
-  };
-
-  // Định dạng ngày hết hạn gói theo ngày tháng năm chuẩn
-  const formatExpiryDate = (dateString?: string) => {
-    if (!dateString) return "N/A";
-    const date = new Date(dateString);
-    const day = date.getDate().toString().padStart(2, "0");
-    const month = (date.getMonth() + 1).toString().padStart(2, "0");
-    const year = date.getFullYear();
-    return `${day}/${month}/${year}`;
-  };
+  const { policy } = usePricingPolicy();
 
   // Xử lý chạm thẻ kèm rung phản hồi xúc giác nhẹ nhàng
   const handlePressCard = () => {
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Light);
     onPress();
   };
 
-  const daysRemaining = calculateDaysRemaining(expiresAt);
+  const daysRemaining = getDaysRemaining(expiresAt);
   const isExpiringSoon = isActive && daysRemaining <= 3;
 
   if (isActive) {
@@ -65,7 +52,7 @@ export const ResidentPassCard: React.FC<ResidentPassCardProps> = ({
                 Resident Priority Pass
               </Text>
               <Text className="text-[11px] font-geist text-slate-500 mt-0.5" numberOfLines={1}>
-                {daysRemaining} {daysRemaining === 1 ? "day" : "days"} left • Until {formatExpiryDate(expiresAt)}
+                {daysRemaining} {daysRemaining === 1 ? "day" : "days"} left • Until {formatDate(expiresAt)}
               </Text>
             </View>
           </View>
@@ -94,7 +81,7 @@ export const ResidentPassCard: React.FC<ResidentPassCardProps> = ({
 
         <View className="pt-2.5 border-t border-slate-100 flex-row items-center justify-between">
           <Text className="text-[11px] font-geist text-slate-400">
-            Free first 12h storage • Unlimited quota
+            Free first {getSubscriberFreeHours({ policy })}h storage • Reduced late fee
           </Text>
           <View className="flex-row items-center">
             <Text className="text-[11px] font-geist-bold text-primary mr-0.5">
@@ -124,7 +111,7 @@ export const ResidentPassCard: React.FC<ResidentPassCardProps> = ({
               <Text className="text-[10px] font-geist-bold uppercase tracking-wider text-primary mr-1.5">
                 CITIBOX PASS
               </Text>
-              <View className="bg-blue-50 px-1.5 py-0.5 rounded border border-blue-100">
+              <View className="bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200">
                 <Text className="text-[9px] font-geist-bold text-primary">PROMO</Text>
               </View>
             </View>
@@ -132,16 +119,16 @@ export const ResidentPassCard: React.FC<ResidentPassCardProps> = ({
               Resident Priority Pass
             </Text>
             <Text className="text-[11px] font-geist text-slate-500 mt-0.5" numberOfLines={1}>
-              Free first 12h • Unlimited quota
+              Free first {getSubscriberFreeHours({ policy })}h • Reduced late fee
             </Text>
           </View>
         </View>
 
         <View className="bg-primary px-3.5 py-2 rounded-full flex-row items-center shadow-sm">
           <Text className="text-[12px] font-hanken-extrabold text-white mr-1">
-            30k / mo
+            {Math.round(policy.monthlySubscriptionFee / 1000)}k / mo
           </Text>
-          <Ionicons name="arrow-forward" size={12} color="#FFFFFF" />
+          <Ionicons name="arrow-forward" size={12} color={COLORS.onPrimary} />
         </View>
       </View>
     </TouchableOpacity>

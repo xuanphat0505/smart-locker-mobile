@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { Animated, Easing } from "react-native";
 import { useRouter } from "expo-router";
 import * as Haptics from "expo-haptics";
+import { safeImpact, safeNotification } from "@/utils/haptics";
 
 import { useLockerStore } from "@/store/useLockerStore";
 import {
@@ -14,6 +15,7 @@ import {
   getBiometricLockerProtection,
   authenticateWithFingerprint,
 } from "@/utils/biometricAuth";
+import { getServerMessage } from "@/apis/client";
 
 export interface UsePickupFlowOptions {
   stationCode: string;
@@ -23,6 +25,7 @@ export interface UsePickupFlowOptions {
   initialQrToken?: string;
   hasPendingFee?: boolean;
   loadingFee?: boolean;
+  // Mã bưu kiện đang nhận, dùng để mở màn thông tin bưu kiện khi hoàn tất
   // Tắt toàn bộ quét BLE và tự động mở khóa khi thiếu dữ liệu đơn hàng
   enabled?: boolean;
   onPaymentRequired?: (paymentData: any) => void;
@@ -41,7 +44,6 @@ export function usePickupFlow({
   onPaymentRequired,
 }: UsePickupFlowOptions) {
   const router = useRouter();
-  const autoFinishTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hasAutoUnlockedRef = useRef(false);
   const isUnlockingRef = useRef(false);
   const isPaymentPendingRef = useRef(false);
@@ -186,15 +188,9 @@ export function usePickupFlow({
     return () => loop.stop();
   }, [step, pulseScale]);
 
-  // Hoàn tất quá trình lấy hàng và điều hướng người dùng trở về trang chủ
+  // Hoàn tất quá trình lấy hàng: làm mới danh sách bưu kiện rồi quay về trang chủ
   const handleDone = useCallback(() => {
-    if (autoFinishTimerRef.current) {
-      clearTimeout(autoFinishTimerRef.current);
-      autoFinishTimerRef.current = null;
-    }
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Medium);
     fetchMyPackages().catch(() => {});
     router.replace("/(tabs)");
   }, [router, fetchMyPackages]);
@@ -301,11 +297,7 @@ export function usePickupFlow({
           isNearby || hasQrProof || forceProximity || Boolean(scannedToken);
 
         if (!isProximityVerified) {
-          try {
-            await Haptics.notificationAsync(
-              Haptics.NotificationFeedbackType.Warning,
-            );
-          } catch {}
+          safeNotification(Haptics.NotificationFeedbackType.Warning,);
           setErrorMessage(
             "Bạn đang ở ngoài bán kính 1-3m của trạm tủ. Vui lòng đến gần trạm tủ hoặc quét mã QR dán trên thân tủ để mở khóa.",
           );
@@ -322,11 +314,7 @@ export function usePickupFlow({
             "Quét vân tay để mở ngăn tủ",
           );
           if (!authenticated) {
-            try {
-              await Haptics.notificationAsync(
-                Haptics.NotificationFeedbackType.Warning,
-              );
-            } catch {}
+            safeNotification(Haptics.NotificationFeedbackType.Warning,);
             setStep("idle");
             setStationCheck("waiting");
             setAuthCheck("waiting");
@@ -377,11 +365,7 @@ export function usePickupFlow({
           hasAutoUnlockedRef.current = true;
           isPaymentPendingRef.current = true;
 
-          try {
-            await Haptics.notificationAsync(
-              Haptics.NotificationFeedbackType.Warning,
-            );
-          } catch {}
+          safeNotification(Haptics.NotificationFeedbackType.Warning,);
 
           if (onPaymentRequired) {
             onPaymentRequired(res);
@@ -394,27 +378,22 @@ export function usePickupFlow({
         setActuatorCheck("waiting");
         isPaymentPendingRef.current = false;
 
-        try {
-          await Haptics.notificationAsync(
-            Haptics.NotificationFeedbackType.Success,
-          );
-        } catch {}
+        safeNotification(Haptics.NotificationFeedbackType.Success,);
 
         playUnlockedAnimation();
       } catch (err: any) {
         isUnlockingRef.current = false;
         hasAutoUnlockedRef.current = false;
 
-        try {
-          await Haptics.notificationAsync(
-            Haptics.NotificationFeedbackType.Error,
-          );
-        } catch {}
+        safeNotification(Haptics.NotificationFeedbackType.Error,);
 
+        // Máy chủ trả 429 khi nhập sai quá nhiều lần nên báo người dùng chờ rồi thử lại
         const msg =
-          err?.response?.data?.message ||
-          err?.message ||
-          "Mã OTP không hợp lệ hoặc kiện hàng đã được nhận";
+          err?.response?.status === 429
+            ? "Bạn đã thử quá nhiều lần. Vui lòng chờ một lúc rồi thử lại."
+            : getServerMessage(err) ||
+              err?.message ||
+              "Mã OTP không hợp lệ hoặc kiện hàng đã được nhận";
         setErrorMessage(msg);
         setStep("error");
       }
@@ -514,28 +493,16 @@ export function usePickupFlow({
 
       if (event === "ITEM_DETECTED" || hasItem) {
         setAuthCheck("checking");
-        if (autoFinishTimerRef.current) {
-          clearTimeout(autoFinishTimerRef.current);
-          autoFinishTimerRef.current = null;
-        }
       }
 
       if ((event === "DOOR_CLOSED" || doorStatus === "CLOSED") && !hasItem) {
         setAuthCheck("passed");
         setActuatorCheck("passed");
 
-        try {
-          Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-        } catch {}
-
-        if (!autoFinishTimerRef.current) {
-          autoFinishTimerRef.current = setTimeout(() => {
-            handleDone();
-          }, 1500);
-        }
+        safeNotification(Haptics.NotificationFeedbackType.Success);
       }
     },
-    [step, hasPendingFee, handleDone],
+    [step, hasPendingFee],
   );
 
   // Kích hoạt kết nối socket đến trạm tủ theo dõi các sự kiện đóng mở thời gian thực

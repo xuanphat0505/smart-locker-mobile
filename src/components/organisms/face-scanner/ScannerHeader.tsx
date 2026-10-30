@@ -2,6 +2,7 @@ import React from "react";
 import { View, Text, TouchableOpacity } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { ValidationState } from "./types";
+import { COLORS } from "@/constants/theme";
 
 interface ScannerHeaderProps {
   mode: "register" | "security";
@@ -20,15 +21,15 @@ export const ScannerHeader: React.FC<ScannerHeaderProps> = ({
   // Lấy biểu tượng và màu sắc trạng thái tương ứng
   const getStatusIconProps = () => {
     if (validationState === "success") {
-      return { name: "checkmark-circle-outline" as const, color: "#10B981" };
+      return { name: "checkmark-circle-outline" as const, color: COLORS.success };
     }
     if (validationState === "error") {
-      return { name: "close-circle-outline" as const, color: "#EF4444" };
+      return { name: "close-circle-outline" as const, color: COLORS.error };
     }
     if (hasPreview) {
-      return { name: "eye-outline" as const, color: "#2F69FE" };
+      return { name: "eye-outline" as const, color: COLORS.outline };
     }
-    return { name: "camera-outline" as const, color: "#2F69FE" };
+    return { name: "camera-outline" as const, color: COLORS.outline };
   };
 
   // Lấy văn bản nhãn tương ứng với từng trạng thái
@@ -52,7 +53,7 @@ export const ScannerHeader: React.FC<ScannerHeaderProps> = ({
         <Ionicons
           name={mode === "security" ? "close" : "arrow-back"}
           size={20}
-          color="#FFFFFF"
+          color={COLORS.onPrimary}
         />
       </TouchableOpacity>
 

@@ -24,8 +24,8 @@ export default function ApprovalStatusScreen() {
 
   const isInitiallyActive = user.approvalStatus === "ACTIVE";
   const [currentStatus, setCurrentStatus] = useState<ApprovalStatus>(
-    user.approvalStatus === "REJECTED"
-      ? "REJECTED"
+    user.approvalStatus === "REJECTED" || user.approvalStatus === "SUSPENDED"
+      ? user.approvalStatus
       : isInitiallyActive
         ? "ACTIVE"
         : "PENDING",

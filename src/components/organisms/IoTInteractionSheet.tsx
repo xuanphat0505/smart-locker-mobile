@@ -34,8 +34,8 @@ const STEP_GUIDANCE: Record<
   1: {
     icon: "flash-outline",
     iconColor: COLORS.primary,
-    bgColor: "bg-blue-50/60",
-    borderColor: "border-blue-200",
+    bgColor: "bg-slate-100/60",
+    borderColor: "border-slate-300",
     title: "Solenoid Unlocked",
     description: "12V relay triggered. Compartment latch has been released.",
     badgeText: "UNLOCKED",
@@ -43,7 +43,7 @@ const STEP_GUIDANCE: Record<
   2: {
     icon: "lock-open-outline",
     iconColor: COLORS.primary,
-    bgColor: "bg-blue-50/70",
+    bgColor: "bg-slate-100/70",
     borderColor: "border-primary/30",
     title: "Open Locker Door",
     description: "Latch is unlocked. Pull door open to access compartment.",
@@ -96,7 +96,7 @@ export const IoTInteractionSheet: React.FC<IoTInteractionSheetProps> = ({
           <View
             className={`w-[220px] h-[140px] rounded-lg p-3 border-2 ${
               isDoorOpen
-                ? "border-primary bg-[#1C1F28]"
+                ? "border-slate-500 bg-[#1C1F28]"
                 : "border-outline bg-surface-elevated"
             }`}
           >
@@ -111,20 +111,20 @@ export const IoTInteractionSheet: React.FC<IoTInteractionSheetProps> = ({
               <Ionicons
                 name={isDoorOpen ? "lock-open" : "lock-closed"}
                 size={16}
-                color={isDoorOpen ? COLORS.primary : COLORS.onSurfaceSubtle}
+                color={isDoorOpen ? "#E2E8F0" : COLORS.onSurfaceSubtle}
               />
             </View>
 
             {/* Khoang bên trong tủ */}
             <View
               className={`flex-1 rounded-md justify-center items-center border border-outline-variant ${
-                isDoorOpen ? "border-primary/30 bg-[#14161E]" : "bg-slate-50"
+                isDoorOpen ? "border-slate-600 bg-[#14161E]" : "bg-slate-50"
               }`}
             >
               {isPackageDetected ? (
                 <View className="items-center">
-                  <Ionicons name="cube" size={32} color={COLORS.primary} />
-                  <Text className="text-[11px] font-geist-semibold text-primary mt-1">
+                  <Ionicons name="cube" size={32} color={isDoorOpen ? "#E2E8F0" : COLORS.primary} />
+                  <Text className={`text-[11px] font-geist-semibold mt-1 ${isDoorOpen ? "text-slate-200" : "text-primary"}`}>
                     Package detected
                   </Text>
                 </View>
@@ -133,7 +133,7 @@ export const IoTInteractionSheet: React.FC<IoTInteractionSheetProps> = ({
                   <Ionicons
                     name="arrow-down-circle-outline"
                     size={28}
-                    color="#94A3B8"
+                    color={COLORS.onSurfaceSubtle}
                   />
                   <Text className="text-[11px] font-hanken text-[#94A3B8] mt-1">
                     Please place package inside
@@ -193,7 +193,7 @@ export const IoTInteractionSheet: React.FC<IoTInteractionSheetProps> = ({
             variant="primary"
             size="lg"
             rightIcon={
-              <Ionicons name="checkmark-done" size={20} color="#FFFFFF" />
+              <Ionicons name="checkmark-done" size={20} color={COLORS.onPrimary} />
             }
           />
         ) : (
@@ -240,7 +240,7 @@ export const IoTInteractionSheet: React.FC<IoTInteractionSheetProps> = ({
               onPress={onSimulateNextStep}
               className="bg-amber-500 py-2.5 px-4 rounded-lg flex-row items-center justify-center active:opacity-80"
             >
-              <Ionicons name="play-forward" size={16} color="#FFFFFF" />
+              <Ionicons name="play-forward" size={16} color={COLORS.onPrimary} />
               <Text className="text-white font-geist-semibold text-[13px] ml-1.5">
                 Simulate next sensor step
               </Text>

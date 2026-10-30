@@ -11,7 +11,8 @@ import { COLORS, SHADOW } from "@/constants/theme";
 export default function LockerSuccessScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { sessionDropOffHistory, prepareNextDelivery } = useLockerStore();
+  const { sessionDropOffHistory, prepareNextDelivery, currentLocker } =
+    useLockerStore();
   const params = useLocalSearchParams<{
     trackingCode?: string;
     lockerCode?: string;
@@ -20,7 +21,32 @@ export default function LockerSuccessScreen() {
   }>();
 
   const isShipper = params.mode === "SHIPPER";
-  const sessionCount = Math.max(sessionDropOffHistory.length, 1);
+  const sessionCount = sessionDropOffHistory.length;
+
+  // Đơn vừa giao nằm đầu danh sách phiên; tham số đường dẫn ưu tiên khi có (luồng nhận hàng)
+  const latestDropOff = isShipper ? sessionDropOffHistory[0] : undefined;
+  const trackingCode = params.trackingCode || latestDropOff?.trackingCode;
+  const boxNumber = params.lockerCode || latestDropOff?.lockerCode;
+  const stationName = currentLocker?.name;
+
+  // Các dòng của biên nhận, chỉ hiển thị dòng nào có dữ liệu thật
+  const receiptRows: { label: string; value: string; isStatus?: boolean }[] = [
+    ...(trackingCode ? [{ label: "Tracking number", value: trackingCode }] : []),
+    ...(stationName ? [{ label: "Locker station", value: stationName }] : []),
+    ...(boxNumber
+      ? [{ label: "Compartment used", value: `Box #${boxNumber}` }]
+      : []),
+    // Màn này chỉ mở sau khi máy chủ xác nhận bằng cảm biến, nên trạng thái này là thật ở luồng gửi hàng
+    ...(isShipper
+      ? [
+          {
+            label: "Sensor status",
+            value: "Confirmed by sensors",
+            isStatus: true,
+          },
+        ]
+      : []),
+  ];
 
   // Xử lý khi Shipper chọn gửi tiếp đơn nữa
   const handleDropNextPackage = () => {
@@ -49,20 +75,20 @@ export default function LockerSuccessScreen() {
         {/* Biểu tượng thành công phát sáng xanh lục bảo */}
         <View className="my-6" style={SHADOW.glowSuccess}>
           <View className="w-22 h-22 rounded-full bg-success justify-center items-center border-4 border-[#34D399]">
-            <Ionicons name="checkmark" size={48} color="#FFFFFF" />
+            <Ionicons name="checkmark" size={48} color={COLORS.onPrimary} />
           </View>
         </View>
 
         {/* Tiêu đề trạng thái */}
         <Text className="text-[22px] font-hanken-extrabold text-on-surface text-center mb-2">
           {isShipper
-            ? "Gửi Hàng Vào Tủ Thành Công!"
-            : "Nhận Bưu Phẩm Thành Công!"}
+            ? "Parcel Deposited Successfully!"
+            : "Parcel Picked Up Successfully!"}
         </Text>
         <Text className="text-[13px] font-hanken text-on-surface-variant text-center leading-5 px-4 mb-6">
           {isShipper
-            ? "Cửa tủ đã đóng kín. Hệ thống đã phát thông báo và mã OTP nhận hàng cho cư dân."
-            : "Cảm biến xác nhận ngăn tủ đã trống và chốt điện từ đã khóa an toàn."}
+            ? "The door is closed. The resident has been notified and sent the pickup OTP."
+            : "Sensors confirm the compartment is empty and the latch is securely locked."}
         </Text>
 
         {/* Phiếu biên nhận điện tử giao dịch Smart Locker */}
@@ -73,54 +99,34 @@ export default function LockerSuccessScreen() {
           <View className="flex-row items-center mb-4">
             <Ionicons name="receipt-outline" size={18} color={COLORS.primary} />
             <Text className="text-[12px] font-geist-semibold text-primary tracking-[0.5px] ml-1.5">
-              BIÊN NHẬN ĐIỆN TỬ
+              E-RECEIPT
             </Text>
           </View>
 
-          <View className="flex-row justify-between items-center">
-            <Text className="text-[13px] font-hanken text-on-surface-variant">
-              Mã vận đơn bưu phẩm
-            </Text>
-            <Text className="text-[13px] font-geist-semibold text-on-surface">
-              {params.trackingCode || "SPX-539654"}
-            </Text>
-          </View>
-
-          <View className="h-[1px] bg-outline-variant my-3" />
-
-          <View className="flex-row justify-between items-center">
-            <Text className="text-[13px] font-hanken text-on-surface-variant">
-              Vị trí trạm tủ
-            </Text>
-            <Text className="text-[13px] font-geist-semibold text-on-surface">
-              Chung cư Green Park — Tòa A
-            </Text>
-          </View>
-
-          <View className="h-[1px] bg-outline-variant my-3" />
-
-          <View className="flex-row justify-between items-center">
-            <Text className="text-[13px] font-hanken text-on-surface-variant">
-              Ngăn tủ đã thao tác
-            </Text>
-            <Text className="text-[13px] font-geist-semibold text-on-surface">
-              Ngăn #{params.lockerCode || "04"}
-            </Text>
-          </View>
-
-          <View className="h-[1px] bg-outline-variant my-3" />
-
-          <View className="flex-row justify-between items-center">
-            <Text className="text-[13px] font-hanken text-on-surface-variant">
-              Trạng thái cảm biến
-            </Text>
-            <View className="flex-row items-center">
-              <View className="w-1.5 h-1.5 rounded-full bg-success mr-1.5" />
-              <Text className="text-[12px] font-geist-semibold text-success">
-                Reed & IR Đã Đồng Bộ
-              </Text>
+          {receiptRows.map((row, index) => (
+            <View key={row.label}>
+              {index > 0 ? (
+                <View className="h-[1px] bg-outline-variant my-3" />
+              ) : null}
+              <View className="flex-row justify-between items-center">
+                <Text className="text-[13px] font-hanken text-on-surface-variant">
+                  {row.label}
+                </Text>
+                {row.isStatus ? (
+                  <View className="flex-row items-center">
+                    <View className="w-1.5 h-1.5 rounded-full bg-success mr-1.5" />
+                    <Text className="text-[12px] font-geist-semibold text-success">
+                      {row.value}
+                    </Text>
+                  </View>
+                ) : (
+                  <Text className="text-[13px] font-geist-semibold text-on-surface">
+                    {row.value}
+                  </Text>
+                )}
+              </View>
             </View>
-          </View>
+          ))}
         </View>
 
         {/* Các nút hành động phân tách nghiệp vụ */}
@@ -129,17 +135,17 @@ export default function LockerSuccessScreen() {
             <>
               {/* Nút gửi tiếp đơn cho Shipper giao nhiều kiện */}
               <GlowButton
-                title="GỬI TIẾP ĐƠN NỮA"
+                title="DEPOSIT ANOTHER PARCEL"
                 onPress={handleDropNextPackage}
                 variant="primary"
                 size="lg"
-                icon={<Ionicons name="add-circle" size={20} color="#FFFFFF" />}
+                icon={<Ionicons name="add-circle" size={20} color={COLORS.onPrimary} />}
                 className="mb-3"
               />
 
               {/* Nút xem tổng kết phiên giao hàng */}
               <GlowButton
-                title={`XEM TỔNG KẾT PHIÊN (${sessionCount} ĐƠN)`}
+                title={`VIEW SESSION SUMMARY (${sessionCount} ${sessionCount === 1 ? "PARCEL" : "PARCELS"})`}
                 onPress={handleViewSessionSummary}
                 variant="secondary"
                 size="md"
@@ -150,16 +156,16 @@ export default function LockerSuccessScreen() {
             <>
               {/* Nút dành cho Cư Dân sau khi nhận hàng */}
               <GlowButton
-                title="VỀ TRANG CHỦ"
+                title="BACK TO HOME"
                 onPress={() => router.replace("/(tabs)")}
                 variant="primary"
                 size="lg"
-                icon={<Ionicons name="home" size={20} color="#FFFFFF" />}
+                icon={<Ionicons name="home" size={20} color={COLORS.onPrimary} />}
                 className="mb-3"
               />
 
               <GlowButton
-                title="XEM DANH SÁCH BƯU PHẨM"
+                title="VIEW MY PARCELS"
                 onPress={() => router.replace("/(tabs)/shipments")}
                 variant="secondary"
                 size="md"

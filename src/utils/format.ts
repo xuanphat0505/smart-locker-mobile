@@ -31,21 +31,51 @@ export const formatCurrency = (amount?: number | null): string => {
   return `${amount.toLocaleString("en-US")} VND`;
 };
 
+const MS_PER_DAY = 24 * 3600 * 1000;
+
+// Kiểm tra hai mốc thời gian có cùng ngày dương lịch hay không
+const isSameDay = (a: Date, b: Date): boolean =>
+  a.getDate() === b.getDate() &&
+  a.getMonth() === b.getMonth() &&
+  a.getFullYear() === b.getFullYear();
+
+// Chuyển giá trị ngày giờ thành Date hợp lệ, trả về null khi thiếu hoặc không hợp lệ
+export const toValidDate = (dateInput?: string | Date | null): Date | null => {
+  if (!dateInput) return null;
+  const date = typeof dateInput === "string" ? new Date(dateInput) : dateInput;
+  return isNaN(date.getTime()) ? null : date;
+};
+
+// Định dạng giờ và phút theo múi giờ của thiết bị, dạng HH:mm
+export const formatClock = (date: Date): string => {
+  const hours = String(date.getHours()).padStart(2, "0");
+  const minutes = String(date.getMinutes()).padStart(2, "0");
+  return `${hours}:${minutes}`;
+};
+
+// Định dạng ngày tháng năm dạng DD/MM/YYYY, trả về N/A khi thiếu hoặc không hợp lệ
+export const formatDate = (dateInput?: string | Date | null): string => {
+  const date = toValidDate(dateInput);
+  if (!date) return "N/A";
+  const day = String(date.getDate()).padStart(2, "0");
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  return `${day}/${month}/${date.getFullYear()}`;
+};
+
+// Tính số ngày còn lại tính tròn lên đến mốc thời gian, không âm và bằng 0 khi thiếu mốc
+export const getDaysRemaining = (dateInput?: string | null): number => {
+  if (!dateInput) return 0;
+  const diffMs = new Date(dateInput).getTime() - Date.now();
+  return Math.max(0, Math.ceil(diffMs / MS_PER_DAY));
+};
+
 // Định dạng chuỗi ngày giờ ISO thành chuỗi thời gian đầy đủ theo định dạng Giờ:Phút, Ngày/Tháng/Năm
 export const formatDateTime = (dateInput?: string | Date | null): string => {
   if (!dateInput) return "";
-  const date = typeof dateInput === "string" ? new Date(dateInput) : dateInput;
-  if (isNaN(date.getTime())) {
-    return typeof dateInput === "string" ? dateInput : "";
-  }
+  const date = toValidDate(dateInput);
+  if (!date) return typeof dateInput === "string" ? dateInput : "";
 
-  const hours = String(date.getHours()).padStart(2, "0");
-  const minutes = String(date.getMinutes()).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const year = date.getFullYear();
-
-  return `${hours}:${minutes}, ${day}/${month}/${year}`;
+  return `${formatClock(date)}, ${formatDate(date)}`;
 };
 
 // Định dạng chuỗi ngày giờ sang dạng tương đối thân thiện như Hôm nay hoặc Hôm qua kèm giờ phút
@@ -53,36 +83,22 @@ export const formatRelativeTime = (
   dateInput?: string | Date | null,
 ): string => {
   if (!dateInput) return "";
-  const date = typeof dateInput === "string" ? new Date(dateInput) : dateInput;
-  if (isNaN(date.getTime())) {
-    return typeof dateInput === "string" ? dateInput : "";
-  }
+  const date = toValidDate(dateInput);
+  if (!date) return typeof dateInput === "string" ? dateInput : "";
 
-  const hours = String(date.getHours()).padStart(2, "0");
-  const minutes = String(date.getMinutes()).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-
+  const clock = formatClock(date);
   const now = new Date();
-  const isToday =
-    date.getDate() === now.getDate() &&
-    date.getMonth() === now.getMonth() &&
-    date.getFullYear() === now.getFullYear();
-
-  if (isToday) {
-    return `${hours}:${minutes} · Today`;
+  if (isSameDay(date, now)) {
+    return `${clock} · Today`;
   }
 
   const yesterday = new Date(now);
   yesterday.setDate(now.getDate() - 1);
-  const isYesterday =
-    date.getDate() === yesterday.getDate() &&
-    date.getMonth() === yesterday.getMonth() &&
-    date.getFullYear() === yesterday.getFullYear();
-
-  if (isYesterday) {
-    return `${hours}:${minutes} · Yesterday`;
+  if (isSameDay(date, yesterday)) {
+    return `${clock} · Yesterday`;
   }
 
-  return `${hours}:${minutes} · ${day}/${month}`;
+  const day = String(date.getDate()).padStart(2, "0");
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  return `${clock} · ${day}/${month}`;
 };

@@ -1,6 +1,7 @@
 import React from "react";
 import { View, Text, TouchableOpacity } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { COLORS } from "@/constants/theme";
 
 export interface PickupNavBarProps {
   lockerCode: string;
@@ -23,7 +24,7 @@ export const PickupNavBar: React.FC<PickupNavBarProps> = ({
         onPress={onBackPress}
         className="w-10 h-10 rounded-full bg-white justify-center items-center border border-slate-200"
       >
-        <Ionicons name="arrow-back" size={20} color="#0F172A" />
+        <Ionicons name="arrow-back" size={20} color={COLORS.primary} />
       </TouchableOpacity>
 
       <View className="items-center">

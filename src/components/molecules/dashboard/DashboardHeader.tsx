@@ -2,6 +2,7 @@ import React from "react";
 import { View, Text, TouchableOpacity, Image } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
+import { safeImpact } from "@/utils/haptics";
 import { COLORS } from "@/constants/theme";
 
 interface DashboardHeaderProps {
@@ -23,14 +24,12 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
 }) => {
   // Xử lý rung xúc giác nhẹ khi người dùng chạm vào nút chuông thông báo
   const handleNotificationPress = () => {
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Light);
     onNotificationPress();
   };
 
   return (
-    <View className="px-5 mb-5">
+    <View className="px-5 pt-2 mb-5">
       {/* Hàng 1: Avatar người dùng - Logo thương hiệu - Nút thông báo */}
       <View className="flex-row items-center justify-between mb-4">
         {/* Avatar đại diện có viền tròn mềm mại */}
@@ -51,7 +50,7 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
         {/* Logo thương hiệu citibox / SmartLocker ở chính giữa */}
         <View className="flex-row items-center">
           <Text className="text-[20px] font-hanken-extrabold tracking-tight text-slate-900">
-            citi<Text className="text-primary font-hanken-extrabold">box</Text>
+            citi<Text className="text-slate-400 font-hanken-extrabold">box</Text>
           </Text>
         </View>
 
@@ -61,9 +60,16 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
           onPress={handleNotificationPress}
           className="w-10 h-10 rounded-full bg-white justify-center items-center border border-slate-200 shadow-sm relative"
         >
-          <Ionicons name="notifications-outline" size={19} color="#1E293B" />
+          <Ionicons name="notifications-outline" size={19} color={COLORS.secondary} />
           {unreadNotifications > 0 && (
-            <View className="absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-primary border-2 border-white" />
+            <View
+              accessibilityLabel={`${unreadNotifications} unread notifications`}
+              className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-primary border-2 border-white items-center justify-center"
+            >
+              <Text className="text-[9px] font-geist-bold text-white">
+                {unreadNotifications > 99 ? "99+" : unreadNotifications}
+              </Text>
+            </View>
           )}
         </TouchableOpacity>
       </View>

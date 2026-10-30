@@ -29,7 +29,7 @@ export const CourierQuickAccessCard: React.FC<CourierQuickAccessCardProps> = ({
         activeOpacity={0.8}
       >
         <View className="flex-row items-center flex-1 mr-2">
-          <View className="w-11 h-11 rounded-xl bg-blue-50 items-center justify-center mr-3 border border-blue-100">
+          <View className="w-11 h-11 rounded-xl bg-slate-100 items-center justify-center mr-3 border border-slate-200">
             <Ionicons name="qr-code-outline" size={22} color={COLORS.primary} />
           </View>
           <View className="flex-1">
@@ -37,11 +37,6 @@ export const CourierQuickAccessCard: React.FC<CourierQuickAccessCardProps> = ({
               <Text className="text-[15px] font-hanken-bold text-slate-900 mr-2">
                 Courier Drop-Off
               </Text>
-              <View className="bg-blue-50 px-2 py-0.5 rounded-full border border-blue-100">
-                <Text className="text-[10px] font-geist-semibold text-primary">
-                  NO ACCOUNT NEEDED
-                </Text>
-              </View>
             </View>
             <Text className="text-[12px] font-hanken text-slate-500 leading-[16px]">
               Scan locker QR code to deposit packages instantly
@@ -51,7 +46,7 @@ export const CourierQuickAccessCard: React.FC<CourierQuickAccessCardProps> = ({
         <Ionicons
           name="chevron-forward"
           size={18}
-          color="#94A3B8"
+          color={COLORS.onSurfaceSubtle}
         />
       </TouchableOpacity>
     </>

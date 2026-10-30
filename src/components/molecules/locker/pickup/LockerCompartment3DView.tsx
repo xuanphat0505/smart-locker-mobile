@@ -41,7 +41,7 @@ export const LockerCompartment3DView: React.FC<LockerCompartment3DViewProps> = (
           </Text>
         </View>
 
-        <View className="px-3 py-1 rounded-full bg-blue-50 border border-blue-100">
+        <View className="px-3 py-1 rounded-full bg-slate-100 border border-slate-200">
           <Text className="text-[11px] font-geist-bold text-primary">
             Locker #{lockerCode}
           </Text>
@@ -86,14 +86,14 @@ export const LockerCompartment3DView: React.FC<LockerCompartment3DViewProps> = (
                   authCheck === "passed"
                     ? "bg-emerald-500/15 border-emerald-400/40 border-dashed"
                     : isUnlocked
-                    ? "bg-blue-500/20 border-blue-400/50"
+                    ? "bg-white/15 border-white/30"
                     : "bg-slate-800 border-slate-700"
                 }`}
               >
                 <Ionicons
                   name={authCheck === "passed" ? "checkmark-circle" : "cube-outline"}
                   size={22}
-                  color={authCheck === "passed" ? COLORS.success : isUnlocked ? "#60A5FA" : "#94A3B8"}
+                  color={authCheck === "passed" ? COLORS.success : isUnlocked ? "#E2E8F0" : "#94A3B8"}
                 />
                 <Text
                   className={`text-[7px] font-geist-bold mt-0.5 ${
@@ -137,7 +137,7 @@ export const LockerCompartment3DView: React.FC<LockerCompartment3DViewProps> = (
                       ? "bg-emerald-50"
                       : isError
                       ? "bg-rose-50"
-                      : "bg-blue-50"
+                      : "bg-slate-100"
                   }`}
                 >
                   <Text

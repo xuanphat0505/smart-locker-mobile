@@ -3,7 +3,9 @@ import { View, Text, TouchableOpacity, Alert } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 import * as Haptics from "expo-haptics";
+import { safeImpact } from "@/utils/haptics";
 import { BottomSheetModal } from "@/components/molecules/common";
+import { COLORS } from "@/constants/theme";
 
 interface AvatarPickerModalProps {
   visible: boolean;
@@ -22,7 +24,7 @@ export function AvatarPickerModal({
   // Mở camera để chụp ảnh đại diện mới sau khi kiểm tra quyền truy cập
   const handleTakePhoto = async () => {
     try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      safeImpact(Haptics.ImpactFeedbackStyle.Light);
       const permission = await ImagePicker.requestCameraPermissionsAsync();
       if (!permission.granted) {
         Alert.alert(
@@ -55,7 +57,7 @@ export function AvatarPickerModal({
   // Mở thư viện hình ảnh để người dùng chọn ảnh đại diện có sẵn
   const handlePickFromLibrary = async () => {
     try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      safeImpact(Haptics.ImpactFeedbackStyle.Light);
       const permission =
         await ImagePicker.requestMediaLibraryPermissionsAsync();
       if (!permission.granted) {
@@ -88,9 +90,7 @@ export function AvatarPickerModal({
 
   // Xử lý chuyển tiếp sang xem ảnh đại diện phóng to
   const handleViewAvatar = () => {
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Light);
     onClose();
     onViewAvatar?.();
   };
@@ -111,13 +111,13 @@ export function AvatarPickerModal({
             onPress={handleViewAvatar}
             className="flex-row items-center py-3.5 px-4 rounded-2xl bg-slate-50 border border-slate-100 mb-2.5"
           >
-            <View className="w-10 h-10 rounded-full bg-blue-50 items-center justify-center mr-3.5">
-              <Ionicons name="eye-outline" size={20} color="#2F69FE" />
+            <View className="w-10 h-10 rounded-full bg-slate-100 items-center justify-center mr-3.5">
+              <Ionicons name="eye-outline" size={20} color={COLORS.primary} />
             </View>
             <Text className="text-[15px] font-hanken-bold text-slate-900 flex-1">
               View Current Avatar
             </Text>
-            <Ionicons name="chevron-forward" size={16} color="#94A3B8" />
+            <Ionicons name="chevron-forward" size={16} color={COLORS.onSurfaceSubtle} />
           </TouchableOpacity>
 
           {/* Nút chụp ảnh từ máy ảnh */}
@@ -126,13 +126,13 @@ export function AvatarPickerModal({
             onPress={handleTakePhoto}
             className="flex-row items-center py-3.5 px-4 rounded-2xl bg-slate-50 border border-slate-100 mb-2.5"
           >
-            <View className="w-10 h-10 rounded-full bg-blue-50 items-center justify-center mr-3.5">
-              <Ionicons name="camera-outline" size={20} color="#2F69FE" />
+            <View className="w-10 h-10 rounded-full bg-slate-100 items-center justify-center mr-3.5">
+              <Ionicons name="camera-outline" size={20} color={COLORS.primary} />
             </View>
             <Text className="text-[15px] font-hanken-bold text-slate-900 flex-1">
               Take New Photo
             </Text>
-            <Ionicons name="chevron-forward" size={16} color="#94A3B8" />
+            <Ionicons name="chevron-forward" size={16} color={COLORS.onSurfaceSubtle} />
           </TouchableOpacity>
 
           {/* Nút chọn ảnh từ thư viện */}
@@ -141,13 +141,13 @@ export function AvatarPickerModal({
             onPress={handlePickFromLibrary}
             className="flex-row items-center py-3.5 px-4 rounded-2xl bg-slate-50 border border-slate-100 mb-2.5"
           >
-            <View className="w-10 h-10 rounded-full bg-blue-50 items-center justify-center mr-3.5">
-              <Ionicons name="images-outline" size={20} color="#2F69FE" />
+            <View className="w-10 h-10 rounded-full bg-slate-100 items-center justify-center mr-3.5">
+              <Ionicons name="images-outline" size={20} color={COLORS.primary} />
             </View>
             <Text className="text-[15px] font-hanken-bold text-slate-900 flex-1">
               Choose from Library
             </Text>
-            <Ionicons name="chevron-forward" size={16} color="#94A3B8" />
+            <Ionicons name="chevron-forward" size={16} color={COLORS.onSurfaceSubtle} />
           </TouchableOpacity>
 
           {/* Nút hủy bỏ đóng bảng chọn */}

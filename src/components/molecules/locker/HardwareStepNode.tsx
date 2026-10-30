@@ -63,7 +63,7 @@ export const HardwareStepNode: React.FC<HardwareStepNodeProps> = ({
         const nodeClasses = isCompleted
           ? "bg-success"
           : isActive
-            ? "bg-primary border-2 border-blue-200"
+            ? "bg-primary border-2 border-slate-300"
             : "bg-surface-elevated border-[1.5px] border-outline";
 
         return (
@@ -75,7 +75,7 @@ export const HardwareStepNode: React.FC<HardwareStepNodeProps> = ({
                 style={isActive ? SHADOW.glowOrange : undefined}
               >
                 {isCompleted ? (
-                  <Ionicons name="checkmark" size={16} color="#FFFFFF" />
+                  <Ionicons name="checkmark" size={16} color={COLORS.onPrimary} />
                 ) : (
                   <Text
                     className={`text-[13px] font-geist-semibold ${

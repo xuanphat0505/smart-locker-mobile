@@ -1,6 +1,6 @@
 import React, { useRef, useState, useEffect } from "react";
 import { View, TextInput, Text, Pressable } from "react-native";
-import * as Haptics from "expo-haptics";
+import { safeSelection } from "@/utils/haptics";
 import { SHADOW } from "@/constants/theme";
 
 interface OTPInputFieldProps {
@@ -39,9 +39,7 @@ export const OTPInputField: React.FC<OTPInputFieldProps> = ({
     const cleanCode = text.replace(/[^0-9]/g, "").slice(0, length);
     onChangeOTP(cleanCode);
 
-    try {
-      Haptics.selectionAsync();
-    } catch {}
+    safeSelection();
 
     if (cleanCode.length === length && onComplete) {
       onComplete(cleanCode);
@@ -93,7 +91,7 @@ export const OTPInputField: React.FC<OTPInputFieldProps> = ({
             key={index}
             className={`w-12 h-14 rounded-xl bg-white border justify-center items-center ${
               isCurrent
-                ? "border-primary bg-blue-50/40"
+                ? "border-primary bg-slate-100/40"
                 : hasValue
                   ? "border-slate-400 bg-white"
                   : "border-slate-200 bg-white"

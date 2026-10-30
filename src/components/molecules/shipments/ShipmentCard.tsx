@@ -2,15 +2,17 @@ import React from "react";
 import { TouchableOpacity, Text, View, ViewStyle } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
+import { safeImpact } from "@/utils/haptics";
 import { ShipmentItem } from "@/store/useLockerStore";
+import { COLORS, SHADOW } from "@/constants/theme";
+import { formatRelativeTime } from "@/utils/format";
 import {
+  getShipmentUrgencyDisplay,
   isShipmentReady,
   isShipmentOverdue,
   isShipmentDelivered,
-} from "@/hooks/useShipments";
-import { COLORS, SHADOW } from "@/constants/theme";
-import { formatRelativeTime } from "@/utils/format";
-import { getShipmentUrgencyDisplay } from "@/utils/shipmentStatus.util";
+} from "@/utils/shipmentStatus";
+import { usePricingPolicy } from "@/hooks/usePayment";
 
 export type ShipmentCardVariant = "pickup" | "card" | "ledger";
 
@@ -25,7 +27,7 @@ interface ShipmentCardProps {
 }
 
 // Thẻ bưu phẩm đa biến thể hỗ trợ chế độ lấy hàng nhanh chuẩn Citibox và thẻ chi tiết tra cứu quốc tế
-export const ShipmentCard: React.FC<ShipmentCardProps> = ({
+const ShipmentCardBase: React.FC<ShipmentCardProps> = ({
   item,
   onPress,
   onQuickAction,
@@ -38,12 +40,11 @@ export const ShipmentCard: React.FC<ShipmentCardProps> = ({
   const isOverdue = isShipmentOverdue(item);
   const isDelivered = isShipmentDelivered(item);
   const canUnlock = isReady || isOverdue;
+  const pricing = usePricingPolicy();
 
   // Xử lý xem chi tiết bưu phẩm kèm phản hồi rung xúc giác
   const handlePress = () => {
-    try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    } catch {}
+    safeImpact(Haptics.ImpactFeedbackStyle.Light);
     onPress(item);
   };
 
@@ -51,9 +52,7 @@ export const ShipmentCard: React.FC<ShipmentCardProps> = ({
   const handleQuickAction = (e: any) => {
     e?.stopPropagation?.();
     if (onQuickAction) {
-      try {
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-      } catch {}
+      safeImpact(Haptics.ImpactFeedbackStyle.Medium);
       onQuickAction(item);
     }
   };
@@ -65,7 +64,7 @@ export const ShipmentCard: React.FC<ShipmentCardProps> = ({
 
   // Giao diện biến thể lấy hàng nhanh chuẩn phong cách Citibox ở trang chủ
   if (variant === "pickup") {
-    const urgency = getShipmentUrgencyDisplay(item, isVip);
+    const urgency = getShipmentUrgencyDisplay(item, isVip, pricing);
     const boxTitle = `Box #${item.boxNumber || item.lockerCode || "02"}`;
     const carrierTitle = item.carrier || "Shopee Xpress";
 
@@ -113,7 +112,7 @@ export const ShipmentCard: React.FC<ShipmentCardProps> = ({
 
         {/* Nút mũi tên chuyển hướng mở tủ */}
         <View className="w-9 h-9 rounded-full bg-slate-100/90 items-center justify-center">
-          <Ionicons name="arrow-forward" size={15} color="#475569" />
+          <Ionicons name="arrow-forward" size={15} color={COLORS.accent} />
         </View>
       </TouchableOpacity>
     );
@@ -139,7 +138,7 @@ export const ShipmentCard: React.FC<ShipmentCardProps> = ({
           <View
             className={`w-12 h-12 rounded-2xl justify-center items-center mr-3 border ${
               isReady
-                ? "bg-blue-50 border-blue-100"
+                ? "bg-slate-100 border-slate-200"
                 : isDelivered
                   ? "bg-emerald-50 border-emerald-100"
                   : "bg-amber-50 border-amber-100"
@@ -203,7 +202,7 @@ export const ShipmentCard: React.FC<ShipmentCardProps> = ({
           <Ionicons
             name="business-outline"
             size={13}
-            color="#64748B"
+            color={COLORS.onSurfaceVariant}
           />
           <Text
             className="text-[11px] font-hanken text-slate-500 ml-1.5 flex-1"
@@ -235,3 +234,6 @@ export const ShipmentCard: React.FC<ShipmentCardProps> = ({
     </TouchableOpacity>
   );
 };
+
+// Bọc memo để danh sách dài không dựng lại những thẻ có dữ liệu và hàm xử lý không đổi
+export const ShipmentCard = React.memo(ShipmentCardBase);

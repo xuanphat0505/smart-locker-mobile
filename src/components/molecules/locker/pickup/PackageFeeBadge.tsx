@@ -2,6 +2,9 @@ import React from "react";
 import { View, Text, TouchableOpacity } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { FeeInfoResponse } from "@/types";
+import { usePricingPolicy } from "@/hooks/usePayment";
+import { COLORS } from "@/constants/theme";
+import { formatClock } from "@/utils/format";
 
 export interface PackageFeeBadgeProps {
   feeInfo: FeeInfoResponse | null;
@@ -15,10 +18,13 @@ export const PackageFeeBadge: React.FC<PackageFeeBadgeProps> = ({
   loading = false,
   onPressPay,
 }) => {
+  const { policy: cachedPolicy } = usePricingPolicy();
+  const policy = feeInfo?.policy ?? cachedPolicy;
+
   if (loading) {
     return (
       <View className="bg-slate-50 border border-slate-200 rounded-2xl p-3 mb-4 flex-row items-center">
-        <Ionicons name="time-outline" size={18} color="#64748B" />
+        <Ionicons name="time-outline" size={18} color={COLORS.onSurfaceVariant} />
         <Text className="text-[12px] font-geist text-slate-500 ml-2">
           Checking storage duration and fees...
         </Text>
@@ -39,10 +45,7 @@ export const PackageFeeBadge: React.FC<PackageFeeBadgeProps> = ({
   const getBadgeConfig = () => {
     if (isProtected) {
       const expiryDate = new Date(feeInfo.paidUntil!);
-      const timeStr = `${expiryDate.getHours().toString().padStart(2, "0")}:${expiryDate
-        .getMinutes()
-        .toString()
-        .padStart(2, "0")} ${expiryDate.getDate()}/${expiryDate.getMonth() + 1}`;
+      const timeStr = `${formatClock(expiryDate)} ${expiryDate.getDate()}/${expiryDate.getMonth() + 1}`;
 
       return {
         bg: "bg-emerald-50",
@@ -59,14 +62,14 @@ export const PackageFeeBadge: React.FC<PackageFeeBadgeProps> = ({
 
     if (!feeInfo.isOverdue && feeInfo.feeDue === 0) {
       return {
-        bg: "bg-blue-50",
-        border: "border-blue-200",
+        bg: "bg-slate-100",
+        border: "border-slate-300",
         icon: "checkmark-circle" as const,
-        iconColor: "#2563EB",
-        titleColor: "text-blue-900",
-        descColor: "text-blue-600",
-        title: "Free Storage Window (12h)",
-        desc: `Stored for ${feeInfo.hoursElapsed}h (First 12h free)`,
+        iconColor: COLORS.accent,
+        titleColor: "text-slate-900",
+        descColor: "text-slate-600",
+        title: `Free Storage Window (${feeInfo.freeUntilHours ?? policy.t1Hours}h)`,
+        desc: `Stored for ${feeInfo.hoursElapsed}h (First ${feeInfo.freeUntilHours ?? policy.t1Hours}h free)`,
         actionText: null,
       };
     }
@@ -76,7 +79,7 @@ export const PackageFeeBadge: React.FC<PackageFeeBadgeProps> = ({
         bg: "bg-slate-50",
         border: "border-slate-200",
         icon: "receipt-outline" as const,
-        iconColor: "#475569",
+        iconColor: COLORS.accent,
         titleColor: "text-slate-800",
         descColor: "text-slate-600",
         title: "Standard Pickup Fee",
@@ -108,7 +111,7 @@ export const PackageFeeBadge: React.FC<PackageFeeBadgeProps> = ({
         titleColor: "text-orange-950",
         descColor: "text-orange-800",
         title: `Tier 2: 2nd Day Overdue (Fee: ${feeInfo.feeDue.toLocaleString("en-US")} VND)`,
-        desc: `Stored for ${feeInfo.hoursElapsed}h. Parcel will be retrieved after 48h.`,
+        desc: `Stored for ${feeInfo.hoursElapsed}h. Parcel will be retrieved after ${policy.t3Hours}h.`,
         actionText: "Pay to Unlock",
       };
     }
@@ -121,7 +124,7 @@ export const PackageFeeBadge: React.FC<PackageFeeBadgeProps> = ({
       titleColor: "text-rose-950",
       descColor: "text-rose-800",
       title: `Tier 3: Transferred to Warehouse (Cap ${feeInfo.feeDue.toLocaleString("en-US")} VND)`,
-      desc: `Overdue 48h+. Capped fee: ${feeInfo.feeDue.toLocaleString("en-US")} VND. Please contact management.`,
+      desc: `Overdue ${policy.t3Hours}h+. Capped fee: ${feeInfo.feeDue.toLocaleString("en-US")} VND. Please contact management.`,
       actionText: "Pay Retrieval Fee",
     };
   };
