@@ -117,6 +117,16 @@ export function usePickupFlow({
 
   const pulseScale = useRef(new Animated.Value(1)).current;
 
+  // Dọn bộ đếm tự thoát khi màn hình bị hủy để không điều hướng sau khi đã rời trang
+  useEffect(() => {
+    return () => {
+      if (autoFinishTimerRef.current) {
+        clearTimeout(autoFinishTimerRef.current);
+        autoFinishTimerRef.current = null;
+      }
+    };
+  }, []);
+
   // Khởi tạo hoạt ảnh trượt xuất hiện lần lượt cho ba bước kiểm tra phần cứng
   useEffect(() => {
     const staggerRow = (
