@@ -4,6 +4,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LEGAL_DOCUMENTS, type LegalDocumentId } from "@/constants/legal";
+import { COLORS } from "@/constants/theme";
 
 // Màn hình hiển thị tĩnh Chính sách quyền riêng tư hoặc Điều khoản sử dụng theo tham số doc
 export default function LegalDocumentScreen() {
@@ -25,7 +26,7 @@ export default function LegalDocumentScreen() {
           onPress={() => router.back()}
           className="w-10 h-10 rounded-full bg-white justify-center items-center border border-slate-200 mr-3"
         >
-          <Ionicons name="chevron-back" size={20} color="#0F172A" />
+          <Ionicons name="chevron-back" size={20} color={COLORS.primary} />
         </TouchableOpacity>
         <Text className="text-[20px] font-hanken-extrabold text-slate-900">
           {document?.title ?? "Document not found"}

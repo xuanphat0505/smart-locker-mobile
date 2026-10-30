@@ -3,6 +3,8 @@ import { View, Text, TouchableOpacity } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { FeeInfoResponse } from "@/types";
 import { usePricingPolicy } from "@/hooks/usePayment";
+import { COLORS } from "@/constants/theme";
+import { formatClock } from "@/utils/format";
 
 export interface PackageFeeBadgeProps {
   feeInfo: FeeInfoResponse | null;
@@ -22,7 +24,7 @@ export const PackageFeeBadge: React.FC<PackageFeeBadgeProps> = ({
   if (loading) {
     return (
       <View className="bg-slate-50 border border-slate-200 rounded-2xl p-3 mb-4 flex-row items-center">
-        <Ionicons name="time-outline" size={18} color="#64748B" />
+        <Ionicons name="time-outline" size={18} color={COLORS.onSurfaceVariant} />
         <Text className="text-[12px] font-geist text-slate-500 ml-2">
           Checking storage duration and fees...
         </Text>
@@ -43,10 +45,7 @@ export const PackageFeeBadge: React.FC<PackageFeeBadgeProps> = ({
   const getBadgeConfig = () => {
     if (isProtected) {
       const expiryDate = new Date(feeInfo.paidUntil!);
-      const timeStr = `${expiryDate.getHours().toString().padStart(2, "0")}:${expiryDate
-        .getMinutes()
-        .toString()
-        .padStart(2, "0")} ${expiryDate.getDate()}/${expiryDate.getMonth() + 1}`;
+      const timeStr = `${formatClock(expiryDate)} ${expiryDate.getDate()}/${expiryDate.getMonth() + 1}`;
 
       return {
         bg: "bg-emerald-50",
@@ -66,7 +65,7 @@ export const PackageFeeBadge: React.FC<PackageFeeBadgeProps> = ({
         bg: "bg-slate-100",
         border: "border-slate-300",
         icon: "checkmark-circle" as const,
-        iconColor: "#475569",
+        iconColor: COLORS.accent,
         titleColor: "text-slate-900",
         descColor: "text-slate-600",
         title: `Free Storage Window (${feeInfo.freeUntilHours ?? policy.t1Hours}h)`,
@@ -80,7 +79,7 @@ export const PackageFeeBadge: React.FC<PackageFeeBadgeProps> = ({
         bg: "bg-slate-50",
         border: "border-slate-200",
         icon: "receipt-outline" as const,
-        iconColor: "#475569",
+        iconColor: COLORS.accent,
         titleColor: "text-slate-800",
         descColor: "text-slate-600",
         title: "Standard Pickup Fee",

@@ -183,7 +183,7 @@ export default function ShipmentsScreen() {
           onPress={() => setShowSearch(!showSearch)}
           className="w-10 h-10 rounded-full bg-white justify-center items-center border border-slate-200 shadow-sm"
         >
-          <Ionicons name="search-outline" size={18} color="#0F172A" />
+          <Ionicons name="search-outline" size={18} color={COLORS.primary} />
         </TouchableOpacity>
       </View>
 
@@ -194,13 +194,13 @@ export default function ShipmentsScreen() {
             <Ionicons
               name="search-outline"
               size={17}
-              color="#94A3B8"
+              color={COLORS.onSurfaceSubtle}
             />
             <TextInput
               value={searchQuery}
               onChangeText={setSearchQuery}
               placeholder="Search by tracking ID or carrier..."
-              placeholderTextColor="#94A3B8"
+              placeholderTextColor={COLORS.onSurfaceSubtle}
               className="flex-1 text-[13px] font-hanken text-slate-900 h-full ml-2"
               autoFocus
             />
@@ -209,7 +209,7 @@ export default function ShipmentsScreen() {
                 <Ionicons
                   name="close-circle"
                   size={16}
-                  color="#94A3B8"
+                  color={COLORS.onSurfaceSubtle}
                 />
               </TouchableOpacity>
             )}

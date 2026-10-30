@@ -46,7 +46,7 @@ export const CourierQuickAccessCard: React.FC<CourierQuickAccessCardProps> = ({
         <Ionicons
           name="chevron-forward"
           size={18}
-          color="#94A3B8"
+          color={COLORS.onSurfaceSubtle}
         />
       </TouchableOpacity>
     </>

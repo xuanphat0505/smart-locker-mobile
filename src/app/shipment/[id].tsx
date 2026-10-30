@@ -91,7 +91,7 @@ export default function ShipmentDetailScreen() {
   const handleCopyTrackingCode = async () => {
     if (!shipment) return;
     try {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      safeImpact(Haptics.ImpactFeedbackStyle.Light);
       await Clipboard.setStringAsync(shipment.trackingCode);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
@@ -168,7 +168,7 @@ export default function ShipmentDetailScreen() {
         style={{ paddingTop: insets.top }}
       >
         <View className="w-16 h-16 rounded-full bg-slate-100 items-center justify-center mb-4">
-          <Ionicons name="cube-outline" size={32} color="#94A3B8" />
+          <Ionicons name="cube-outline" size={32} color={COLORS.onSurfaceSubtle} />
         </View>
         <Text className="text-[17px] font-hanken-extrabold text-slate-900 mb-2 text-center">
           Parcel not found
@@ -213,7 +213,7 @@ export default function ShipmentDetailScreen() {
           onPress={() => router.back()}
           className="w-10 h-10 rounded-full bg-white justify-center items-center border border-slate-200"
         >
-          <Ionicons name="arrow-back" size={20} color="#0F172A" />
+          <Ionicons name="arrow-back" size={20} color={COLORS.primary} />
         </TouchableOpacity>
 
         <Text className="text-[17px] font-hanken-extrabold text-slate-900">
@@ -225,7 +225,7 @@ export default function ShipmentDetailScreen() {
           onPress={handleSharePickupCode}
           className="w-10 h-10 rounded-full bg-white justify-center items-center border border-slate-200"
         >
-          <Ionicons name="share-social-outline" size={18} color="#0F172A" />
+          <Ionicons name="share-social-outline" size={18} color={COLORS.primary} />
         </TouchableOpacity>
       </View>
 
@@ -453,7 +453,7 @@ export default function ShipmentDetailScreen() {
             onPress={handleOpenPickup}
             size="lg"
             className="rounded-full"
-            icon={<Ionicons name="lock-open-outline" size={20} color="#FFFFFF" />}
+            icon={<Ionicons name="lock-open-outline" size={20} color={COLORS.onPrimary} />}
           />
 
           {/* Phím phụ: gửi mã nhận hàng cho người đại diện, chỉ hiện khi kiện còn trong tủ và có mã OTP */}

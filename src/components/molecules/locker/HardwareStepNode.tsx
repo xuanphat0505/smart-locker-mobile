@@ -75,7 +75,7 @@ export const HardwareStepNode: React.FC<HardwareStepNodeProps> = ({
                 style={isActive ? SHADOW.glowOrange : undefined}
               >
                 {isCompleted ? (
-                  <Ionicons name="checkmark" size={16} color="#FFFFFF" />
+                  <Ionicons name="checkmark" size={16} color={COLORS.onPrimary} />
                 ) : (
                   <Text
                     className={`text-[13px] font-geist-semibold ${

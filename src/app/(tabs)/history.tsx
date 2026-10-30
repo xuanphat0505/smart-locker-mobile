@@ -160,7 +160,7 @@ export default function HistoryScreen() {
           onPress={onRefresh}
           className="w-10 h-10 rounded-full bg-white justify-center items-center border border-slate-200 shadow-sm"
         >
-          <Ionicons name="refresh-outline" size={18} color="#0F172A" />
+          <Ionicons name="refresh-outline" size={18} color={COLORS.primary} />
         </TouchableOpacity>
       </View>
 

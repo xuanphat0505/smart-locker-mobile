@@ -6,6 +6,7 @@ import { safeImpact } from "@/utils/haptics";
 import { COLORS, SHADOW } from "@/constants/theme";
 import { usePricingPolicy } from "@/hooks/usePayment";
 import { getSubscriberFreeHours } from "@/utils/pricing";
+import { formatDate, getDaysRemaining } from "@/utils/format";
 
 export interface ResidentPassCardProps {
   isActive: boolean;
@@ -21,30 +22,13 @@ export const ResidentPassCard: React.FC<ResidentPassCardProps> = ({
 }) => {
   const { policy } = usePricingPolicy();
 
-  // Tính số ngày sử dụng còn lại của gói dịch vụ
-  const calculateDaysRemaining = (dateString?: string) => {
-    if (!dateString) return 0;
-    const diffMs = new Date(dateString).getTime() - Date.now();
-    return Math.max(0, Math.ceil(diffMs / (24 * 3600 * 1000)));
-  };
-
-  // Định dạng ngày hết hạn gói theo ngày tháng năm chuẩn
-  const formatExpiryDate = (dateString?: string) => {
-    if (!dateString) return "N/A";
-    const date = new Date(dateString);
-    const day = date.getDate().toString().padStart(2, "0");
-    const month = (date.getMonth() + 1).toString().padStart(2, "0");
-    const year = date.getFullYear();
-    return `${day}/${month}/${year}`;
-  };
-
   // Xử lý chạm thẻ kèm rung phản hồi xúc giác nhẹ nhàng
   const handlePressCard = () => {
     safeImpact(Haptics.ImpactFeedbackStyle.Light);
     onPress();
   };
 
-  const daysRemaining = calculateDaysRemaining(expiresAt);
+  const daysRemaining = getDaysRemaining(expiresAt);
   const isExpiringSoon = isActive && daysRemaining <= 3;
 
   if (isActive) {
@@ -68,7 +52,7 @@ export const ResidentPassCard: React.FC<ResidentPassCardProps> = ({
                 Resident Priority Pass
               </Text>
               <Text className="text-[11px] font-geist text-slate-500 mt-0.5" numberOfLines={1}>
-                {daysRemaining} {daysRemaining === 1 ? "day" : "days"} left • Until {formatExpiryDate(expiresAt)}
+                {daysRemaining} {daysRemaining === 1 ? "day" : "days"} left • Until {formatDate(expiresAt)}
               </Text>
             </View>
           </View>
@@ -144,7 +128,7 @@ export const ResidentPassCard: React.FC<ResidentPassCardProps> = ({
           <Text className="text-[12px] font-hanken-extrabold text-white mr-1">
             {Math.round(policy.monthlySubscriptionFee / 1000)}k / mo
           </Text>
-          <Ionicons name="arrow-forward" size={12} color="#FFFFFF" />
+          <Ionicons name="arrow-forward" size={12} color={COLORS.onPrimary} />
         </View>
       </View>
     </TouchableOpacity>

@@ -20,6 +20,7 @@ import { COLORS, SHADOW } from "@/constants/theme";
 import { showSuccessToast, showErrorToast } from "@/config/toastConfig";
 import { CARRIER_REGISTRY } from "@/constants/carriers";
 import type { TrackingParseResult } from "@/utils/tracking";
+import { getServerMessage } from "@/apis/client";
 
 const SIZE_RANK: Record<LockerSize, number> = {
   S: 1,
@@ -223,7 +224,7 @@ export default function SelectLockerScreen() {
     } catch (err: any) {
       setIsSubmitting(false);
       const msg =
-        err?.response?.data?.message ||
+        getServerMessage(err) ||
         err?.message ||
         "Failed to drop off parcel. Please try again.";
       showErrorToast("Drop-off Failed", msg);
@@ -273,7 +274,7 @@ export default function SelectLockerScreen() {
           >
             <View className="flex-row items-center gap-3 flex-1">
               <View className="w-9 h-9 rounded-full bg-emerald-500/15 items-center justify-center">
-                <Ionicons name="shield-checkmark" size={20} color="#10B981" />
+                <Ionicons name="shield-checkmark" size={20} color={COLORS.success} />
               </View>
               <View className="flex-1">
                 <View className="flex-row items-center gap-1.5">
@@ -422,7 +423,7 @@ export default function SelectLockerScreen() {
               onPress={() => setScannerVisible(true)}
               className="flex-row items-center bg-primary px-2.5 py-1.5 rounded ml-1"
             >
-              <Ionicons name="scan-outline" size={14} color="#FFFFFF" />
+              <Ionicons name="scan-outline" size={14} color={COLORS.onPrimary} />
               <Text className="text-[11px] font-geist-semibold text-white ml-1">
                 Scan
               </Text>
@@ -505,9 +506,9 @@ export default function SelectLockerScreen() {
           size="lg"
           rightIcon={
             isSubmitting ? (
-              <ActivityIndicator size="small" color="#FFFFFF" />
+              <ActivityIndicator size="small" color={COLORS.onPrimary} />
             ) : (
-              <Ionicons name="lock-open" size={20} color="#FFFFFF" />
+              <Ionicons name="lock-open" size={20} color={COLORS.onPrimary} />
             )
           }
         />

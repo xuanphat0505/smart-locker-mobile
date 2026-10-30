@@ -9,7 +9,7 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
-import { safeImpact } from "@/utils/haptics";
+import { safeImpact, safeNotification } from "@/utils/haptics";
 import * as Clipboard from "expo-clipboard";
 import { COLORS } from "@/constants/theme";
 import { formatRelativeTime } from "@/utils/format";
@@ -122,7 +122,7 @@ export default function NotificationBottomSheet({
     if (!otp) return;
     try {
       await Clipboard.setStringAsync(otp);
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      safeNotification(Haptics.NotificationFeedbackType.Success);
       showSuccessToast("Code copied");
     } catch {}
   };
@@ -229,7 +229,7 @@ export default function NotificationBottomSheet({
               <Ionicons
                 name="copy-outline"
                 size={14}
-                color="#94A3B8"
+                color={COLORS.onSurfaceSubtle}
                 style={{ marginLeft: 8 }}
               />
             </TouchableOpacity>
@@ -239,7 +239,7 @@ export default function NotificationBottomSheet({
               onPress={() => handleQuickPickup(item)}
               className="flex-row items-center bg-slate-900 px-4 py-2.5 rounded-xl"
             >
-              <Ionicons name="lock-open-outline" size={13} color="#FFFFFF" />
+              <Ionicons name="lock-open-outline" size={13} color={COLORS.onPrimary} />
               <Text className="text-[12px] font-hanken-bold text-white ml-1.5">
                 {boxNumber ? `Open box ${boxNumber}` : "Open box"}
               </Text>
@@ -294,7 +294,7 @@ export default function NotificationBottomSheet({
                   <RefreshControl
                     refreshing={isRefreshing}
                     onRefresh={refresh}
-                    tintColor="#0F172A"
+                    tintColor={COLORS.primary}
                     colors={["#0F172A"]}
                   />
                 }
@@ -304,7 +304,7 @@ export default function NotificationBottomSheet({
                       <Ionicons
                         name="notifications-off-outline"
                         size={26}
-                        color="#94A3B8"
+                        color={COLORS.onSurfaceSubtle}
                       />
                     </View>
                     <Text className="text-[15px] font-hanken-extrabold text-slate-800">

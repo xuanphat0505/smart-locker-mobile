@@ -1,4 +1,5 @@
 import { ShipmentItem } from "@/store/useLockerStore";
+import { formatClock, toValidDate } from "@/utils/format";
 
 export interface HistoryEvent {
   id: string;
@@ -53,20 +54,6 @@ const TIMELINE_STYLES = {
   },
 } satisfies Record<string, TimelineStyle>;
 
-// Chuyển chuỗi thời gian sang Date, trả về null khi thiếu hoặc không hợp lệ
-const parseDate = (value?: string): Date | null => {
-  if (!value) return null;
-  const date = new Date(value);
-  return isNaN(date.getTime()) ? null : date;
-};
-
-// Định dạng giờ phút theo múi giờ của thiết bị
-const formatClock = (date: Date): string => {
-  const hours = String(date.getHours()).padStart(2, "0");
-  const minutes = String(date.getMinutes()).padStart(2, "0");
-  return `${hours}:${minutes}`;
-};
-
 // Dựng một mốc timeline của kiện, dòng chi tiết luôn gồm hãng vận chuyển, số ngăn và cỡ ngăn
 const buildEvent = (
   kind: keyof typeof TIMELINE_STYLES,
@@ -87,15 +74,15 @@ const buildEvent = (
 // Sinh các mốc thời gian của một kiện theo trạng thái thực tế của vòng đời
 const buildShipmentEvents = (item: ShipmentItem) => {
   const events: { date: Date; event: HistoryEvent }[] = [];
-  const droppedAt = parseDate(item.droppedOffAt) ?? parseDate(item.createdAt);
-  const pickedAt = parseDate(item.pickedUpAt);
-  const expiredAt = parseDate(item.expiredAt);
+  const droppedAt = toValidDate(item.droppedOffAt) ?? toValidDate(item.createdAt);
+  const pickedAt = toValidDate(item.pickedUpAt);
+  const expiredAt = toValidDate(item.expiredAt);
 
   // Kiện đang chờ cảm biến xác nhận chưa được coi là đã gửi nên không có mốc nào
   if (item.status === "PENDING_DEPOSIT") return events;
 
   if (item.status === "DEPOSIT_CANCELLED") {
-    const cancelledAt = droppedAt ?? parseDate(item.createdAt);
+    const cancelledAt = droppedAt ?? toValidDate(item.createdAt);
     if (cancelledAt) events.push(buildEvent("cancelled", item, cancelledAt));
     return events;
   }

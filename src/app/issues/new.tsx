@@ -23,6 +23,7 @@ import {
   ISSUE_DESCRIPTION_MAX,
 } from "@/constants/issue";
 import type { IssueCategory } from "@/types/issue.interface";
+import { COLORS } from "@/constants/theme";
 
 // Chỉ chấp nhận nhóm vấn đề hợp lệ từ tham số điều hướng, ngược lại dùng mặc định
 const parseCategory = (value?: string): IssueCategory | undefined =>
@@ -61,7 +62,7 @@ export default function NewIssueScreen() {
           onPress={() => router.back()}
           className="w-10 h-10 rounded-full bg-white items-center justify-center border border-slate-200 mr-3"
         >
-          <Ionicons name="arrow-back" size={20} color="#0F172A" />
+          <Ionicons name="arrow-back" size={20} color={COLORS.primary} />
         </TouchableOpacity>
 
         <Text className="text-[20px] font-hanken-extrabold text-slate-900">

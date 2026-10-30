@@ -7,6 +7,7 @@ import { useLockerStore } from "@/store/useLockerStore";
 import { COLORS } from "@/constants/theme";
 import { BottomSheetModal } from "@/components/molecules/common/BottomSheetModal";
 import { showSuccessToast, showErrorToast } from "@/config/toastConfig";
+import { getServerMessage } from "@/apis/client";
 
 const OTP_LENGTH = 6;
 
@@ -78,7 +79,7 @@ export default function ShipperAuthModal({
     } catch (err: any) {
       setIsSending(false);
       const msg =
-        err?.response?.data?.message || "Could not send OTP. Please try again.";
+        getServerMessage(err) || "Could not send OTP. Please try again.";
       showErrorToast("Failed to Send OTP", msg);
     }
   };
@@ -115,7 +116,7 @@ export default function ShipperAuthModal({
     } catch (err: any) {
       setIsVerifying(false);
       const msg =
-        err?.response?.data?.message ||
+        getServerMessage(err) ||
         "Incorrect or expired OTP code";
       showErrorToast("Verification Failed", msg);
     }
@@ -194,7 +195,7 @@ export default function ShipperAuthModal({
             variant="primary"
             size="lg"
             rightIcon={
-              <Ionicons name="arrow-forward" size={18} color="#FFFFFF" />
+              <Ionicons name="arrow-forward" size={18} color={COLORS.onPrimary} />
             }
           />
 
@@ -333,7 +334,7 @@ export default function ShipperAuthModal({
               <Ionicons
                 name="checkmark-circle-outline"
                 size={18}
-                color="#FFFFFF"
+                color={COLORS.onPrimary}
               />
             }
           />

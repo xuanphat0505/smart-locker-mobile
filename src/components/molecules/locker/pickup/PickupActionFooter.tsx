@@ -72,7 +72,7 @@ export const PickupActionFooter: React.FC<PickupActionFooterProps> = ({
             <Ionicons
               name={actuatorCheck === "passed" ? "checkmark-done" : "checkmark"}
               size={18}
-              color="#FFFFFF"
+              color={COLORS.onPrimary}
               className="mr-1.5"
             />
             <Text className="text-[15px] font-hanken-extrabold text-white tracking-wide ml-1.5">
@@ -92,7 +92,7 @@ export const PickupActionFooter: React.FC<PickupActionFooterProps> = ({
             className="h-[54px] rounded-full bg-[#111315] border border-[#272A30] items-center justify-center flex-row"
             style={SHADOW.darkCard}
           >
-            <Ionicons name="refresh" size={18} color="#FFFFFF" />
+            <Ionicons name="refresh" size={18} color={COLORS.onPrimary} />
             <Text className="text-[15px] font-hanken-extrabold text-white ml-2">
               Retry Unlock
             </Text>
@@ -129,7 +129,7 @@ export const PickupActionFooter: React.FC<PickupActionFooterProps> = ({
             className="h-[54px] rounded-full bg-emerald-600 border border-emerald-700 items-center justify-center flex-row shadow-lg"
             style={SHADOW.darkCard}
           >
-            <Ionicons name="card-outline" size={20} color="#FFFFFF" />
+            <Ionicons name="card-outline" size={20} color={COLORS.onPrimary} />
             <Text className="text-[15px] font-hanken-extrabold text-white tracking-wider ml-2">
               {feeAmount
                 ? `Pay Storage Fee (${feeAmount.toLocaleString("en-US")} VND)`
@@ -163,7 +163,7 @@ export const PickupActionFooter: React.FC<PickupActionFooterProps> = ({
           className="h-[54px] rounded-full bg-[#111315] border border-[#272A30] items-center justify-center flex-row shadow-lg"
           style={SHADOW.darkCard}
         >
-          <Ionicons name="lock-open-outline" size={20} color="#FFFFFF" />
+          <Ionicons name="lock-open-outline" size={20} color={COLORS.onPrimary} />
           <Text className="text-[15px] font-hanken-extrabold text-white tracking-wider ml-2">
             1-Tap Unlock Locker #{lockerCode}
           </Text>
@@ -171,7 +171,7 @@ export const PickupActionFooter: React.FC<PickupActionFooterProps> = ({
       ) : (
         <View className="gap-2.5">
           <View className="h-[54px] rounded-full bg-slate-100 border border-slate-200 items-center justify-center flex-row px-4">
-            <Ionicons name="radio-outline" size={18} color="#94A3B8" />
+            <Ionicons name="radio-outline" size={18} color={COLORS.onSurfaceSubtle} />
             <Text className="text-[13px] font-hanken-bold text-slate-400 ml-2">
               {isBleScanning
                 ? "Searching station signal (1-3m)..."

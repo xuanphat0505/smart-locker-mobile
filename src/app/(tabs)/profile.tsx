@@ -314,7 +314,7 @@ export default function ProfileScreen() {
                 </Text>
               </View>
             </View>
-            <Ionicons name="chevron-forward" size={16} color="#94A3B8" />
+            <Ionicons name="chevron-forward" size={16} color={COLORS.onSurfaceSubtle} />
           </OptionCard>
         </View>
 

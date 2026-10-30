@@ -2,6 +2,7 @@ import React from "react";
 import { View, Text, TouchableOpacity, ActivityIndicator } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { ValidationState } from "./types";
+import { COLORS } from "@/constants/theme";
 
 interface ScannerBottomBarProps {
   previewUri: string | null;
@@ -44,7 +45,7 @@ export const ScannerBottomBar: React.FC<ScannerBottomBarProps> = ({
           <Ionicons
             name="refresh"
             size={18}
-            color="#E2E8F0"
+            color={COLORS.outline}
             style={{ marginRight: 6 }}
           />
           <Text className="text-slate-200 font-hanken-bold text-sm">
@@ -67,7 +68,7 @@ export const ScannerBottomBar: React.FC<ScannerBottomBarProps> = ({
           }}
         >
           {isSubmitting || validationState === "validating" ? (
-            <ActivityIndicator size="small" color="#0F172A" />
+            <ActivityIndicator size="small" color={COLORS.primary} />
           ) : (
             <>
               <Ionicons
@@ -77,7 +78,7 @@ export const ScannerBottomBar: React.FC<ScannerBottomBarProps> = ({
                     : "checkmark-circle"
                 }
                 size={18}
-                color="#FFFFFF"
+                color={COLORS.onPrimary}
                 style={{ marginRight: 6 }}
               />
               <Text className="text-white font-hanken-bold text-sm tracking-wide">
@@ -101,13 +102,13 @@ export const ScannerBottomBar: React.FC<ScannerBottomBarProps> = ({
         className="w-full bg-white py-4 rounded-2xl flex-row items-center justify-center"
       >
         {isCapturing ? (
-          <ActivityIndicator size="small" color="#0F172A" />
+          <ActivityIndicator size="small" color={COLORS.primary} />
         ) : (
           <>
             <Ionicons
               name="camera"
               size={20}
-              color="#0F172A"
+              color={COLORS.primary}
               style={{ marginRight: 8 }}
             />
             <Text className="text-slate-900 font-hanken-bold text-sm tracking-wide">

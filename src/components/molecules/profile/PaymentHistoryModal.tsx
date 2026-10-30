@@ -151,7 +151,7 @@ const InvoiceCard: React.FC<{ invoice: Invoice; asOf: string | null }> = ({
           <Ionicons
             name={expanded ? "chevron-up" : "chevron-down"}
             size={12}
-            color="#94A3B8"
+            color={COLORS.onSurfaceSubtle}
           />
         </TouchableOpacity>
       ) : null}
@@ -275,7 +275,7 @@ export const PaymentHistoryModal: React.FC<PaymentHistoryModalProps> = ({
             </View>
           ) : error && isEmpty ? (
             <View className="py-16 items-center justify-center">
-              <Ionicons name="cloud-offline-outline" size={32} color="#94A3B8" />
+              <Ionicons name="cloud-offline-outline" size={32} color={COLORS.onSurfaceSubtle} />
               <Text className="text-[13px] font-geist text-slate-500 mt-3 text-center px-6">
                 {error}
               </Text>
@@ -292,7 +292,7 @@ export const PaymentHistoryModal: React.FC<PaymentHistoryModalProps> = ({
           ) : isEmpty ? (
             <View className="py-16 items-center justify-center">
               <View className="w-14 h-14 rounded-2xl bg-slate-100 items-center justify-center mb-3">
-                <Ionicons name="receipt-outline" size={28} color="#94A3B8" />
+                <Ionicons name="receipt-outline" size={28} color={COLORS.onSurfaceSubtle} />
               </View>
               <Text className="text-[15px] font-hanken-extrabold text-slate-800">
                 No fees so far

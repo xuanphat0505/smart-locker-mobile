@@ -1,6 +1,7 @@
 import { Linking, Platform } from "react-native";
 import * as Clipboard from "expo-clipboard";
 import * as Haptics from "expo-haptics";
+import { safeNotification } from "./haptics";
 import { BankApp } from "@/constants/bankApps";
 
 export interface OpenBankAppParams {
@@ -45,7 +46,7 @@ export async function openBankApp(params: OpenBankAppParams): Promise<boolean> {
   // Tự động sao chép nội dung chuyển khoản để dự phòng
   try {
     await Clipboard.setStringAsync(description);
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    safeNotification(Haptics.NotificationFeedbackType.Success);
   } catch {}
 
   // Xử lý mở ví điện tử MoMo

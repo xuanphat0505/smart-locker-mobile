@@ -34,7 +34,7 @@ export const ApprovalHeader: React.FC<ApprovalHeaderProps> = ({
         activeOpacity={0.7}
         className="flex-row items-center bg-red-50 px-3 py-1.5 rounded-lg border border-red-200"
       >
-        <Ionicons name="log-out-outline" size={14} color="#EF4444" />
+        <Ionicons name="log-out-outline" size={14} color={COLORS.error} />
         <Text className="text-[11px] font-geist text-red-600 ml-1">
           Sign Out
         </Text>

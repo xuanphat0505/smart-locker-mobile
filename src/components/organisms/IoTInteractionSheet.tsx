@@ -133,7 +133,7 @@ export const IoTInteractionSheet: React.FC<IoTInteractionSheetProps> = ({
                   <Ionicons
                     name="arrow-down-circle-outline"
                     size={28}
-                    color="#94A3B8"
+                    color={COLORS.onSurfaceSubtle}
                   />
                   <Text className="text-[11px] font-hanken text-[#94A3B8] mt-1">
                     Please place package inside
@@ -193,7 +193,7 @@ export const IoTInteractionSheet: React.FC<IoTInteractionSheetProps> = ({
             variant="primary"
             size="lg"
             rightIcon={
-              <Ionicons name="checkmark-done" size={20} color="#FFFFFF" />
+              <Ionicons name="checkmark-done" size={20} color={COLORS.onPrimary} />
             }
           />
         ) : (
@@ -240,7 +240,7 @@ export const IoTInteractionSheet: React.FC<IoTInteractionSheetProps> = ({
               onPress={onSimulateNextStep}
               className="bg-amber-500 py-2.5 px-4 rounded-lg flex-row items-center justify-center active:opacity-80"
             >
-              <Ionicons name="play-forward" size={16} color="#FFFFFF" />
+              <Ionicons name="play-forward" size={16} color={COLORS.onPrimary} />
               <Text className="text-white font-geist-semibold text-[13px] ml-1.5">
                 Simulate next sensor step
               </Text>

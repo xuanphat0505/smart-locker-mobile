@@ -19,6 +19,7 @@ import { COLORS } from '@/constants/theme';
 import { authApi } from '@/apis/authApi';
 import { useAuthStore } from '@/store/useAuthStore';
 import { showSuccessToast, showErrorToast } from '@/config/toastConfig';
+import { getServerMessage } from "@/apis/client";
 
 // Màn hình cổng bảo mật cấp 2 xác thực danh tính khi đăng nhập tài khoản
 export default function Verify2FaScreen() {
@@ -94,7 +95,7 @@ export default function Verify2FaScreen() {
       }
     } catch (err: any) {
       const msg =
-        err?.response?.data?.message ||
+        getServerMessage(err) ||
         err?.message ||
         'Invalid or expired verification code';
       setErrorMessage(msg);
@@ -149,7 +150,7 @@ export default function Verify2FaScreen() {
               className="w-10 h-10 rounded-full bg-white items-center justify-center mb-6 border border-slate-200"
               activeOpacity={0.7}
             >
-              <Ionicons name="arrow-back" size={20} color="#0F172A" />
+              <Ionicons name="arrow-back" size={20} color={COLORS.primary} />
             </TouchableOpacity>
 
             {/* Header kỹ thuật theo phong cách Cổng bảo mật */}
@@ -241,7 +242,7 @@ export default function Verify2FaScreen() {
                   <Ionicons
                     name="time-outline"
                     size={13}
-                    color="#64748B"
+                    color={COLORS.onSurfaceVariant}
                     style={{ marginRight: 4 }}
                   />
                   <Text className="text-[11px] font-geist text-slate-500">
@@ -269,7 +270,7 @@ export default function Verify2FaScreen() {
                       if (errorMessage) setErrorMessage('');
                     }}
                     placeholder="E.g. A1B2C3D4"
-                    placeholderTextColor="#94A3B8"
+                    placeholderTextColor={COLORS.onSurfaceSubtle}
                     autoCapitalize="characters"
                     autoCorrect={false}
                     autoFocus
@@ -288,7 +289,7 @@ export default function Verify2FaScreen() {
                 <Ionicons
                   name="alert-circle-outline"
                   size={16}
-                  color="#EF4444"
+                  color={COLORS.error}
                 />
                 <Text className="text-[12px] font-geist text-red-600 ml-2 flex-1">
                   {errorMessage}
@@ -302,9 +303,9 @@ export default function Verify2FaScreen() {
                 title={isLoading ? 'VERIFYING...' : 'VERIFY & CONTINUE'}
                 rightIcon={
                   isLoading ? (
-                    <ActivityIndicator size="small" color="#FFFFFF" />
+                    <ActivityIndicator size="small" color={COLORS.onPrimary} />
                   ) : (
-                    <Ionicons name="arrow-forward" size={16} color="#FFFFFF" />
+                    <Ionicons name="arrow-forward" size={16} color={COLORS.onPrimary} />
                   )
                 }
                 onPress={() => handleVerify()}

@@ -23,6 +23,7 @@ import {
   SubscriptionStatusCard,
   SubscriptionBenefitsList,
 } from "@/components/molecules/subscription";
+import { COLORS } from "@/constants/theme";
 
 // Màn hình trung tâm quản lý và đăng ký gói cư dân Citibox Pass với bảng so sánh trực quan
 export default function SubscriptionScreen() {
@@ -63,7 +64,7 @@ export default function SubscriptionScreen() {
           onPress={() => router.back()}
           className="w-10 h-10 rounded-full bg-white justify-center items-center border border-slate-200"
         >
-          <Ionicons name="chevron-back" size={20} color="#0F172A" />
+          <Ionicons name="chevron-back" size={20} color={COLORS.primary} />
         </TouchableOpacity>
 
         <Text className="text-[17px] font-hanken-extrabold text-slate-900">
@@ -83,7 +84,7 @@ export default function SubscriptionScreen() {
           <RefreshControl
             refreshing={refreshing}
             onRefresh={handleRefresh}
-            tintColor="#0F172A"
+            tintColor={COLORS.primary}
           />
         }
       >
@@ -124,7 +125,7 @@ export default function SubscriptionScreen() {
           <Ionicons
             name={isActive ? "refresh-outline" : "arrow-forward"}
             size={16}
-            color="#FFFFFF"
+            color={COLORS.onPrimary}
           />
           <Text className="text-[13px] font-hanken-extrabold text-white ml-1.5">
             {isSubscribing

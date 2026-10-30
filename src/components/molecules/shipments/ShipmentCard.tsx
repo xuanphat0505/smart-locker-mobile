@@ -112,7 +112,7 @@ const ShipmentCardBase: React.FC<ShipmentCardProps> = ({
 
         {/* Nút mũi tên chuyển hướng mở tủ */}
         <View className="w-9 h-9 rounded-full bg-slate-100/90 items-center justify-center">
-          <Ionicons name="arrow-forward" size={15} color="#475569" />
+          <Ionicons name="arrow-forward" size={15} color={COLORS.accent} />
         </View>
       </TouchableOpacity>
     );
@@ -202,7 +202,7 @@ const ShipmentCardBase: React.FC<ShipmentCardProps> = ({
           <Ionicons
             name="business-outline"
             size={13}
-            color="#64748B"
+            color={COLORS.onSurfaceVariant}
           />
           <Text
             className="text-[11px] font-hanken text-slate-500 ml-1.5 flex-1"

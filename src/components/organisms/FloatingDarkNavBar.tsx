@@ -4,7 +4,7 @@ import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { safeImpact } from "@/utils/haptics";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { SHADOW } from "@/constants/theme";
+import { COLORS, SHADOW } from "@/constants/theme";
 
 export type TabName = "index" | "shipments" | "scan" | "history" | "profile";
 
@@ -96,7 +96,7 @@ export const FloatingDarkNavBar: React.FC<FloatingDarkNavBarProps> = ({
           className="w-13 h-13 rounded-full bg-[#111315] items-center justify-center shadow-md p-3"
           style={SHADOW.darkCard}
         >
-          <Ionicons name="scan-outline" size={24} color="#FFFFFF" />
+          <Ionicons name="scan-outline" size={24} color={COLORS.onPrimary} />
         </TouchableOpacity>
 
         <SideTab

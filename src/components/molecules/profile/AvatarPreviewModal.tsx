@@ -22,6 +22,7 @@ import Animated, {
   withSpring,
 } from "react-native-reanimated";
 import { DEFAULT_AVATAR_URL } from "@/constants";
+import { COLORS } from "@/constants/theme";
 
 interface AvatarPreviewModalProps {
   visible: boolean;
@@ -158,7 +159,7 @@ export function AvatarPreviewModal({
               onPress={handleClose}
               className="w-10 h-10 rounded-full bg-white/10 items-center justify-center border border-white/15"
             >
-              <Ionicons name="close" size={22} color="#FFFFFF" />
+              <Ionicons name="close" size={22} color={COLORS.onPrimary} />
             </TouchableOpacity>
           </View>
 

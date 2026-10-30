@@ -7,6 +7,7 @@ import {
   getSubscriberFreeHours,
   getTierFee,
 } from "@/utils/pricing";
+import { COLORS } from "@/constants/theme";
 
 export interface ShipmentUrgencyDisplay {
   bannerTitle: string;
@@ -54,7 +55,7 @@ export const getShipmentUrgencyDisplay = (
       badgeBg: "bg-slate-700",
       badgeTextColor: "text-slate-200",
       timeSubtitle: "Please contact building management",
-      themeColor: "#64748B",
+      themeColor: COLORS.onSurfaceVariant,
       iconName: "lock-closed-outline",
       isOverdue: true,
       isFinalDay: false,
@@ -75,7 +76,7 @@ export const getShipmentUrgencyDisplay = (
       badgeBg: "bg-rose-500/20",
       badgeTextColor: "text-rose-300",
       timeSubtitle: `${hoursLeft}h left before retrieval · Fee: ${feeText}`,
-      themeColor: "#EF4444",
+      themeColor: COLORS.error,
       iconName: "time-outline",
       isOverdue: true,
       isFinalDay: true,
@@ -93,7 +94,7 @@ export const getShipmentUrgencyDisplay = (
       badgeBg: "bg-amber-500/20",
       badgeTextColor: "text-amber-300",
       timeSubtitle: `${overdueHours}h overdue · Pickup fee: ${feeText}`,
-      themeColor: "#F59E0B",
+      themeColor: COLORS.warning,
       iconName: "alert-circle-outline",
       isOverdue: true,
       isFinalDay: false,
@@ -112,7 +113,7 @@ export const getShipmentUrgencyDisplay = (
       badgeBg: "bg-emerald-500/20",
       badgeTextColor: "text-emerald-300",
       timeSubtitle: `Free pickup · ${hoursRemaining}h of free storage left`,
-      themeColor: "#10B981",
+      themeColor: COLORS.success,
       iconName: "checkmark-circle-outline",
       isOverdue: false,
       isFinalDay: false,
@@ -129,7 +130,7 @@ export const getShipmentUrgencyDisplay = (
       freeFee === 0
         ? `${hoursRemaining}h of free storage left`
         : `${freeFeeText} fee · ${hoursRemaining}h before extra fee`,
-    themeColor: "#E2E8F0",
+    themeColor: COLORS.outline,
     iconName: "cube-outline",
     isOverdue: false,
     isFinalDay: false,

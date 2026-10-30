@@ -4,232 +4,34 @@ import { lockerApi, packageApi } from "@/apis";
 import * as SecureStore from "expo-secure-store";
 import { isSameShipmentList } from "@/utils/shipment-compare";
 import {
-  Locker,
-  Box,
-  ReceiverLookupResult,
-  PackageItem,
-  PackageDetail,
-  DropOffResponse,
-} from "@/types";
+  mapBoxToLockerItem,
+  mapPackageDetailToShipmentItem,
+  mapPackageToShipmentItem,
+} from "@/utils/shipmentMapper";
+import type {
+  ActiveDeliveryDraft,
+  LockerItem,
+  LockerSize,
+  LockerStation,
+  ShipmentItem,
+  ShipperManifestItem,
+  SessionDropOffItem,
+} from "@/types/shipment.interface";
+import { Locker, ReceiverLookupResult, DropOffResponse } from "@/types";
+import { getServerMessage } from "@/apis/client";
+import { normalizeLockerCode } from "@/utils/normalize";
 
-export type LockerSize = "S" | "M" | "L";
-export type LockerState = "EMPTY" | "OCCUPIED" | "MAINTENANCE" | "SELECTED";
-
-export interface LockerItem {
-  id: string;
-  code: string;
-  size: LockerSize;
-  status: LockerState;
-  doorOpen: boolean;
-  hasPackage: boolean;
-}
-
-export interface ShipmentItem {
-  id: string;
-  trackingCode: string;
-  title: string;
-  senderName: string;
-  receiverName: string;
-  receiverPhone: string;
-  buildingName: string;
-  tower: string;
-  stationCode?: string;
-  boxNumber?: number;
-  lockerCode: string;
-  lockerSize: LockerSize;
-  otpCode: string;
-  status: PackageStatus;
-  createdAt: string;
-  droppedOffAt?: string;
-  pickedUpAt?: string;
-  expiredAt?: string;
-  expiresInMinutes: number;
-  carrier: string;
-  shipperPhone?: string;
-  shipperName?: string;
-  apartment?: string;
-  weight?: string;
-  dimensions?: string;
-  qrCodeToken?: string;
-}
-
-export interface ActiveDeliveryDraft {
-  lockerCode: string;
-  trackingId: string;
-  receiverName: string;
-  receiverPhone: string;
-  apartment: string;
-  carrier: string;
-  weight: string;
-  dimensions: string;
-  packageSize: LockerSize;
-  selectedLockerCode: string;
-  hardwareStep: 1 | 2 | 3 | 4;
-  isDoorOpen: boolean;
-  isPackageDetected: boolean;
-  isReceiverVerified?: boolean;
-  note?: string;
-}
-
-export interface LockerStation {
-  id: string;
-  name: string;
-  tower: string;
-  address: string;
-  distance: string;
-  totalLockers: number;
-  availableSmall: number;
-  availableMedium: number;
-  availableLarge: number;
-  status: "ONLINE" | "BUSY" | "MAINTENANCE";
-}
-
-export interface ShipperManifestItem {
-  id: string;
-  trackingCode: string;
-  receiverName: string;
-  receiverPhone: string;
-  apartment: string;
-  tower: string;
-  suggestedSize: LockerSize;
-  weight: string;
-  carrier: string;
-  status: "PENDING_DROP" | "DROPPED";
-}
-
-export interface SessionDropOffItem {
-  id: string;
-  trackingCode: string;
-  receiverName?: string;
-  receiverPhone?: string;
-  apartment?: string;
-  tower?: string;
-  lockerCode: string;
-  lockerSize: LockerSize;
-  carrier: string;
-  timestamp: string;
-}
-
-// Chuyển đổi Box từ API Backend sang LockerItem hiển thị trên giao diện 2D
-export const mapBoxToLockerItem = (box: Box): LockerItem => {
-  const sizeMap: Record<string, LockerSize> = {
-    SMALL: "S",
-    MEDIUM: "M",
-    LARGE: "L",
-  };
-  const statusMap: Record<string, LockerState> = {
-    AVAILABLE: "EMPTY",
-    OCCUPIED: "OCCUPIED",
-    MAINTENANCE: "MAINTENANCE",
-  };
-  return {
-    id: box._id || `box-${box.boxNumber}`,
-    code: String(box.boxNumber).padStart(2, "0"),
-    size: sizeMap[box.size] || "M",
-    status: statusMap[box.status] || "EMPTY",
-    doorOpen: box.doorStatus === "OPEN",
-    hasPackage: box.hasItem,
-  };
-};
-
-// Kích thước vật lý chuẩn của từng cỡ ngăn tủ thông minh theo tiêu chuẩn Citibox
-const LOCKER_SIZE_SPECS: Record<LockerSize, { dimensions: string; weight: string }> = {
-  S: { dimensions: "15 × 25 × 45 cm", weight: "Up to 3.0 kg" },
-  M: { dimensions: "25 × 35 × 45 cm", weight: "Up to 7.0 kg" },
-  L: { dimensions: "45 × 35 × 45 cm", weight: "Up to 15.0 kg" },
-};
-
-// Chuyển đổi PackageDetail đầy đủ (API chi tiết) sang ShipmentItem hiển thị trên giao diện Cư Dân
-export const mapPackageDetailToShipmentItem = (pkg: PackageDetail): ShipmentItem => {
-  const sizeMap: Record<string, LockerSize> = {
-    SMALL: "S",
-    MEDIUM: "M",
-    LARGE: "L",
-  };
-
-  const lockerSize = sizeMap[pkg.boxSize] || "M";
-  const specs = LOCKER_SIZE_SPECS[lockerSize];
-
-  const remainingMinutes = pkg.expiredAt
-    ? Math.max(0, Math.round((new Date(pkg.expiredAt).getTime() - Date.now()) / 60000))
-    : 2880;
-
-  return {
-    id: pkg._id,
-    trackingCode: pkg.trackingNumber,
-    title: `${pkg.carrierName} order`,
-    senderName: pkg.shipperName || pkg.carrierName,
-    receiverName: pkg.receiverName || "",
-    receiverPhone: pkg.receiverPhone || "",
-    buildingName: pkg.lockerId?.name || "Smart Locker Station",
-    tower: pkg.lockerId?.locationDescription || pkg.buildingId?.address || "Main lobby",
-    stationCode: pkg.lockerId?.code || "LK-S101-01",
-    boxNumber: pkg.boxNumber,
-    lockerCode: String(pkg.boxNumber).padStart(2, "0"),
-    lockerSize,
-    otpCode: pkg.pinCode,
-    qrCodeToken: pkg.qrCodeToken,
-    status: pkg.status,
-    createdAt: pkg.createdAt || pkg.droppedOffAt,
-    droppedOffAt: pkg.droppedOffAt,
-    pickedUpAt: pkg.pickedUpAt,
-    expiredAt: pkg.expiredAt,
-    expiresInMinutes: remainingMinutes,
-    carrier: pkg.carrierName,
-    shipperPhone: pkg.shipperPhone,
-    shipperName: pkg.shipperName,
-    apartment: pkg.apartment,
-    dimensions: specs.dimensions,
-    weight: specs.weight,
-  };
-};
-
-// Chuyển đổi PackageItem từ Backend sang ShipmentItem hiển thị trên giao diện Cư Dân
-export const mapPackageToShipmentItem = (pkg: PackageItem): ShipmentItem => {
-  const sizeMap: Record<string, LockerSize> = {
-    SMALL: "S",
-    MEDIUM: "M",
-    LARGE: "L",
-  };
-
-  const remainingMinutes = pkg.expiredAt
-    ? Math.max(
-      0,
-      Math.round((new Date(pkg.expiredAt).getTime() - Date.now()) / 60000),
-    )
-    : 2880;
-
-  const lockerSize = sizeMap[pkg.boxSize] || "M";
-  const specs = LOCKER_SIZE_SPECS[lockerSize];
-
-  return {
-    id: pkg._id,
-    trackingCode: pkg.trackingNumber,
-    title: `${pkg.carrierName} order`,
-    senderName: pkg.shipperName || pkg.carrierName,
-    receiverName: "",
-    receiverPhone: "",
-    buildingName: pkg.lockerName || "Smart Locker Station",
-    tower: pkg.locationDescription || "Main lobby",
-    stationCode: pkg.lockerCode || "LK-S101-01",
-    boxNumber: pkg.boxNumber,
-    lockerCode: String(pkg.boxNumber).padStart(2, "0"),
-    lockerSize,
-    otpCode: pkg.pinCode,
-    qrCodeToken: pkg.qrCodeToken,
-    status: pkg.status,
-    createdAt: pkg.droppedOffAt,
-    droppedOffAt: pkg.droppedOffAt,
-    pickedUpAt: pkg.pickedUpAt,
-    expiredAt: pkg.expiredAt,
-    expiresInMinutes: remainingMinutes,
-    carrier: pkg.carrierName,
-    shipperPhone: pkg.shipperPhone,
-    shipperName: pkg.shipperName,
-    dimensions: specs.dimensions,
-    weight: specs.weight,
-  };
-};
+// Giữ đường dẫn import cũ để các màn hình dùng kiểu dữ liệu từ store không phải đổi
+export type {
+  ActiveDeliveryDraft,
+  LockerItem,
+  LockerSize,
+  LockerState,
+  LockerStation,
+  SessionDropOffItem,
+  ShipmentItem,
+  ShipperManifestItem,
+} from "@/types/shipment.interface";
 
 interface LockerStoreState {
   lockers: LockerItem[];
@@ -531,9 +333,7 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
   fetchLockerByCode: async (code: string) => {
     set({ isLoading: true, error: null });
     try {
-      const cleanCode = code.includes(":")
-        ? code.split(":")[0].trim().toUpperCase()
-        : code.trim().toUpperCase();
+      const cleanCode = normalizeLockerCode(code);
       const locker = await lockerApi.getLockerByCode(cleanCode);
       set({
         currentLocker: locker,
@@ -546,7 +346,7 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
       return locker;
     } catch (err: any) {
       const errorMessage =
-        err?.response?.data?.message || "Locker station not found";
+        getServerMessage(err) || "Locker station not found";
       set({ error: errorMessage, isLoading: false });
       return null;
     }
@@ -556,9 +356,7 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
   fetchLockerBoxes: async (code: string) => {
     set({ isLoading: true, error: null });
     try {
-      const cleanCode = code.includes(":")
-        ? code.split(":")[0].trim().toUpperCase()
-        : code.trim().toUpperCase();
+      const cleanCode = normalizeLockerCode(code);
       const boxes = await lockerApi.getLockerBoxes(cleanCode);
       const boxesList = Array.isArray(boxes)
         ? boxes
@@ -568,7 +366,7 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
       return mapped;
     } catch (err: any) {
       const errorMessage =
-        err?.response?.data?.message || "Unable to load compartment layout";
+        getServerMessage(err) || "Unable to load compartment layout";
       set({ error: errorMessage, isLoading: false });
       return [];
     }
@@ -652,7 +450,7 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
       return response;
     } catch (err: any) {
       const errorMessage =
-        err?.response?.data?.message ||
+        getServerMessage(err) ||
         err?.message ||
         "Failed to start parcel deposit";
       set({ error: errorMessage, isLoading: false });
@@ -676,7 +474,7 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
       return mapped;
     } catch (err: any) {
       const errorMessage =
-        err?.response?.data?.message || "Unable to load parcel list";
+        getServerMessage(err) || "Unable to load parcel list";
       set({ error: errorMessage, isLoading: false });
       return [];
     }
@@ -695,7 +493,7 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
       return mapped;
     } catch (err: any) {
       const errorMessage =
-        err?.response?.data?.message || "Unable to load parcel details";
+        getServerMessage(err) || "Unable to load parcel details";
       set({ error: errorMessage });
       return null;
     }
@@ -713,7 +511,7 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
         status: 'OFFLINE' as const,
         isOnline: false,
         error:
-          err?.response?.data?.message ||
+          getServerMessage(err) ||
           'Unable to check locker status',
       };
     }
@@ -806,7 +604,7 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
         return found;
       }
       const errorMessage =
-        err?.response?.data?.message ||
+        getServerMessage(err) ||
         err?.message ||
         "Incorrect OTP or the parcel has already been collected";
       set({ error: errorMessage });

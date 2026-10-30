@@ -62,7 +62,7 @@ export const IssueImagePicker: React.FC<IssueImagePickerProps> = ({
               hitSlop={8}
               className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-slate-900 items-center justify-center"
             >
-              <Ionicons name="close" size={14} color="#FFFFFF" />
+              <Ionicons name="close" size={14} color={COLORS.onPrimary} />
             </TouchableOpacity>
           </View>
         ))}

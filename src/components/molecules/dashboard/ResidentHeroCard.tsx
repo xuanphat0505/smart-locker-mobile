@@ -4,7 +4,7 @@ import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { safeImpact } from "@/utils/haptics";
 import { ShipmentItem } from "@/store/useLockerStore";
-import { SHADOW } from "@/constants/theme";
+import { COLORS, SHADOW } from "@/constants/theme";
 import { getShipmentUrgencyDisplay } from "@/utils/shipmentStatus";
 import { usePricingPolicy } from "@/hooks/usePayment";
 
@@ -106,7 +106,7 @@ export const ResidentHeroCard: React.FC<ResidentHeroCardProps> = ({
 
         {/* Nút hành động nhanh mở tủ trực tiếp */}
         <View className="w-9 h-9 rounded-full bg-primary/10 items-center justify-center">
-          <Ionicons name="arrow-forward" size={16} color="#0F172A" />
+          <Ionicons name="arrow-forward" size={16} color={COLORS.primary} />
         </View>
       </TouchableOpacity>
     </View>
