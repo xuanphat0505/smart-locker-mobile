@@ -1,54 +1,89 @@
-import React from "react";
-import { View, Text, ViewStyle } from "react-native";
-import { Image } from "expo-image";
-import { Ionicons } from "@expo/vector-icons";
+import React, { useCallback, useState } from "react";
+import { View, ViewStyle, LayoutChangeEvent } from "react-native";
+import Animated, {
+  useAnimatedScrollHandler,
+  useSharedValue,
+} from "react-native-reanimated";
 import { SHADOW } from "@/constants/theme";
+import { useBannerAutoplay } from "@/hooks/useBannerAutoplay";
+import { BANNER_SLIDES, BannerSlideData } from "@/constants/bannerSlides";
+import { BannerSlide } from "./BannerSlide";
+import { BannerPagination } from "./BannerPagination";
 
-// Ảnh nền 2200x1000: tủ nằm ở bên phải, nửa trái để trống dành cho chữ
-const BANNER_IMAGE = require("../../../../assets/images/smart-locker-banner.png");
+const BANNER_HEIGHT = 180;
 
 interface SmartBoxBannerProps {
   className?: string;
   style?: ViewStyle;
 }
 
-// Banner giới thiệu tủ đồ thông minh với ảnh nền đen trắng, chỉ gồm chữ nằm bên trái ảnh và không có thành phần bấm
+// Banner giới thiệu tủ thông minh dạng slide vuốt ngang, mỗi slide là một ảnh nền đen cùng chữ ở phía trống của ảnh
 export const SmartBoxBanner: React.FC<SmartBoxBannerProps> = ({
   className = "",
   style,
 }) => {
+  const [width, setWidth] = useState(0);
+  const scrollX = useSharedValue(0);
+  const { listRef, handlers } = useBannerAutoplay<BannerSlideData>(
+    BANNER_SLIDES.length,
+    width,
+  );
+
+  // Cập nhật vị trí cuộn trên luồng giao diện để chấm trang chạy theo ngón tay
+  const handleScroll = useAnimatedScrollHandler((event) => {
+    scrollX.value = event.contentOffset.x;
+  });
+
+  // Lấy chiều rộng thật của banner để mỗi slide đúng một trang
+  const handleLayout = useCallback((event: LayoutChangeEvent) => {
+    setWidth(event.nativeEvent.layout.width);
+  }, []);
+
+  // Dựng một slide với chiều rộng bằng khung banner
+  const renderSlide = useCallback(
+    ({ item }: { item: BannerSlideData }) => (
+      <BannerSlide slide={item} width={width} height={BANNER_HEIGHT} />
+    ),
+    [width],
+  );
+
   return (
     <View
-      className={`bg-neutral-950 rounded-[28px] mb-5 overflow-hidden min-h-[172px] justify-center ${className}`}
-      style={[SHADOW.darkCard, style]}
+      onLayout={handleLayout}
+      className={`bg-neutral-950 rounded-[28px] mb-5 overflow-hidden ${className}`}
+      style={[{ height: BANNER_HEIGHT }, SHADOW.darkCard, style]}
     >
-      {/* Ảnh nền phủ kín, giữ phía bên phải để chiếc tủ không bị cắt khi banner hẹp */}
-      <Image
-        source={BANNER_IMAGE}
-        contentFit="cover"
-        contentPosition="right"
-        accessible={false}
-        style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0 }}
-      />
-
-      {/* Nội dung chính bên trái banner */}
-      <View className="max-w-[62%] p-5">
-        <Text className="text-[12px] font-hanken-bold text-white/60">
-          Your Smart Box
-        </Text>
-        <Text className="text-[21px] font-hanken-extrabold text-white leading-[26px] mt-1 mb-3">
-          Get your parcels{"\n"}with ease
-        </Text>
-
-        {/* Nhãn an toàn bảo mật */}
-        <View className="flex-row items-center self-start mb-2">
-          <Ionicons name="lock-closed" size={11} color="#FFFFFF99" />
-          <Text className="text-[11px] font-geist-semibold text-white/70 ml-1.5">
-            Secure access with Smart Locker
-          </Text>
-        </View>
-
-      </View>
+      {width > 0 ? (
+        <>
+          <Animated.FlatList
+            ref={listRef}
+            {...handlers}
+            data={BANNER_SLIDES}
+            keyExtractor={(slide) => slide.id}
+            renderItem={renderSlide}
+            horizontal
+            pagingEnabled
+            decelerationRate="fast"
+            showsHorizontalScrollIndicator={false}
+            onScroll={handleScroll}
+            scrollEventThrottle={16}
+            getItemLayout={(_, index) => ({
+              length: width,
+              offset: width * index,
+              index,
+            })}
+            initialNumToRender={1}
+            windowSize={3}
+          />
+          {BANNER_SLIDES.length > 1 ? (
+            <BannerPagination
+              count={BANNER_SLIDES.length}
+              scrollX={scrollX}
+              pageWidth={width}
+            />
+          ) : null}
+        </>
+      ) : null}
     </View>
   );
 };
