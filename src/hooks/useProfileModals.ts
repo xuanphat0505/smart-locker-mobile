@@ -1,6 +1,7 @@
 import { useState, useCallback } from "react";
 
 export type ProfileModal =
+  | "editProfile"
   | "support"
   | "guide"
   | "notifications"

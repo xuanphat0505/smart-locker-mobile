@@ -17,6 +17,7 @@ import { useProfileModals } from "@/hooks/useProfileModals";
 import { COLORS } from "@/constants/theme";
 import { MarqueeText, MarqueeTextRef } from "@/components/atoms";
 import {
+  EditProfileModal,
   SupportModal,
   GuideModal,
   NotificationSettingsModal,
@@ -35,6 +36,7 @@ import { isPassActive, getLockerInfoAlert } from "@/utils/profile";
 import { getLockerStatusConfig } from "@/utils/badge-color";
 
 type ProfileMenuId =
+  | "editProfile"
   | "notifications"
   | "security"
   | "support"
@@ -60,6 +62,11 @@ const QUICK_ACTIONS = [
 ] as const;
 
 const MENU_ITEMS: readonly ProfileMenuItem<ProfileMenuId>[] = [
+  {
+    id: "editProfile",
+    label: "Edit Profile",
+    icon: "person-outline",
+  },
   {
     id: "notifications",
     label: "Notifications",
@@ -332,6 +339,12 @@ export default function ProfileScreen() {
           </Text>
         </TouchableOpacity>
       </ScrollView>
+
+      {/* Hộp thoại sửa họ tên và số điện thoại */}
+      <EditProfileModal
+        visible={modals.isOpen("editProfile")}
+        onClose={modals.close}
+      />
 
       {/* Hộp thoại liên hệ Ban Quản Lý */}
       <SupportModal
