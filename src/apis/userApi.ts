@@ -2,6 +2,17 @@ import { apiClient } from './client';
 import { ENDPOINTS } from './endpoints';
 import { UserProfile } from '@/types';
 
+export interface UpdateProfilePayload {
+  name: string;
+}
+
+export interface PhoneChangeOtpResponse {
+  success: boolean;
+  message: string;
+  expiresInSeconds: number;
+  devOtp?: string;
+}
+
 export interface UpdateAvatarResponse {
   statusCode: number;
   message: string;
@@ -19,6 +30,33 @@ export const userApi = {
   // Lấy thông tin hồ sơ tài khoản hiện tại từ máy chủ
   getProfile: async (): Promise<UserProfile> => {
     const response = await apiClient.get<UserProfile>(ENDPOINTS.USERS.PROFILE);
+    return response.data;
+  },
+
+  // Cập nhật họ tên, máy chủ trả về hồ sơ mới nhất
+  updateProfile: async (dto: UpdateProfilePayload): Promise<UserProfile> => {
+    const response = await apiClient.patch<UserProfile>(
+      ENDPOINTS.USERS.UPDATE_PROFILE,
+      dto,
+    );
+    return response.data;
+  },
+
+  // Yêu cầu máy chủ gửi mã OTP SMS tới số điện thoại mới
+  requestPhoneChangeOtp: async (phone: string): Promise<PhoneChangeOtpResponse> => {
+    const response = await apiClient.post<PhoneChangeOtpResponse>(
+      ENDPOINTS.USERS.PHONE_CHANGE_OTP,
+      { phone },
+    );
+    return response.data;
+  },
+
+  // Gửi mã OTP để xác nhận đổi số điện thoại, máy chủ trả về hồ sơ mới nhất
+  verifyPhoneChange: async (phone: string, otp: string): Promise<UserProfile> => {
+    const response = await apiClient.post<UserProfile>(
+      ENDPOINTS.USERS.PHONE_CHANGE_VERIFY,
+      { phone, otp },
+    );
     return response.data;
   },
 
