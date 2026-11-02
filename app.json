@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "mobile",
+    "name": "Smart Locker",
     "slug": "smart-locker",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -9,7 +9,8 @@
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.phattran0123.mobile"
     },
     "android": {
       "adaptiveIcon": {
@@ -50,6 +51,32 @@
         }
       ],
       "expo-secure-store",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Smart Locker needs the camera to scan locker QR codes and verify your face when you pick up a parcel.",
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Smart Locker needs access to your photos so you can set a profile picture or attach images to a problem report.",
+          "cameraPermission": "Smart Locker needs the camera to take a profile picture or a photo for a problem report."
+        }
+      ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Smart Locker uses Face ID to confirm it is you before opening a locker."
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Smart Locker uses your location to detect when you are near a locker station."
+        }
+      ],
       [
         "expo-notifications",
         {

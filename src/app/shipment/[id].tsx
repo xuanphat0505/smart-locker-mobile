@@ -76,7 +76,7 @@ export default function ShipmentDetailScreen() {
         id: shipment.id,
         otp: shipment.otpCode,
         locker: shipment.lockerCode,
-        stationCode: shipment.stationCode || "LK-S101-01",
+        stationCode: shipment.stationCode,
       },
     });
   };
