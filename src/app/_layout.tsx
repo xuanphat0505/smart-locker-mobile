@@ -22,6 +22,8 @@ import { toastConfig, showInfoToast } from "@/config/toastConfig";
 import { useAccountSuspendedSocket } from "@/hooks/useAccountSuspendedSocket";
 import { useNotificationSync } from "@/hooks/useNotificationSync";
 import { AppErrorFallback } from "@/components/organisms/AppErrorFallback";
+import { OfflineScreen } from "@/components/organisms/OfflineScreen";
+import { useNetworkStatus } from "@/hooks/useNetworkStatus";
 import "@/global.css";
 
 import { GestureHandlerRootView } from "react-native-gesture-handler";
@@ -41,6 +43,8 @@ export default function RootLayout() {
   const clearSessionExpired = useAuthStore(
     (state) => state.clearSessionExpired,
   );
+
+  const { isOffline, recheck } = useNetworkStatus();
 
   useAccountSuspendedSocket();
   useNotificationSync();
@@ -152,6 +156,7 @@ export default function RootLayout() {
             options={{ headerShown: false, animation: "slide_from_right" }}
           />
         </Stack>
+        {isOffline ? <OfflineScreen onRetry={recheck} /> : null}
         <Toast config={toastConfig} position="bottom" />
       </SafeAreaProvider>
     </GestureHandlerRootView>
