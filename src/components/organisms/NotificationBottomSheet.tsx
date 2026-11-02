@@ -140,8 +140,8 @@ export default function NotificationBottomSheet({
         otpCode: item.metadata?.pinCode,
         lockerCode: item.metadata?.boxNumber
           ? String(item.metadata.boxNumber)
-          : "01",
-        stationCode: item.metadata?.lockerCode || "LK-S101-01",
+          : undefined,
+        stationCode: item.metadata?.lockerCode,
       });
     }
   };

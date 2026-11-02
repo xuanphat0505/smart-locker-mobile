@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { Stack, useRouter } from "expo-router";
+import { Stack, useRouter, type ErrorBoundaryProps } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import * as SplashScreen from "expo-splash-screen";
@@ -21,11 +21,17 @@ import Toast from "react-native-toast-message";
 import { toastConfig, showInfoToast } from "@/config/toastConfig";
 import { useAccountSuspendedSocket } from "@/hooks/useAccountSuspendedSocket";
 import { useNotificationSync } from "@/hooks/useNotificationSync";
+import { AppErrorFallback } from "@/components/organisms/AppErrorFallback";
 import "@/global.css";
 
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
+
+// Expo Router dùng hàm này làm ErrorBoundary chung cho mọi màn hình bên trong, người dùng thử lại mà không phải thoát app
+export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+  return <AppErrorFallback error={error} onRetry={retry} />;
+}
 
 // Layout gốc của ứng dụng di động khởi tạo phông chữ và định tuyến Stack
 export default function RootLayout() {

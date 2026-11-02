@@ -96,7 +96,7 @@ export const mapPackageDetailToShipmentItem = (pkg: PackageDetail): ShipmentItem
   receiverPhone: pkg.receiverPhone || "",
   buildingName: pkg.lockerId?.name || "Smart Locker Station",
   tower: pkg.lockerId?.locationDescription || pkg.buildingId?.address || "Main lobby",
-  stationCode: pkg.lockerId?.code || "LK-S101-01",
+  stationCode: pkg.lockerId?.code,
   createdAt: pkg.createdAt || pkg.droppedOffAt,
   apartment: pkg.apartment,
 });
@@ -108,6 +108,6 @@ export const mapPackageToShipmentItem = (pkg: PackageItem): ShipmentItem => ({
   receiverPhone: "",
   buildingName: pkg.lockerName || "Smart Locker Station",
   tower: pkg.locationDescription || "Main lobby",
-  stationCode: pkg.lockerCode || "LK-S101-01",
+  stationCode: pkg.lockerCode,
   createdAt: pkg.droppedOffAt,
 });

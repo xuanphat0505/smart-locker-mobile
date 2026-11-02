@@ -97,9 +97,9 @@ export default function ShipmentsScreen() {
         pathname: "/locker/pickup",
         params: {
           id: shipment.id,
-          otp: shipment.otpCode || "788011",
-          locker: shipment.lockerCode || "01",
-          stationCode: shipment.stationCode || "LK-S101-01",
+          otp: shipment.otpCode,
+          locker: shipment.lockerCode,
+          stationCode: shipment.stationCode,
         },
       });
     },
