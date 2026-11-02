@@ -17,7 +17,7 @@ export interface BannerSlideData {
 export const BANNER_SLIDES: BannerSlideData[] = [
   {
     id: "banner-1",
-    image: require("../../../../assets/images/banner-1.png"),
+    image: require("../../assets/images/banner-1.png"),
     eyebrow: "Your Smart Box",
     title: "Get your parcels\nwith ease",
     badgeIcon: "lock-closed",
@@ -26,7 +26,7 @@ export const BANNER_SLIDES: BannerSlideData[] = [
   },
   {
     id: "banner-2",
-    image: require("../../../../assets/images/banner-2.png"),
+    image: require("../../assets/images/banner-2.png"),
     eyebrow: "Scan to collect",
     title: "Open your box\nwith a QR code",
     badgeIcon: "qr-code-outline",
@@ -35,7 +35,7 @@ export const BANNER_SLIDES: BannerSlideData[] = [
   },
   {
     id: "banner-3",
-    image: require("../../../../assets/images/banner-3.png"),
+    image: require("../../assets/images/banner-3.png"),
     eyebrow: "Face ID",
     title: "Open it with\nyour face",
     badgeIcon: "scan-outline",

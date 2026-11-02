@@ -523,7 +523,7 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
     lockerCode?: string,
     qrProofToken?: string,
   ) => {
-    const targetCode = lockerCode || get().activeDraft.lockerCode || "LK-S101-01";
+    const targetCode = lockerCode || get().activeDraft.lockerCode || "";
     try {
       const res = await packageApi.pickupWithOtp({
         lockerCode: targetCode,
