@@ -18,8 +18,8 @@ import {
 } from "@/components/molecules/auth";
 import { FacePoseScanner } from "@/components/organisms";
 import { evaluatePassword } from "@/utils/password";
-import { useAuth } from "@/hooks/useAuth";
-import { useBuildingSelection } from "@/hooks/useBuildingSelection";
+import { useAuth } from "@/hooks/auth/useAuth";
+import { useBuildingSelection } from "@/hooks/auth/useBuildingSelection";
 
 // Màn hình Đăng Ký Cư Dân dạng Wizard 3 bước: Thông tin -> Mật khẩu -> Face ID
 export default function RegisterResidentScreen() {

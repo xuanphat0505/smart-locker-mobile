@@ -1,6 +1,6 @@
 import React from "react";
 import { View, Text } from "react-native";
-import { usePricingPolicy } from "@/hooks/usePayment";
+import { usePricingPolicy } from "@/hooks/payment";
 import { getSubscriberFreeHours } from "@/utils/pricing";
 import { formatDate, getDaysRemaining } from "@/utils/format";
 

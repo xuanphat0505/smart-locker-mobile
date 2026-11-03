@@ -6,7 +6,7 @@ import { safeImpact } from "@/utils/haptics";
 import { ShipmentItem } from "@/store/useLockerStore";
 import { COLORS, SHADOW } from "@/constants/theme";
 import { getShipmentUrgencyDisplay } from "@/utils/shipmentStatus";
-import { usePricingPolicy } from "@/hooks/usePayment";
+import { usePricingPolicy } from "@/hooks/payment";
 
 interface ResidentHeroCardProps {
   shipment: ShipmentItem;

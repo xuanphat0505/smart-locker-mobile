@@ -12,8 +12,8 @@ import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Haptics from "expo-haptics";
 import { useAuthStore } from "@/store/useAuthStore";
-import { useAuth } from "@/hooks/useAuth";
-import { useProfileModals } from "@/hooks/useProfileModals";
+import { useAuth } from "@/hooks/auth/useAuth";
+import { useProfileModals } from "@/hooks/profile/useProfileModals";
 import { COLORS } from "@/constants/theme";
 import { MarqueeText, MarqueeTextRef } from "@/components/atoms";
 import {

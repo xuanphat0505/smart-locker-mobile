@@ -11,7 +11,7 @@ import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { safeImpact } from "@/utils/haptics";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useShipments } from "@/hooks/useShipments";
+import { useShipments } from "@/hooks/shipments/useShipments";
 import { COLORS, SHADOW } from "@/constants/theme";
 import { HistoryDayGroup, convertShipmentsToHistory } from "@/utils/historyTimeline";
 

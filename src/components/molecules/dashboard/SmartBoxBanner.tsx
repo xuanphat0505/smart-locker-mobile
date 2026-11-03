@@ -5,7 +5,7 @@ import Animated, {
   useSharedValue,
 } from "react-native-reanimated";
 import { SHADOW } from "@/constants/theme";
-import { useBannerAutoplay } from "@/hooks/useBannerAutoplay";
+import { useBannerAutoplay } from "@/hooks/ui/useBannerAutoplay";
 import { BANNER_SLIDES, BannerSlideData } from "@/constants/bannerSlides";
 import { BannerSlide } from "./BannerSlide";
 import { BannerPagination } from "./BannerPagination";

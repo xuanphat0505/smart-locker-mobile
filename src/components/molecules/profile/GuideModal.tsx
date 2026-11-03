@@ -5,7 +5,7 @@ import * as Haptics from "expo-haptics";
 import { safeImpact } from "@/utils/haptics";
 import { COLORS } from "@/constants/theme";
 import { BottomSheetModal } from "@/components/molecules/common";
-import { usePricingPolicy } from "@/hooks/usePayment";
+import { usePricingPolicy } from "@/hooks/payment";
 
 interface GuideModalProps {
   visible: boolean;

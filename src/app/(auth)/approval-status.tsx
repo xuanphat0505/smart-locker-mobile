@@ -3,9 +3,9 @@ import { ScrollView, Linking } from "react-native";
 import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useAuthStore } from "@/store/useAuthStore";
-import { useAuth } from "@/hooks/useAuth";
-import { useResidentApprovalSocket } from "@/hooks/useResidentApprovalSocket";
-import { useApprovalAnimation } from "@/hooks/useApprovalAnimation";
+import { useAuth } from "@/hooks/auth/useAuth";
+import { useResidentApprovalSocket } from "@/hooks/realtime/useResidentApprovalSocket";
+import { useApprovalAnimation } from "@/hooks/auth/useApprovalAnimation";
 import { ApprovalStatus } from "@/types/auth.interface";
 import { registerAndSyncPushToken } from "@/services/pushNotification";
 import {

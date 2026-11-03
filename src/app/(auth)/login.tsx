@@ -17,7 +17,7 @@ import {
   CourierQuickAccessCard,
 } from "@/components/molecules/auth";
 import { COLORS } from "@/constants/theme";
-import { useAuth } from "@/hooks/useAuth";
+import { useAuth } from "@/hooks/auth/useAuth";
 import { showSuccessToast } from "@/config/toastConfig";
 
 // Màn hình Đăng Nhập tinh gọn chuẩn thực tế cho ứng dụng Smart Locker

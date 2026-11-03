@@ -16,7 +16,7 @@ import {
   IssueCategoryChips,
   IssueImagePicker,
 } from "@/components/molecules/issue";
-import { useCreateIssue } from "@/hooks/useCreateIssue";
+import { useCreateIssue } from "@/hooks/issues/useCreateIssue";
 import {
   ISSUE_CATEGORIES,
   ISSUE_TITLE_MAX,
