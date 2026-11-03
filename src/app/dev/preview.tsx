@@ -12,6 +12,14 @@ import {
 } from "@/store/useLockerStore";
 import { ParcelReadyView } from "@/components/molecules/locker/pickup/ParcelReadyView";
 import type { Locker } from "@/types";
+import type { ApprovalStatus, UserProfile } from "@/types/auth.interface";
+import {
+  ApprovalHeader,
+  LockerStatusTerminal,
+  ApprovalStatusBanner,
+  ApprovalInfoCard,
+  ApprovalActions,
+} from "@/components/molecules/auth";
 import { CARRIER_REGISTRY } from "@/constants/carriers";
 
 interface PreviewScenario {
@@ -91,15 +99,90 @@ const seedStore = (
   });
 };
 
+// Hồ sơ cư dân mẫu dùng cho màn xem trước giao diện duyệt hồ sơ
+const PREVIEW_RESIDENT: UserProfile = {
+  id: "preview-resident",
+  name: "Nguyen Van A",
+  email: "resident@example.com",
+  phone: "0901234567",
+  role: "RESIDENT",
+  apartment: "A-24",
+  tower: "Tower A",
+  buildingName: "Green Park",
+  rejectedReason: "Apartment number does not match the building records.",
+};
+
+interface ApprovalPreviewProps {
+  status: ApprovalStatus;
+  isApproved: boolean;
+  onClose: () => void;
+}
+
+// Dựng lại màn duyệt hồ sơ với dữ liệu mẫu, các nút hành động chỉ giả lập hoặc quay lại danh sách
+const ApprovalPreview: React.FC<ApprovalPreviewProps> = ({
+  status,
+  isApproved,
+  onClose,
+}) => {
+  const insets = useSafeAreaInsets();
+  return (
+    <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
+      <ApprovalHeader buildingName={PREVIEW_RESIDENT.buildingName} onLogout={onClose} />
+      <ScrollView
+        contentContainerStyle={{
+          flexGrow: 1,
+          justifyContent: "center",
+          paddingHorizontal: 24,
+          paddingVertical: 20,
+        }}
+      >
+        <LockerStatusTerminal
+          apartment={PREVIEW_RESIDENT.apartment}
+          status={status}
+          isApproved={isApproved}
+          onAnimationFinish={() => {}}
+        />
+        <ApprovalStatusBanner
+          status={status}
+          apartment={PREVIEW_RESIDENT.apartment}
+          rejectedReason={PREVIEW_RESIDENT.rejectedReason}
+        />
+        <ApprovalInfoCard user={PREVIEW_RESIDENT} />
+        <ApprovalActions
+          status={status}
+          isChecking={false}
+          onCheckStatus={() => {}}
+          onCallHotline={() => {}}
+        />
+      </ScrollView>
+    </View>
+  );
+};
+
 // Màn hình xem trước các giao diện cuối luồng giao hàng và nhận hàng với dữ liệu mẫu
 export default function DevPreviewScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const [readyViewBox, setReadyViewBox] = useState<string | null>(null);
+  const [approvalPreview, setApprovalPreview] = useState<{
+    status: ApprovalStatus;
+    isApproved: boolean;
+  } | null>(null);
 
   // Bản phát hành không có màn này, chuyển thẳng về trang chủ
   if (!__DEV__) {
     return <Redirect href="/(tabs)" />;
+  }
+
+  // Xem trước giao diện duyệt hồ sơ ngay trong màn này, nút đăng xuất sẽ quay lại danh sách
+  if (approvalPreview) {
+    return (
+      <ApprovalPreview
+        status={approvalPreview.status}
+        isApproved={approvalPreview.isApproved}
+        onClose={() => setApprovalPreview(null)}
+      />
+    );
   }
 
   // Xem trước màn hướng dẫn lấy hàng ngay trong màn này, bấm nút nào cũng quay lại danh sách
@@ -114,6 +197,22 @@ export default function DevPreviewScreen() {
   }
 
   const scenarios: PreviewScenario[] = [
+    {
+      label: "Approval: pending (red X loops)",
+      run: () => setApprovalPreview({ status: "PENDING", isApproved: false }),
+    },
+    {
+      label: "Approval: approved (green tick plays once)",
+      run: () => setApprovalPreview({ status: "ACTIVE", isApproved: true }),
+    },
+    {
+      label: "Approval: rejected",
+      run: () => setApprovalPreview({ status: "REJECTED", isApproved: false }),
+    },
+    {
+      label: "Approval: suspended",
+      run: () => setApprovalPreview({ status: "SUSPENDED", isApproved: false }),
+    },
     {
       label: "Pickup: parcel ready view, box 07",
       run: () => setReadyViewBox("07"),

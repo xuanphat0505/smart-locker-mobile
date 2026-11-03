@@ -150,7 +150,7 @@ export const PasswordSecurityStep: React.FC<PasswordSecurityStepProps> = ({
         >
           <Ionicons
             name={agreedToTerms ? 'checkbox' : 'square-outline'}
-            size={22}
+            size={18}
             color={agreedToTerms ? COLORS.primary : '#94A3B8'}
           />
         </TouchableOpacity>

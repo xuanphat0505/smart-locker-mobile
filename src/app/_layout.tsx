@@ -24,6 +24,7 @@ import { useNotificationSync } from "@/hooks/realtime/useNotificationSync";
 import { AppErrorFallback } from "@/components/organisms/AppErrorFallback";
 import { OfflineScreen } from "@/components/organisms/OfflineScreen";
 import { useNetworkStatus } from "@/hooks/app/useNetworkStatus";
+import { isSafeActionUrl } from "@/utils/safeRoute";
 import "@/global.css";
 
 import { GestureHandlerRootView } from "react-native-gesture-handler";
@@ -91,13 +92,18 @@ export default function RootLayout() {
   // Lắng nghe sự kiện người dùng chạm vào cửa sổ thông báo trên thiết bị để điều hướng
   useEffect(() => {
     const subscription = setupNotificationResponseListener((data) => {
-      if (data?.type === "RESIDENT_APPROVED") {
-        useAuthStore.getState().updateApprovalStatus("ACTIVE");
-      } else if (data?.type === "RESIDENT_REJECTED") {
-        useAuthStore.getState().updateApprovalStatus("REJECTED", data.reason);
+      const { isLoggedIn: hasSession, fetchProfile } = useAuthStore.getState();
+      if (!hasSession) return;
+
+      // Payload thông báo chỉ là tín hiệu, trạng thái duyệt luôn được lấy lại từ máy chủ
+      if (
+        data?.type === "RESIDENT_APPROVED" ||
+        data?.type === "RESIDENT_REJECTED"
+      ) {
+        fetchProfile().catch(() => {});
       }
 
-      if (data?.actionUrl) {
+      if (isSafeActionUrl(data?.actionUrl)) {
         router.push(data.actionUrl as any);
       }
     });
