@@ -13,7 +13,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { safeSelection } from "@/utils/haptics";
 import { ShipmentItem } from "@/store/useLockerStore";
-import { useShipments } from "@/hooks/useShipments";
+import { useShipments } from "@/hooks/shipments/useShipments";
 import {
   isShipmentReady,
   isShipmentOverdue,

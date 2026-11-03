@@ -19,11 +19,11 @@ import {
 } from "@/services/pushNotification";
 import Toast from "react-native-toast-message";
 import { toastConfig, showInfoToast } from "@/config/toastConfig";
-import { useAccountSuspendedSocket } from "@/hooks/useAccountSuspendedSocket";
-import { useNotificationSync } from "@/hooks/useNotificationSync";
+import { useAccountSuspendedSocket } from "@/hooks/realtime/useAccountSuspendedSocket";
+import { useNotificationSync } from "@/hooks/realtime/useNotificationSync";
 import { AppErrorFallback } from "@/components/organisms/AppErrorFallback";
 import { OfflineScreen } from "@/components/organisms/OfflineScreen";
-import { useNetworkStatus } from "@/hooks/useNetworkStatus";
+import { useNetworkStatus } from "@/hooks/app/useNetworkStatus";
 import "@/global.css";
 
 import { GestureHandlerRootView } from "react-native-gesture-handler";

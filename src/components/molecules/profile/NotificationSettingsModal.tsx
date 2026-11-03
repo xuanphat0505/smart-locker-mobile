@@ -18,7 +18,7 @@ import Toast from "react-native-toast-message";
 import { COLORS } from "@/constants/theme";
 import { registerAndSyncPushToken } from "@/services/pushNotification";
 import { BottomSheetModal } from "@/components/molecules/common";
-import { usePricingPolicy } from "@/hooks/usePayment";
+import { usePricingPolicy } from "@/hooks/payment";
 
 interface NotificationSettingsModalProps {
   visible: boolean;

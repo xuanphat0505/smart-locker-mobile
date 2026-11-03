@@ -4,7 +4,7 @@ import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { safeImpact } from "@/utils/haptics";
 import { COLORS, SHADOW } from "@/constants/theme";
-import { usePricingPolicy } from "@/hooks/usePayment";
+import { usePricingPolicy } from "@/hooks/payment";
 import { getSubscriberFreeHours } from "@/utils/pricing";
 import { formatDate, getDaysRemaining } from "@/utils/format";
 

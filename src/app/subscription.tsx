@@ -16,9 +16,9 @@ import { isPassActive } from "@/utils/profile";
 import { formatCurrency } from "@/utils/format";
 import {
   useSubscriptionPayment,
-  useRefreshOnForeground,
   usePricingPolicy,
-} from "@/hooks/usePayment";
+} from "@/hooks/payment";
+import { useRefreshOnForeground } from "@/hooks/ui";
 import {
   SubscriptionStatusCard,
   SubscriptionBenefitsList,

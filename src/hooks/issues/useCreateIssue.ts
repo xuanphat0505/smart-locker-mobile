@@ -8,7 +8,7 @@ import {
   ISSUE_DESCRIPTION_MIN,
   ISSUE_DESCRIPTION_MAX,
 } from "@/constants/issue";
-import { useIssueImages } from "@/hooks/useIssueImages";
+import { useIssueImages } from "@/hooks/issues/useIssueImages";
 import type { IssueCategory, IssueFormErrors } from "@/types/issue.interface";
 
 interface UseCreateIssueOptions {

@@ -10,8 +10,8 @@ import {
   useLockerHardwareSocket,
   HardwareStatusPayload,
   DepositResultPayload,
-} from "@/hooks/useLockerHardwareSocket";
-import { useDepositConfirmation } from "@/hooks/useDepositConfirmation";
+} from "@/hooks/locker/useLockerHardwareSocket";
+import { useDepositConfirmation } from "@/hooks/locker/useDepositConfirmation";
 import { showErrorToast, showInfoToast } from "@/config/toastConfig";
 import { DepositStatusResponse } from "@/types";
 

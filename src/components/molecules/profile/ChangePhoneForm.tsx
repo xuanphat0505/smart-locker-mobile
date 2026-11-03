@@ -10,7 +10,7 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { COLORS } from "@/constants/theme";
-import type { useChangePhone } from "@/hooks/useChangePhone";
+import type { useChangePhone } from "@/hooks/profile/useChangePhone";
 
 interface ChangePhoneFormProps {
   flow: ReturnType<typeof useChangePhone>;

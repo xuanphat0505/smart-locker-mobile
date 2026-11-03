@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Keyboard, View } from "react-native";
-import { useChangePhone } from "@/hooks/useChangePhone";
+import { useChangePhone } from "@/hooks/profile/useChangePhone";
 import { BottomSheetModal } from "@/components/molecules/common";
 import { EditProfileForm } from "./EditProfileForm";
 import { ChangePhoneForm } from "./ChangePhoneForm";

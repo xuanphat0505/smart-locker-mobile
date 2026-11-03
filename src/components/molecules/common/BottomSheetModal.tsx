@@ -11,7 +11,7 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useSwipeDownModal } from "@/hooks/useSwipeDownModal";
+import { useSwipeDownModal } from "@/hooks/ui/useSwipeDownModal";
 import { COLORS } from "@/constants/theme";
 
 export interface BottomSheetModalChildrenProps {

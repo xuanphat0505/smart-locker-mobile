@@ -9,7 +9,7 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import { COLORS } from "@/constants/theme";
 import { BottomSheetModal } from "@/components/molecules/common";
-import { useMyInvoices } from "@/hooks/useMyInvoices";
+import { useMyInvoices } from "@/hooks/payment/useMyInvoices";
 import { formatCurrency, formatDateTime } from "@/utils/format";
 import { Invoice, InvoiceStatus, SubscriptionReceipt } from "@/types";
 
