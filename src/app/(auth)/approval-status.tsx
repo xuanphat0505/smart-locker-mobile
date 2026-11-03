@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { ScrollView, Linking } from "react-native";
 import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -19,7 +19,7 @@ import {
 // Màn hình trạng thái phê duyệt cư dân - Phép ẩn dụ ngăn tủ Smart Locker
 export default function ApprovalStatusScreen() {
   const router = useRouter();
-  const { user, updateApprovalStatus } = useAuthStore();
+  const { user, fetchProfile } = useAuthStore();
   const { logout } = useAuth();
 
   const isInitiallyActive = user.approvalStatus === "ACTIVE";
@@ -37,52 +37,52 @@ export default function ApprovalStatusScreen() {
     registerAndSyncPushToken().catch(() => {});
   }, []);
 
-  // Hook quản lý toàn bộ chuỗi diễn hoạt xoay ổ khóa 180 độ và nảy mở quai khóa
-  const {
-    isShackleOpen,
-    pulseAnim,
-    lockRotateAnim,
-    lockScaleAnim,
-    startPulseAnimation,
-    triggerApprovalSequence,
-  } = useApprovalAnimation({
-    isInitiallyActive,
-    onSequenceComplete: () => {
-      setCurrentStatus("ACTIVE");
-      updateApprovalStatus("ACTIVE");
-      setTimeout(() => {
-        router.replace("/(tabs)");
-      }, 1500);
-    },
-  });
-
-  // Bật nhịp thở đèn LED khi ở trạng thái chờ duyệt
+  // Lưu timer chuyển trang để hủy khi rời màn hình, tránh điều hướng sau khi đăng xuất
+  const redirectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
-    if (currentStatus === "PENDING") {
-      const anim = startPulseAnimation();
-      anim.start();
-      return () => anim.stop();
-    }
-  }, [currentStatus, startPulseAnimation]);
+    return () => {
+      if (redirectTimerRef.current) clearTimeout(redirectTimerRef.current);
+    };
+  }, []);
 
-  // Lắng nghe sự kiện phê duyệt hồ sơ thời gian thực qua WebSocket
+  // Hook điều khiển animation Lottie chỉ chạy khi hồ sơ được duyệt thành công
+  const { isApproved, triggerApprovalSequence, handleAnimationFinish } =
+    useApprovalAnimation({
+      isInitiallyActive,
+      onSequenceComplete: () => {
+        setCurrentStatus("ACTIVE");
+        redirectTimerRef.current = setTimeout(() => {
+          router.replace("/(tabs)");
+        }, 1500);
+      },
+    });
+
+  // Đồng bộ giao diện theo trạng thái duyệt do máy chủ xác nhận trong hồ sơ
+  useEffect(() => {
+    const status = user.approvalStatus;
+    if (status === "ACTIVE" && !isApproved) {
+      triggerApprovalSequence();
+    } else if (status === "REJECTED" || status === "SUSPENDED") {
+      setCurrentStatus(status);
+    }
+  }, [user.approvalStatus, isApproved, triggerApprovalSequence]);
+
+  // Sự kiện WebSocket chỉ là tín hiệu, trạng thái thật luôn được lấy lại từ máy chủ
   useResidentApprovalSocket({
     residentId: user.id,
     onApproved: () => {
-      triggerApprovalSequence();
+      fetchProfile();
     },
-    onRejected: (reason) => {
-      updateApprovalStatus("REJECTED", reason);
-      setCurrentStatus("REJECTED");
+    onRejected: () => {
+      fetchProfile();
     },
   });
 
-  // Kiểm tra lại thủ công trạng thái
-  const handleCheckStatus = () => {
+  // Kiểm tra lại thủ công trạng thái bằng cách tải lại hồ sơ từ máy chủ
+  const handleCheckStatus = async () => {
     setIsChecking(true);
-    setTimeout(() => {
-      setIsChecking(false);
-    }, 800);
+    await fetchProfile();
+    setIsChecking(false);
   };
 
   // Mở trình gọi điện tới hotline Ban Quản Lý
@@ -109,10 +109,8 @@ export default function ApprovalStatusScreen() {
         <LockerStatusTerminal
           apartment={user.apartment}
           status={currentStatus}
-          isShackleOpen={isShackleOpen}
-          pulseAnim={pulseAnim}
-          lockRotateAnim={lockRotateAnim}
-          lockScaleAnim={lockScaleAnim}
+          isApproved={isApproved}
+          onAnimationFinish={handleAnimationFinish}
         />
 
         <ApprovalStatusBanner

@@ -1,5 +1,4 @@
 import { useState, useRef, useEffect, useCallback } from "react";
-import { Animated, Easing } from "react-native";
 import * as Haptics from "expo-haptics";
 import { safeImpact, safeNotification } from "@/utils/haptics";
 
@@ -8,81 +7,48 @@ interface UseApprovalAnimationOptions {
   onSequenceComplete: () => void;
 }
 
-// Hook quản lý toàn bộ chuỗi diễn hoạt xoay ổ khóa 180 độ và hiệu ứng nhịp thở đèn LED
+// Animation duyệt dài khoảng 4 giây, đặt mốc dự phòng lâu hơn để không bị kẹt khi animation không báo kết thúc
+const FALLBACK_COMPLETE_MS = 6000;
+
+// Hook điều khiển animation duyệt hồ sơ: bật animation khi được duyệt, rung phản hồi và báo khi animation chạy xong
 export const useApprovalAnimation = ({
   isInitiallyActive,
   onSequenceComplete,
 }: UseApprovalAnimationOptions) => {
-  const [isShackleOpen, setIsShackleOpen] = useState(isInitiallyActive);
-
-  const pulseAnim = useRef(new Animated.Value(0.6)).current;
-  const lockRotateAnim = useRef(
-    new Animated.Value(isInitiallyActive ? 1 : 0),
-  ).current;
-  const lockScaleAnim = useRef(new Animated.Value(1)).current;
+  const [isApproved, setIsApproved] = useState(isInitiallyActive);
 
   const onCompleteRef = useRef(onSequenceComplete);
   useEffect(() => {
     onCompleteRef.current = onSequenceComplete;
   }, [onSequenceComplete]);
 
-  // Bắt đầu hiệu ứng nhịp thở đèn LED lặp vô tận khi ở trạng thái chờ duyệt
-  const startPulseAnimation = useCallback(() => {
-    return Animated.loop(
-      Animated.sequence([
-        Animated.timing(pulseAnim, {
-          toValue: 1,
-          duration: 1200,
-          useNativeDriver: true,
-        }),
-        Animated.timing(pulseAnim, {
-          toValue: 0.5,
-          duration: 1200,
-          useNativeDriver: true,
-        }),
-      ]),
-    );
-  }, [pulseAnim]);
+  // Cờ đảm bảo callback hoàn tất chỉ chạy một lần dù animation hay mốc dự phòng kích hoạt trước
+  const hasCompletedRef = useRef(false);
 
-  // Kích hoạt chuỗi xoay 180 độ mở quai khóa và rung phản hồi xúc giác
+  // Bật animation duyệt thành công kèm rung phản hồi xúc giác
   const triggerApprovalSequence = useCallback(() => {
     safeImpact(Haptics.ImpactFeedbackStyle.Medium);
+    setIsApproved(true);
+  }, []);
 
-    Animated.timing(lockRotateAnim, {
-      toValue: 1,
-      duration: 450,
-      easing: Easing.out(Easing.cubic),
-      useNativeDriver: true,
-    }).start(() => {
-      setIsShackleOpen(true);
+  // Rung báo thành công khi animation kết thúc rồi gọi callback hoàn tất
+  const handleAnimationFinish = useCallback(() => {
+    if (hasCompletedRef.current) return;
+    hasCompletedRef.current = true;
+    safeNotification(Haptics.NotificationFeedbackType.Success);
+    onCompleteRef.current();
+  }, []);
 
-      safeNotification(Haptics.NotificationFeedbackType.Success);
-
-      Animated.sequence([
-        Animated.spring(lockScaleAnim, {
-          toValue: 1.22,
-          friction: 3,
-          tension: 40,
-          useNativeDriver: true,
-        }),
-        Animated.spring(lockScaleAnim, {
-          toValue: 1,
-          friction: 5,
-          tension: 40,
-          useNativeDriver: true,
-        }),
-      ]).start(() => {
-        onCompleteRef.current();
-      });
-    });
-  }, [lockRotateAnim, lockScaleAnim]);
+  // Mốc dự phòng: nếu animation không phát hoặc không báo kết thúc thì vẫn hoàn tất luồng duyệt
+  useEffect(() => {
+    if (!isApproved) return;
+    const timer = setTimeout(handleAnimationFinish, FALLBACK_COMPLETE_MS);
+    return () => clearTimeout(timer);
+  }, [isApproved, handleAnimationFinish]);
 
   return {
-    isShackleOpen,
-    pulseAnim,
-    lockRotateAnim,
-    lockScaleAnim,
-    startPulseAnimation,
+    isApproved,
     triggerApprovalSequence,
+    handleAnimationFinish,
   };
 };
