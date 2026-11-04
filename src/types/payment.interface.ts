@@ -126,6 +126,13 @@ export interface SandboxConfirmResponse {
 // Trạng thái hóa đơn theo kiện hàng
 export type InvoiceStatus = 'UNPAID' | 'PARTIAL' | 'PAID';
 
+// Hóa đơn điện tử của một khoản thanh toán, pdfUrl chỉ có khi đã phát hành xong
+export interface EInvoiceInfo {
+  status: 'PROCESSING' | 'EMAILED' | 'FAILED';
+  invoiceNumber?: string;
+  pdfUrl?: string;
+}
+
 // Một dòng thanh toán trong hóa đơn: đã PAID hoặc khoản đã nhận ở phiên chờ chưa đủ tiền
 export interface InvoicePayment {
   orderCode: number;
@@ -133,6 +140,7 @@ export interface InvoicePayment {
   paidAt?: string;
   paymentType: string;
   status: 'PAID' | 'RECEIVED_PENDING';
+  eInvoice?: EInvoiceInfo;
 }
 
 // Phiên chờ còn thiếu tiền kèm nội dung chuyển khoản để chuyển nốt
@@ -168,6 +176,7 @@ export interface SubscriptionReceipt {
   amount: number;
   paidAt?: string;
   sepayTransactionId?: string;
+  eInvoice?: EInvoiceInfo;
 }
 
 // Phản hồi của API hóa đơn của cư dân

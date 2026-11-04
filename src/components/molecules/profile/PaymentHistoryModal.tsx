@@ -12,6 +12,7 @@ import { BottomSheetModal } from "@/components/molecules/common";
 import { useMyInvoices } from "@/hooks/payment/useMyInvoices";
 import { formatCurrency, formatDateTime } from "@/utils/format";
 import { Invoice, InvoiceStatus, SubscriptionReceipt } from "@/types";
+import { EInvoiceLink } from "./EInvoiceLink";
 
 type HistoryTab = "parcels" | "pass";
 
@@ -158,18 +159,18 @@ const InvoiceCard: React.FC<{ invoice: Invoice; asOf: string | null }> = ({
 
       {expanded
         ? invoice.payments.map((payment) => (
-            <View
-              key={`${payment.orderCode}-${payment.status}`}
-              className="flex-row justify-between mt-1.5"
-            >
-              <Text className="text-[11px] font-geist text-slate-400">
-                #{payment.orderCode}
-                {payment.status === "RECEIVED_PENDING" ? " (not enough)" : ""}
-                {payment.paidAt ? ` · ${formatDateTime(payment.paidAt)}` : ""}
-              </Text>
-              <Text className="text-[11px] font-geist-semibold text-slate-600">
-                {formatCurrency(payment.amount)}
-              </Text>
+            <View key={`${payment.orderCode}-${payment.status}`} className="mt-1.5">
+              <View className="flex-row justify-between">
+                <Text className="text-[11px] font-geist text-slate-400">
+                  #{payment.orderCode}
+                  {payment.status === "RECEIVED_PENDING" ? " (not enough)" : ""}
+                  {payment.paidAt ? ` · ${formatDateTime(payment.paidAt)}` : ""}
+                </Text>
+                <Text className="text-[11px] font-geist-semibold text-slate-600">
+                  {formatCurrency(payment.amount)}
+                </Text>
+              </View>
+              <EInvoiceLink eInvoice={payment.eInvoice} />
             </View>
           ))
         : null}
@@ -194,6 +195,7 @@ const PassReceiptCard: React.FC<{ receipt: SubscriptionReceipt }> = ({
       Order #{receipt.orderCode}
       {receipt.paidAt ? ` · ${formatDateTime(receipt.paidAt)}` : ""}
     </Text>
+    <EInvoiceLink eInvoice={receipt.eInvoice} />
   </View>
 );
 
