@@ -110,6 +110,7 @@ const PREVIEW_RESIDENT: UserProfile = {
   tower: "Tower A",
   buildingName: "Green Park",
   rejectedReason: "Apartment number does not match the building records.",
+  buildingHotline: "028 3822 6868",
 };
 
 interface ApprovalPreviewProps {
@@ -153,6 +154,7 @@ const ApprovalPreview: React.FC<ApprovalPreviewProps> = ({
           isChecking={false}
           onCheckStatus={() => {}}
           onCallHotline={() => {}}
+          hotline={PREVIEW_RESIDENT.buildingHotline}
         />
       </ScrollView>
     </View>

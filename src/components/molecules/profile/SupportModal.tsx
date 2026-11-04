@@ -14,16 +14,14 @@ interface SupportModalProps {
   email?: string;
 }
 
-const DEFAULT_SUPPORT_HOTLINE = "028 3822 6868";
-const DEFAULT_SUPPORT_EMAIL = "bql@smartlocker.vn";
 
 // Hộp thoại liên hệ Ban Quản Lý với giao diện phẳng tối giản chuẩn Industrial Basalt
 export function SupportModal({
   visible,
   onClose,
   buildingName,
-  hotline = DEFAULT_SUPPORT_HOTLINE,
-  email = DEFAULT_SUPPORT_EMAIL,
+  hotline,
+  email,
 }: SupportModalProps) {
   // Thực hiện cuộc gọi tới số điện thoại hotline của ban quản lý
   const handleMakeCall = async (phoneNumber: string) => {
@@ -52,7 +50,8 @@ export function SupportModal({
   const handleSendEmail = async () => {
     try {
       safeImpact(Haptics.ImpactFeedbackStyle.Light);
-      const targetEmail = email || DEFAULT_SUPPORT_EMAIL;
+      if (!email) return;
+      const targetEmail = email;
       const subject = encodeURIComponent(
         `[Smart Locker] Resident Support - ${buildingName || "Apartment"}`,
       );
@@ -91,7 +90,7 @@ export function SupportModal({
               Reception & Management Hotline
             </Text>
             <Text className="text-[16px] font-hanken-extrabold text-slate-900">
-              {hotline}
+              {hotline || "Not available"}
             </Text>
             <Text className="text-[11px] font-geist text-slate-500 mt-0.5">
               07:30 – 21:00 (Daily)
@@ -100,8 +99,9 @@ export function SupportModal({
 
           <TouchableOpacity
             activeOpacity={0.8}
-            onPress={() => handleMakeCall(hotline)}
-            className="w-10 h-10 rounded-full bg-primary items-center justify-center"
+            disabled={!hotline}
+            onPress={() => hotline && handleMakeCall(hotline)}
+            className={`w-10 h-10 rounded-full bg-primary items-center justify-center ${hotline ? "" : "opacity-40"}`}
           >
             <Ionicons name="call" size={17} color={COLORS.onPrimary} />
           </TouchableOpacity>
@@ -117,7 +117,7 @@ export function SupportModal({
               className="text-[14px] font-geist text-slate-900"
               numberOfLines={1}
             >
-              {email}
+              {email || "Not available"}
             </Text>
             <Text className="text-[11px] font-geist text-slate-500 mt-0.5">
               Response within 24 hours
@@ -126,8 +126,9 @@ export function SupportModal({
 
           <TouchableOpacity
             activeOpacity={0.8}
+            disabled={!email}
             onPress={handleSendEmail}
-            className="w-10 h-10 rounded-full bg-white border border-slate-200 items-center justify-center"
+            className={`w-10 h-10 rounded-full bg-white border border-slate-200 items-center justify-center ${email ? "" : "opacity-40"}`}
           >
             <Ionicons name="mail-outline" size={17} color={COLORS.primary} />
           </TouchableOpacity>
