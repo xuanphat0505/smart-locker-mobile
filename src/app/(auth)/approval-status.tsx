@@ -87,7 +87,9 @@ export default function ApprovalStatusScreen() {
 
   // Mở trình gọi điện tới hotline Ban Quản Lý
   const handleCallHotline = () => {
-    Linking.openURL("tel:19008888").catch(() => {});
+    if (!user.buildingHotline) return;
+    const cleanPhone = user.buildingHotline.replace(/[^0-9+]/g, "");
+    Linking.openURL(`tel:${cleanPhone}`).catch(() => {});
   };
 
   return (
@@ -126,6 +128,7 @@ export default function ApprovalStatusScreen() {
           isChecking={isChecking}
           onCheckStatus={handleCheckStatus}
           onCallHotline={handleCallHotline}
+          hotline={user.buildingHotline}
         />
       </ScrollView>
     </SafeAreaView>
