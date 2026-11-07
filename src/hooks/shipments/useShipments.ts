@@ -19,7 +19,10 @@ interface UseShipmentsReturn {
   isLoading: boolean;
   refreshing: boolean;
   error: string | null;
+  hasMore: boolean;
+  isLoadingMore: boolean;
   onRefresh: () => Promise<void>;
+  onLoadMore: () => void;
   refetch: () => Promise<ShipmentItem[]>;
 }
 
@@ -31,6 +34,10 @@ export function useShipments(
   const fetchMyPackages = useLockerStore((state) => state.fetchMyPackages);
   const isLoading = useLockerStore((state) => state.isLoading);
   const error = useLockerStore((state) => state.error);
+  const shipmentCounts = useLockerStore((state) => state.shipmentCounts);
+  const hasMore = useLockerStore((state) => state.hasMoreShipments);
+  const isLoadingMore = useLockerStore((state) => state.isLoadingMoreShipments);
+  const loadMoreMyPackages = useLockerStore((state) => state.loadMoreMyPackages);
   const [refreshing, setRefreshing] = useState(false);
   const [isInitialLoading, setIsInitialLoading] = useState(
     options.autoFetch ? shipments.length === 0 : false,
@@ -55,8 +62,14 @@ export function useShipments(
     }
   }, [fetchMyPackages]);
 
-  // Thống kê số lượng bưu kiện phân theo các trạng thái thực tế
+  // Tải trang kế tiếp khi người dùng cuộn gần cuối danh sách
+  const onLoadMore = useCallback(() => {
+    loadMoreMyPackages();
+  }, [loadMoreMyPackages]);
+
+  // Số lượng theo trạng thái lấy từ máy chủ để đúng trên toàn bộ danh sách, chưa có thì tính tạm từ phần đã tải
   const counts = useMemo<ShipmentCounts>(() => {
+    if (shipmentCounts) return shipmentCounts;
     const groups = groupShipments(shipments);
     return {
       total: shipments.length,
@@ -64,7 +77,7 @@ export function useShipments(
       delivered: groups.delivered.length,
       overdue: groups.overdue.length,
     };
-  }, [shipments]);
+  }, [shipmentCounts, shipments]);
 
   return {
     shipments,
@@ -72,7 +85,10 @@ export function useShipments(
     isLoading: isLoading || isInitialLoading,
     refreshing,
     error,
+    hasMore,
+    isLoadingMore,
     onRefresh,
+    onLoadMore,
     refetch: fetchMyPackages,
   };
 }

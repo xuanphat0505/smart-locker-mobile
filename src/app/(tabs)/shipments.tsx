@@ -14,6 +14,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { safeSelection } from "@/utils/haptics";
 import { ShipmentItem } from "@/store/useLockerStore";
 import { useShipments } from "@/hooks/shipments/useShipments";
+import { LoadMoreFooter } from "@/components/molecules/common";
 import {
   isShipmentReady,
   isShipmentOverdue,
@@ -71,7 +72,15 @@ const buildShipmentRows = (items: ShipmentItem[]): ShipmentRow[] => {
 export default function ShipmentsScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { shipments, counts, isLoading, refreshing, onRefresh } = useShipments();
+  const {
+    shipments,
+    counts,
+    isLoading,
+    refreshing,
+    isLoadingMore,
+    onRefresh,
+    onLoadMore,
+  } = useShipments();
 
   const [searchQuery, setSearchQuery] = useState("");
   const [showSearch, setShowSearch] = useState(false);
@@ -268,6 +277,9 @@ export default function ShipmentsScreen() {
         windowSize={7}
         removeClippedSubviews
         showsVerticalScrollIndicator={false}
+        onEndReached={onLoadMore}
+        onEndReachedThreshold={0.4}
+        ListFooterComponent={<LoadMoreFooter visible={isLoadingMore} />}
         contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 120 }}
         refreshControl={
           <RefreshControl

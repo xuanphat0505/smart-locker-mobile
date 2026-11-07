@@ -17,7 +17,12 @@ import type {
   ShipperManifestItem,
   SessionDropOffItem,
 } from "@/types/shipment.interface";
-import { Locker, ReceiverLookupResult, DropOffResponse } from "@/types";
+import {
+  Locker,
+  ReceiverLookupResult,
+  DropOffResponse,
+  PackageListCounts,
+} from "@/types";
 import { getServerMessage } from "@/apis/client";
 import { normalizeLockerCode } from "@/utils/normalize";
 
@@ -33,9 +38,16 @@ export type {
   ShipperManifestItem,
 } from "@/types/shipment.interface";
 
+// Số bưu kiện tải mỗi lần khi phân trang danh sách
+const SHIPMENTS_PAGE_SIZE = 20;
+
 interface LockerStoreState {
   lockers: LockerItem[];
   shipments: ShipmentItem[];
+  shipmentCounts: PackageListCounts | null;
+  shipmentsPage: number;
+  hasMoreShipments: boolean;
+  isLoadingMoreShipments: boolean;
   stations: LockerStation[];
   manifestItems: ShipperManifestItem[];
   activeDraft: ActiveDeliveryDraft;
@@ -71,6 +83,7 @@ interface LockerStoreState {
   ) => Promise<ReceiverLookupResult | null>;
   submitDropOff: () => Promise<DropOffResponse | null>;
   fetchMyPackages: () => Promise<ShipmentItem[]>;
+  loadMoreMyPackages: () => Promise<void>;
   fetchPackageDetail: (id: string) => Promise<ShipmentItem | null>;
   verifyOtpAndUnlock: (
     otp: string,
@@ -141,6 +154,10 @@ export const DEFAULT_ACTIVE_DRAFT: ActiveDeliveryDraft = {
 export const useLockerStore = create<LockerStoreState>((set, get) => ({
   lockers: [],
   shipments: [],
+  shipmentCounts: null,
+  shipmentsPage: 1,
+  hasMoreShipments: false,
+  isLoadingMoreShipments: false,
   stations: [],
   manifestItems: [],
   activeDraft: DEFAULT_ACTIVE_DRAFT,
@@ -458,25 +475,58 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
     }
   },
 
-  // Gọi API lấy danh sách các kiện hàng của cư dân đang đăng nhập
+  // Gọi API lấy trang đầu danh sách kiện hàng của cư dân kèm số lượng theo trạng thái, đặt lại phân trang
   fetchMyPackages: async () => {
     set({ isLoading: true, error: null });
     try {
-      const items = await packageApi.getMyPackages();
-      const mapped = items.map(mapPackageToShipmentItem);
+      const { data, counts, pagination } = await packageApi.getMyPackages(
+        1,
+        SHIPMENTS_PAGE_SIZE,
+      );
+      const mapped = data.map(mapPackageToShipmentItem);
       // Dữ liệu không đổi thì giữ nguyên mảng cũ để các màn hình danh sách không phải dựng lại
       const isUnchanged = isSameShipmentList(get().shipments, mapped);
-      set(
-        isUnchanged
-          ? { isLoading: false }
-          : { shipments: mapped, isLoading: false },
-      );
+      set({
+        ...(isUnchanged ? {} : { shipments: mapped }),
+        shipmentCounts: counts,
+        shipmentsPage: 1,
+        hasMoreShipments: pagination.hasNext,
+        isLoading: false,
+      });
       return mapped;
     } catch (err: any) {
       const errorMessage =
         getServerMessage(err) || "Unable to load parcel list";
       set({ error: errorMessage, isLoading: false });
       return [];
+    }
+  },
+
+  // Tải thêm trang kế tiếp và nối vào danh sách hiện có, bỏ qua khi đang tải hoặc đã hết dữ liệu
+  loadMoreMyPackages: async () => {
+    const { hasMoreShipments, isLoadingMoreShipments, shipmentsPage } = get();
+    if (!hasMoreShipments || isLoadingMoreShipments) return;
+
+    set({ isLoadingMoreShipments: true });
+    try {
+      const nextPage = shipmentsPage + 1;
+      const { data, counts, pagination } = await packageApi.getMyPackages(
+        nextPage,
+        SHIPMENTS_PAGE_SIZE,
+      );
+      const loadedIds = new Set(get().shipments.map((s) => s.id));
+      const nextItems = data
+        .map(mapPackageToShipmentItem)
+        .filter((s) => !loadedIds.has(s.id));
+      set((state) => ({
+        shipments: [...state.shipments, ...nextItems],
+        shipmentCounts: counts,
+        shipmentsPage: nextPage,
+        hasMoreShipments: pagination.hasNext,
+        isLoadingMoreShipments: false,
+      }));
+    } catch {
+      set({ isLoadingMoreShipments: false });
     }
   },
 
