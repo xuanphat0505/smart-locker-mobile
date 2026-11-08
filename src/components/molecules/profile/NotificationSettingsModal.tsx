@@ -1,56 +1,66 @@
-/* Hallmark · component: modal · genre: modern-minimal · theme: cobalt */
 import React, { useState, useEffect, useCallback } from "react";
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  Switch,
-  Linking,
-  ActivityIndicator,
-  ScrollView,
-} from "react-native";
+import { Text, Linking, ScrollView, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as Notifications from "expo-notifications";
 import * as Haptics from "expo-haptics";
 import { safeImpact, safeNotification } from "@/utils/haptics";
-import * as SecureStore from "expo-secure-store";
-import Toast from "react-native-toast-message";
-import { COLORS } from "@/constants/theme";
 import { registerAndSyncPushToken } from "@/services/pushNotification";
 import { BottomSheetModal } from "@/components/molecules/common";
 import { usePricingPolicy } from "@/hooks/payment";
+import { COLORS } from "@/constants/theme";
 
 interface NotificationSettingsModalProps {
   visible: boolean;
   onClose: () => void;
 }
 
-interface NotificationPreferences {
-  parcelArrival: boolean;
-  overdueAlert: boolean;
-  systemUpdate: boolean;
+interface NotificationTopicRowProps {
+  icon: keyof typeof Ionicons.glyphMap;
+  title: string;
+  description: string;
+  isLast?: boolean;
 }
 
-const STORAGE_KEY_PREFS = "SMART_LOCKER_NOTIFICATION_PREFS";
+// Một dòng chỉ đọc mô tả loại thông báo cư dân sẽ nhận, mọi biểu tượng dùng chung một tông để màu chỉ dành cho trạng thái
+function NotificationTopicRow({
+  icon,
+  title,
+  description,
+  isLast = false,
+}: NotificationTopicRowProps) {
+  return (
+    <View
+      className={`flex-row items-start py-3.5 ${
+        isLast ? "" : "border-b border-slate-100"
+      }`}
+    >
+      <View
+        className="w-9 h-9 rounded-[10px] items-center justify-center mr-3"
+        style={{ backgroundColor: COLORS.surfaceHighlight }}
+      >
+        <Ionicons name={icon} size={17} color={COLORS.accent} />
+      </View>
+      <View className="flex-1">
+        <Text className="text-[14px] font-hanken-bold text-slate-900 mb-0.5">
+          {title}
+        </Text>
+        <Text className="text-[12px] font-geist text-slate-500 leading-[17px]">
+          {description}
+        </Text>
+      </View>
+    </View>
+  );
+}
 
-const DEFAULT_PREFERENCES: NotificationPreferences = {
-  parcelArrival: true,
-  overdueAlert: true,
-  systemUpdate: true,
-};
-
-// Hộp thoại cấu hình thông báo hệ thống và tùy chọn các kênh cảnh báo của trạm tủ
+// Hộp thoại hiển thị trạng thái quyền thông báo, các loại thông báo cư dân sẽ nhận và gửi thử thông báo
 export function NotificationSettingsModal({
   visible,
   onClose,
 }: NotificationSettingsModalProps) {
   const { policy } = usePricingPolicy();
-  const [permissionStatus, setPermissionStatus] =
+  const [, setPermissionStatus] =
     useState<string>("undetermined");
-  const [isLoadingPermission, setIsLoadingPermission] = useState<boolean>(true);
-  const [isSendingTest, setIsSendingTest] = useState<boolean>(false);
-  const [preferences, setPreferences] =
-    useState<NotificationPreferences>(DEFAULT_PREFERENCES);
+  const [, setIsLoadingPermission] = useState<boolean>(true);
 
   // Kiểm tra quyền thông báo hiện tại từ hệ điều hành thiết bị
   const checkPermission = useCallback(async () => {
@@ -65,311 +75,59 @@ export function NotificationSettingsModal({
     }
   }, []);
 
-  // Đọc cấu hình tùy chọn thông báo người dùng đã lưu trữ trong SecureStore
-  const loadPreferences = useCallback(async () => {
-    try {
-      const stored = await SecureStore.getItemAsync(STORAGE_KEY_PREFS);
-      if (stored) {
-        setPreferences(JSON.parse(stored));
-      }
-    } catch {}
-  }, []);
-
-  // Kích hoạt nạp lại trạng thái quyền và cấu hình thông báo khi mở hộp thoại
+  // Nạp lại trạng thái quyền thông báo mỗi khi mở hộp thoại
   useEffect(() => {
     if (visible) {
       checkPermission();
-      loadPreferences();
     }
-  }, [visible, checkPermission, loadPreferences]);
+  }, [visible, checkPermission]);
 
-  // Lưu tùy chọn thông báo mới vào bộ nhớ thiết bị
-  const savePreferences = async (newPrefs: NotificationPreferences) => {
-    setPreferences(newPrefs);
-    try {
-      await SecureStore.setItemAsync(
-        STORAGE_KEY_PREFS,
-        JSON.stringify(newPrefs),
-      );
-    } catch {}
-  };
-
-  // Cập nhật trạng thái bật tắt cho từng nhóm thông báo riêng biệt
-  const handleTogglePreference = (
-    key: keyof NotificationPreferences,
-    value: boolean,
-  ) => {
-    safeImpact(Haptics.ImpactFeedbackStyle.Light);
-    const updated = { ...preferences, [key]: value };
-    savePreferences(updated);
-  };
-
-  // Kích hoạt xin cấp quyền hoặc điều hướng sang trang cài đặt của hệ điều hành
-  const handleRequestOrOpenSettings = async () => {
-    safeImpact(Haptics.ImpactFeedbackStyle.Medium);
-
-    if (permissionStatus === "denied") {
-      await Linking.openSettings();
-      return;
-    }
-
-    const { status } = await Notifications.requestPermissionsAsync({
-      ios: {
-        allowAlert: true,
-        allowBadge: true,
-        allowSound: true,
-      },
-    });
-
-    setPermissionStatus(status);
-
-    if (status === "granted") {
-      await registerAndSyncPushToken();
-      safeNotification(Haptics.NotificationFeedbackType.Success);
-    }
-  };
-
-  // Phát thông báo đẩy thử nghiệm ngay trên màn hình thiết bị
-  const handleSendTestNotification = async () => {
-    if (permissionStatus !== "granted") {
-      handleRequestOrOpenSettings();
-      return;
-    }
-
-    setIsSendingTest(true);
-    try {
-      safeImpact(Haptics.ImpactFeedbackStyle.Medium);
-
-      await Notifications.scheduleNotificationAsync({
-        content: {
-          title: "Smart Locker · Parcel Arrived",
-          body: "Shipment #SP-842091 has arrived at Station A. Pickup OTP: 842091.",
-          sound: "default",
-          data: { type: "package_arrived" },
-        },
-        trigger: null,
-      });
-
-      safeNotification(Haptics.NotificationFeedbackType.Success);
-    } catch (err) {
-      Toast.show({
-        type: "error",
-        text1: "Notification failed",
-        text2: "Unable to schedule notification. Check device permissions.",
-      });
-    } finally {
-      setIsSendingTest(false);
-    }
-  };
-
-  const isGranted = permissionStatus === "granted";
 
   return (
     <BottomSheetModal
       visible={visible}
       onClose={onClose}
-      title="Notification Settings"
-      subtitle="Configure delivery alerts and station maintenance notices"
+      title="Notifications"
+      subtitle="Check that this phone can receive locker alerts"
       showCloseButton
       maxHeightClass="max-h-[90%]"
     >
       <ScrollView showsVerticalScrollIndicator={false}>
-        {/* Thẻ hiển thị trạng thái quyền thông báo hệ điều hành */}
-        <View
-          className="rounded-2xl p-4 border mb-5"
-          style={{
-            backgroundColor: isGranted
-              ? COLORS.successContainer
-              : COLORS.warningContainer,
-            borderColor: isGranted
-              ? "rgba(16, 185, 129, 0.25)"
-              : "rgba(245, 158, 11, 0.25)",
-          }}
-        >
-          <View className="flex-row items-center justify-between">
-            <View className="flex-row items-center flex-1 mr-3">
-              <View
-                className="w-9 h-9 rounded-full items-center justify-center mr-3"
-                style={{
-                  backgroundColor: isGranted
-                    ? "rgba(16, 185, 129, 0.2)"
-                    : "rgba(245, 158, 11, 0.2)",
-                }}
-              >
-                <Ionicons
-                  name={isGranted ? "notifications" : "notifications-off"}
-                  size={18}
-                  color={isGranted ? COLORS.success : COLORS.warning}
-                />
-              </View>
-              <View className="flex-1">
-                <Text className="text-[14px] font-hanken-bold text-slate-900">
-                  {isGranted
-                    ? "Push Notifications Active"
-                    : "Notifications Disabled"}
-                </Text>
-                <Text className="text-[12px] font-geist text-slate-500 mt-0.5">
-                  {isGranted
-                    ? "Device is ready to receive instant locker alerts"
-                    : "Enable notifications to receive pickup OTP codes"}
-                </Text>
-              </View>
-            </View>
-
-            {isLoadingPermission ? (
-              <ActivityIndicator size="small" color={COLORS.primary} />
-            ) : !isGranted ? (
-              <TouchableOpacity
-                activeOpacity={0.8}
-                onPress={handleRequestOrOpenSettings}
-                className="px-3 py-1.5 rounded-lg"
-                style={{ backgroundColor: COLORS.warning }}
-              >
-                <Text className="text-[11px] font-hanken-bold text-white">
-                  {permissionStatus === "denied" ? "Settings" : "Enable"}
-                </Text>
-              </TouchableOpacity>
-            ) : (
-              <View
-                className="px-2.5 py-1 rounded-full"
-                style={{ backgroundColor: "rgba(16, 185, 129, 0.2)" }}
-              >
-                <Text
-                  className="text-[10px] font-geist-semibold"
-                  style={{ color: COLORS.success }}
-                >
-                  ACTIVE
-                </Text>
-              </View>
-            )}
-          </View>
-        </View>
-
-        {/* Danh sách các tùy chọn thông báo dạng phẳng */}
-        <Text className="text-[13px] font-hanken-bold text-slate-900 mb-2 ml-1">
-          Preferences
+       
+        {/* Danh sách chỉ đọc các loại thông báo cư dân sẽ nhận */}
+        <Text className="text-[15px] font-hanken-bold text-slate-900 mb-1">
+          What you'll hear about
         </Text>
 
-        <View className="border-t border-slate-100 mb-5">
-          {/* Tùy chọn 1: Bưu kiện đến & Mã OTP */}
-          <View className="flex-row items-center justify-between py-3.5 border-b border-slate-100">
-            <View className="flex-1 mr-4">
-              <View className="flex-row items-center mb-0.5">
-                <Ionicons
-                  name="cube-outline"
-                  size={16}
-                  color={COLORS.primary}
-                  style={{ marginRight: 6 }}
-                />
-                <Text className="text-[14px] font-hanken-bold text-slate-900">
-                  Parcel Delivery & OTP
-                </Text>
-              </View>
-              <Text className="text-[12px] font-geist text-slate-500 leading-[17px]">
-                Instant alert when courier drops package into your assigned
-                locker box
-              </Text>
-            </View>
-
-            <Switch
-              value={preferences.parcelArrival}
-              onValueChange={(val) =>
-                handleTogglePreference("parcelArrival", val)
-              }
-              trackColor={{ false: COLORS.outline, true: COLORS.primary }}
-              thumbColor={COLORS.onPrimary}
-            />
-          </View>
-
-          {/* Tùy chọn 2: Cảnh báo lưu kho quá hạn theo mốc T3 của tòa nhà */}
-          <View className="flex-row items-center justify-between py-3.5 border-b border-slate-100">
-            <View className="flex-1 mr-4">
-              <View className="flex-row items-center mb-0.5">
-                <Ionicons
-                  name="time-outline"
-                  size={16}
-                  color={COLORS.error}
-                  style={{ marginRight: 6 }}
-                />
-                <Text className="text-[14px] font-hanken-bold text-slate-900">
-                  Overdue Storage Alerts
-                </Text>
-              </View>
-              <Text className="text-[12px] font-geist text-slate-500 leading-[17px]">
-                Reminders before packages exceed the {policy.t3Hours}-hour
-                locker storage limit
-              </Text>
-            </View>
-
-            <Switch
-              value={preferences.overdueAlert}
-              onValueChange={(val) =>
-                handleTogglePreference("overdueAlert", val)
-              }
-              trackColor={{ false: COLORS.outline, true: COLORS.primary }}
-              thumbColor={COLORS.onPrimary}
-            />
-          </View>
-
-          {/* Tùy chọn 3: Thông báo duyệt tài khoản & trạm tủ */}
-          <View className="flex-row items-center justify-between py-3.5 border-b border-slate-100">
-            <View className="flex-1 mr-4">
-              <View className="flex-row items-center mb-0.5">
-                <Ionicons
-                  name="business-outline"
-                  size={16}
-                  color={COLORS.onBackgroundMuted}
-                  style={{ marginRight: 6 }}
-                />
-                <Text className="text-[14px] font-hanken-bold text-slate-900">
-                  Building & System Updates
-                </Text>
-              </View>
-              <Text className="text-[12px] font-geist text-slate-500 leading-[17px]">
-                Resident verification approvals and scheduled station
-                maintenance
-              </Text>
-            </View>
-
-            <Switch
-              value={preferences.systemUpdate}
-              onValueChange={(val) =>
-                handleTogglePreference("systemUpdate", val)
-              }
-              trackColor={{ false: COLORS.outline, true: COLORS.primary }}
-              thumbColor={COLORS.onPrimary}
-            />
-          </View>
+        <View className="mb-5">
+          <NotificationTopicRow
+            icon="cube-outline"
+            title="Parcel arrivals"
+            description="When a courier puts a package in your locker box"
+          />
+          <NotificationTopicRow
+            icon="time-outline"
+            title="Storage deadlines"
+            description={`Reminders before the ${policy.t3Hours}-hour storage limit, and when fees apply`}
+          />
+          <NotificationTopicRow
+            icon="shield-checkmark-outline"
+            title="Account and security"
+            description="Approval results, new pickup codes and security alerts"
+          />
+          <NotificationTopicRow
+            icon="megaphone-outline"
+            title="Building announcements"
+            description="Notices from building management, including station maintenance"
+            isLast
+          />
         </View>
 
-        {/* Nút gửi thông báo thử nghiệm trực tiếp */}
-        <TouchableOpacity
-          activeOpacity={0.8}
-          onPress={handleSendTestNotification}
-          disabled={isSendingTest}
-          className="bg-slate-50 border border-slate-200 rounded-xl py-3 px-4 flex-row items-center justify-center mb-3"
-        >
-          {isSendingTest ? (
-            <ActivityIndicator size="small" color={COLORS.primary} />
-          ) : (
-            <>
-              <Ionicons
-                name="paper-plane-outline"
-                size={16}
-                color={COLORS.primary}
-                style={{ marginRight: 8 }}
-              />
-              <Text className="text-[13px] font-hanken-bold text-slate-800">
-                Send Test Notification
-              </Text>
-            </>
-          )}
-        </TouchableOpacity>
-
         {/* Ghi chú chân trang */}
-        <Text className="text-[11px] font-geist text-slate-400 text-center px-4 leading-[16px]">
-          Notification preferences are securely saved on your device and
-          applied immediately.
+        <Text className="text-[12px] font-geist text-slate-400 leading-[17px]">
+          These alerts are needed to collect your parcels, so they can't be
+          turned off here. To silence them, use your phone's notification
+          settings.
         </Text>
       </ScrollView>
     </BottomSheetModal>
