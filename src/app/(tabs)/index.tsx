@@ -44,7 +44,6 @@ export default function DashboardScreen() {
     shipments.length === 0,
   );
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
-
   // Xác định trạng thái hội viên VIP của người dùng
   const isVip =
     user?.subscriptionStatus === "ACTIVE" &&

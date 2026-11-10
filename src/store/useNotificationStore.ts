@@ -50,6 +50,19 @@ export const filterNotifications = (
   return notifications;
 };
 
+// So sánh hai danh sách thông báo theo mã, trạng thái đã đọc và thời điểm tạo để biết dữ liệu mới có khác bản đang giữ hay không
+const isSameNotificationList = (
+  a: NotificationItem[],
+  b: NotificationItem[],
+): boolean =>
+  a.length === b.length &&
+  a.every(
+    (item, index) =>
+      item.id === b[index].id &&
+      item.isRead === b[index].isRead &&
+      item.createdAt === b[index].createdAt,
+  );
+
 // Kho trạng thái dùng chung cho hộp thư thông báo để chuông và bảng thông báo luôn thấy cùng một dữ liệu
 export const useNotificationStore = create<NotificationState>((set, get) => ({
   notifications: [],
@@ -75,7 +88,14 @@ export const useNotificationStore = create<NotificationState>((set, get) => ({
         id: item.id || item._id || String(Math.random()),
       }));
 
-      set({ notifications: normalizedData, unreadCount: count });
+      // Chỉ cập nhật phần thực sự thay đổi để không render lại danh sách khi dữ liệu máy chủ giống bản đang giữ
+      const current = get();
+      const patch: Partial<NotificationState> = {};
+      if (!isSameNotificationList(current.notifications, normalizedData)) {
+        patch.notifications = normalizedData;
+      }
+      if (current.unreadCount !== count) patch.unreadCount = count;
+      if (Object.keys(patch).length > 0) set(patch);
     } catch {
       // Giữ nguyên dữ liệu cũ nếu gặp sự cố kết nối
     } finally {

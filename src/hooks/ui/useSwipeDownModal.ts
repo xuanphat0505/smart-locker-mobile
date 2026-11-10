@@ -107,9 +107,12 @@ export function useSwipeDownModal({
     if (visible) {
       isDismissingRef.current = false;
       translateY.setValue(SCREEN_HEIGHT);
+      // Ngưỡng dừng lớn hơn mặc định để spring kết thúc ngay khi mắt đã thấy đứng yên, tránh đuôi dao động dài bị hoạt ảnh đóng ngắt giữa chừng
       Animated.spring(translateY, {
         toValue: 0,
         bounciness: 3,
+        restDisplacementThreshold: 0.5,
+        restSpeedThreshold: 0.5,
         useNativeDriver: true,
       }).start();
     }
