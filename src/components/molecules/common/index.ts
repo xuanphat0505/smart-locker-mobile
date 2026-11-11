@@ -6,3 +6,4 @@ export {
   type BottomSheetModalProps,
   type BottomSheetModalChildrenProps,
 } from "./BottomSheetModal";
+export { StationStatusDot } from "./StationStatusDot";
