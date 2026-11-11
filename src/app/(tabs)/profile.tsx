@@ -33,7 +33,11 @@ import {
 } from "@/components/molecules/profile";
 import { safeImpact } from "@/utils/haptics";
 import { isPassActive, getLockerInfoAlert } from "@/utils/profile";
-import { getLockerStatusConfig } from "@/utils/badge-color";
+import {
+  useStationHealth,
+  toStationConnectionStatus,
+} from "@/hooks/locker/useStationHealth";
+import { StationStatusDot } from "@/components/molecules/common";
 
 type ProfileMenuId =
   | "editProfile"
@@ -114,9 +118,12 @@ export default function ProfileScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [isDarkMode, setIsDarkMode] = useState(false);
   const buildingMarqueeRef = useRef<MarqueeTextRef>(null);
-  const lockerStatusConfig = getLockerStatusConfig(
-    user?.assignedLocker?.status,
-  );
+  const liveStationStatus = useStationHealth(user?.assignedLocker?.code ?? "");
+  // Khi đang kiểm tra thì giữ trạng thái trong hồ sơ để chấm không nhấp nháy
+  const stationStatus =
+    liveStationStatus === "checking"
+      ? toStationConnectionStatus(user?.assignedLocker?.status)
+      : liveStationStatus;
 
   // Chuyển hướng đến màn hình chi tiết hoặc đăng ký gói Citibox Pass
   const handlePressPass = () => {
@@ -175,11 +182,6 @@ export default function ProfileScreen() {
     Alert.alert(title, message, [{ text: "Close", style: "cancel" }]);
   };
 
-  // Chuyển đổi biểu tượng sáng tối (giao diện tối chưa được áp dụng)
-  const handleToggleTheme = () => {
-    safeImpact();
-    setIsDarkMode((prev) => !prev);
-  };
 
   // Xác nhận với người dùng trước khi thực hiện đăng xuất khỏi tài khoản
   const handleConfirmLogout = () => {
@@ -310,9 +312,7 @@ export default function ProfileScreen() {
                 Assigned Locker Station
               </Text>
               <View className="flex-row items-center">
-                <View
-                  className={`w-2 h-2 rounded-full ${user?.assignedLocker ? lockerStatusConfig.dotColor : "bg-slate-300"} mr-2`}
-                />
+                <StationStatusDot status={stationStatus} className="mr-2" />
                 <Text
                   className="text-[14px] font-hanken-bold text-slate-900"
                   numberOfLines={1}

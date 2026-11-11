@@ -19,6 +19,7 @@ import { safeImpact, safeNotification } from "@/utils/haptics";
 import { COLORS, SHADOW } from "@/constants/theme";
 import { useAuthStore } from "@/store/useAuthStore";
 import { useLockerStore } from "@/store/useLockerStore";
+import { useStationHealth } from "@/hooks/locker/useStationHealth";
 import {
   PinCodeDisplay,
   StationDetectorBadge,
@@ -48,6 +49,9 @@ export default function EnterPinScreen() {
   const targetStation = useMemo(() => {
     return user?.assignedLocker?.code || currentLocker?.code || "";
   }, [user?.assignedLocker?.code, currentLocker?.code]);
+
+  // Trạng thái trực tuyến thật của trạm tủ do máy chủ báo về
+  const stationStatus = useStationHealth(targetStation);
 
   // Tải thông tin trạm tủ từ API nếu chưa có trong bộ nhớ
   useEffect(() => {
@@ -95,7 +99,7 @@ export default function EnterPinScreen() {
     setPinCode(newPin);
   }, []);
 
-  // Chọn nhanh bưu kiện có sẵn từ danh sách gợi ý và chuyển tiếp sang màn hình mở tủ có kiểm tra cự ly BLE
+  // Chọn nhanh bưu kiện có sẵn từ danh sách gợi ý và chuyển tiếp sang màn hình mở tủ, nơi kiểm tra cự ly BLE
   const handleSelectSuggestion = useCallback(
     (item: (typeof pendingShipments)[0]) => {
       safeImpact(Haptics.ImpactFeedbackStyle.Light);
@@ -114,7 +118,7 @@ export default function EnterPinScreen() {
     [router, targetStation],
   );
 
-  // Xác thực mã PIN và chuyển tiếp sang màn hình mở tủ có kiểm tra cự ly BLE
+  // Xác thực mã PIN và chuyển tiếp sang màn hình mở tủ, nơi kiểm tra cự ly BLE
   const handleConfirmPin = useCallback(async () => {
     if (pinCode.length !== 6 || isVerifying) return;
 
@@ -158,7 +162,7 @@ export default function EnterPinScreen() {
         return;
       }
 
-      // Trường hợp nhận hộ chuyển tiếp sang màn hình mở tủ có kiểm tra cự ly BLE
+      // Trường hợp nhận hộ chuyển tiếp sang màn hình mở tủ, nơi kiểm tra cự ly BLE
       safeNotification(Haptics.NotificationFeedbackType.Success);
 
       router.replace({
@@ -222,7 +226,7 @@ export default function EnterPinScreen() {
             <StationDetectorBadge
               stationCode={targetStation}
               stationName={stationName}
-              statusText="Direct Access"
+              status={stationStatus}
             />
 
             {/* Tiêu đề và lời nhắc thao tác */}
