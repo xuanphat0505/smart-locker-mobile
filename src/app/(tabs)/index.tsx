@@ -142,6 +142,7 @@ export default function DashboardScreen() {
         {/* Header Citibox: Avatar, Brand Logo citibox, Bell, Greeting */}
         <DashboardHeader
           userName={user.name || "John"}
+          avatarUrl={user.avatar}
           apartment={user.apartment || "A101"}
           pendingCount={pendingShipments.length}
           unreadNotifications={unreadCount}
