@@ -5,3 +5,4 @@ export { IssueStatusBadge } from "./IssueStatusBadge";
 export { IssueCard } from "./IssueCard";
 export { IssueTimeline } from "./IssueTimeline";
 export { IssueMessageState } from "./IssueMessageState";
+export { IssueAttachmentList } from "./IssueAttachmentList";
