@@ -12,18 +12,26 @@ export interface ProfileMenuItem<Id extends string = string> {
 }
 
 interface ProfileMenuListProps<Id extends string> {
+  title?: string;
   items: readonly ProfileMenuItem<Id>[];
   onPressItem: (id: Id) => void;
 }
 
-// Danh sách cài đặt và trợ giúp: một thẻ chứa nhiều hàng có đường kẻ phân cách
+// Một nhóm mục cài đặt: tiêu đề nhóm tùy chọn và một thẻ chứa nhiều hàng có đường kẻ phân cách
 export function ProfileMenuList<Id extends string>({
+  title,
   items,
   onPressItem,
 }: ProfileMenuListProps<Id>) {
   return (
-    <OptionCard padded={false} className="mt-4 overflow-hidden">
-      {items.map((item, index) => (
+    <View className="mt-4">
+      {title ? (
+        <Text className="text-[12px] font-geist-bold text-slate-400 uppercase tracking-wider mb-2.5">
+          {title}
+        </Text>
+      ) : null}
+      <OptionCard padded={false} className="overflow-hidden">
+        {items.map((item, index) => (
         <TouchableOpacity
           key={item.id}
           activeOpacity={0.75}
@@ -40,7 +48,8 @@ export function ProfileMenuList<Id extends string>({
           </View>
           <Ionicons name="chevron-forward" size={16} color={COLORS.onSurfaceSubtle} />
         </TouchableOpacity>
-      ))}
-    </OptionCard>
+        ))}
+      </OptionCard>
+    </View>
   );
 }

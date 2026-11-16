@@ -23,6 +23,58 @@ export interface CreatedIssue {
   ticketCode: string;
 }
 
+// Vòng đời xử lý của một phiếu báo lỗi
+export type IssueStatus =
+  | "PENDING"
+  | "IN_PROGRESS"
+  | "ESCALATED"
+  | "RESOLVED"
+  | "CLOSED";
+
+// Trạm tủ liên quan đến phiếu, máy chủ chỉ trả về mã và tên
+export interface IssueLocker {
+  _id: string;
+  code: string;
+  name?: string;
+}
+
+// Một mục trong dòng thời gian xử lý của phiếu
+export interface IssueTimelineEntry {
+  at: string;
+  actorName: string;
+  note: string;
+  fromStatus?: IssueStatus;
+  toStatus?: IssueStatus;
+}
+
+// Phiếu hiển thị trong danh sách "phiếu của tôi"
+export interface IssueSummary {
+  _id: string;
+  ticketCode: string;
+  title: string;
+  category: IssueCategory;
+  status: IssueStatus;
+  lockerId?: IssueLocker;
+  createdAt: string;
+  updatedAt: string;
+}
+
+// Chi tiết phiếu kèm ảnh, kết quả xử lý và dòng thời gian
+export interface IssueDetail extends IssueSummary {
+  description: string;
+  attachments: { url: string; publicId: string }[];
+  resolutionNote?: string;
+  timeline: IssueTimelineEntry[];
+}
+
+// Một trang phiếu do máy chủ trả về
+export interface IssueListPage {
+  data: IssueSummary[];
+  total: number;
+  page: number;
+  limit: number;
+}
+
 // Lỗi kiểm tra hợp lệ của biểu mẫu báo lỗi
 export interface IssueFormErrors {
   title?: string;
