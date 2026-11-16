@@ -4,7 +4,6 @@ import {
   Text,
   ScrollView,
   TouchableOpacity,
-  Image,
   ActivityIndicator,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -15,6 +14,7 @@ import {
   IssueStatusBadge,
   IssueTimeline,
   IssueMessageState,
+  IssueAttachmentList,
 } from "@/components/molecules/issue";
 import { getIssueCategoryLabel } from "@/constants/issue";
 import { formatDateTime } from "@/utils/format";
@@ -74,21 +74,7 @@ const IssueDetailContent: React.FC<{ issue: IssueDetail }> = ({ issue }) => {
         <Text className="text-[14px] font-hanken text-slate-800">
           {issue.description}
         </Text>
-        {issue.attachments.length > 0 && (
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            className="mt-3"
-          >
-            {issue.attachments.map((file) => (
-              <Image
-                key={file.publicId || file.url}
-                source={{ uri: file.url }}
-                className="w-24 h-24 rounded-xl mr-2 bg-slate-100"
-              />
-            ))}
-          </ScrollView>
-        )}
+        <IssueAttachmentList attachments={issue.attachments} />
       </Section>
 
       <Section title="Progress">
