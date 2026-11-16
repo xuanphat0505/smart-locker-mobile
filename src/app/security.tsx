@@ -15,7 +15,6 @@ import * as Haptics from "expo-haptics";
 import { safeImpact, safeNotification } from "@/utils/haptics";
 import { COLORS } from "@/constants/theme";
 import {
-  ChangePasswordModal,
   TwoFactorSetupModal,
   TwoFactorDisableModal,
 } from "@/components/molecules/profile";
@@ -42,7 +41,6 @@ export default function SecurityScreen() {
 
   const twoFactorEnabled = Boolean(user.twoFactorEnabled);
   const [biometricLockerEnabled, setBiometricLockerEnabled] = useState(false);
-  const [isChangePasswordVisible, setIsChangePasswordVisible] = useState(false);
   const [is2FaSetupVisible, setIs2FaSetupVisible] = useState(false);
   const [is2FaDisableVisible, setIs2FaDisableVisible] = useState(false);
   const [isFaceScanVisible, setIsFaceScanVisible] = useState(false);
@@ -112,12 +110,6 @@ export default function SecurityScreen() {
       setBiometricLockerEnabled(false);
       safeNotification(Haptics.NotificationFeedbackType.Warning);
     }
-  };
-
-  // Mở hộp thoại đổi mật khẩu tài khoản cá nhân
-  const handleOpenChangePassword = () => {
-    safeImpact(Haptics.ImpactFeedbackStyle.Light);
-    setIsChangePasswordVisible(true);
   };
 
   // Xử lý nạp ảnh khuôn mặt chính diện và cập nhật Face ID lên máy chủ
@@ -208,42 +200,7 @@ export default function SecurityScreen() {
           paddingBottom: Math.max(insets.bottom + 24, 40),
         }}
       >
-        {/* Nhóm 1: Mật khẩu đăng nhập */}
-        <View className="mb-6">
-          <Text className="text-[12px] font-geist text-slate-400 uppercase tracking-wider mb-2.5 px-1">
-            Login Credentials
-          </Text>
-
-          <View className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
-            <TouchableOpacity
-              activeOpacity={0.75}
-              onPress={handleOpenChangePassword}
-              className="flex-row items-center justify-between p-4"
-            >
-              <View className="flex-row items-center flex-1 mr-3">
-                <View className="w-9 h-9 rounded-full bg-primary/10 items-center justify-center mr-3.5 border border-primary/20">
-                  <Ionicons
-                    name="key-outline"
-                    size={17}
-                    color={COLORS.primary}
-                  />
-                </View>
-                <View className="flex-1">
-                  <Text className="text-[14px] font-hanken-bold text-slate-900">
-                    Change Password
-                  </Text>
-                  <Text className="text-[12px] font-geist text-slate-500 mt-0.5">
-                    Update periodically to protect your account and lockers
-                  </Text>
-                </View>
-              </View>
-
-              <Ionicons name="chevron-forward" size={16} color={COLORS.onSurfaceVariant} />
-            </TouchableOpacity>
-          </View>
-        </View>
-
-        {/* Nhóm 2: Phương thức xác thực & Bảo vệ */}
+        {/* Nhóm 1: Phương thức xác thực & Bảo vệ */}
         <View className="mb-6">
           <Text className="text-[12px] font-geist text-slate-400 uppercase tracking-wider mb-2.5 px-1">
             Security & Protection
@@ -395,7 +352,7 @@ export default function SecurityScreen() {
           </View>
         </View>
 
-        {/* Nhóm 3: Thông tin an toàn phiên làm việc */}
+        {/* Nhóm 2: Thông tin an toàn phiên làm việc */}
         <View className="bg-white rounded-2xl border border-slate-200 p-4 flex-row items-start">
           <Ionicons
             name="phone-portrait-outline"
@@ -414,12 +371,6 @@ export default function SecurityScreen() {
           </View>
         </View>
       </ScrollView>
-
-      {/* Hộp thoại đổi mật khẩu Bottom Sheet */}
-      <ChangePasswordModal
-        visible={isChangePasswordVisible}
-        onClose={() => setIsChangePasswordVisible(false)}
-      />
 
       {/* Hộp thoại thiết lập xác thực 2 bước (2FA) */}
       <TwoFactorSetupModal

@@ -68,6 +68,8 @@ export const ENDPOINTS = {
   // issue endpoints
   ISSUES: {
     CREATE: '/issues',
+    MINE: '/issues/mine',
+    MINE_DETAIL: (id: string) => `/issues/mine/${id}`,
   },
   // payment endpoints
   PAYMENTS: {
