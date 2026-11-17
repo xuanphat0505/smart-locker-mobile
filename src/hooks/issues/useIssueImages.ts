@@ -5,6 +5,16 @@ import { showErrorToast } from "@/config/toastConfig";
 import { ISSUE_MAX_IMAGES, ISSUE_MAX_IMAGE_BYTES } from "@/constants/issue";
 import type { IssuePickedImage } from "@/types/issue.interface";
 
+// Suy ra mime và đuôi file từ đường dẫn file thật sẽ được gửi, vì mimeType của picker có thể là HEIC dù ảnh đã được nén sang JPEG
+const resolveImageType = (uri: string) => {
+  const extension = uri.split("?")[0].split(".").pop()?.toLowerCase();
+  if (extension === "png") return { mimeType: "image/png", extension: "png" };
+  if (extension === "webp") {
+    return { mimeType: "image/webp", extension: "webp" };
+  }
+  return { mimeType: "image/jpeg", extension: "jpg" };
+};
+
 // Hook quản lý danh sách ảnh đính kèm phiếu báo lỗi: chọn từ thư viện, chụp mới, xóa và kiểm tra dung lượng
 export const useIssueImages = () => {
   const [images, setImages] = useState<IssuePickedImage[]>([]);
@@ -20,10 +30,11 @@ export const useIssueImages = () => {
         hasOversized = true;
         return;
       }
+      const { mimeType, extension } = resolveImageType(asset.uri);
       accepted.push({
         uri: asset.uri,
-        mimeType: asset.mimeType || "image/jpeg",
-        fileName: asset.fileName || undefined,
+        mimeType,
+        fileName: `issue-${Date.now()}-${accepted.length}.${extension}`,
       });
     });
 

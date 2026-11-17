@@ -12,11 +12,13 @@ import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Haptics from "expo-haptics";
 import { useAuthStore } from "@/store/useAuthStore";
-import { useAuth } from "@/hooks/useAuth";
-import { useProfileModals } from "@/hooks/useProfileModals";
+import { useAuth } from "@/hooks/auth/useAuth";
+import { useProfileModals } from "@/hooks/profile/useProfileModals";
 import { COLORS } from "@/constants/theme";
 import { MarqueeText, MarqueeTextRef } from "@/components/atoms";
 import {
+  EditProfileModal,
+  ChangePasswordModal,
   SupportModal,
   GuideModal,
   NotificationSettingsModal,
@@ -28,74 +30,22 @@ import {
   OptionCard,
   OptionCardTile,
   OptionIconBadge,
-  type ProfileMenuItem,
 } from "@/components/molecules/profile";
+import {
+  QUICK_ACTIONS,
+  MENU_GROUPS,
+  LEGAL_LINKS,
+  type ProfileMenuId,
+  type ProfileQuickActionId,
+  type LegalDocId,
+} from "@/constants/profile";
 import { safeImpact } from "@/utils/haptics";
 import { isPassActive, getLockerInfoAlert } from "@/utils/profile";
-import { getLockerStatusConfig } from "@/utils/badge-color";
-
-type ProfileMenuId =
-  | "notifications"
-  | "security"
-  | "support"
-  | "report"
-  | "guide"
-  | "privacy"
-  | "terms";
-
-// Hai phím tiện ích thanh toán: mỗi phím mở hộp thoại cùng tên với id
-const QUICK_ACTIONS = [
-  {
-    id: "history",
-    icon: "receipt-outline",
-    title: "Billing History",
-    subtitle: "SePay receipts & statements",
-  },
-  {
-    id: "paymentGuide",
-    icon: "help-circle-outline",
-    title: "Payment Guide",
-    subtitle: "How to pay & what if short",
-  },
-] as const;
-
-const MENU_ITEMS: readonly ProfileMenuItem<ProfileMenuId>[] = [
-  {
-    id: "notifications",
-    label: "Notifications",
-    icon: "notifications-outline",
-  },
-  {
-    id: "security",
-    label: "Security & 2FA",
-    icon: "shield-checkmark-outline",
-  },
-  {
-    id: "support",
-    label: "Contact Management",
-    icon: "call-outline",
-  },
-  {
-    id: "report",
-    label: "Report an Issue",
-    icon: "flag-outline",
-  },
-  {
-    id: "guide",
-    label: "User Guide",
-    icon: "help-circle-outline",
-  },
-  {
-    id: "privacy",
-    label: "Privacy Policy",
-    icon: "lock-closed-outline",
-  },
-  {
-    id: "terms",
-    label: "Terms of Use",
-    icon: "document-text-outline",
-  },
-];
+import {
+  useStationHealth,
+  toStationConnectionStatus,
+} from "@/hooks/locker/useStationHealth";
+import { StationStatusDot } from "@/components/molecules/common";
 
 // Màn hình quản lý thông tin tài khoản cá nhân và cài đặt ứng dụng dành cho cư dân
 export default function ProfileScreen() {
@@ -105,11 +55,13 @@ export default function ProfileScreen() {
   const { logout } = useAuth();
   const modals = useProfileModals();
   const [refreshing, setRefreshing] = useState(false);
-  const [isDarkMode, setIsDarkMode] = useState(false);
   const buildingMarqueeRef = useRef<MarqueeTextRef>(null);
-  const lockerStatusConfig = getLockerStatusConfig(
-    user?.assignedLocker?.status,
-  );
+  const liveStationStatus = useStationHealth(user?.assignedLocker?.code ?? "");
+  // Khi đang kiểm tra thì giữ trạng thái trong hồ sơ để chấm không nhấp nháy
+  const stationStatus =
+    liveStationStatus === "checking"
+      ? toStationConnectionStatus(user?.assignedLocker?.status)
+      : liveStationStatus;
 
   // Chuyển hướng đến màn hình chi tiết hoặc đăng ký gói Citibox Pass
   const handlePressPass = () => {
@@ -118,7 +70,7 @@ export default function ProfileScreen() {
   };
 
   // Mở hộp thoại lịch sử hóa đơn SePay hoặc chi tiết biểu phí lưu kho 4 chặng
-  const handlePressQuickAction = (id: (typeof QUICK_ACTIONS)[number]["id"]) => {
+  const handlePressQuickAction = (id: ProfileQuickActionId) => {
     safeImpact();
     modals.open(id);
   };
@@ -132,17 +84,18 @@ export default function ProfileScreen() {
       return;
     }
 
-    if (itemId === "report") {
-      router.push("/issues/new");
-      return;
-    }
-
-    if (itemId === "privacy" || itemId === "terms") {
-      router.push(`/legal/${itemId}` as any);
+    if (itemId === "reports") {
+      router.push("/issues");
       return;
     }
 
     modals.open(itemId);
+  };
+
+  // Mở trang tài liệu pháp lý tương ứng
+  const handlePressLegal = (docId: LegalDocId) => {
+    safeImpact();
+    router.push(`/legal/${docId}` as any);
   };
 
   // Tự động tải lại hồ sơ người dùng mới nhất từ máy chủ khi vào màn hình
@@ -168,11 +121,6 @@ export default function ProfileScreen() {
     Alert.alert(title, message, [{ text: "Close", style: "cancel" }]);
   };
 
-  // Chuyển đổi biểu tượng sáng tối (giao diện tối chưa được áp dụng)
-  const handleToggleTheme = () => {
-    safeImpact();
-    setIsDarkMode((prev) => !prev);
-  };
 
   // Xác nhận với người dùng trước khi thực hiện đăng xuất khỏi tài khoản
   const handleConfirmLogout = () => {
@@ -303,9 +251,7 @@ export default function ProfileScreen() {
                 Assigned Locker Station
               </Text>
               <View className="flex-row items-center">
-                <View
-                  className={`w-2 h-2 rounded-full ${user?.assignedLocker ? lockerStatusConfig.dotColor : "bg-slate-300"} mr-2`}
-                />
+                <StationStatusDot status={stationStatus} className="mr-2" />
                 <Text
                   className="text-[14px] font-hanken-bold text-slate-900"
                   numberOfLines={1}
@@ -318,8 +264,15 @@ export default function ProfileScreen() {
           </OptionCard>
         </View>
 
-        {/* Danh sách cài đặt & trợ giúp */}
-        <ProfileMenuList items={MENU_ITEMS} onPressItem={handlePressMenuItem} />
+        {/* Các nhóm cài đặt & trợ giúp */}
+        {MENU_GROUPS.map((group) => (
+          <ProfileMenuList
+            key={group.title}
+            title={group.title}
+            items={group.items}
+            onPressItem={handlePressMenuItem}
+          />
+        ))}
 
         {/* Nút đăng xuất */}
         <TouchableOpacity
@@ -331,7 +284,40 @@ export default function ProfileScreen() {
             Log Out
           </Text>
         </TouchableOpacity>
+
+        {/* Liên kết tài liệu pháp lý */}
+        <View className="flex-row items-center justify-center">
+          {LEGAL_LINKS.map((link, index) => (
+            <React.Fragment key={link.id}>
+              {index > 0 && (
+                <Text className="text-[12px] text-slate-300 mx-1">•</Text>
+              )}
+              <TouchableOpacity
+                activeOpacity={0.7}
+                hitSlop={8}
+                onPress={() => handlePressLegal(link.id)}
+                className="py-2 px-1"
+              >
+                <Text className="text-[12px] font-hanken text-slate-500">
+                  {link.label}
+                </Text>
+              </TouchableOpacity>
+            </React.Fragment>
+          ))}
+        </View>
       </ScrollView>
+
+      {/* Hộp thoại sửa họ tên và số điện thoại */}
+      <EditProfileModal
+        visible={modals.isOpen("editProfile")}
+        onClose={modals.close}
+      />
+
+      {/* Hộp thoại đổi mật khẩu */}
+      <ChangePasswordModal
+        visible={modals.isOpen("changePassword")}
+        onClose={modals.close}
+      />
 
       {/* Hộp thoại liên hệ Ban Quản Lý */}
       <SupportModal

@@ -90,6 +90,27 @@ export interface PackageItem {
   note?: string;
 }
 
+// Số lượng bưu kiện của cư dân theo từng trạng thái, tính trên toàn bộ danh sách
+export interface PackageListCounts {
+  total: number;
+  ready: number;
+  overdue: number;
+  delivered: number;
+}
+
+// Một trang danh sách bưu kiện kèm số lượng theo trạng thái và thông tin phân trang
+export interface PackageListPage {
+  data: PackageItem[];
+  counts: PackageListCounts;
+  pagination: {
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+    hasNext: boolean;
+  };
+}
+
 // Chi tiết kiện hàng đầy đủ
 export interface PackageDetail {
   _id: string;

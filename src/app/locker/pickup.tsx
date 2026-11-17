@@ -13,8 +13,8 @@ import * as Haptics from "expo-haptics";
 import { safeNotification } from "@/utils/haptics";
 
 import { useLockerStore } from "@/store/useLockerStore";
-import { usePickupFlow } from "@/hooks/usePickupFlow";
-import { usePickupPayment } from "@/hooks/usePayment";
+import { usePickupFlow } from "@/hooks/locker/usePickupFlow";
+import { usePickupPayment } from "@/hooks/payment";
 import { CameraScannerOverlay, type ScanMode } from "@/components/organisms";
 import {
   PickupNavBar,

@@ -4,7 +4,7 @@ import {
   DropOffPackagePayload,
   DropOffResponse,
   DepositStatusResponse,
-  PackageItem,
+  PackageListPage,
   PackageDetail,
   QrTokenResponse,
   PickupOtpPayload,
@@ -37,10 +37,14 @@ export const packageApi = {
     return response.data;
   },
 
-  // Cư dân lấy danh sách các bưu kiện của mình
-  getMyPackages: async (): Promise<PackageItem[]> => {
-    const response = await apiClient.get<PackageItem[]>(
+  // Cư dân lấy một trang bưu kiện của mình kèm số lượng theo trạng thái
+  getMyPackages: async (
+    page: number,
+    limit: number,
+  ): Promise<PackageListPage> => {
+    const response = await apiClient.get<PackageListPage>(
       ENDPOINTS.PACKAGES.MY_PACKAGES,
+      { params: { page, limit } },
     );
     return response.data;
   },

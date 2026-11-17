@@ -1,14 +1,14 @@
 import { useState, useCallback, useEffect } from "react";
 import { useRouter } from "expo-router";
-import { authApi } from "../apis/authApi";
+import { authApi } from "@/apis/authApi";
 import {
   LoginDto,
   RegisterResidentDto,
   RegisterResponse,
   LoginResponse,
 } from "@/types";
-import { getErrorMessage } from "../apis/client";
-import { useAuthStore } from "../store/useAuthStore";
+import { getErrorMessage } from "@/apis/client";
+import { useAuthStore } from "@/store/useAuthStore";
 
 // Hook tùy chỉnh quản lý toàn bộ luồng xác thực đăng nhập, đăng ký và đăng xuất
 export const useAuth = () => {

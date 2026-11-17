@@ -12,7 +12,7 @@ import {
   isShipmentOverdue,
   isShipmentDelivered,
 } from "@/utils/shipmentStatus";
-import { usePricingPolicy } from "@/hooks/usePayment";
+import { usePricingPolicy } from "@/hooks/payment";
 
 export type ShipmentCardVariant = "pickup" | "card" | "ledger";
 

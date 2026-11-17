@@ -44,7 +44,6 @@ export default function DashboardScreen() {
     shipments.length === 0,
   );
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
-
   // Xác định trạng thái hội viên VIP của người dùng
   const isVip =
     user?.subscriptionStatus === "ACTIVE" &&
@@ -92,9 +91,9 @@ export default function DashboardScreen() {
       pathname: "/locker/pickup",
       params: {
         id: shipment.id,
-        otp: shipment.otpCode || "788011",
-        locker: shipment.lockerCode || "01",
-        stationCode: shipment.stationCode || "LK-S101-01",
+        otp: shipment.otpCode,
+        locker: shipment.lockerCode,
+        stationCode: shipment.stationCode,
       },
     });
   };
@@ -143,6 +142,7 @@ export default function DashboardScreen() {
         {/* Header Citibox: Avatar, Brand Logo citibox, Bell, Greeting */}
         <DashboardHeader
           userName={user.name || "John"}
+          avatarUrl={user.avatar}
           apartment={user.apartment || "A101"}
           pendingCount={pendingShipments.length}
           unreadNotifications={unreadCount}

@@ -11,7 +11,8 @@ import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { safeImpact } from "@/utils/haptics";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useShipments } from "@/hooks/useShipments";
+import { useShipments } from "@/hooks/shipments/useShipments";
+import { LoadMoreFooter } from "@/components/molecules/common/LoadMoreFooter";
 import { COLORS, SHADOW } from "@/constants/theme";
 import { HistoryDayGroup, convertShipmentsToHistory } from "@/utils/historyTimeline";
 
@@ -107,7 +108,8 @@ const HistoryDayGroupRow = React.memo(function HistoryDayGroupRow({
 export default function HistoryScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { shipments, refreshing, onRefresh } = useShipments();
+  const { shipments, refreshing, isLoadingMore, onRefresh, onLoadMore } =
+    useShipments();
 
   // Chuyển đổi dữ liệu đơn hàng thực tế sang các mốc timeline
   const historyGroups = useMemo(() => convertShipmentsToHistory(shipments), [shipments]);
@@ -174,6 +176,9 @@ export default function HistoryScreen() {
         windowSize={7}
         removeClippedSubviews
         showsVerticalScrollIndicator={false}
+        onEndReached={onLoadMore}
+        onEndReachedThreshold={0.4}
+        ListFooterComponent={<LoadMoreFooter visible={isLoadingMore} />}
         contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 110 }}
         refreshControl={
           <RefreshControl

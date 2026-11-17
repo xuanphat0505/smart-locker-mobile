@@ -3,10 +3,12 @@ import { View, Text, TouchableOpacity, Image } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { safeImpact } from "@/utils/haptics";
+import { DEFAULT_AVATAR_URL } from "@/constants";
 import { COLORS } from "@/constants/theme";
 
 interface DashboardHeaderProps {
   userName: string;
+  avatarUrl?: string;
   apartment?: string;
   pendingCount: number;
   unreadNotifications: number;
@@ -17,6 +19,7 @@ interface DashboardHeaderProps {
 // Header trang chủ chuẩn phong cách Citibox với avatar, thương hiệu, chuông báo và lời chào cá nhân hóa
 export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
   userName,
+  avatarUrl,
   pendingCount,
   unreadNotifications,
   onNotificationPress,
@@ -39,9 +42,7 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
           className="w-10 h-10 rounded-full bg-slate-100 overflow-hidden border border-slate-200 items-center justify-center"
         >
           <Image
-            source={{
-              uri: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
-            }}
+            source={{ uri: avatarUrl || DEFAULT_AVATAR_URL }}
             className="w-full h-full"
             resizeMode="cover"
           />

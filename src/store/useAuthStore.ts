@@ -29,6 +29,7 @@ interface AuthState {
   fetchProfile: () => Promise<void>;
   updateApprovalStatus: (status: ApprovalStatus, reason?: string) => void;
   updateAvatar: (avatarUrl?: string) => void;
+  applyProfileUpdate: (remoteProfile: UserProfile) => void;
   updateTwoFactorStatus: (enabled: boolean) => void;
   updateFaceAuthStatus: (enabled: boolean, enrolledAt?: string) => void;
   logout: () => Promise<void>;
@@ -129,6 +130,16 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       } catch {}
       return { user: updatedUser };
     }),
+
+  // Lưu hồ sơ mới nhận từ máy chủ sau khi người dùng tự sửa tên hoặc số điện thoại
+  applyProfileUpdate: (remoteProfile: UserProfile) => {
+    const updatedUser = mapUserDataToProfile(remoteProfile);
+    set({ user: updatedUser });
+    SecureStore.setItemAsync(
+      TOKEN_STORAGE_KEYS.USER_DATA,
+      JSON.stringify(updatedUser),
+    ).catch(() => {});
+  },
 
   // Cập nhật ảnh đại diện người dùng và đồng bộ vào bộ nhớ an toàn thiết bị
   updateAvatar: (avatarUrl?: string) =>

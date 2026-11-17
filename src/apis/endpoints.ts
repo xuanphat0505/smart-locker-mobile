@@ -23,7 +23,9 @@ export const ENDPOINTS = {
     ENROLL_FACE: '/users/enroll-face',
     REMOVE_FACE: '/users/me/face',
     PROFILE: '/users/profile',
-    UPDATE_PROFILE: '/users/profile',
+    UPDATE_PROFILE: '/users/me',
+    PHONE_CHANGE_OTP: '/users/me/phone/otp',
+    PHONE_CHANGE_VERIFY: '/users/me/phone/verify',
     AVATAR: '/users/avatar',
     CHANGE_PASSWORD: '/users/me/password',
     UPDATE_PUSH_TOKEN: '/users/me/push-token',
@@ -66,6 +68,8 @@ export const ENDPOINTS = {
   // issue endpoints
   ISSUES: {
     CREATE: '/issues',
+    MINE: '/issues/mine',
+    MINE_DETAIL: (id: string) => `/issues/mine/${id}`,
   },
   // payment endpoints
   PAYMENTS: {

@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { Stack, useRouter } from "expo-router";
+import { Stack, useRouter, type ErrorBoundaryProps } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import * as SplashScreen from "expo-splash-screen";
@@ -19,13 +19,22 @@ import {
 } from "@/services/pushNotification";
 import Toast from "react-native-toast-message";
 import { toastConfig, showInfoToast } from "@/config/toastConfig";
-import { useAccountSuspendedSocket } from "@/hooks/useAccountSuspendedSocket";
-import { useNotificationSync } from "@/hooks/useNotificationSync";
+import { useAccountSuspendedSocket } from "@/hooks/realtime/useAccountSuspendedSocket";
+import { useNotificationSync } from "@/hooks/realtime/useNotificationSync";
+import { AppErrorFallback } from "@/components/organisms/AppErrorFallback";
+import { OfflineScreen } from "@/components/organisms/OfflineScreen";
+import { useNetworkStatus } from "@/hooks/app/useNetworkStatus";
+import { isSafeActionUrl } from "@/utils/safeRoute";
 import "@/global.css";
 
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
+
+// Expo Router dùng hàm này làm ErrorBoundary chung cho mọi màn hình bên trong, người dùng thử lại mà không phải thoát app
+export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+  return <AppErrorFallback error={error} onRetry={retry} />;
+}
 
 // Layout gốc của ứng dụng di động khởi tạo phông chữ và định tuyến Stack
 export default function RootLayout() {
@@ -35,6 +44,8 @@ export default function RootLayout() {
   const clearSessionExpired = useAuthStore(
     (state) => state.clearSessionExpired,
   );
+
+  const { isOffline, recheck } = useNetworkStatus();
 
   useAccountSuspendedSocket();
   useNotificationSync();
@@ -81,13 +92,18 @@ export default function RootLayout() {
   // Lắng nghe sự kiện người dùng chạm vào cửa sổ thông báo trên thiết bị để điều hướng
   useEffect(() => {
     const subscription = setupNotificationResponseListener((data) => {
-      if (data?.type === "RESIDENT_APPROVED") {
-        useAuthStore.getState().updateApprovalStatus("ACTIVE");
-      } else if (data?.type === "RESIDENT_REJECTED") {
-        useAuthStore.getState().updateApprovalStatus("REJECTED", data.reason);
+      const { isLoggedIn: hasSession, fetchProfile } = useAuthStore.getState();
+      if (!hasSession) return;
+
+      // Payload thông báo chỉ là tín hiệu, trạng thái duyệt luôn được lấy lại từ máy chủ
+      if (
+        data?.type === "RESIDENT_APPROVED" ||
+        data?.type === "RESIDENT_REJECTED"
+      ) {
+        fetchProfile().catch(() => {});
       }
 
-      if (data?.actionUrl) {
+      if (isSafeActionUrl(data?.actionUrl)) {
         router.push(data.actionUrl as any);
       }
     });
@@ -138,6 +154,14 @@ export default function RootLayout() {
             options={{ headerShown: false, animation: "slide_from_right" }}
           />
           <Stack.Screen
+            name="issues/index"
+            options={{ headerShown: false, animation: "slide_from_right" }}
+          />
+          <Stack.Screen
+            name="issues/[id]"
+            options={{ headerShown: false, animation: "slide_from_right" }}
+          />
+          <Stack.Screen
             name="issues/new"
             options={{ headerShown: false, animation: "slide_from_right" }}
           />
@@ -146,6 +170,7 @@ export default function RootLayout() {
             options={{ headerShown: false, animation: "slide_from_right" }}
           />
         </Stack>
+        {isOffline ? <OfflineScreen onRetry={recheck} /> : null}
         <Toast config={toastConfig} position="bottom" />
       </SafeAreaProvider>
     </GestureHandlerRootView>

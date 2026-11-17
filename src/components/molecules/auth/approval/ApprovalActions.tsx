@@ -9,6 +9,7 @@ interface ApprovalActionsProps {
   isChecking: boolean;
   onCheckStatus: () => void;
   onCallHotline: () => void;
+  hotline?: string;
 }
 
 // Cụm nút hành động tương tác kiểm tra trạng thái và liên hệ ban quản lý
@@ -17,6 +18,7 @@ export const ApprovalActions: React.FC<ApprovalActionsProps> = ({
   isChecking,
   onCheckStatus,
   onCallHotline,
+  hotline,
 }) => {
   return (
     <View className="space-y-3">
@@ -41,16 +43,19 @@ export const ApprovalActions: React.FC<ApprovalActionsProps> = ({
         </TouchableOpacity>
       )}
 
-      <TouchableOpacity
-        onPress={onCallHotline}
-        activeOpacity={0.7}
-        className="h-[50px] bg-white rounded-2xl justify-center items-center flex-row border border-slate-200"
-      >
-        <Ionicons name="call-outline" size={16} color={COLORS.primary} />
-        <Text className="text-[13px] font-geist-semibold text-slate-700 ml-2">
-          Management Office Hotline: 1900 8888
-        </Text>
-      </TouchableOpacity>
+      {/* Chỉ hiển thị nút gọi khi tòa nhà đã cấu hình hotline */}
+      {hotline ? (
+        <TouchableOpacity
+          onPress={onCallHotline}
+          activeOpacity={0.7}
+          className="h-[50px] bg-white rounded-2xl justify-center items-center flex-row border border-slate-200"
+        >
+          <Ionicons name="call-outline" size={16} color={COLORS.primary} />
+          <Text className="text-[13px] font-geist-semibold text-slate-700 ml-2">
+            Management Office Hotline: {hotline}
+          </Text>
+        </TouchableOpacity>
+      ) : null}
     </View>
   );
 };

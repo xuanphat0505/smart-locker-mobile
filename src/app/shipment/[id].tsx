@@ -16,7 +16,7 @@ import * as Haptics from "expo-haptics";
 import { safeImpact } from "@/utils/haptics";
 import * as Clipboard from "expo-clipboard";
 import { useLockerStore } from "@/store/useLockerStore";
-import { usePricingPolicy } from "@/hooks/usePayment";
+import { usePricingPolicy } from "@/hooks/payment";
 import { getSubscriberFreeHours } from "@/utils/pricing";
 import { GlowButton } from "@/components/atoms";
 import { showErrorToast } from "@/config/toastConfig";
@@ -76,7 +76,7 @@ export default function ShipmentDetailScreen() {
         id: shipment.id,
         otp: shipment.otpCode,
         locker: shipment.lockerCode,
-        stationCode: shipment.stationCode || "LK-S101-01",
+        stationCode: shipment.stationCode,
       },
     });
   };

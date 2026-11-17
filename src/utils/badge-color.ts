@@ -96,29 +96,3 @@ export const getApprovalLabel = (status?: string) => {
       return "Verified Resident";
   }
 };
-
-// Lấy cấu hình nhãn và màu sắc hiển thị cho trạng thái trạm tủ
-export const getLockerStatusConfig = (status?: string) => {
-  switch (status) {
-    case "ONLINE":
-      return {
-        dotColor: "bg-success",
-        textColor: "text-success",
-      };
-    case "MAINTENANCE":
-      return {
-        dotColor: "bg-warning",
-        textColor: "text-warning",
-      };
-    case "OFFLINE":
-      return {
-        dotColor: "bg-error",
-        textColor: "text-error",
-      };
-    default:
-      return {
-        dotColor: "bg-on-surface-subtle", 
-        textColor: "text-on-surface-subtle",
-      };
-  }
-};

@@ -1,6 +1,7 @@
-import React from "react";
+import React, { useState } from "react";
 import { View, Text, TouchableOpacity, Image } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { AvatarPreviewModal } from "@/components/molecules/profile/AvatarPreviewModal";
 import { COLORS } from "@/constants/theme";
 import { ISSUE_MAX_IMAGES } from "@/constants/issue";
 import type { IssuePickedImage } from "@/types/issue.interface";
@@ -35,7 +36,7 @@ const AddImageTile: React.FC<{
   </TouchableOpacity>
 );
 
-// Khu vực xem trước, xóa và thêm tối đa 3 ảnh đính kèm phiếu báo lỗi
+// Khu vực xem trước, xóa và thêm tối đa 3 ảnh đính kèm phiếu báo lỗi, chạm vào ảnh để xem toàn màn hình
 export const IssueImagePicker: React.FC<IssueImagePickerProps> = ({
   images,
   canAddMore,
@@ -43,6 +44,8 @@ export const IssueImagePicker: React.FC<IssueImagePickerProps> = ({
   onTakePhoto,
   onRemove,
 }) => {
+  const [previewUri, setPreviewUri] = useState<string | null>(null);
+
   return (
     <View className="mb-4">
       <Text className="text-[13px] font-geist text-on-surface-variant mb-1.5 tracking-[0.2px]">
@@ -51,11 +54,18 @@ export const IssueImagePicker: React.FC<IssueImagePickerProps> = ({
       <View className="flex-row flex-wrap gap-2.5">
         {images.map((image) => (
           <View key={image.uri} style={THUMB_SIZE}>
-            <Image
-              source={{ uri: image.uri }}
-              className="rounded-xl bg-slate-100"
-              style={THUMB_SIZE}
-            />
+            <TouchableOpacity
+              activeOpacity={0.85}
+              onPress={() => setPreviewUri(image.uri)}
+              accessibilityRole="imagebutton"
+              accessibilityLabel="View photo"
+            >
+              <Image
+                source={{ uri: image.uri }}
+                className="rounded-xl bg-slate-100"
+                style={THUMB_SIZE}
+              />
+            </TouchableOpacity>
             <TouchableOpacity
               activeOpacity={0.8}
               onPress={() => onRemove(image.uri)}
@@ -82,6 +92,12 @@ export const IssueImagePicker: React.FC<IssueImagePickerProps> = ({
           </>
         )}
       </View>
+
+      <AvatarPreviewModal
+        visible={previewUri !== null}
+        imageUrl={previewUri ?? undefined}
+        onClose={() => setPreviewUri(null)}
+      />
     </View>
   );
 };
