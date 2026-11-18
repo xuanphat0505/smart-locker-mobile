@@ -236,9 +236,7 @@ export function usePickupFlow({
           return;
         }
 
-        setStationCheck("passed");
-        setAuthCheck("checking");
-        setActuatorCheck("waiting");
+        // Ba bước phần cứng chỉ chuyển sang đạt khi cảm biến tủ báo về qua socket, API thành công chưa đủ để kết luận
         isPaymentPendingRef.current = false;
 
         safeNotification(Haptics.NotificationFeedbackType.Success,);
@@ -318,6 +316,7 @@ export function usePickupFlow({
     lockerCode,
     step,
     hasPendingFee,
+    setStationCheck,
     setAuthCheck,
     setActuatorCheck,
   });

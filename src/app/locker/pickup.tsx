@@ -25,7 +25,6 @@ import {
   PickupStatusHeader,
   HardwarePickupProgress,
   PickupActionFooter,
-  ParcelReadyView,
 } from "@/components/molecules/locker";
 import { parseLockerQr } from "@/utils/normalize";
 
@@ -185,17 +184,6 @@ export default function LockerPickupScreen() {
           </Text>
         </Pressable>
       </View>
-    );
-  }
-
-  // Tủ đã mở: chuyển sang màn hướng dẫn lấy hàng, logic cảm biến trong hook vẫn chạy phía sau
-  if (isUnlocked) {
-    return (
-      <ParcelReadyView
-        lockerCode={lockerCode}
-        onReceived={handleDone}
-        onNeedHelp={handleReportProblem}
-      />
     );
   }
 
