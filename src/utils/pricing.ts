@@ -87,7 +87,7 @@ export interface ComparisonItem {
   passHighlight?: boolean;
 }
 
-// Dựng bảng so sánh quyền lợi giữa tài khoản thường và Citibox Pass từ biểu phí của tòa nhà
+// Dựng bảng so sánh quyền lợi giữa tài khoản thường và Parcelyn Pass từ biểu phí của tòa nhà
 export const buildComparisonItems = (pricing: PricingSnapshot): ComparisonItem[] => {
   const { policy, tiers } = pricing;
   const tier1 = findTier(tiers, "TIER_1");

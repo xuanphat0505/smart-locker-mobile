@@ -1,19 +1,18 @@
 import React from "react";
 import { View, Text } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
-import { COLORS } from "@/constants/theme";
+import { BrandLogo } from "@/components/atoms";
 
 // Header chứa logo nhận diện thương hiệu và tiêu đề màn hình đăng nhập
 export const LoginHeader: React.FC = () => {
   return (
     <View className="mb-8">
       <View className="flex-row items-center mb-5">
-        <View className="w-10 h-10 rounded-xl bg-primary items-center justify-center mr-3">
-          <Ionicons name="cube" size={22} color={COLORS.onPrimary} />
+        <View className="mr-3">
+          <BrandLogo size={40} />
         </View>
         <View>
           <Text className="text-[20px] font-hanken-extrabold text-slate-900 tracking-[0.5px]">
-            SMART LOCKER
+            PARCELYN
           </Text>
           <Text className="text-[12px] font-geist text-slate-500">
             Intelligent Parcel Terminal

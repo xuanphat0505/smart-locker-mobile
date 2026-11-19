@@ -185,7 +185,7 @@ const PassReceiptCard: React.FC<{ receipt: SubscriptionReceipt }> = ({
   <View className="bg-slate-50 rounded-2xl p-4 mb-3 border border-slate-100">
     <View className="flex-row justify-between">
       <Text className="text-[14px] font-hanken-extrabold text-slate-900">
-        Citibox Pass
+        Parcelyn Pass
       </Text>
       <Text className="text-[14px] font-hanken-extrabold text-slate-900">
         {formatCurrency(receipt.amount)}

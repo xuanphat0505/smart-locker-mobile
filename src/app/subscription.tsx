@@ -25,7 +25,7 @@ import {
 } from "@/components/molecules/subscription";
 import { COLORS } from "@/constants/theme";
 
-// Màn hình trung tâm quản lý và đăng ký gói cư dân Citibox Pass với bảng so sánh trực quan
+// Màn hình trung tâm quản lý và đăng ký gói cư dân Parcelyn Pass với bảng so sánh trực quan
 export default function SubscriptionScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -68,7 +68,7 @@ export default function SubscriptionScreen() {
         </TouchableOpacity>
 
         <Text className="text-[17px] font-hanken-extrabold text-slate-900">
-          Citibox Pass
+          Parcelyn Pass
         </Text>
 
         <View className="w-10" />
@@ -88,7 +88,7 @@ export default function SubscriptionScreen() {
           />
         }
       >
-        {/* Thẻ trạng thái gói Citibox Pass */}
+        {/* Thẻ trạng thái gói Parcelyn Pass */}
         <SubscriptionStatusCard
           isActive={isActive}
           expiresAt={user?.subscriptionExpiresAt}
