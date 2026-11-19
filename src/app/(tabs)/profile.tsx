@@ -63,7 +63,7 @@ export default function ProfileScreen() {
       ? toStationConnectionStatus(user?.assignedLocker?.status)
       : liveStationStatus;
 
-  // Chuyển hướng đến màn hình chi tiết hoặc đăng ký gói Citibox Pass
+  // Chuyển hướng đến màn hình chi tiết hoặc đăng ký gói Parcelyn Pass
   const handlePressPass = () => {
     safeImpact();
     router.push("/subscription");
@@ -170,10 +170,10 @@ export default function ProfileScreen() {
         {/* Mục: Gói cước và tiện ích thanh toán */}
         <View className="mt-2 mb-1">
           <Text className="text-[12px] font-geist-bold text-slate-400 uppercase tracking-wider mb-2.5">
-            CITIBOX PASS & BILLING
+            PARCELYN PASS & BILLING
           </Text>
 
-          {/* Thẻ đặc quyền cư dân Citibox Pass phong cách sáng tinh gọn */}
+          {/* Thẻ đặc quyền cư dân Parcelyn Pass phong cách sáng tinh gọn */}
           <ResidentPassCard
             isActive={isPassActive(user)}
             expiresAt={user?.subscriptionExpiresAt}

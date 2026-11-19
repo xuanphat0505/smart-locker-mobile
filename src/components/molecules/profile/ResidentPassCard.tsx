@@ -14,7 +14,7 @@ export interface ResidentPassCardProps {
   onPress: () => void;
 }
 
-// Thẻ đặc quyền Citibox Pass hiển thị trạng thái gói dịch vụ tháng với phong cách sáng tinh gọn
+// Thẻ đặc quyền Parcelyn Pass hiển thị trạng thái gói dịch vụ tháng với phong cách sáng tinh gọn
 export const ResidentPassCard: React.FC<ResidentPassCardProps> = ({
   isActive,
   expiresAt,
@@ -46,7 +46,7 @@ export const ResidentPassCard: React.FC<ResidentPassCardProps> = ({
             </View>
             <View className="flex-1">
               <Text className="text-[10px] font-geist-bold uppercase tracking-wider text-emerald-700">
-                CITIBOX PASS • ACTIVE
+                PARCELYN PASS • ACTIVE
               </Text>
               <Text className="text-[15px] font-hanken-extrabold text-slate-900 mt-0.5" numberOfLines={1}>
                 Resident Priority Pass
@@ -109,7 +109,7 @@ export const ResidentPassCard: React.FC<ResidentPassCardProps> = ({
           <View className="flex-1">
             <View className="flex-row items-center">
               <Text className="text-[10px] font-geist-bold uppercase tracking-wider text-primary mr-1.5">
-                CITIBOX PASS
+                PARCELYN PASS
               </Text>
               <View className="bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200">
                 <Text className="text-[9px] font-geist-bold text-primary">PROMO</Text>

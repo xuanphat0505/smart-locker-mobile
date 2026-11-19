@@ -4,7 +4,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { COLORS, SHADOW } from "@/constants/theme";
 import { usePricingPolicy } from "@/hooks/payment";
 import { buildComparisonItems } from "@/utils/pricing";
-// Bảng so sánh quyền lợi và bài toán chi phí giữa tài khoản thường và Citibox Pass
+// Bảng so sánh quyền lợi và bài toán chi phí giữa tài khoản thường và Parcelyn Pass
 export const SubscriptionBenefitsList: React.FC = () => {
   const pricing = usePricingPolicy();
   const comparisonItems = buildComparisonItems(pricing);
@@ -37,7 +37,7 @@ export const SubscriptionBenefitsList: React.FC = () => {
         </View>
         <View className="w-28 items-center bg-primary/10 py-1 rounded-lg border border-primary/20">
           <Text className="text-[11px] font-geist-bold text-primary">
-            Citibox Pass
+            Parcelyn Pass
           </Text>
         </View>
       </View>

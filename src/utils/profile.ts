@@ -1,6 +1,6 @@
 import type { AssignedLocker, UserProfile } from "@/types/auth.interface";
 
-// Gói Citibox Pass chỉ còn hiệu lực khi đang ACTIVE và chưa quá hạn
+// Gói Parcelyn Pass chỉ còn hiệu lực khi đang ACTIVE và chưa quá hạn
 export const isPassActive = (user?: UserProfile | null): boolean =>
   user?.subscriptionStatus === "ACTIVE" &&
   Boolean(user?.subscriptionExpiresAt) &&

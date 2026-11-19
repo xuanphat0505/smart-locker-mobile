@@ -16,7 +16,7 @@ interface DashboardHeaderProps {
   onAvatarPress?: () => void;
 }
 
-// Header trang chủ chuẩn phong cách Citibox với avatar, thương hiệu, chuông báo và lời chào cá nhân hóa
+// Header trang chủ với avatar, thương hiệu, chuông báo và lời chào cá nhân hóa
 export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
   userName,
   avatarUrl,
@@ -48,10 +48,11 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
           />
         </TouchableOpacity>
 
-        {/* Logo thương hiệu citibox / SmartLocker ở chính giữa */}
+        {/* Logo và tên thương hiệu PARCELYN ở chính giữa */}
         <View className="flex-row items-center">
-          <Text className="text-[20px] font-hanken-extrabold tracking-tight text-slate-900">
-            citi<Text className="text-slate-400 font-hanken-extrabold">box</Text>
+          {/* <BrandLogo size={28} /> */}
+          <Text className="text-[18px] font-hanken-extrabold tracking-[0.5px] text-slate-900 ml-2">
+            PARCE<Text className="text-slate-400 font-hanken-extrabold">LYN</Text>
           </Text>
         </View>
 

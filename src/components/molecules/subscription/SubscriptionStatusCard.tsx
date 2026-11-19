@@ -11,7 +11,7 @@ export interface SubscriptionStatusCardProps {
   loading?: boolean;
 }
 
-// Khối tiêu đề mở hiển thị trạng thái và thông tin gói Citibox Pass không dùng thẻ bo góc
+// Khối tiêu đề mở hiển thị trạng thái và thông tin gói Parcelyn Pass không dùng thẻ bo góc
 export const SubscriptionStatusCard: React.FC<SubscriptionStatusCardProps> = ({
   isActive,
   expiresAt,
@@ -28,7 +28,7 @@ export const SubscriptionStatusCard: React.FC<SubscriptionStatusCardProps> = ({
         <View className="flex-row items-center">
           <View className="w-2 h-2 rounded-full bg-primary mr-2" />
           <Text className="text-[11px] font-geist-bold uppercase tracking-wider text-primary">
-            CITIBOX RESIDENT PASS
+            PARCELYN RESIDENT PASS
           </Text>
         </View>
 
