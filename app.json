@@ -13,6 +13,7 @@
       "bundleIdentifier": "com.phattran0123.mobile"
     },
     "android": {
+      "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
         "backgroundColor": "#081427",
         "foregroundImage": "./assets/images/android-icon-foreground-2.png",

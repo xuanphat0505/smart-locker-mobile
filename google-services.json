@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "524699228986",
+    "project_id": "smart-locker-datn",
+    "storage_bucket": "smart-locker-datn.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:524699228986:android:378605ac1bf413dbcb4e03",
+        "android_client_info": {
+          "package_name": "com.phattran0123.mobile"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC0BWlUdPXOKXLsr1sSbrK-OMoyhXc2nEA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
