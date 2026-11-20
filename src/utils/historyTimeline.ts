@@ -1,5 +1,6 @@
 import { ShipmentItem } from "@/store/useLockerStore";
 import { formatClock, toValidDate } from "@/utils/format";
+import { wasExpiredBeforeReturn } from "@/utils/shipmentStatus";
 
 export interface HistoryEvent {
   id: string;
@@ -101,9 +102,7 @@ const buildShipmentEvents = (item: ShipmentItem) => {
 
   // Mốc quá hạn hiện cho kiện đang quá hạn, hoặc kiện đã thu hồi sau khi hết hạn lưu kho
   // (kiện thu hồi cũ chưa có thời điểm thu hồi được giữ nguyên cách hiển thị trước đây)
-  const wasOverdueBeforeReturn =
-    item.status === "RETURNED" && (!returnedAt || (!!expiredAt && expiredAt <= returnedAt));
-  const isOverdue = item.status === "OVERDUE" || wasOverdueBeforeReturn;
+  const isOverdue = item.status === "OVERDUE" || wasExpiredBeforeReturn(item);
   if (isOverdue && expiredAt) events.push(buildEvent("overdue", item, expiredAt));
 
   return events;

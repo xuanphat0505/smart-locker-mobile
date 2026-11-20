@@ -170,6 +170,16 @@ export const isShipmentOverdue = (s: ShipmentItem): boolean =>
 export const isShipmentDelivered = (s: ShipmentItem): boolean =>
   s.status === "PICKED_UP" || s.status === "delivered";
 
+// Kiểm tra kiện hàng đã bị Ban Quản Lý thu hồi về kho
+export const isShipmentReturned = (s: ShipmentItem): boolean => s.status === "RETURNED";
+
+// Kiện bị thu hồi sau khi hết hạn lưu kho; kiện thu hồi cũ chưa có thời điểm thu hồi được coi là đã hết hạn nếu có hạn lưu
+export const wasExpiredBeforeReturn = (s: ShipmentItem): boolean => {
+  if (!isShipmentReturned(s) || !s.expiredAt) return false;
+  if (!s.returnedAt) return true;
+  return new Date(s.expiredAt).getTime() <= new Date(s.returnedAt).getTime();
+};
+
 // Kiểm tra kiện hàng có thể mở tủ để nhận: còn chờ lấy hoặc đã quá hạn lưu kho
 export const canUnlockShipment = (s: ShipmentItem): boolean =>
   isShipmentReady(s) || isShipmentOverdue(s);
