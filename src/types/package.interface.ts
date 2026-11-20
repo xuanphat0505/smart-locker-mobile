@@ -87,6 +87,7 @@ export interface PackageItem {
   droppedOffAt: string;
   expiredAt: string;
   pickedUpAt?: string;
+  returnedAt?: string;
   note?: string;
 }
 
@@ -143,6 +144,7 @@ export interface PackageDetail {
   status: PackageStatus;
   droppedOffAt: string;
   pickedUpAt?: string;
+  returnedAt?: string;
   expiredAt: string;
   note?: string;
   createdAt: string;

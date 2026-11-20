@@ -43,6 +43,7 @@ type SharedPackageFields = Pick<
   | "droppedOffAt"
   | "expiredAt"
   | "pickedUpAt"
+  | "returnedAt"
 >;
 
 // Chuyển đổi Box từ API Backend sang LockerItem hiển thị trên giao diện 2D
@@ -79,6 +80,7 @@ const buildSharedShipmentFields = (pkg: SharedPackageFields) => {
     status: pkg.status,
     droppedOffAt: pkg.droppedOffAt,
     pickedUpAt: pkg.pickedUpAt,
+    returnedAt: pkg.returnedAt,
     expiredAt: pkg.expiredAt,
     expiresInMinutes: calcRemainingMinutes(pkg.expiredAt),
     carrier: pkg.carrierName,
