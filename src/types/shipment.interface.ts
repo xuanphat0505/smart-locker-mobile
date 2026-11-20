@@ -30,6 +30,7 @@ export interface ShipmentItem {
   createdAt: string;
   droppedOffAt?: string;
   pickedUpAt?: string;
+  returnedAt?: string;
   expiredAt?: string;
   expiresInMinutes: number;
   carrier: string;

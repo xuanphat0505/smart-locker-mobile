@@ -14,7 +14,79 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useShipments } from "@/hooks/shipments/useShipments";
 import { LoadMoreFooter } from "@/components/molecules/common/LoadMoreFooter";
 import { COLORS, SHADOW } from "@/constants/theme";
-import { HistoryDayGroup, convertShipmentsToHistory } from "@/utils/historyTimeline";
+import {
+  HistoryDayGroup,
+  HistoryEvent,
+  convertShipmentsToHistory,
+} from "@/utils/historyTimeline";
+
+// Năm hiện tại, tính một lần để không ẩn/hiện nhãn năm bằng phép tính lặp ở mỗi lần render
+const CURRENT_YEAR = String(new Date().getFullYear());
+
+// Hai mốc liền kề chỉ được nối bằng thanh dọc khi cùng thuộc một đơn
+const isSameShipment = (current: HistoryEvent, next?: HistoryEvent): boolean =>
+  !!next && !!current.shipmentId && current.shipmentId === next.shipmentId;
+
+// Một mốc sự kiện: thanh dọc chỉ nối tới mốc kế tiếp của cùng đơn, khác đơn thì ngăn bằng vạch mảnh
+const HistoryEventRow = React.memo(function HistoryEventRow({
+  event,
+  isLast,
+  isLinkedToNext,
+  onSelectShipment,
+}: {
+  event: HistoryEvent;
+  isLast: boolean;
+  isLinkedToNext: boolean;
+  onSelectShipment: (id?: string) => void;
+}) {
+  const spacingClass = isLinkedToNext
+    ? "pb-3"
+    : isLast
+      ? ""
+      : "pb-4 mb-4 border-b border-slate-100";
+
+  return (
+    <View className="flex-row items-stretch">
+      {/* Cột timeline: chấm trạng thái và thanh nối trong phạm vi một đơn */}
+      <View className="items-center mr-3 w-4 shrink-0">
+        <View className="w-3.5 h-3.5 rounded-full items-center justify-center mt-1 bg-slate-50 border border-slate-200">
+          <View className={`w-2 h-2 rounded-full ${event.dotColor}`} />
+        </View>
+        {isLinkedToNext && <View className="w-[1.5px] bg-slate-200 flex-1 my-1" />}
+      </View>
+
+      {/* Nội dung chi tiết của sự kiện */}
+      <TouchableOpacity
+        activeOpacity={0.8}
+        onPress={() => onSelectShipment(event.shipmentId)}
+        accessibilityRole="button"
+        accessibilityLabel={`${event.statusText}, ${event.title}, ${event.time}`}
+        className={`flex-1 ${spacingClass}`}
+      >
+        <View className="flex-row items-center justify-between mb-0.5">
+          <Text className="text-[11px] font-geist-medium text-slate-400">
+            {event.time}
+          </Text>
+          <Text className={`text-[12px] font-geist-bold ${event.statusColor}`}>
+            {event.statusText}
+          </Text>
+        </View>
+        <Text
+          className="text-[14px] font-hanken-extrabold text-slate-900"
+          numberOfLines={1}
+          ellipsizeMode="middle"
+        >
+          {event.title}
+        </Text>
+        {event.details && (
+          <Text className="text-[12px] font-hanken text-slate-500 mt-0.5" numberOfLines={1}>
+            {event.details}
+          </Text>
+        )}
+      </TouchableOpacity>
+    </View>
+  );
+});
 
 // Một nhóm ngày trong dòng thời gian, bọc memo để chỉ dựng lại khi dữ liệu nhóm đổi
 const HistoryDayGroupRow = React.memo(function HistoryDayGroupRow({
@@ -34,7 +106,7 @@ const HistoryDayGroupRow = React.memo(function HistoryDayGroupRow({
         <Text className="text-[11px] font-geist-bold text-slate-400 uppercase mt-0.5">
           {group.month}
         </Text>
-        {group.year !== String(new Date().getFullYear()) && (
+        {group.year !== CURRENT_YEAR && (
           <Text className="text-[10px] font-geist-medium text-slate-300">{group.year}</Text>
         )}
       </View>
@@ -45,58 +117,15 @@ const HistoryDayGroupRow = React.memo(function HistoryDayGroupRow({
         style={SHADOW.card}
       >
         {group.events.map((event, eventIndex) => {
-          const isLast = eventIndex === group.events.length - 1;
-
+          const nextEvent = group.events[eventIndex + 1];
           return (
-            <View key={event.id} className="flex-row items-stretch">
-              {/* Cột thanh timeline dọc kết nối các sự kiện trong ngày */}
-              <View className="items-center mr-3 w-4 shrink-0">
-                {/* Nút mốc trạng thái */}
-                <View className="w-3.5 h-3.5 rounded-full items-center justify-center mt-1 bg-slate-50 border border-slate-200">
-                  <View
-                    className={`w-2 h-2 rounded-full ${event.dotColor}`}
-                  />
-                </View>
-
-                {/* Thanh kẻ dọc liên kết đến sự kiện tiếp theo */}
-                {!isLast && (
-                  <View className="w-[1.5px] bg-slate-200 flex-1 my-1" />
-                )}
-              </View>
-
-              {/* Nội dung chi tiết của sự kiện */}
-              <TouchableOpacity
-                activeOpacity={0.8}
-                onPress={() => onSelectShipment(event.shipmentId)}
-                className={`flex-1 ${!isLast ? "pb-4" : ""}`}
-              >
-                <View className="flex-row items-center justify-between mb-0.5">
-                  <Text className="text-[11px] font-geist-medium text-slate-400">
-                    {event.time}
-                  </Text>
-                  <Text
-                    className={`text-[11px] font-geist-bold uppercase tracking-wide ${event.statusColor}`}
-                  >
-                    {event.statusText}
-                  </Text>
-                </View>
-                <Text
-                  className="text-[14px] font-hanken-extrabold text-slate-900"
-                  numberOfLines={1}
-                  ellipsizeMode="middle"
-                >
-                  {event.title}
-                </Text>
-                {event.details && (
-                  <Text
-                    className="text-[12px] font-hanken text-slate-500 mt-0.5"
-                    numberOfLines={1}
-                  >
-                    {event.details}
-                  </Text>
-                )}
-              </TouchableOpacity>
-            </View>
+            <HistoryEventRow
+              key={event.id}
+              event={event}
+              isLast={!nextEvent}
+              isLinkedToNext={isSameShipment(event, nextEvent)}
+              onSelectShipment={onSelectShipment}
+            />
           );
         })}
       </View>
