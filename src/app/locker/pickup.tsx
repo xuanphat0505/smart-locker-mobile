@@ -77,6 +77,7 @@ export default function LockerPickupScreen() {
     step,
     isUnlocked,
     isError,
+    isManualUnlockRequired,
     errorMessage,
     stationLatency,
     stationCheck,
@@ -286,8 +287,10 @@ export default function LockerPickupScreen() {
           isError={isError}
           isNearby={isNearby}
           isBleScanning={isBleScanning}
+          isManualUnlockRequired={isManualUnlockRequired}
           lockerCode={lockerCode}
           targetStation={targetStation}
+          stationCheck={stationCheck}
           authCheck={authCheck}
           actuatorCheck={actuatorCheck}
           ctaOpacity={ctaOpacity}

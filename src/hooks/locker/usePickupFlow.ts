@@ -82,6 +82,9 @@ export function usePickupFlow({
   const [actuatorCheck, setActuatorCheck] =
     useState<AccessRowStatus>("waiting");
   const [stationLatency, setStationLatency] = useState<number | null>(null);
+  // Chỉ true khi tự động mở khóa bị chặn (hủy vân tay) và người dùng phải bấm nút mở tủ thủ công
+  const [isManualUnlockRequired, setIsManualUnlockRequired] =
+    useState<boolean>(false);
 
   // Cập nhật trạng thái các bước kiểm tra phần cứng theo tình trạng nợ phí của kiện hàng
   useEffect(() => {
@@ -145,6 +148,7 @@ export function usePickupFlow({
           : undefined;
 
       isUnlockingRef.current = true;
+      setIsManualUnlockRequired(false);
 
       setStep("verifying");
       setErrorMessage("");
@@ -185,6 +189,7 @@ export function usePickupFlow({
             isUnlockingRef.current = false;
             // Giữ cờ để không tự bật lại hộp thoại vân tay, người dùng phải bấm nút mở tủ
             hasAutoUnlockedRef.current = true;
+            setIsManualUnlockRequired(true);
             return;
           }
         }
@@ -328,6 +333,7 @@ export function usePickupFlow({
     step,
     isUnlocked,
     isError,
+    isManualUnlockRequired,
     errorMessage,
     stationCheck,
     authCheck,
