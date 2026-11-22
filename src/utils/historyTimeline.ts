@@ -1,5 +1,6 @@
 import { ShipmentItem } from "@/store/useLockerStore";
 import { formatClock, toValidDate } from "@/utils/format";
+import { wasExpiredBeforeReturn } from "@/utils/shipmentStatus";
 
 export interface HistoryEvent {
   id: string;
@@ -47,6 +48,11 @@ const TIMELINE_STYLES = {
     statusColor: "text-red-600",
     dotColor: "bg-red-500",
   },
+  returned: {
+    statusText: "Returned",
+    statusColor: "text-purple-600",
+    dotColor: "bg-purple-500",
+  },
   cancelled: {
     statusText: "Cancelled",
     statusColor: "text-slate-500",
@@ -90,33 +96,62 @@ const buildShipmentEvents = (item: ShipmentItem) => {
   if (droppedAt) events.push(buildEvent("deposited", item, droppedAt));
   if (pickedAt) events.push(buildEvent("pickedUp", item, pickedAt));
 
-  // Mốc quá hạn chỉ hiện cho kiện chưa được nhận và đã quá hạn lưu kho
-  const isOverdue = item.status === "OVERDUE" || item.status === "RETURNED";
+  // Mốc thu hồi chỉ có khi server đã ghi nhận thời điểm Ban Quản Lý thu hồi kiện về kho
+  const returnedAt = item.status === "RETURNED" ? toValidDate(item.returnedAt) : null;
+  if (returnedAt) events.push(buildEvent("returned", item, returnedAt));
+
+  // Mốc quá hạn hiện cho kiện đang quá hạn, hoặc kiện đã thu hồi sau khi hết hạn lưu kho
+  // (kiện thu hồi cũ chưa có thời điểm thu hồi được giữ nguyên cách hiển thị trước đây)
+  const isOverdue = item.status === "OVERDUE" || wasExpiredBeforeReturn(item);
   if (isOverdue && expiredAt) events.push(buildEvent("overdue", item, expiredAt));
 
   return events;
 };
 
-// Chuyển danh sách bưu kiện từ API sang dòng thời gian nhóm theo ngày, mới nhất lên đầu
+type DatedEvent = { date: Date; event: HistoryEvent };
+
+// Khóa ngày dạng năm-tháng-ngày để so sánh và gom nhóm theo ngày
+const getDayKey = (date: Date): string =>
+  `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
+
+// Nhãn ngày ngắn như "22 Oct", dùng để chú thích mốc nằm ở ngày khác với nhóm đang hiển thị
+const formatShortDate = (date: Date): string => {
+  const month = MONTH_NAMES[date.getMonth()];
+  return `${date.getDate()} ${month[0]}${month.slice(1).toLowerCase()}`;
+};
+
+// Mốc cũ hơn ngày của nhóm được kèm ngày để người xem biết nó diễn ra trước đó
+const labelEventTime = ({ date, event }: DatedEvent, groupDate: Date): HistoryEvent =>
+  getDayKey(date) === getDayKey(groupDate)
+    ? event
+    : { ...event, time: `${formatShortDate(date)} · ${event.time}` };
+
+// Chuyển danh sách bưu kiện từ API sang dòng thời gian: mỗi đơn nằm trọn một khối dưới ngày của mốc mới nhất,
+// các mốc cũ hơn của đơn đó (ví dụ gửi hôm trước) được kèm ngày để vòng đời hiện liền mạch
 export const convertShipmentsToHistory = (items: ShipmentItem[]): HistoryDayGroup[] => {
-  const allEvents = items.flatMap(buildShipmentEvents);
-  allEvents.sort((a, b) => b.date.getTime() - a.date.getTime());
+  const shipmentEvents = items
+    .map((item) =>
+      buildShipmentEvents(item).sort((a, b) => b.date.getTime() - a.date.getTime()),
+    )
+    .filter((events) => events.length > 0)
+    .sort((a, b) => b[0].date.getTime() - a[0].date.getTime());
 
   const groupMap = new Map<string, HistoryDayGroup>();
 
-  allEvents.forEach(({ date, event }) => {
-    const key = `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
+  shipmentEvents.forEach((events) => {
+    const latestDate = events[0].date;
+    const key = getDayKey(latestDate);
 
     if (!groupMap.has(key)) {
       groupMap.set(key, {
         id: key,
-        day: String(date.getDate()).padStart(2, "0"),
-        month: MONTH_NAMES[date.getMonth()],
-        year: String(date.getFullYear()),
+        day: String(latestDate.getDate()).padStart(2, "0"),
+        month: MONTH_NAMES[latestDate.getMonth()],
+        year: String(latestDate.getFullYear()),
         events: [],
       });
     }
-    groupMap.get(key)!.events.push(event);
+    groupMap.get(key)!.events.push(...events.map((e) => labelEventTime(e, latestDate)));
   });
 
   return Array.from(groupMap.values());

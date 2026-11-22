@@ -3,6 +3,7 @@ import { View, Text } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { COLORS, SHADOW } from "@/constants/theme";
 import { ShipmentItem } from "@/store/useLockerStore";
+import { isShipmentReturned, wasExpiredBeforeReturn } from "@/utils/shipmentStatus";
 
 export interface TrackingStep {
   id: string;
@@ -11,7 +12,6 @@ export interface TrackingStep {
   icon: keyof typeof Ionicons.glyphMap;
   isCompleted: boolean;
   isActive?: boolean;
-  isWarning?: boolean;
 }
 
 interface TrackingTimelineProps {
@@ -41,6 +41,7 @@ export const generateTrackingSteps = (shipment: ShipmentItem): TrackingStep[] =>
     shipment.status === "overdue" ||
     (shipment.expiredAt != null && new Date(shipment.expiredAt) < new Date());
   const isPickedUp = shipment.status === "PICKED_UP";
+  const isReturned = isShipmentReturned(shipment);
 
   // Mốc 1: Đơn vị vận chuyển phát hàng đi
   steps.push({
@@ -58,7 +59,7 @@ export const generateTrackingSteps = (shipment: ShipmentItem): TrackingStep[] =>
     time: formatTrackingDate(shipment.droppedOffAt || shipment.createdAt),
     icon: "file-tray-full-outline",
     isCompleted: true,
-    isActive: !isPickedUp && !isOverdue,
+    isActive: !isPickedUp && !isOverdue && !isReturned,
   });
 
   // Mốc 3: Trạng thái hiện tại hoặc kết quả nhận hàng của cư dân
@@ -71,6 +72,26 @@ export const generateTrackingSteps = (shipment: ShipmentItem): TrackingStep[] =>
       isCompleted: true,
       isActive: true,
     });
+  } else if (isReturned) {
+    // Kiện bị thu hồi: chỉ hiện mốc hết hạn khi nó thật sự xảy ra trước lúc thu hồi, rồi đến mốc thu hồi
+    if (wasExpiredBeforeReturn(shipment)) {
+      steps.push({
+        id: "deadline",
+        title: "Storage expired",
+        time: formatTrackingDate(shipment.expiredAt),
+        icon: "alert-circle-outline",
+        isCompleted: true,
+        // isWarning: true,
+      });
+    }
+    steps.push({
+      id: "returned",
+      title: "Returned to storage",
+      time: formatTrackingDate(shipment.returnedAt),
+      icon: "arrow-undo-outline",
+      isCompleted: true,
+      isActive: true,
+    });
   } else if (isOverdue) {
     steps.push({
       id: "deadline",
@@ -78,7 +99,6 @@ export const generateTrackingSteps = (shipment: ShipmentItem): TrackingStep[] =>
       time: formatTrackingDate(shipment.expiredAt),
       icon: "alert-circle-outline",
       isCompleted: true,
-      isWarning: true,
     });
   } else {
     steps.push({
@@ -117,10 +137,6 @@ export const TrackingTimeline: React.FC<TrackingTimelineProps> = ({
                 <View className="w-3.5 h-3.5 rounded-full bg-primary items-center justify-center my-1.5">
                   <View className="w-1.5 h-1.5 rounded-full bg-white" />
                 </View>
-              ) : step.isWarning ? (
-                <View className="w-3.5 h-3.5 rounded-full bg-red-500 items-center justify-center my-1.5">
-                  <View className="w-1.5 h-1.5 rounded-full bg-white" />
-                </View>
               ) : (
                 <View className="w-2.5 h-2.5 rounded-full bg-slate-200 my-2" />
               )}
@@ -141,9 +157,7 @@ export const TrackingTimeline: React.FC<TrackingTimelineProps> = ({
                   name={step.icon}
                   size={18}
                   color={
-                    step.isWarning
-                      ? "#EF4444"
-                      : step.isActive
+                    step.isActive
                         ? COLORS.primary
                         : "#475569"
                   }
@@ -153,7 +167,7 @@ export const TrackingTimeline: React.FC<TrackingTimelineProps> = ({
               <View className="flex-1">
                 <Text
                   className={`text-[14px] font-hanken-bold leading-5 ${
-                    step.isWarning ? "text-red-600" : "text-slate-900"
+                     "text-slate-900"
                   }`}
                 >
                   {step.title}

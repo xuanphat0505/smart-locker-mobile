@@ -16,8 +16,10 @@ export interface PickupActionFooterProps {
   isError: boolean;
   isNearby: boolean;
   isBleScanning: boolean;
+  isManualUnlockRequired?: boolean;
   lockerCode: string;
   targetStation: string;
+  stationCheck: AccessRowStatus;
   authCheck: AccessRowStatus;
   actuatorCheck: AccessRowStatus;
   ctaOpacity: Animated.Value;
@@ -39,8 +41,10 @@ export const PickupActionFooter: React.FC<PickupActionFooterProps> = ({
   isError,
   isNearby,
   isBleScanning,
+  isManualUnlockRequired = false,
   lockerCode,
   targetStation,
+  stationCheck,
   authCheck,
   actuatorCheck,
   ctaOpacity,
@@ -54,6 +58,12 @@ export const PickupActionFooter: React.FC<PickupActionFooterProps> = ({
   feeAmount,
   onPayPress,
 }) => {
+  // Chỉ cho hoàn tất khi cả ba bước phần cứng (nhả chốt, lấy hàng, đóng cửa) đã đạt
+  const isAllStepsPassed =
+    stationCheck === "passed" &&
+    authCheck === "passed" &&
+    actuatorCheck === "passed";
+
   return (
     <>
       {isUnlocked ? (
@@ -63,26 +73,26 @@ export const PickupActionFooter: React.FC<PickupActionFooterProps> = ({
             transform: [{ translateY: ctaTranslate }],
           }}
         >
-          <TouchableOpacity
-            activeOpacity={0.88}
-            onPress={handleDone}
-            className="h-[54px] rounded-full bg-[#111315] border border-[#272A30] items-center justify-center flex-row"
-            style={SHADOW.darkCard}
-          >
-            <Ionicons
-              name={actuatorCheck === "passed" ? "checkmark-done" : "checkmark"}
-              size={18}
-              color={COLORS.onPrimary}
-              className="mr-1.5"
-            />
-            <Text className="text-[15px] font-hanken-extrabold text-white tracking-wide ml-1.5">
-              {actuatorCheck === "passed"
-                ? "Pickup Completed"
-                : authCheck === "passed"
-                ? "Close Door or Tap to Finish"
-                : "Collected & Done"}
-            </Text>
-          </TouchableOpacity>
+          {isAllStepsPassed ? (
+            <TouchableOpacity
+              activeOpacity={0.88}
+              onPress={handleDone}
+              className="h-[54px] rounded-full bg-[#111315] border border-[#272A30] items-center justify-center flex-row"
+              style={SHADOW.darkCard}
+            >
+              <Ionicons name="checkmark-done" size={18} color={COLORS.onPrimary} />
+              <Text className="text-[15px] font-hanken-extrabold text-white tracking-wide ml-2">
+                Pickup Completed
+              </Text>
+            </TouchableOpacity>
+          ) : (
+            <View className="h-[54px] rounded-full bg-white border border-slate-200 items-center justify-center flex-row">
+              <ActivityIndicator size="small" color={COLORS.primary} />
+              <Text className="text-[13px] font-hanken-bold text-slate-600 ml-2.5">
+                Waiting for locker sensors...
+              </Text>
+            </View>
+          )}
         </Animated.View>
       ) : isError ? (
         <View className="gap-2.5">
@@ -147,12 +157,15 @@ export const PickupActionFooter: React.FC<PickupActionFooterProps> = ({
             </Text>
           </TouchableOpacity>
         </View>
-      ) : step === "verifying" ? (
+      ) : step === "verifying" || (isNearby && !isManualUnlockRequired) ? (
+        // Đã ở gần và tự động mở khóa sắp chạy thì hiện trạng thái chờ, không hiện nút bấm thủ công
         <View className="h-[54px] rounded-full bg-white border border-slate-200 items-center justify-center">
           <View className="flex-row items-center">
             <ActivityIndicator size="small" color={COLORS.primary} />
             <Text className="text-[13px] font-hanken-bold text-slate-600 ml-2.5">
-              Verifying access permissions...
+              {step === "verifying"
+                ? "Verifying access permissions..."
+                : "Preparing to unlock..."}
             </Text>
           </View>
         </View>
