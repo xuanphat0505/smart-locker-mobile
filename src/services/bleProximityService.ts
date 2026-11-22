@@ -7,6 +7,9 @@ export const LOCKER_SERVICE_UUID = "4fafc201-1fb5-459e-8fcc-c5c9c331914b";
 // Ngưỡng RSSI kích hoạt mở khóa tương đương bán kính khoảng 1 đến 3 mét
 export const PROXIMITY_RSSI_THRESHOLD = -68;
 
+// Ngưỡng RSSI để rời vùng gần thấp hơn ngưỡng vào, tạo độ trễ chống nhảy qua lại sát ngưỡng
+export const PROXIMITY_RSSI_LEAVE_THRESHOLD = -75;
+
 export interface ProximityScanResult {
   rssi: number;
   estimatedDistanceMeters: number;
@@ -18,6 +21,7 @@ class BleProximityService {
   private isScanning: boolean = false;
   private isNativeSupported: boolean = false;
   private recentRssiSamples: number[] = [];
+  private wasNearby: boolean = false;
 
   constructor() {
     this.initBleManager();
@@ -124,6 +128,7 @@ class BleProximityService {
     }
 
     this.recentRssiSamples = [];
+    this.wasNearby = false;
     this.isScanning = true;
 
     try {
@@ -145,7 +150,13 @@ class BleProximityService {
           if (isMatchedCode && typeof device.rssi === "number") {
             const smoothedRssi = this.smoothRssi(device.rssi);
             const distance = this.estimateDistance(smoothedRssi);
-            const isNearby = smoothedRssi >= PROXIMITY_RSSI_THRESHOLD;
+            // Đang ở gần thì chỉ rời khi RSSI tụt dưới ngưỡng rời, chưa ở gần thì phải vượt ngưỡng vào
+            const isNearby =
+              smoothedRssi >=
+              (this.wasNearby
+                ? PROXIMITY_RSSI_LEAVE_THRESHOLD
+                : PROXIMITY_RSSI_THRESHOLD);
+            this.wasNearby = isNearby;
 
             onResult({
               rssi: smoothedRssi,
