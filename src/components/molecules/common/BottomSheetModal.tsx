@@ -6,12 +6,11 @@ import {
   TouchableOpacity,
   Pressable,
   Animated,
-  KeyboardAvoidingView,
-  Platform,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useSwipeDownModal } from "@/hooks/ui/useSwipeDownModal";
+import { useKeyboardHeight } from "@/hooks/ui/useKeyboardHeight";
 import { COLORS } from "@/constants/theme";
 
 export interface BottomSheetModalChildrenProps {
@@ -65,6 +64,8 @@ export function BottomSheetModal({
   const insets = useSafeAreaInsets();
   const { translateY, backdropOpacity, handleDismiss, panHandlers } =
     useSwipeDownModal({ visible, onClose });
+  // Chỉ theo dõi bàn phím khi hộp thoại có ô nhập liệu và đang hiển thị
+  const keyboardHeight = useKeyboardHeight(avoidKeyboard && visible);
 
   const shouldShowClose = showCloseButton ?? (titleAlign !== "center");
 
@@ -72,15 +73,12 @@ export function BottomSheetModal({
     <Modal
       visible={visible}
       transparent
+      statusBarTranslucent
+      navigationBarTranslucent
       animationType="none"
       onRequestClose={handleDismiss}
     >
-      {/* Khi có ô nhập liệu, đẩy hộp thoại lên trên bàn phím */}
-      <KeyboardAvoidingView
-        enabled={avoidKeyboard}
-        behavior={Platform.OS === "ios" ? "padding" : "height"}
-        className="flex-1 justify-end"
-      >
+      <View className="flex-1 justify-end">
         {/* Lớp nền mờ đồng bộ độ mờ theo khoảng cách kéo */}
         <Animated.View
           style={{ opacity: backdropOpacity }}
@@ -95,7 +93,13 @@ export function BottomSheetModal({
         <Animated.View
           style={[
             { transform: [{ translateY }] },
-            { paddingBottom: Math.max(insets.bottom, minBottomPadding) },
+            // Có bàn phím thì chân hộp thoại đặt sát mép trên bàn phím, bàn phím đã phủ vùng thanh điều hướng
+            {
+              paddingBottom:
+                keyboardHeight > 0
+                  ? keyboardHeight + 12
+                  : Math.max(insets.bottom, minBottomPadding),
+            },
           ]}
           className={`bg-white rounded-t-[28px] border-t border-slate-100 px-5 pt-3 ${maxHeightClass} ${containerClassName}`.trim()}
         >
@@ -161,7 +165,7 @@ export function BottomSheetModal({
             ? children({ dismiss: handleDismiss })
             : children}
         </Animated.View>
-      </KeyboardAvoidingView>
+      </View>
     </Modal>
   );
 }
