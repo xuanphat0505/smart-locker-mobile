@@ -147,8 +147,8 @@ export default function ResetPasswordScreen() {
         newPassword,
       );
       showSuccessToast(
-        "Success",
-        response.message || "Password has been reset successfully!",
+        "Password updated",
+        response.message || "You can now sign in with your new password.",
       );
       router.replace({
         pathname: "/(auth)/login",
@@ -195,32 +195,27 @@ export default function ResetPasswordScreen() {
           <View>
             {/* Header tiêu đề */}
             <View className="mb-6">
-              <Text className="text-[26px] font-hanken-extrabold text-slate-900 mb-2 tracking-tight">
-                Reset Password
+              <Text className="text-2xl font-hanken-bold text-slate-900 mb-2">
+                Reset password
               </Text>
               <Text className="text-[14px] font-geist text-slate-500 leading-[22px]">
-                Enter the 6-digit verification code sent to your email and create a new secure password.
+                Enter the 6-digit code we emailed you, then choose a new password.
               </Text>
             </View>
 
             {/* Thông tin tài khoản nhận mã */}
             {params.email ? (
-              <View className="flex-row items-center justify-between p-3.5 bg-white rounded-xl border border-slate-200 mb-6">
-                <View className="flex-row items-center flex-1 mr-2">
-                  <View className="w-8 h-8 rounded-lg bg-slate-100 items-center justify-center mr-3 border border-slate-200">
-                    <Ionicons name="mail-outline" size={16} color={COLORS.primary} />
-                  </View>
-                  <View className="flex-1">
-                    <Text className="text-[11px] font-geist text-slate-500 uppercase tracking-wider">
-                      Account Email
-                    </Text>
-                    <Text
-                      className="text-[14px] font-geist-semibold text-slate-900"
-                      numberOfLines={1}
-                    >
-                      {email}
-                    </Text>
-                  </View>
+              <View className="flex-row items-center justify-between p-4 bg-white rounded-xl border border-slate-200 mb-6">
+                <View className="flex-1 mr-3">
+                  <Text className="text-[13px] font-geist text-slate-500 mb-0.5">
+                    Account email
+                  </Text>
+                  <Text
+                    className="text-[14px] font-geist-semibold text-slate-900"
+                    numberOfLines={1}
+                  >
+                    {email}
+                  </Text>
                 </View>
                 <TouchableOpacity
                   onPress={() => router.back()}
@@ -235,7 +230,7 @@ export default function ResetPasswordScreen() {
             ) : (
               <View className="mb-6">
                 <AppTextInput
-                  label="Account Email"
+                  label="Account email"
                   leftIcon="mail-outline"
                   placeholder="name@example.com"
                   value={email}
@@ -252,8 +247,8 @@ export default function ResetPasswordScreen() {
 
             {/* Khối nhập mã xác thực OTP 6 số */}
             <View className="mb-4">
-              <Text className="text-[12px] font-geist-bold text-slate-600 uppercase tracking-wider mb-1">
-                Verification Code
+              <Text className="text-[13px] font-geist text-on-surface-variant mb-1.5">
+                Verification code
               </Text>
               <OTPInputField
                 length={6}
@@ -270,15 +265,15 @@ export default function ResetPasswordScreen() {
               />
 
               {/* Hàng đếm ngược và gửi lại mã OTP */}
-              <View className="flex-row justify-between items-center mt-2 px-0.5">
+              <View className="flex-row justify-between items-center mt-3 px-0.5">
                 <Text className="text-[13px] font-geist text-slate-500">
-                  Did not receive code?
+                  Didn't get a code?
                 </Text>
                 {resendCountdown > 0 ? (
                   <Text className="text-[13px] font-geist text-slate-500">
                     Resend in{" "}
                     <Text className="text-slate-900 font-geist-semibold tabular-nums">
-                      ({resendCountdown}s)
+                      {resendCountdown}s
                     </Text>
                   </Text>
                 ) : (
@@ -288,7 +283,7 @@ export default function ResetPasswordScreen() {
                     activeOpacity={0.7}
                   >
                     <Text className="text-[13px] font-geist-semibold text-primary">
-                      {isResending ? "Sending..." : "Resend Code"}
+                      {isResending ? "Sending" : "Resend code"}
                     </Text>
                   </TouchableOpacity>
                 )}
@@ -297,12 +292,12 @@ export default function ResetPasswordScreen() {
 
             {/* Khối thiết lập mật khẩu mới */}
             <View className="mb-6 mt-2">
-              <View className="mb-3">
+              <View className="mb-4">
                 <AppTextInput
                   ref={newPasswordInputRef}
-                  label="New Password"
+                  label="New password"
                   leftIcon="lock-closed-outline"
-                  placeholder="At least 8 characters..."
+                  placeholder="At least 8 characters"
                   value={newPassword}
                   onChangeText={(text) => {
                     setNewPassword(text);
@@ -321,7 +316,7 @@ export default function ResetPasswordScreen() {
 
               {/* Thước đo độ mạnh mật khẩu và danh sách tiêu chí bảo mật */}
               {newPassword.length > 0 && (
-                <View className="mb-3 -mt-1">
+                <View className="mb-4">
                   <PasswordStrengthIndicator
                     password={newPassword}
                     confirmPassword={confirmPassword}
@@ -329,12 +324,12 @@ export default function ResetPasswordScreen() {
                 </View>
               )}
 
-              <View className="mb-1">
+              <View>
                 <AppTextInput
                   ref={confirmPasswordInputRef}
-                  label="Confirm New Password"
+                  label="Confirm new password"
                   leftIcon="lock-closed-outline"
-                  placeholder="Re-enter your new password..."
+                  placeholder="Re-enter your new password"
                   value={confirmPassword}
                   onChangeText={(text) => {
                     setConfirmPassword(text);
@@ -349,14 +344,8 @@ export default function ResetPasswordScreen() {
 
               {/* Thông báo lỗi nếu có */}
               {!!errorMessage && (
-                <View className="flex-row items-center bg-red-50 p-3 rounded-xl mt-3 border border-red-200">
-                  <Ionicons
-                    name="alert-circle-outline"
-                    size={18}
-                    color={COLORS.error}
-                    style={{ marginRight: 8 }}
-                  />
-                  <Text className="text-[13px] font-geist text-red-600 flex-1">
+                <View className="bg-red-50 p-3 rounded-xl mt-4 border border-red-200">
+                  <Text className="text-[13px] font-geist text-red-600">
                     {errorMessage}
                   </Text>
                 </View>
@@ -364,9 +353,9 @@ export default function ResetPasswordScreen() {
             </View>
 
             {/* Nút xác nhận đặt lại mật khẩu */}
-            <View className="mt-1">
+            <View>
               <GlowButton
-                title={isLoading ? "Processing..." : "Reset Password"}
+                title={isLoading ? "Saving" : "Save new password"}
                 onPress={handleResetPassword}
                 disabled={isLoading}
                 loading={isLoading}
