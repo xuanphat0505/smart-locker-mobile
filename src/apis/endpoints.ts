@@ -18,6 +18,11 @@ export const ENDPOINTS = {
     CHECK_LIVENESS: '/ai/check-liveness',
     STATUS: '/ai/status',
   },
+  // assistant endpoints
+  ASSISTANT: {
+    CHAT: '/assistant/chat',
+    CONFIRM_ACTION: (actionId: string) => `/assistant/actions/${actionId}/confirm`,
+  },
   // user endpoints
   USERS: {
     ENROLL_FACE: '/users/enroll-face',

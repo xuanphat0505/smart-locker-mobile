@@ -10,4 +10,5 @@ export * from './notificationApi';
 export * from './aiApi';
 export * from './paymentApi';
 export * from './issueApi';
+export * from './assistantApi';
 

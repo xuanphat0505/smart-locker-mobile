@@ -147,6 +147,7 @@ export default function DashboardScreen() {
           pendingCount={pendingShipments.length}
           unreadNotifications={unreadCount}
           onNotificationPress={() => setIsNotificationOpen(true)}
+          onAssistantPress={() => router.push("/assistant" as any)}
         />
 
         {/* Khối bưu phẩm chính chuyển đổi động theo trạng thái */}

@@ -13,6 +13,7 @@ interface DashboardHeaderProps {
   pendingCount: number;
   unreadNotifications: number;
   onNotificationPress: () => void;
+  onAssistantPress?: () => void;
   onAvatarPress?: () => void;
 }
 
@@ -23,6 +24,7 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
   pendingCount,
   unreadNotifications,
   onNotificationPress,
+  onAssistantPress,
   onAvatarPress,
 }) => {
   // Xử lý rung xúc giác nhẹ khi người dùng chạm vào nút chuông thông báo
@@ -31,9 +33,15 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
     onNotificationPress();
   };
 
+  // Xử lý rung xúc giác nhẹ khi người dùng mở trợ lý
+  const handleAssistantPress = () => {
+    safeImpact(Haptics.ImpactFeedbackStyle.Light);
+    onAssistantPress?.();
+  };
+
   return (
     <View className="px-5 pt-2 mb-5">
-      {/* Hàng 1: Avatar người dùng - Logo thương hiệu - Nút thông báo */}
+      {/* Hàng 1: Avatar người dùng - Logo thương hiệu - Nút trợ lý và thông báo */}
       <View className="flex-row items-center justify-between mb-4">
         {/* Avatar đại diện có viền tròn mềm mại */}
         <TouchableOpacity
@@ -48,32 +56,54 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
           />
         </TouchableOpacity>
 
-        {/* Logo và tên thương hiệu PARCELYN ở chính giữa */}
-        <View className="flex-row items-center">
+        {/* Logo và tên thương hiệu PARCELYN căn giữa tuyệt đối để không lệch khi bên phải có hai nút */}
+        <View
+          pointerEvents="none"
+          className="absolute left-0 right-0 flex-row items-center justify-center"
+        >
           {/* <BrandLogo size={28} /> */}
           <Text className="text-[18px] font-hanken-extrabold tracking-[0.5px] text-slate-900 ml-2">
             PARCE<Text className="text-slate-400 font-hanken-extrabold">LYN</Text>
           </Text>
         </View>
 
-        {/* Nút chuông thông báo bo tròn nền trắng */}
-        <TouchableOpacity
-          activeOpacity={0.8}
-          onPress={handleNotificationPress}
-          className="w-10 h-10 rounded-full bg-white justify-center items-center border border-slate-200 shadow-sm relative"
-        >
-          <Ionicons name="notifications-outline" size={19} color={COLORS.secondary} />
-          {unreadNotifications > 0 && (
-            <View
-              accessibilityLabel={`${unreadNotifications} unread notifications`}
-              className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-primary border-2 border-white items-center justify-center"
+        {/* Nhóm nút bên phải: trợ lý và chuông thông báo */}
+        <View className="flex-row items-center">
+          {onAssistantPress ? (
+            <TouchableOpacity
+              activeOpacity={0.8}
+              onPress={handleAssistantPress}
+              accessibilityRole="button"
+              accessibilityLabel="Open assistant"
+              className="w-10 h-10 rounded-full bg-white justify-center items-center border border-slate-200 shadow-sm mr-2"
             >
-              <Text className="text-[9px] font-geist-bold text-white">
-                {unreadNotifications > 99 ? "99+" : unreadNotifications}
-              </Text>
-            </View>
-          )}
-        </TouchableOpacity>
+              <Ionicons
+                name="chatbubble-ellipses-outline"
+                size={19}
+                color={COLORS.secondary}
+              />
+            </TouchableOpacity>
+          ) : null}
+
+          {/* Nút chuông thông báo bo tròn nền trắng */}
+          <TouchableOpacity
+            activeOpacity={0.8}
+            onPress={handleNotificationPress}
+            className="w-10 h-10 rounded-full bg-white justify-center items-center border border-slate-200 shadow-sm relative"
+          >
+            <Ionicons name="notifications-outline" size={19} color={COLORS.secondary} />
+            {unreadNotifications > 0 && (
+              <View
+                accessibilityLabel={`${unreadNotifications} unread notifications`}
+                className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-primary border-2 border-white items-center justify-center"
+              >
+                <Text className="text-[9px] font-geist-bold text-white">
+                  {unreadNotifications > 99 ? "99+" : unreadNotifications}
+                </Text>
+              </View>
+            )}
+          </TouchableOpacity>
+        </View>
       </View>
 
       {/* Hàng 2: Lời chào mừng cá nhân và số lượng bưu phẩm chờ nhận */}
