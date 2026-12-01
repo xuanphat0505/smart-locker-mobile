@@ -82,6 +82,8 @@ export function usePickupFlow({
   const [actuatorCheck, setActuatorCheck] =
     useState<AccessRowStatus>("waiting");
   const [stationLatency, setStationLatency] = useState<number | null>(null);
+  // Số ngăn do server trả về khi mở tủ, dùng khi người dùng nhập PIN thủ công nên chưa biết ngăn từ trước
+  const [resolvedBox, setResolvedBox] = useState<string>("");
   // Chỉ true khi tự động mở khóa bị chặn (hủy vân tay) và người dùng phải bấm nút mở tủ thủ công
   const [isManualUnlockRequired, setIsManualUnlockRequired] =
     useState<boolean>(false);
@@ -243,6 +245,9 @@ export function usePickupFlow({
 
         // Ba bước phần cứng chỉ chuyển sang đạt khi cảm biến tủ báo về qua socket, API thành công chưa đủ để kết luận
         isPaymentPendingRef.current = false;
+        if ("lockerCode" in res && res.lockerCode) {
+          setResolvedBox(String(res.lockerCode));
+        }
 
         safeNotification(Haptics.NotificationFeedbackType.Success,);
 
@@ -318,7 +323,7 @@ export function usePickupFlow({
 
   usePickupHardwareEvents({
     stationCode,
-    lockerCode,
+    lockerCode: lockerCode || resolvedBox,
     step,
     hasPendingFee,
     setStationCheck,

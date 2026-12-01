@@ -53,11 +53,14 @@ export const useLockerHardwareSocket = ({
   const socketRef = useRef<Socket | null>(null);
   const callbackRef = useRef(onHardwareEvent);
   const depositCallbackRef = useRef(onDepositResult);
+  // Giữ số ngăn trong ref để khi số ngăn được xác định muộn (sau khi mở tủ) không phải ngắt và kết nối lại socket
+  const boxNumberRef = useRef(boxNumber);
 
   useEffect(() => {
     callbackRef.current = onHardwareEvent;
     depositCallbackRef.current = onDepositResult;
-  }, [onHardwareEvent, onDepositResult]);
+    boxNumberRef.current = boxNumber;
+  }, [onHardwareEvent, onDepositResult, boxNumber]);
 
   useEffect(() => {
     if (!enabled || !lockerCode) {
@@ -96,16 +99,17 @@ export const useLockerHardwareSocket = ({
         data.lockerCode.trim().toUpperCase() === cleanLockerCode;
 
       if (matchesLocker) {
+        const currentBox = boxNumberRef.current;
         const targetBoxNum =
-          typeof boxNumber === "string"
-            ? parseInt(boxNumber, 10)
-            : boxNumber;
+          typeof currentBox === "string"
+            ? parseInt(currentBox, 10)
+            : currentBox;
 
-        // Cho phép nhận sự kiện nếu cùng số ngăn tủ hoặc là sự kiện chung của trạm
+        // Nhận sự kiện chung của trạm, còn sự kiện cấp ngăn chỉ nhận khi đã biết đúng số ngăn để không lẫn với ngăn khác
+        const hasTargetBox = Number.isInteger(targetBoxNum) && targetBoxNum! > 0;
         const matchesBox =
-          !targetBoxNum ||
-          data.boxNumber === targetBoxNum ||
-          data.boxNumber === 0;
+          data.boxNumber === 0 ||
+          (hasTargetBox && data.boxNumber === targetBoxNum);
 
         if (matchesBox) {
           callbackRef.current?.(data);
@@ -126,7 +130,7 @@ export const useLockerHardwareSocket = ({
       socketRef.current = null;
       setIsConnected(false);
     };
-  }, [enabled, lockerCode, boxNumber, packageId, depositToken]);
+  }, [enabled, lockerCode, packageId, depositToken]);
 
   return {
     isConnected,
