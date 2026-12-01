@@ -158,6 +158,8 @@ export default function LockerInteractionScreen() {
     boxNumber: activeDraft.selectedLockerCode,
     onHardwareEvent: handleHardwareEvent,
     onDepositResult: handleDepositResult,
+    packageId: lastCreatedPackage?._id,
+    depositToken,
   });
 
   return (

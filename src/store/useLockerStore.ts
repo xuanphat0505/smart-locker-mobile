@@ -470,6 +470,10 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
         getServerMessage(err) ||
         err?.message ||
         "Failed to start parcel deposit";
+      // Phiên tài xế bị máy chủ từ chối thì xóa phiên cũ để màn hình yêu cầu xác thực OTP lại
+      if (err?.response?.status === 403) {
+        get().clearShipperSession();
+      }
       set({ error: errorMessage, isLoading: false });
       throw err;
     }
