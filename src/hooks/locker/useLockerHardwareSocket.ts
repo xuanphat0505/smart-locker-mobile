@@ -12,8 +12,10 @@ export interface HardwareStatusPayload {
     | "ITEM_DETECTED"
     | "ITEM_REMOVED"
     | string;
-  doorStatus: "OPEN" | "CLOSED";
-  hasItem: boolean;
+  // Chỉ có ở bản tin của một ngăn; bản tin cấp trạm (boxNumber 0) không mang hai trường này
+  doorStatus?: "OPEN" | "CLOSED";
+  hasItem?: boolean;
+  boxes?: { boxNumber: number; doorStatus: "OPEN" | "CLOSED"; hasItem: boolean }[];
   timestamp?: number;
 }
 
@@ -32,6 +34,9 @@ interface UseLockerHardwareSocketOptions {
   onHardwareEvent?: (payload: HardwareStatusPayload) => void;
   onDepositResult?: (payload: DepositResultPayload) => void;
   enabled?: boolean;
+  // Tài xế không có tài khoản dùng mã lượt gửi để server cho phép theo dõi trạm
+  packageId?: string;
+  depositToken?: string | null;
 }
 
 // Hook tùy chỉnh lắng nghe tín hiệu cảm biến phần cứng tủ đồ IoT từ máy chủ qua WebSocket thời gian thực
@@ -41,6 +46,8 @@ export const useLockerHardwareSocket = ({
   onHardwareEvent,
   onDepositResult,
   enabled = true,
+  packageId,
+  depositToken,
 }: UseLockerHardwareSocketOptions) => {
   const [isConnected, setIsConnected] = useState(false);
   const socketRef = useRef<Socket | null>(null);
@@ -64,7 +71,16 @@ export const useLockerHardwareSocket = ({
     // Khi kết nối thành công, tự động tham gia phòng riêng của trạm tủ
     socket.on("connect", () => {
       setIsConnected(true);
-      socket.emit("join_locker", { lockerCode: cleanLockerCode });
+      socket.emit("join_locker", {
+        lockerCode: cleanLockerCode,
+        packageId,
+        depositToken,
+      });
+    });
+
+    // Server từ chối vào phòng trạm (thiếu quyền hoặc lượt gửi đã kết thúc)
+    socket.on("join_denied", () => {
+      console.warn("[Socket] Không có quyền theo dõi trạm", cleanLockerCode);
     });
 
     socket.on("disconnect", () => {
@@ -110,7 +126,7 @@ export const useLockerHardwareSocket = ({
       socketRef.current = null;
       setIsConnected(false);
     };
-  }, [enabled, lockerCode, boxNumber]);
+  }, [enabled, lockerCode, boxNumber, packageId, depositToken]);
 
   return {
     isConnected,
