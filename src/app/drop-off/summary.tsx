@@ -33,7 +33,7 @@ export default function DropOffSessionSummaryScreen() {
     const textContent = items
       .map(
         (it, idx) =>
-          `${idx + 1}. [${it.trackingCode}] -> Apt ${it.apartment} -> Box #${it.lockerCode} (${it.lockerSize})`
+          `${idx + 1}. [${it.trackingCode}] -> Apt ${it.apartment} -> Box #${it.lockerCode} • Parcel ${it.lockerSize}`
       )
       .join("\n");
 
@@ -200,7 +200,7 @@ export default function DropOffSessionSummaryScreen() {
                       color={COLORS.primary}
                     />
                     <Text className="text-[12px] font-geist-semibold text-primary ml-1">
-                      Box #{pkg.lockerCode} ({pkg.lockerSize})
+                      Box #{pkg.lockerCode} • Parcel {pkg.lockerSize}
                     </Text>
                   </View>
                 </View>
