@@ -188,7 +188,7 @@ const ShipmentCardBase: React.FC<ShipmentCardProps> = ({
           className="bg-slate-100/80 px-2.5 py-1 rounded-full border border-slate-200/50 items-center justify-center self-start mt-0.5"
         >
           <Text className="text-[10px] font-geist-bold uppercase text-slate-600 tracking-wider">
-            Size {item.lockerSize}
+            Parcel {item.lockerSize}
           </Text>
         </TouchableOpacity>
       </View>

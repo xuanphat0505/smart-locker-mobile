@@ -19,6 +19,10 @@ export interface ParsedLockerQr {
 export const normalizeLockerCode = (code: string): string =>
   code.split(":")[0].trim().toUpperCase();
 
+// Thông báo khi cư dân quét QR cố định thay vì QR động trên màn hình trạm tủ
+export const DYNAMIC_QR_REQUIRED_MESSAGE =
+  "This is a static locker code. To pick up a parcel, scan the QR code shown on the locker screen (tap the screen to refresh it).";
+
 // Phân tích nội dung QR của trạm tủ theo các dạng "MÃ:TOKEN", liên kết smartlocker:// hoặc mã trần
 // Khi truyền fallbackStation, nội dung không phải mã trạm (không bắt đầu bằng LK-) sẽ dùng trạm dự phòng đó
 export const parseLockerQr = (

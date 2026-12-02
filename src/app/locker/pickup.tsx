@@ -26,7 +26,7 @@ import {
   HardwarePickupProgress,
   PickupActionFooter,
 } from "@/components/molecules/locker";
-import { parseLockerQr } from "@/utils/normalize";
+import { DYNAMIC_QR_REQUIRED_MESSAGE, parseLockerQr } from "@/utils/normalize";
 
 // Màn hình nhận hàng thông minh tại trạm tủ tích hợp mở tủ BLE và phối cảnh 3D
 export default function LockerPickupScreen() {
@@ -142,6 +142,13 @@ export default function LockerPickupScreen() {
     if (isScanningLockedRef.current) return;
 
     const { stationCode: scannedStation, token } = parseLockerQr(rawData);
+
+    // QR cố định không có token động nên không đủ chứng minh đang đứng tại trạm
+    if (!token) {
+      safeNotification(Haptics.NotificationFeedbackType.Warning);
+      Alert.alert("Scan the locker screen", DYNAMIC_QR_REQUIRED_MESSAGE);
+      return;
+    }
 
     if (scannedStation !== targetStation.toUpperCase()) {
       safeNotification(Haptics.NotificationFeedbackType.Warning);
