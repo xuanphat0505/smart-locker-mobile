@@ -129,10 +129,10 @@ export function Package3DModal({
 
               <View className="w-[48%] bg-white p-2.5 rounded-xl border border-slate-200/60">
                 <Text className="text-[10px] font-geist text-slate-400 uppercase">
-                  Slot Size
+                  Parcel Size
                 </Text>
                 <Text className="text-[13px] font-hanken-bold text-slate-800 mt-0.5">
-                  Tier {shipment.lockerSize || "M"} (Standard)
+                  {shipment.lockerSize || "M"}
                 </Text>
               </View>
 

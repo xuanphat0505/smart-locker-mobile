@@ -339,7 +339,7 @@ export default function ShipmentDetailScreen() {
                   Parcel Specifications
                 </Text>
                 <Text className="text-[11px] font-geist text-slate-400">
-                  Tier {shipment.lockerSize} • {shipment.weight}
+                  Parcel size {shipment.lockerSize} • {shipment.weight}
                 </Text>
               </View>
             </View>
@@ -369,10 +369,10 @@ export default function ShipmentDetailScreen() {
 
             <View className="items-center flex-1 border-r border-slate-200/70">
               <Text className="text-[10px] font-geist text-slate-400 uppercase">
-                Slot Tier
+                Parcel Size
               </Text>
               <Text className="text-[12px] font-hanken-bold text-slate-700 mt-0.5">
-                {shipment.lockerSize} (Standard)
+                {shipment.lockerSize}
               </Text>
             </View>
 
