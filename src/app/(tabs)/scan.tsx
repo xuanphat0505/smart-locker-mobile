@@ -5,7 +5,7 @@ import * as Haptics from "expo-haptics";
 import { safeImpact } from "@/utils/haptics";
 import { CameraScannerOverlay, type ScanMode } from "@/components/organisms";
 import { useLockerStore } from "@/store/useLockerStore";
-import { parseLockerQr } from "@/utils/normalize";
+import { DYNAMIC_QR_REQUIRED_MESSAGE, parseLockerQr } from "@/utils/normalize";
 
 // Màn hình quét mã QR trạm tủ nhận hàng trực tiếp dành cho Cư Dân theo phong cách Citibox
 export default function ResidentScanScreen() {
@@ -21,7 +21,15 @@ export default function ResidentScanScreen() {
   const handleScanSuccess = (rawData: string, _mode: ScanMode) => {
     safeImpact(Haptics.ImpactFeedbackStyle.Heavy);
 
-    const { stationCode, token } = parseLockerQr(rawData, "LK-TECCO-01");
+    const { stationCode, token } = parseLockerQr(rawData);
+
+    // QR cố định chỉ dùng cho shipper chọn trạm, cư dân bắt buộc quét QR động để chứng minh đang ở trạm
+    if (!token) {
+      Alert.alert("Scan the locker screen", DYNAMIC_QR_REQUIRED_MESSAGE, [
+        { text: "OK", style: "cancel" },
+      ]);
+      return;
+    }
 
     // Tìm kiếm các kiện hàng của cư dân đang chờ lấy tại trạm tủ vừa quét
     const matchingShipments = shipments.filter((s) => {
