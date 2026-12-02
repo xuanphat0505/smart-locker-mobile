@@ -9,6 +9,8 @@ interface LockerGrid2DProps {
   lockers: LockerItem[];
   selectedCode?: string;
   onSelectLocker: (code: string) => void;
+  // Quyết định ô trống nào được chọn; ô trống không thỏa sẽ bị làm mờ
+  isSelectable?: (item: LockerItem) => boolean;
   locationName?: string;
   className?: string;
   style?: ViewStyle;
@@ -149,6 +151,7 @@ export const LockerGrid2D: React.FC<LockerGrid2DProps> = ({
   lockers,
   selectedCode,
   onSelectLocker,
+  isSelectable,
   locationName = "Green Park Residence — Block A Station",
   className = "",
   style,
@@ -226,6 +229,11 @@ export const LockerGrid2D: React.FC<LockerGrid2DProps> = ({
                       : cell.item.status,
                 }}
                 span={cell.span}
+                dimmed={
+                  cell.item.status === "EMPTY" &&
+                  cell.item.code !== selectedCode &&
+                  isSelectable?.(cell.item) === false
+                }
                 onPress={onSelectLocker}
               />
             ))}

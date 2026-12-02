@@ -12,6 +12,8 @@ interface LockerCell2DProps {
   item: LockerItem;
   onPress: (code: string) => void;
   span?: LockerCellSpan;
+  // Làm mờ ô trống chưa phù hợp để ưu tiên ngăn đúng cỡ, vẫn cho chạm để nhận thông báo lý do
+  dimmed?: boolean;
   className?: string;
   style?: ViewStyle;
 }
@@ -21,6 +23,7 @@ export const LockerCell2D: React.FC<LockerCell2DProps> = ({
   item,
   onPress,
   span = 1,
+  dimmed = false,
   className = "",
   style,
 }) => {
@@ -43,7 +46,7 @@ export const LockerCell2D: React.FC<LockerCell2DProps> = ({
       ? "bg-slate-100/90 border border-slate-200/80 opacity-70"
       : isMaintenance
         ? "bg-warning/10 border-[1.5px] border-dashed border-warning"
-        : "bg-surface-elevated border-[1.5px] border-outline";
+        : `bg-surface-elevated border-[1.5px] border-outline ${dimmed ? "opacity-40" : ""}`;
 
   // Nhãn trạng thái tiếng Anh đồng nhất chuẩn Citibox
   const statusLabel = isSelected

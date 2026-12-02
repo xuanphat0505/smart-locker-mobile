@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useState, useCallback, useMemo } from "react";
 import {
   View,
   Text,
@@ -21,11 +21,34 @@ import { showSuccessToast, showErrorToast } from "@/config/toastConfig";
 import { CARRIER_REGISTRY } from "@/constants/carriers";
 import type { TrackingParseResult } from "@/utils/tracking";
 import { getServerMessage } from "@/apis/client";
+import {
+  SIZE_RANK,
+  getPreferredBoxSize,
+  isBoxSelectable,
+} from "@/utils/locker-size";
 
-const SIZE_RANK: Record<LockerSize, number> = {
-  S: 1,
-  M: 2,
-  L: 3,
+// Tạo thông báo từ chối khi ngăn đã chọn không phải cỡ ưu tiên cho kiện hàng
+const buildSizeRejection = (
+  boxSize: LockerSize,
+  parcelSize: LockerSize,
+  preferredSize: LockerSize | null,
+) => {
+  if (SIZE_RANK[boxSize] < SIZE_RANK[parcelSize]) {
+    return {
+      title: "Compartment Too Small",
+      message: `Size ${boxSize} box cannot fit a Size ${parcelSize} parcel.`,
+    };
+  }
+  if (!preferredSize) {
+    return {
+      title: "No Compartment Available",
+      message: `No empty box can fit a Size ${parcelSize} parcel right now.`,
+    };
+  }
+  return {
+    title: "Use a Better-Fit Box",
+    message: `Size ${preferredSize} boxes are still available. Larger boxes are offered only when smaller ones run out.`,
+  };
 };
 
 // Màn hình chọn ngăn tủ 2D, tra cứu cư dân và thực hiện gửi hàng cho Shipper
@@ -75,32 +98,41 @@ export default function SelectLockerScreen() {
     setRefreshing(false);
   }, [activeDraft.lockerCode, fetchLockerBoxes]);
 
-  // Đổi kích thước bưu phẩm và kiểm tra hủy chọn ngăn cũ nếu bị quá nhỏ
+  // Cỡ ngăn ưu tiên: nhỏ nhất còn trống mà vẫn chứa được kiện hàng
+  const preferredSize = useMemo(
+    () => getPreferredBoxSize(lockers, activeDraft.packageSize),
+    [lockers, activeDraft.packageSize],
+  );
+
+  // Đổi kích thước bưu phẩm và hủy chọn ngăn cũ nếu không còn là cỡ ưu tiên
   const handleSelectSize = (size: LockerSize) => {
     setPackageSize(size);
     const currentSelected = lockers.find(
       (l) => l.code === activeDraft.selectedLockerCode,
     );
-    if (currentSelected && SIZE_RANK[currentSelected.size] < SIZE_RANK[size]) {
+    if (
+      currentSelected &&
+      currentSelected.size !== getPreferredBoxSize(lockers, size)
+    ) {
       selectLocker("");
       showErrorToast(
         "Locker Deselected",
-        `Box #${currentSelected.code} (Size ${currentSelected.size}) is too small for Size ${size} parcel`,
+        `Box #${currentSelected.code} (Size ${currentSelected.size}) is no longer the best fit for a Size ${size} parcel`,
       );
     }
   };
 
-  // Chọn ngăn tủ trên sơ đồ 2D và kiểm tra tương thích kích thước
+  // Chọn ngăn tủ trên sơ đồ 2D, chỉ nhận ngăn đúng cỡ ưu tiên
   const handleSelectLocker = (code: string) => {
     const targetBox = lockers.find((l) => l.code === code);
-    if (targetBox && targetBox.status === "EMPTY") {
-      if (SIZE_RANK[targetBox.size] < SIZE_RANK[activeDraft.packageSize]) {
-        showErrorToast(
-          "Compartment Too Small",
-          `Box #${targetBox.code} (Size ${targetBox.size}) cannot fit Size ${activeDraft.packageSize} parcel. Please select an equal or larger compartment.`,
-        );
-        return;
-      }
+    if (targetBox && targetBox.status === "EMPTY" && targetBox.size !== preferredSize) {
+      const { title, message } = buildSizeRejection(
+        targetBox.size,
+        activeDraft.packageSize,
+        preferredSize,
+      );
+      showErrorToast(title, message);
+      return;
     }
     selectLocker(code);
   };
@@ -164,14 +196,13 @@ export default function SelectLockerScreen() {
     const selectedBox = lockers.find(
       (l) => l.code === activeDraft.selectedLockerCode,
     );
-    if (
-      selectedBox &&
-      SIZE_RANK[selectedBox.size] < SIZE_RANK[activeDraft.packageSize]
-    ) {
-      showErrorToast(
-        "Size Mismatch",
-        `Box #${selectedBox.code} (Size ${selectedBox.size}) is too small for Size ${activeDraft.packageSize} parcel`,
+    if (selectedBox && selectedBox.size !== preferredSize) {
+      const { title, message } = buildSizeRejection(
+        selectedBox.size,
+        activeDraft.packageSize,
+        preferredSize,
       );
+      showErrorToast(title, message);
       return;
     }
 
@@ -481,10 +512,20 @@ export default function SelectLockerScreen() {
           )}
         </View>
 
+        {/* Gợi ý cỡ ngăn đang được phép chọn theo kích thước kiện hàng */}
+        <Text className="text-[12px] font-hanken text-on-surface-variant mb-3">
+          {!preferredSize
+            ? `No empty box can fit a Size ${activeDraft.packageSize} parcel right now`
+            : preferredSize === activeDraft.packageSize
+              ? `Showing Size ${preferredSize} boxes for this parcel`
+              : `No Size ${activeDraft.packageSize} box left, Size ${preferredSize} is available`}
+        </Text>
+
         <LockerGrid2D
           lockers={lockers}
           selectedCode={activeDraft.selectedLockerCode}
           onSelectLocker={handleSelectLocker}
+          isSelectable={(box) => isBoxSelectable(box, preferredSize)}
           locationName={stationTitle}
         />
       </ScrollView>

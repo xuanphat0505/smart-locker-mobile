@@ -152,12 +152,20 @@ export default function LockerInteractionScreen() {
     ],
   );
 
+  // Số ngăn lấy từ kiện server đã giữ chỗ; chỉ dùng ngăn trong bản nháp khi chưa có kiện
+  const serverBoxNumber = lastCreatedPackage?.boxNumber;
+  const boxLabel = serverBoxNumber
+    ? String(serverBoxNumber).padStart(2, "0")
+    : activeDraft.selectedLockerCode;
+
   // Kết nối socket lắng nghe sự kiện trạm tủ thời gian thực
   const { isConnected: isSocketConnected } = useLockerHardwareSocket({
     lockerCode: activeDraft.lockerCode,
-    boxNumber: activeDraft.selectedLockerCode,
+    boxNumber: serverBoxNumber ?? activeDraft.selectedLockerCode,
     onHardwareEvent: handleHardwareEvent,
     onDepositResult: handleDepositResult,
+    packageId: lastCreatedPackage?._id,
+    depositToken,
   });
 
   return (
@@ -209,7 +217,7 @@ export default function LockerInteractionScreen() {
         contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 40 }}
       >
         <IoTInteractionSheet
-          lockerCode={activeDraft.selectedLockerCode || "04"}
+          lockerCode={boxLabel || "--"}
           currentStep={activeDraft.hardwareStep}
           isDoorOpen={activeDraft.isDoorOpen}
           isPackageDetected={activeDraft.isPackageDetected}
