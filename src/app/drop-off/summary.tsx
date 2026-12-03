@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Haptics from "expo-haptics";
 import { safeImpact } from "@/utils/haptics";
 import { useLockerStore } from "@/store/useLockerStore";
+import { useShallow } from "zustand/react/shallow";
 import { GlowButton } from "@/components/atoms/GlowButton";
 import { COLORS, SHADOW } from "@/constants/theme";
 
@@ -20,7 +21,16 @@ export default function DropOffSessionSummaryScreen() {
     shipperPhone,
     isShipperVerified,
     currentLocker,
-  } = useLockerStore();
+  } = useLockerStore(
+    useShallow((state) => ({
+      sessionDropOffHistory: state.sessionDropOffHistory,
+      resetDropOffSession: state.resetDropOffSession,
+      shipperName: state.shipperName,
+      shipperPhone: state.shipperPhone,
+      isShipperVerified: state.isShipperVerified,
+      currentLocker: state.currentLocker,
+    })),
+  );
 
   // Danh sách đơn thật của phiên giao hiện tại, đơn mới nhất ở đầu
   const items = sessionDropOffHistory;

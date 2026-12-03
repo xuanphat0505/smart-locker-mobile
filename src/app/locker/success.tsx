@@ -4,6 +4,7 @@ import { useRouter, useLocalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useLockerStore } from "@/store/useLockerStore";
+import { useShallow } from "zustand/react/shallow";
 import { GlowButton } from "@/components/atoms/GlowButton";
 import { COLORS, SHADOW } from "@/constants/theme";
 
@@ -11,8 +12,13 @@ import { COLORS, SHADOW } from "@/constants/theme";
 export default function LockerSuccessScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { sessionDropOffHistory, prepareNextDelivery, currentLocker } =
-    useLockerStore();
+  const { sessionDropOffHistory, prepareNextDelivery, currentLocker } = useLockerStore(
+    useShallow((state) => ({
+      sessionDropOffHistory: state.sessionDropOffHistory,
+      prepareNextDelivery: state.prepareNextDelivery,
+      currentLocker: state.currentLocker,
+    })),
+  );
   const params = useLocalSearchParams<{
     trackingCode?: string;
     lockerCode?: string;

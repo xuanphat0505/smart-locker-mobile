@@ -14,7 +14,7 @@ import { AppTextInput, GlowButton } from "@/components/atoms";
 import { COLORS } from "@/constants/theme";
 import { authApi } from "@/apis/authApi";
 import { showErrorToast, showSuccessToast } from "@/config/toastConfig";
-import { getServerMessage } from "@/apis/client";
+import { getErrorMessage } from "@/apis/client";
 
 // Màn hình Yêu cầu Gửi Mã OTP Đặt lại Mật khẩu qua Email cho cư dân
 export default function ForgotPasswordScreen() {
@@ -50,10 +50,9 @@ export default function ForgotPasswordScreen() {
         pathname: "/(auth)/reset-password",
         params: { email: trimmedEmail },
       });
-    } catch (error: any) {
+    } catch (error) {
       const errorMsg =
-        getServerMessage(error) ||
-        "Failed to send verification code. Please try again.";
+        getErrorMessage(error, "Failed to send verification code. Please try again.");
       setErrorMessage(errorMsg);
       showErrorToast("Request Failed", errorMsg);
     } finally {

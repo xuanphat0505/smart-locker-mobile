@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import * as Haptics from "expo-haptics";
 import { userApi } from "@/apis/userApi";
-import { getServerMessage } from "@/apis/client";
+import { getErrorMessage } from "@/apis/client";
 import { useAuthStore } from "@/store/useAuthStore";
 import { showSuccessToast } from "@/config/toastConfig";
 import { safeImpact, safeNotification } from "@/utils/haptics";
@@ -105,7 +105,7 @@ export function useChangePhone(onDone: () => void) {
     } catch (error) {
       if (session !== sessionRef.current) return;
       setErrorMessage(
-        getServerMessage(error) || "Unable to send the code. Please try again.",
+        getErrorMessage(error, "Unable to send the code. Please try again."),
       );
       safeNotification(Haptics.NotificationFeedbackType.Error);
     } finally {
@@ -134,7 +134,7 @@ export function useChangePhone(onDone: () => void) {
     } catch (error) {
       if (session !== sessionRef.current) return;
       setErrorMessage(
-        getServerMessage(error) || "Unable to verify the code. Please try again.",
+        getErrorMessage(error, "Unable to verify the code. Please try again."),
       );
       safeNotification(Haptics.NotificationFeedbackType.Error);
     } finally {

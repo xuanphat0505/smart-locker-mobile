@@ -23,7 +23,7 @@ import {
   DropOffResponse,
   PackageListCounts,
 } from "@/types";
-import { getServerMessage } from "@/apis/client";
+import { getErrorMessage, getErrorStatus } from "@/apis/client";
 import { normalizeLockerCode } from "@/utils/normalize";
 
 // Giữ đường dẫn import cũ để các màn hình dùng kiểu dữ liệu từ store không phải đổi
@@ -361,9 +361,9 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
         },
       });
       return locker;
-    } catch (err: any) {
+    } catch (err) {
       const errorMessage =
-        getServerMessage(err) || "Locker station not found";
+        getErrorMessage(err, "Locker station not found");
       set({ error: errorMessage, isLoading: false });
       return null;
     }
@@ -381,9 +381,9 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
       const mapped = boxesList.map(mapBoxToLockerItem);
       set({ lockers: mapped, isLoading: false });
       return mapped;
-    } catch (err: any) {
+    } catch (err) {
       const errorMessage =
-        getServerMessage(err) || "Unable to load compartment layout";
+        getErrorMessage(err, "Unable to load compartment layout");
       set({ error: errorMessage, isLoading: false });
       return [];
     }
@@ -465,13 +465,11 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
       }));
 
       return response;
-    } catch (err: any) {
+    } catch (err) {
       const errorMessage =
-        getServerMessage(err) ||
-        err?.message ||
-        "Failed to start parcel deposit";
+        getErrorMessage(err, "Failed to start parcel deposit");
       // Phiên tài xế bị máy chủ từ chối thì xóa phiên cũ để màn hình yêu cầu xác thực OTP lại
-      if (err?.response?.status === 403) {
+      if (getErrorStatus(err) === 403) {
         get().clearShipperSession();
       }
       set({ error: errorMessage, isLoading: false });
@@ -498,9 +496,9 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
         isLoading: false,
       });
       return mapped;
-    } catch (err: any) {
+    } catch (err) {
       const errorMessage =
-        getServerMessage(err) || "Unable to load parcel list";
+        getErrorMessage(err, "Unable to load parcel list");
       set({ error: errorMessage, isLoading: false });
       return [];
     }
@@ -545,9 +543,9 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
           : [mapped, ...state.shipments],
       }));
       return mapped;
-    } catch (err: any) {
+    } catch (err) {
       const errorMessage =
-        getServerMessage(err) || "Unable to load parcel details";
+        getErrorMessage(err, "Unable to load parcel details");
       set({ error: errorMessage });
       return null;
     }
@@ -558,15 +556,14 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
     try {
       const health = await lockerApi.getLockerHealth(code);
       return health;
-    } catch (err: any) {
+    } catch (err) {
       return {
         code,
         name: code,
         status: 'OFFLINE' as const,
         isOnline: false,
         error:
-          getServerMessage(err) ||
-          'Unable to check locker status',
+          getErrorMessage(err, 'Unable to check locker status'),
       };
     }
   },
@@ -640,7 +637,7 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
           }
         );
       }
-    } catch (err: any) {
+    } catch (err) {
       // Fallback kiểm tra trong state cục bộ nếu ngoại tuyến
       const found = get().shipments.find((s) => s.otpCode === otp);
       if (found) {
@@ -658,9 +655,7 @@ export const useLockerStore = create<LockerStoreState>((set, get) => ({
         return found;
       }
       const errorMessage =
-        getServerMessage(err) ||
-        err?.message ||
-        "Incorrect OTP or the parcel has already been collected";
+        getErrorMessage(err, "Incorrect OTP or the parcel has already been collected");
       set({ error: errorMessage });
       throw new Error(errorMessage);
     }

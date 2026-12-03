@@ -18,7 +18,7 @@ import { evaluatePassword } from "@/utils/password";
 import { COLORS } from "@/constants/theme";
 import { authApi } from "@/apis/authApi";
 import { showErrorToast, showSuccessToast } from "@/config/toastConfig";
-import { getServerMessage } from "@/apis/client";
+import { getErrorMessage } from "@/apis/client";
 
 // Màn hình Xác thực Mã OTP và Đặt lại Mật khẩu Mới cho cư dân
 export default function ResetPasswordScreen() {
@@ -95,10 +95,9 @@ export default function ResetPasswordScreen() {
         "OTP Resent",
         response.message || "Please check your email inbox for the new code.",
       );
-    } catch (error: any) {
+    } catch (error) {
       const errorMsg =
-        getServerMessage(error) ||
-        "Failed to resend code. Please try again shortly.";
+        getErrorMessage(error, "Failed to resend code. Please try again shortly.");
       setErrorMessage(errorMsg);
       showErrorToast("Request Failed", errorMsg);
     } finally {
@@ -154,10 +153,9 @@ export default function ResetPasswordScreen() {
         pathname: "/(auth)/login",
         params: { registeredEmail: trimmedEmail },
       });
-    } catch (error: any) {
+    } catch (error) {
       const errorMsg =
-        getServerMessage(error) ||
-        "Failed to reset password. Please check your verification code.";
+        getErrorMessage(error, "Failed to reset password. Please check your verification code.");
       setErrorMessage(errorMsg);
       showErrorToast("Reset Failed", errorMsg);
     } finally {

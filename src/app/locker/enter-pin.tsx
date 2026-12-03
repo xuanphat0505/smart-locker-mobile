@@ -18,6 +18,7 @@ import { safeImpact, safeNotification } from "@/utils/haptics";
 
 import { COLORS, SHADOW } from "@/constants/theme";
 import { useAuthStore } from "@/store/useAuthStore";
+import { useShallow } from "zustand/react/shallow";
 import { useLockerStore } from "@/store/useLockerStore";
 import { useStationHealth } from "@/hooks/locker/useStationHealth";
 import {
@@ -30,9 +31,20 @@ export default function EnterPinScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
 
-  const { user } = useAuthStore();
-  const { shipments, currentLocker, fetchLockerByCode, fetchMyPackages } =
-    useLockerStore();
+  const user = useAuthStore((state) => state.user);
+  const {
+    shipments,
+    currentLocker,
+    fetchLockerByCode,
+    fetchMyPackages,
+  } = useLockerStore(
+    useShallow((state) => ({
+      shipments: state.shipments,
+      currentLocker: state.currentLocker,
+      fetchLockerByCode: state.fetchLockerByCode,
+      fetchMyPackages: state.fetchMyPackages,
+    })),
+  );
 
   const [pinCode, setPinCode] = useState("");
   const [isVerifying, setIsVerifying] = useState(false);

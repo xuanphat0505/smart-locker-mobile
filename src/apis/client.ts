@@ -190,32 +190,33 @@ export const getServerMessage = (error: unknown): string | undefined => {
   return Array.isArray(message) ? message.join(", ") : message;
 };
 
-// Trích xuất thông báo lỗi dễ đọc từ AxiosError
-export const getErrorMessage = (error: unknown): string => {
+// Lấy mã trạng thái HTTP của lỗi gọi API, trả về undefined khi lỗi không đến từ máy chủ
+export const getErrorStatus = (error: unknown): number | undefined =>
+  isAxiosError(error) ? error.response?.status : undefined;
+
+const DEFAULT_ERROR_MESSAGE = "Something went wrong. Please try again.";
+const TIMEOUT_ERROR_MESSAGE = "The server took too long to respond. Please check your connection.";
+const NETWORK_ERROR_MESSAGE = "Cannot reach the server. Please check your internet connection.";
+
+// Chọn câu báo lỗi cho lỗi gọi API mà máy chủ không gửi thông báo, phân biệt quá thời gian chờ và mất mạng, còn lại dùng câu dự phòng
+const getAxiosFallbackMessage = (error: AxiosError, fallback: string): string => {
+  if (error.code === "ECONNABORTED" || error.message?.toLowerCase().includes("timeout")) {
+    return TIMEOUT_ERROR_MESSAGE;
+  }
+  if (error.code === "ERR_NETWORK" || error.message === "Network Error") {
+    return NETWORK_ERROR_MESSAGE;
+  }
+  return fallback;
+};
+
+// Lấy câu báo lỗi để hiển thị, ưu tiên thông báo của máy chủ, sau đó là lỗi mạng, lỗi do chính ứng dụng ném ra, cuối cùng là câu dự phòng
+export const getErrorMessage = (error: unknown, fallback = DEFAULT_ERROR_MESSAGE): string => {
   if (__DEV__) {
     console.log("[ApiClient] Error occurred with BASE_URL:", BASE_URL, describeErrorForLog(error));
   }
-  if (isAxiosError(error)) {
-    const data = error.response?.data as {
-      message?: string | string[];
-      error?: string;
-    };
-    if (data?.message) {
-      if (Array.isArray(data.message)) {
-        return data.message.join(", ");
-      }
-      return data.message;
-    }
-    if (error.code === "ECONNABORTED" || error.message?.toLowerCase().includes("timeout")) {
-      return "Quá thời gian chờ phản hồi từ máy chủ (Request Timeout). Vui lòng kiểm tra đường truyền mạng.";
-    }
-    if (error.message === "Network Error" || error.code === "ERR_NETWORK") {
-      return "Không thể kết nối đến máy chủ. Vui lòng kiểm tra kết nối mạng.";
-    }
-    return error.message || "Đã có lỗi xảy ra, vui lòng thử lại.";
-  }
-  if (error instanceof Error) {
-    return error.message;
-  }
-  return "Đã có lỗi không xác định xảy ra.";
+  const serverMessage = getServerMessage(error);
+  if (serverMessage) return serverMessage;
+  if (isAxiosError(error)) return getAxiosFallbackMessage(error, fallback);
+  if (error instanceof Error && error.message) return error.message;
+  return fallback;
 };

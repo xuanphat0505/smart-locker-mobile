@@ -4,10 +4,11 @@ import { Ionicons } from "@expo/vector-icons";
 import { AppTextInput } from "@/components/atoms/AppTextInput";
 import { GlowButton } from "@/components/atoms/GlowButton";
 import { useLockerStore } from "@/store/useLockerStore";
+import { useShallow } from "zustand/react/shallow";
 import { COLORS } from "@/constants/theme";
 import { BottomSheetModal } from "@/components/molecules/common/BottomSheetModal";
 import { showSuccessToast, showErrorToast } from "@/config/toastConfig";
-import { getServerMessage } from "@/apis/client";
+import { getErrorMessage } from "@/apis/client";
 
 const OTP_LENGTH = 6;
 
@@ -23,7 +24,15 @@ export default function ShipperAuthModal({
   onClose,
   onSuccess,
 }: ShipperAuthModalProps) {
-  const { sendShipperOtp, verifyShipperOtp } = useLockerStore();
+  const {
+    sendShipperOtp,
+    verifyShipperOtp,
+  } = useLockerStore(
+    useShallow((state) => ({
+      sendShipperOtp: state.sendShipperOtp,
+      verifyShipperOtp: state.verifyShipperOtp,
+    })),
+  );
 
   const [step, setStep] = useState<"PHONE" | "OTP">("PHONE");
   const [phone, setPhone] = useState("");
@@ -76,10 +85,10 @@ export default function ShipperAuthModal({
         "OTP Code Sent",
         res?.message || `6-digit code sent to ${cleanPhone}`,
       );
-    } catch (err: any) {
+    } catch (err) {
       setIsSending(false);
       const msg =
-        getServerMessage(err) || "Could not send OTP. Please try again.";
+        getErrorMessage(err, "Could not send OTP. Please try again.");
       showErrorToast("Failed to Send OTP", msg);
     }
   };
@@ -113,11 +122,10 @@ export default function ShipperAuthModal({
       );
       onSuccess?.();
       onClose();
-    } catch (err: any) {
+    } catch (err) {
       setIsVerifying(false);
       const msg =
-        getServerMessage(err) ||
-        "Incorrect or expired OTP code";
+        getErrorMessage(err, "Incorrect or expired OTP code");
       showErrorToast("Verification Failed", msg);
     }
   };

@@ -4,6 +4,7 @@ import * as Haptics from "expo-haptics";
 import { safeImpact, safeNotification } from "@/utils/haptics";
 
 import { useLockerStore } from "@/store/useLockerStore";
+import { useShallow } from "zustand/react/shallow";
 import { useProximity } from "./useProximity";
 import { usePickupAnimations } from "./usePickupAnimations";
 import { usePickupHardwareEvents } from "./usePickupHardwareEvents";
@@ -13,7 +14,7 @@ import {
   getBiometricLockerProtection,
   authenticateWithFingerprint,
 } from "@/utils/biometricAuth";
-import { getServerMessage } from "@/apis/client";
+import { getErrorMessage, getErrorStatus } from "@/apis/client";
 
 export interface UsePickupFlowOptions {
   stationCode: string;
@@ -47,8 +48,13 @@ export function usePickupFlow({
   const isPaymentPendingRef = useRef(false);
   const qrTokenRef = useRef<string | undefined>(initialQrToken);
 
-  const { verifyOtpAndUnlock, checkStationHealth, fetchMyPackages } =
-    useLockerStore();
+  const { verifyOtpAndUnlock, checkStationHealth, fetchMyPackages } = useLockerStore(
+    useShallow((state) => ({
+      verifyOtpAndUnlock: state.verifyOtpAndUnlock,
+      checkStationHealth: state.checkStationHealth,
+      fetchMyPackages: state.fetchMyPackages,
+    })),
+  );
 
   // Nhận diện hiện diện cự ly gần của người dùng trước trạm tủ qua BLE hoặc mã QR
   const {
@@ -252,7 +258,7 @@ export function usePickupFlow({
         safeNotification(Haptics.NotificationFeedbackType.Success,);
 
         playUnlockedAnimation(() => setStep("unlocked"));
-      } catch (err: any) {
+      } catch (err) {
         isUnlockingRef.current = false;
         hasAutoUnlockedRef.current = false;
 
@@ -260,11 +266,9 @@ export function usePickupFlow({
 
         // Máy chủ trả 429 khi nhập sai quá nhiều lần nên báo người dùng chờ rồi thử lại
         const msg =
-          err?.response?.status === 429
+          getErrorStatus(err) === 429
             ? "Bạn đã thử quá nhiều lần. Vui lòng chờ một lúc rồi thử lại."
-            : getServerMessage(err) ||
-              err?.message ||
-              "Mã OTP không hợp lệ hoặc kiện hàng đã được nhận";
+            : getErrorMessage(err, "Mã OTP không hợp lệ hoặc kiện hàng đã được nhận");
         setErrorMessage(msg);
         setStep("error");
       }

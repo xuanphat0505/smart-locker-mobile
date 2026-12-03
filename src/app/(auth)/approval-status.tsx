@@ -3,6 +3,7 @@ import { ScrollView, Linking } from "react-native";
 import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useAuthStore } from "@/store/useAuthStore";
+import { useShallow } from "zustand/react/shallow";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { useResidentApprovalSocket } from "@/hooks/realtime/useResidentApprovalSocket";
 import { useApprovalAnimation } from "@/hooks/auth/useApprovalAnimation";
@@ -19,7 +20,15 @@ import {
 // Màn hình trạng thái phê duyệt cư dân - Phép ẩn dụ ngăn tủ Smart Locker
 export default function ApprovalStatusScreen() {
   const router = useRouter();
-  const { user, fetchProfile } = useAuthStore();
+  const {
+    user,
+    fetchProfile,
+  } = useAuthStore(
+    useShallow((state) => ({
+      user: state.user,
+      fetchProfile: state.fetchProfile,
+    })),
+  );
   const { logout } = useAuth();
 
   const isInitiallyActive = user.approvalStatus === "ACTIVE";
