@@ -190,6 +190,10 @@ export const getServerMessage = (error: unknown): string | undefined => {
   return Array.isArray(message) ? message.join(", ") : message;
 };
 
+// Lỗi gọi API mà không nhận được phản hồi nào từ máy chủ, như mất mạng hoặc quá thời gian chờ
+export const isNetworkError = (error: unknown): boolean =>
+  isAxiosError(error) && !error.response;
+
 // Lấy mã trạng thái HTTP của lỗi gọi API, trả về undefined khi lỗi không đến từ máy chủ
 export const getErrorStatus = (error: unknown): number | undefined =>
   isAxiosError(error) ? error.response?.status : undefined;

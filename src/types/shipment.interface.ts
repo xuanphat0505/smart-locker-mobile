@@ -3,6 +3,9 @@ import { PackageStatus } from "@/constants/theme";
 export type LockerSize = "S" | "M" | "L";
 export type LockerState = "EMPTY" | "OCCUPIED" | "MAINTENANCE" | "SELECTED";
 
+// Bước tương tác phần cứng khi tài xế gửi hàng, từ mở cửa đến khi cảm biến xác nhận có hàng
+export type HardwareStep = 1 | 2 | 3 | 4;
+
 export interface LockerItem {
   id: string;
   code: string;
@@ -53,7 +56,7 @@ export interface ActiveDeliveryDraft {
   dimensions: string;
   packageSize: LockerSize;
   selectedLockerCode: string;
-  hardwareStep: 1 | 2 | 3 | 4;
+  hardwareStep: HardwareStep;
   isDoorOpen: boolean;
   isPackageDetected: boolean;
   isReceiverVerified?: boolean;
