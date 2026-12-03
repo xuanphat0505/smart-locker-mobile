@@ -1,15 +1,3 @@
-// Trạng thái kiện hàng mà trợ lý hiển thị trong thẻ kiện hàng
-export type AssistantParcelStatus = "READY" | "EXPIRING" | "WAITING";
-
-// Dữ liệu một kiện hàng do trợ lý tra cứu được
-export interface AssistantParcel {
-  id: string;
-  boxLabel: string;
-  carrier: string;
-  status: AssistantParcelStatus;
-  detail: string;
-}
-
 // Trạng thái xử lý của một hành động ghi cần người dùng xác nhận
 export type AssistantActionState =
   | "PENDING"
@@ -37,19 +25,9 @@ export interface AssistantMessage {
   role: "user" | "assistant";
   text: string;
   tool?: AssistantToolStatus;
-  parcels?: AssistantParcel[];
   source?: string;
   action?: AssistantAction;
-}
-
-// Kiện hàng rút gọn do máy chủ gửi xuống, chưa định dạng cho thẻ hiển thị
-export interface AssistantServerParcel {
-  id: string;
-  lockerCode: string;
-  boxNumber: number;
-  carrierName: string;
-  status: string;
-  expiredAt?: string;
+  createdAt?: string;
 }
 
 // Các sự kiện SSE máy chủ gửi xuống khi chat, khớp với ChatEvent bên server
@@ -57,10 +35,40 @@ export type AssistantStreamEvent =
   | { type: "meta"; conversationId: string }
   | { type: "delta"; text: string }
   | { type: "tool"; name: string; status: "running" | "done" }
-  | { type: "parcels"; parcels: AssistantServerParcel[] }
   | { type: "confirm"; actionId: string; title: string; lines: string[] }
   | { type: "error"; code: string; message: string }
   | { type: "done"; usage: { inputTokens: number; outputTokens: number } };
 
 // Trạng thái luồng trả lời của trợ lý
 export type AssistantStatus = "idle" | "streaming" | "error";
+
+// Tóm tắt một hội thoại cũ hiển thị trong danh sách lịch sử
+export interface ConversationSummary {
+  id: string;
+  title: string;
+  updatedAt: string;
+  messageCount: number;
+}
+
+// Một trang danh sách hội thoại do máy chủ trả về
+export interface ConversationPage {
+  data: ConversationSummary[];
+  total: number;
+  page: number;
+  limit: number;
+}
+
+// Tin nhắn đã lưu trên máy chủ, chỉ có nội dung chữ
+export interface ConversationServerMessage {
+  role: "user" | "assistant";
+  content: string;
+  createdAt: string;
+}
+
+// Toàn bộ nội dung một hội thoại cũ
+export interface ConversationDetail {
+  id: string;
+  title: string;
+  updatedAt: string;
+  messages: ConversationServerMessage[];
+}

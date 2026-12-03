@@ -3,7 +3,11 @@ import { apiClient, BASE_URL } from "./client";
 import { ENDPOINTS } from "./endpoints";
 import { getStoredAccessToken } from "@/services/storage";
 import { createSseParser } from "@/utils/sseParser";
-import type { AssistantStreamEvent } from "@/types/assistant.interface";
+import type {
+  AssistantStreamEvent,
+  ConversationDetail,
+  ConversationPage,
+} from "@/types/assistant.interface";
 
 // Lỗi HTTP trả về trước khi luồng SSE được mở, kèm mã trạng thái để xử lý theo từng trường hợp
 export class AssistantHttpError extends Error {
@@ -57,6 +61,35 @@ export const confirmAssistantAction = async (
     ENDPOINTS.ASSISTANT.CONFIRM_ACTION(actionId),
   );
   return response.data;
+};
+
+// Lấy một trang danh sách hội thoại cũ của tôi, mới cập nhật nhất lên đầu
+export const getAssistantConversations = async (
+  page: number,
+  limit: number,
+): Promise<ConversationPage> => {
+  const response = await apiClient.get<ConversationPage>(
+    ENDPOINTS.ASSISTANT.CONVERSATIONS,
+    { params: { page, limit } },
+  );
+  return response.data;
+};
+
+// Lấy toàn bộ tin nhắn của một hội thoại cũ để hiển thị lại
+export const getAssistantConversation = async (
+  id: string,
+): Promise<ConversationDetail> => {
+  const response = await apiClient.get<ConversationDetail>(
+    ENDPOINTS.ASSISTANT.CONVERSATION(id),
+  );
+  return response.data;
+};
+
+// Xóa một hội thoại cũ của tôi
+export const deleteAssistantConversation = async (
+  id: string,
+): Promise<void> => {
+  await apiClient.delete(ENDPOINTS.ASSISTANT.CONVERSATION(id));
 };
 
 // Mở luồng chat và phát từng sự kiện SSE cho đến khi máy chủ đóng kết nối hoặc bị hủy

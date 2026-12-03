@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { isAxiosError } from "axios";
 import {
   confirmAssistantAction,
+  getAssistantConversation,
   streamAssistantChat,
 } from "@/apis/assistantApi";
 import { showErrorToast, showSuccessToast } from "@/config/toastConfig";
@@ -11,7 +12,7 @@ import {
   ASSISTANT_TOOL_FALLBACK_LABEL,
   ASSISTANT_TOOL_LABELS,
 } from "@/constants/assistant";
-import { toAssistantParcel } from "@/utils/assistantParcel";
+import { toAssistantMessages } from "@/utils/assistantConversation";
 import type {
   AssistantActionState,
   AssistantMessage,
@@ -27,6 +28,7 @@ interface AssistantState {
   stop: () => void;
   retry: () => Promise<void>;
   resolveAction: (messageId: string, confirmed: boolean) => Promise<void>;
+  loadConversation: (id: string) => Promise<boolean>;
   reset: () => void;
 }
 
@@ -72,7 +74,12 @@ export const useAssistantStore = create<AssistantState>((set, get) => {
       status: "streaming",
       messages: [
         ...state.messages,
-        { id: assistantId, role: "assistant", text: "" },
+        {
+          id: assistantId,
+          role: "assistant",
+          text: "",
+          createdAt: new Date().toISOString(),
+        },
       ],
     }));
 
@@ -115,11 +122,6 @@ export const useAssistantStore = create<AssistantState>((set, get) => {
             patchAssistant(assistantId, (m) => ({
               ...m,
               tool: { label: done ? labels.done : labels.running, done },
-            }));
-          } else if (event.type === "parcels") {
-            patchAssistant(assistantId, (m) => ({
-              ...m,
-              parcels: event.parcels.map(toAssistantParcel),
             }));
           } else if (event.type === "confirm") {
             patchAssistant(assistantId, (m) => ({
@@ -170,7 +172,12 @@ export const useAssistantStore = create<AssistantState>((set, get) => {
         lastQuestion: question,
         messages: [
           ...state.messages,
-          { id: nextMessageId(), role: "user", text: question },
+          {
+            id: nextMessageId(),
+            role: "user",
+            text: question,
+            createdAt: new Date().toISOString(),
+          },
         ],
       }));
       await runReply(question);
@@ -188,7 +195,6 @@ export const useAssistantStore = create<AssistantState>((set, get) => {
             Boolean(
               message.text ||
                 message.tool ||
-                message.parcels ||
                 message.source ||
                 message.action,
             ),
@@ -238,6 +244,29 @@ export const useAssistantStore = create<AssistantState>((set, get) => {
             ? "Ask the assistant to prepare it again."
             : "Please try again.",
         );
+      }
+    },
+
+    // Mở lại một hội thoại cũ: tải nội dung từ máy chủ rồi thay vào màn hình chat, gửi tiếp sẽ nối vào đúng hội thoại đó
+    loadConversation: async (id) => {
+      try {
+        const conversation = await getAssistantConversation(id);
+        activeController?.abort();
+        activeController = null;
+        set({
+          messages: toAssistantMessages(conversation),
+          status: "idle",
+          lastQuestion: null,
+          conversationId: conversation.id,
+        });
+        return true;
+      } catch (error) {
+        if (__DEV__) console.log("[Assistant] Load conversation failed:", error);
+        showErrorToast(
+          "Could not open chat",
+          "This conversation may have been deleted.",
+        );
+        return false;
       }
     },
 

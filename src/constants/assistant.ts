@@ -17,6 +17,26 @@ export const ASSISTANT_TOOL_LABELS: Record<
     running: "Looking up the parcel",
     done: "Looked up the parcel",
   },
+  getMyIssues: {
+    running: "Checking your reports",
+    done: "Checked your reports",
+  },
+  getIssueDetail: {
+    running: "Looking up the report",
+    done: "Looked up the report",
+  },
+  getStoragePricing: {
+    running: "Checking storage fees",
+    done: "Checked storage fees",
+  },
+  getPackageFee: {
+    running: "Calculating the parcel fee",
+    done: "Calculated the parcel fee",
+  },
+  getMyAccount: {
+    running: "Checking your account",
+    done: "Checked your account",
+  },
   createIssue: {
     running: "Preparing your report",
     done: "Prepared your report",
@@ -31,6 +51,9 @@ export const ASSISTANT_TOOL_FALLBACK_LABEL = {
 
 // Chu kỳ gom chữ nhận được trước khi cập nhật giao diện, tránh vẽ lại danh sách cho từng token
 export const ASSISTANT_TEXT_FLUSH_MS = 50;
+
+// Số hội thoại cũ tải mỗi trang ở màn hình lịch sử
+export const ASSISTANT_HISTORY_PAGE_SIZE = 20;
 
 // Các câu gợi ý ở màn hình trống, mỗi câu tương ứng một công cụ có thật của trợ lý
 export const ASSISTANT_SUGGESTED_PROMPTS = [

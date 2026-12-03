@@ -8,10 +8,15 @@ import { useKeyboardHeight } from "@/hooks/ui/useKeyboardHeight";
 import {
   AssistantErrorLine,
   ChatComposer,
+  DaySeparator,
   MessageItem,
   SuggestedPrompts,
 } from "@/components/molecules/assistant";
 import { COLORS } from "@/constants/theme";
+import {
+  isSameMessageGroup,
+  shouldShowDaySeparator,
+} from "@/utils/assistantConversation";
 import type { AssistantMessage } from "@/types/assistant.interface";
 
 // Màn hình trò chuyện với trợ lý giúp cư dân tra cứu kiện hàng, hỏi cách dùng tủ và báo sự cố
@@ -54,33 +59,49 @@ export default function AssistantScreen() {
     >
       {/* Thanh tiêu đề: quay lại, tên màn hình, bắt đầu hội thoại mới */}
       <View className="flex-row items-center justify-between px-4 mb-2">
-        <TouchableOpacity
-          activeOpacity={0.7}
-          onPress={() => router.back()}
-          accessibilityRole="button"
-          accessibilityLabel="Go back"
-          className="w-11 h-11 rounded-full bg-surface border border-outline items-center justify-center"
-        >
-          <Ionicons name="chevron-back" size={20} color={COLORS.onSurface} />
-        </TouchableOpacity>
+        <View className="w-24 items-start">
+          <TouchableOpacity
+            activeOpacity={0.7}
+            onPress={() => router.back()}
+            accessibilityRole="button"
+            accessibilityLabel="Go back"
+            className="w-11 h-11 rounded-full bg-surface border border-outline items-center justify-center"
+          >
+            <Ionicons name="chevron-back" size={20} color={COLORS.onSurface} />
+          </TouchableOpacity>
+        </View>
 
         <Text className="text-[16px] font-geist-semibold text-on-surface">
           Assistant
         </Text>
 
-        {messages.length > 0 ? (
+        <View className="w-24 flex-row justify-end gap-2">
           <TouchableOpacity
             activeOpacity={0.7}
-            onPress={reset}
+            onPress={() => router.push("/assistant/history")}
             accessibilityRole="button"
-            accessibilityLabel="New chat"
+            accessibilityLabel="Chat history"
             className="w-11 h-11 rounded-full bg-surface border border-outline items-center justify-center"
           >
-            <Ionicons name="create-outline" size={20} color={COLORS.onSurface} />
+            <Ionicons name="time-outline" size={20} color={COLORS.onSurface} />
           </TouchableOpacity>
-        ) : (
-          <View className="w-11 h-11" />
-        )}
+
+          {messages.length > 0 ? (
+            <TouchableOpacity
+              activeOpacity={0.7}
+              onPress={reset}
+              accessibilityRole="button"
+              accessibilityLabel="New chat"
+              className="w-11 h-11 rounded-full bg-surface border border-outline items-center justify-center"
+            >
+              <Ionicons
+                name="create-outline"
+                size={20}
+                color={COLORS.onSurface}
+              />
+            </TouchableOpacity>
+          ) : null}
+        </View>
       </View>
 
       {/* Vùng nội dung: màn hình trống có gợi ý, ngược lại là danh sách hội thoại */}
@@ -91,8 +112,21 @@ export default function AssistantScreen() {
           ref={listRef}
           data={messages}
           keyExtractor={(item) => item.id}
-          renderItem={({ item }) => (
-            <MessageItem message={item} onResolveAction={resolveAction} />
+          renderItem={({ item, index }) => (
+            <>
+              {shouldShowDaySeparator(messages[index - 1], item) ? (
+                <DaySeparator date={item.createdAt} />
+              ) : null}
+              <MessageItem
+                message={item}
+                isFirstInGroup={!isSameMessageGroup(messages[index - 1], item)}
+                isLastInGroup={
+                  !messages[index + 1] ||
+                  !isSameMessageGroup(item, messages[index + 1])
+                }
+                onResolveAction={resolveAction}
+              />
+            </>
           )}
           ListFooterComponent={
             status === "error" ? <AssistantErrorLine onRetry={retry} /> : null

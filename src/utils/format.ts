@@ -33,8 +33,8 @@ export const formatCurrency = (amount?: number | null): string => {
 
 const MS_PER_DAY = 24 * 3600 * 1000;
 
-// Kiểm tra hai mốc thời gian có cùng ngày dương lịch hay không
-const isSameDay = (a: Date, b: Date): boolean =>
+// Kiểm tra hai thời điểm có cùng ngày dương lịch theo múi giờ thiết bị hay không
+export const isSameDay = (a: Date, b: Date): boolean =>
   a.getDate() === b.getDate() &&
   a.getMonth() === b.getMonth() &&
   a.getFullYear() === b.getFullYear();
@@ -76,6 +76,21 @@ export const formatDateTime = (dateInput?: string | Date | null): string => {
   if (!date) return typeof dateInput === "string" ? dateInput : "";
 
   return `${formatClock(date)}, ${formatDate(date)}`;
+};
+
+// Nhãn ngày cho đường phân cách trong hội thoại: Today, Yesterday hoặc DD/MM/YYYY
+export const formatDayLabel = (dateInput?: string | Date | null): string => {
+  const date = toValidDate(dateInput);
+  if (!date) return "";
+
+  const now = new Date();
+  if (isSameDay(date, now)) return "Today";
+
+  const yesterday = new Date(now);
+  yesterday.setDate(now.getDate() - 1);
+  if (isSameDay(date, yesterday)) return "Yesterday";
+
+  return formatDate(date);
 };
 
 // Định dạng chuỗi ngày giờ sang dạng tương đối thân thiện như Hôm nay hoặc Hôm qua kèm giờ phút

@@ -22,6 +22,8 @@ export const ENDPOINTS = {
   ASSISTANT: {
     CHAT: '/assistant/chat',
     CONFIRM_ACTION: (actionId: string) => `/assistant/actions/${actionId}/confirm`,
+    CONVERSATIONS: '/assistant/conversations',
+    CONVERSATION: (id: string) => `/assistant/conversations/${id}`,
   },
   // user endpoints
   USERS: {

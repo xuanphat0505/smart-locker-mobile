@@ -158,6 +158,10 @@ export default function RootLayout() {
             options={{ headerShown: false, animation: "slide_from_right" }}
           />
           <Stack.Screen
+            name="assistant/history"
+            options={{ headerShown: false, animation: "slide_from_right" }}
+          />
+          <Stack.Screen
             name="issues/index"
             options={{ headerShown: false, animation: "slide_from_right" }}
           />

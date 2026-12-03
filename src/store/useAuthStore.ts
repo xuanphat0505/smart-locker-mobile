@@ -11,6 +11,7 @@ import { normalizeRole } from "@/utils/normalize";
 import { DEFAULT_AVATAR_URL } from "@/constants";
 import { userApi } from "@/apis/userApi";
 import { setSessionExpiredHandler } from "@/apis/client";
+import { useAssistantStore } from "@/store/useAssistantStore";
 
 interface AuthState {
   isLoggedIn: boolean;
@@ -283,6 +284,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   // Đăng xuất và xóa sạch phiên làm việc trên thiết bị
   logout: async () => {
     await clearStoredTokens();
+    // Xóa hội thoại trợ lý trong bộ nhớ để tài khoản đăng nhập sau không thấy nội dung của tài khoản trước
+    useAssistantStore.getState().reset();
     set({
       isLoggedIn: false,
       user: DEFAULT_RESIDENT,
@@ -295,6 +298,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     if (get().user.approvalStatus === "SUSPENDED") return;
     get().updateApprovalStatus("SUSPENDED");
     await clearStoredTokens();
+    useAssistantStore.getState().reset();
   },
 
   // Xóa cờ báo phiên đã hết hạn sau khi giao diện đã thông báo cho người dùng
