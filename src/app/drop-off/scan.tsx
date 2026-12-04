@@ -13,6 +13,7 @@ import * as Haptics from "expo-haptics";
 import { safeImpact } from "@/utils/haptics";
 import * as SecureStore from "expo-secure-store";
 import { useLockerStore } from "@/store/useLockerStore";
+import { useShallow } from "zustand/react/shallow";
 import { CameraScannerOverlay, type ScanMode } from "@/components/organisms";
 import { GlowButton } from "@/components/atoms";
 import { COLORS } from "@/constants/theme";
@@ -70,7 +71,17 @@ function parseRecentLockers(raw: string | null): RecentLocker[] {
 // Màn hình Quét Mã Trạm Tủ độc lập dành cho Tài Xế Shipper (Guest Drop-off)
 export default function ShipperScanLockerScreen() {
   const router = useRouter();
-  const { updateDraft, fetchLockerByCode, fetchLockerBoxes } = useLockerStore();
+  const {
+    updateDraft,
+    fetchLockerByCode,
+    fetchLockerBoxes,
+  } = useLockerStore(
+    useShallow((state) => ({
+      updateDraft: state.updateDraft,
+      fetchLockerByCode: state.fetchLockerByCode,
+      fetchLockerBoxes: state.fetchLockerBoxes,
+    })),
+  );
 
   const [manualModalVisible, setManualModalVisible] = useState(false);
   const [manualCode, setManualCode] = useState("");

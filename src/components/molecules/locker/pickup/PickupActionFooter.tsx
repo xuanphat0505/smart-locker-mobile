@@ -9,6 +9,7 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import { COLORS, SHADOW } from "@/constants/theme";
 import { LockerStep, AccessRowStatus } from "@/types/locker.interface";
+import { formatCurrency } from "@/utils/format";
 
 export interface PickupActionFooterProps {
   step: LockerStep;
@@ -142,7 +143,7 @@ export const PickupActionFooter: React.FC<PickupActionFooterProps> = ({
             <Ionicons name="card-outline" size={20} color={COLORS.onPrimary} />
             <Text className="text-[15px] font-hanken-extrabold text-white tracking-wider ml-2">
               {feeAmount
-                ? `Pay Storage Fee (${feeAmount.toLocaleString("en-US")} VND)`
+                ? `Pay Storage Fee (${formatCurrency(feeAmount)})`
                 : "Pay Storage Fee to Unlock"}
             </Text>
           </TouchableOpacity>

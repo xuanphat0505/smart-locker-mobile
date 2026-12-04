@@ -1,6 +1,6 @@
 import { apiClient } from "./client";
 import { ENDPOINTS } from "./endpoints";
-import { Locker, Box, ReceiverLookupResult } from "@/types";
+import { Locker, Box, LockerHealth, ReceiverLookupResult } from "@/types";
 
 // Dịch vụ API xử lý các tác vụ truy vấn trạm tủ, ngăn tủ và xác thực cư dân
 export const lockerApi = {
@@ -19,17 +19,8 @@ export const lockerApi = {
   },
 
   // Kiểm tra tình trạng kết nối phần cứng thời gian thực của trạm tủ
-  getLockerHealth: async (
-    code: string,
-  ): Promise<{
-    code: string;
-    name: string;
-    status: 'ONLINE' | 'OFFLINE' | 'MAINTENANCE';
-    isOnline: boolean;
-    lastHeartbeatAt?: string;
-    latencySeconds?: number;
-  }> => {
-    const response = await apiClient.get(
+  getLockerHealth: async (code: string): Promise<LockerHealth> => {
+    const response = await apiClient.get<LockerHealth>(
       ENDPOINTS.LOCKERS.HEALTH(code.trim().toUpperCase()),
     );
     return response.data;

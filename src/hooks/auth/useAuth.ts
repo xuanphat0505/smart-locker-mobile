@@ -9,6 +9,7 @@ import {
 } from "@/types";
 import { getErrorMessage } from "@/apis/client";
 import { useAuthStore } from "@/store/useAuthStore";
+import { useShallow } from "zustand/react/shallow";
 
 // Hook tùy chỉnh quản lý toàn bộ luồng xác thực đăng nhập, đăng ký và đăng xuất
 export const useAuth = () => {
@@ -23,7 +24,19 @@ export const useAuth = () => {
     setAuthSession,
     restoreSession,
     logout: clearStoreSession,
-  } = useAuthStore();
+  } = useAuthStore(
+    useShallow((state) => ({
+      isLoggedIn: state.isLoggedIn,
+      isRestoring: state.isRestoring,
+      currentRole: state.currentRole,
+      user: state.user,
+      setRole: state.setRole,
+      switchRole: state.switchRole,
+      setAuthSession: state.setAuthSession,
+      restoreSession: state.restoreSession,
+      logout: state.logout,
+    })),
+  );
 
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);

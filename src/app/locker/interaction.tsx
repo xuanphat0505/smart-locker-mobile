@@ -4,6 +4,7 @@ import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useLockerStore } from "@/store/useLockerStore";
+import { useShallow } from "zustand/react/shallow";
 import { IoTInteractionSheet } from "@/components/organisms";
 import { COLORS } from "@/constants/theme";
 import {
@@ -36,7 +37,17 @@ export default function LockerInteractionScreen() {
     setHardwareStep,
     lastCreatedPackage,
     depositToken,
-  } = useLockerStore();
+  } = useLockerStore(
+    useShallow((state) => ({
+      activeDraft: state.activeDraft,
+      simulateHardwareNextStep: state.simulateHardwareNextStep,
+      completeCurrentDelivery: state.completeCurrentDelivery,
+      setHardwareStepBySensor: state.setHardwareStepBySensor,
+      setHardwareStep: state.setHardwareStep,
+      lastCreatedPackage: state.lastCreatedPackage,
+      depositToken: state.depositToken,
+    })),
+  );
 
   // Server đã xác nhận bằng cảm biến: ghi nhận đơn với dữ liệu thật và chuyển sang màn hình thành công
   const handleDepositConfirmed = useCallback(

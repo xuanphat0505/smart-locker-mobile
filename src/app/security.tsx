@@ -13,6 +13,7 @@ import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Haptics from "expo-haptics";
 import { safeImpact, safeNotification } from "@/utils/haptics";
+import { formatDate } from "@/utils/format";
 import { COLORS } from "@/constants/theme";
 import {
   TwoFactorSetupModal,
@@ -27,7 +28,7 @@ import {
   getBiometricLockerProtection,
   setBiometricLockerProtection,
 } from "@/utils/biometricAuth";
-import { getServerMessage } from "@/apis/client";
+import { getErrorMessage } from "@/apis/client";
 
 // Màn hình quản lý trung tâm cài đặt bảo mật và phiên đăng nhập của người dùng
 export default function SecurityScreen() {
@@ -124,11 +125,9 @@ export default function SecurityScreen() {
         "Face ID biometric data has been updated successfully!",
       );
       setIsFaceScanVisible(false);
-    } catch (err: any) {
+    } catch (err) {
       const msg =
-        getServerMessage(err) ||
-        err?.message ||
-        "Face ID enrollment failed. Please try again.";
+        getErrorMessage(err, "Face ID enrollment failed. Please try again.");
       Alert.alert("Face ID Error", msg);
     } finally {
       setIsEnrollingFace(false);
@@ -143,11 +142,9 @@ export default function SecurityScreen() {
       updateFaceAuthStatus(false);
       safeNotification(Haptics.NotificationFeedbackType.Success);
       Alert.alert("Removed", "Your Face ID data has been deleted.");
-    } catch (err: any) {
+    } catch (err) {
       const msg =
-        getServerMessage(err) ||
-        err?.message ||
-        "Could not remove Face ID. Please try again.";
+        getErrorMessage(err, "Could not remove Face ID. Please try again.");
       Alert.alert("Face ID Error", msg);
     } finally {
       setIsRemovingFace(false);
@@ -229,9 +226,7 @@ export default function SecurityScreen() {
                   {user.faceAuth?.enabled
                     ? `Active (Updated: ${
                         user.faceAuth.enrolledAt
-                          ? new Date(
-                              user.faceAuth.enrolledAt,
-                            ).toLocaleDateString("vi-VN")
+                          ? formatDate(user.faceAuth.enrolledAt)
                           : "Enrolled"
                       })`
                     : "Set up facial recognition to unlock smart locker"}

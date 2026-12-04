@@ -11,6 +11,7 @@ import { normalizeRole } from "@/utils/normalize";
 import { DEFAULT_AVATAR_URL } from "@/constants";
 import { userApi } from "@/apis/userApi";
 import { setSessionExpiredHandler } from "@/apis/client";
+import { resetLockerStore } from "./useLockerStore";
 
 interface AuthState {
   isLoggedIn: boolean;
@@ -283,6 +284,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   // Đăng xuất và xóa sạch phiên làm việc trên thiết bị
   logout: async () => {
     await clearStoredTokens();
+    resetLockerStore();
     set({
       isLoggedIn: false,
       user: DEFAULT_RESIDENT,

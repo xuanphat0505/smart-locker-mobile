@@ -16,7 +16,7 @@ import { COLORS } from "@/constants/theme";
 import { userApi } from "@/apis/userApi";
 import { evaluatePassword } from "@/utils/password";
 import { BottomSheetModal, PasswordStrengthIndicator } from "@/components/molecules/common";
-import { getServerMessage } from "@/apis/client";
+import { getErrorMessage } from "@/apis/client";
 
 interface ChangePasswordModalProps {
   visible: boolean;
@@ -101,10 +101,9 @@ export function ChangePasswordModal({
         "Password changed successfully. Other device sessions have been securely revoked.",
         [{ text: "Done", style: "default" }],
       );
-    } catch (error: any) {
+    } catch (error) {
       const serverMessage =
-        getServerMessage(error) ||
-        "Unable to change password. Please check your current password.";
+        getErrorMessage(error, "Unable to change password. Please check your current password.");
       setErrorMessage(serverMessage);
       safeNotification(Haptics.NotificationFeedbackType.Error);
     } finally {

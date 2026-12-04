@@ -4,7 +4,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { FeeInfoResponse } from "@/types";
 import { usePricingPolicy } from "@/hooks/payment";
 import { COLORS } from "@/constants/theme";
-import { formatClock } from "@/utils/format";
+import { formatClock, formatCurrency } from "@/utils/format";
 
 export interface PackageFeeBadgeProps {
   feeInfo: FeeInfoResponse | null;
@@ -83,7 +83,7 @@ export const PackageFeeBadge: React.FC<PackageFeeBadgeProps> = ({
         titleColor: "text-slate-800",
         descColor: "text-slate-600",
         title: "Standard Pickup Fee",
-        desc: `Base fee: ${feeInfo.feeDue.toLocaleString("en-US")} VND`,
+        desc: `Base fee: ${formatCurrency(feeInfo.feeDue)}`,
         actionText: "Pay Now",
       };
     }
@@ -96,8 +96,8 @@ export const PackageFeeBadge: React.FC<PackageFeeBadgeProps> = ({
         iconColor: "#D97706",
         titleColor: "text-amber-900",
         descColor: "text-amber-700",
-        title: `Tier 1: Overnight Overdue (+${feeInfo.overdueFee.toLocaleString("en-US")} VND)`,
-        desc: `Stored for ${feeInfo.hoursElapsed}h. Overdue fee ${feeInfo.feeDue.toLocaleString("en-US")} VND required to unlock.`,
+        title: `Tier 1: Overnight Overdue (+${formatCurrency(feeInfo.overdueFee)})`,
+        desc: `Stored for ${feeInfo.hoursElapsed}h. Overdue fee ${formatCurrency(feeInfo.feeDue)} required to unlock.`,
         actionText: "Pay to Unlock",
       };
     }
@@ -110,7 +110,7 @@ export const PackageFeeBadge: React.FC<PackageFeeBadgeProps> = ({
         iconColor: "#EA580C",
         titleColor: "text-orange-950",
         descColor: "text-orange-800",
-        title: `Tier 2: 2nd Day Overdue (Fee: ${feeInfo.feeDue.toLocaleString("en-US")} VND)`,
+        title: `Tier 2: 2nd Day Overdue (Fee: ${formatCurrency(feeInfo.feeDue)})`,
         desc: `Stored for ${feeInfo.hoursElapsed}h. Parcel will be retrieved after ${policy.t3Hours}h.`,
         actionText: "Pay to Unlock",
       };
@@ -123,8 +123,8 @@ export const PackageFeeBadge: React.FC<PackageFeeBadgeProps> = ({
       iconColor: "#E11D48",
       titleColor: "text-rose-950",
       descColor: "text-rose-800",
-      title: `Tier 3: Transferred to Warehouse (Cap ${feeInfo.feeDue.toLocaleString("en-US")} VND)`,
-      desc: `Overdue ${policy.t3Hours}h+. Capped fee: ${feeInfo.feeDue.toLocaleString("en-US")} VND. Please contact management.`,
+      title: `Tier 3: Transferred to Warehouse (Cap ${formatCurrency(feeInfo.feeDue)})`,
+      desc: `Overdue ${policy.t3Hours}h+. Capped fee: ${formatCurrency(feeInfo.feeDue)}. Please contact management.`,
       actionText: "Pay Retrieval Fee",
     };
   };

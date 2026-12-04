@@ -16,6 +16,7 @@ import * as Haptics from "expo-haptics";
 import { safeImpact } from "@/utils/haptics";
 import * as Clipboard from "expo-clipboard";
 import { useLockerStore } from "@/store/useLockerStore";
+import { useShallow } from "zustand/react/shallow";
 import { usePricingPolicy } from "@/hooks/payment";
 import { getSubscriberFreeHours } from "@/utils/pricing";
 import { GlowButton } from "@/components/atoms";
@@ -37,7 +38,15 @@ export default function ShipmentDetailScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const params = useLocalSearchParams<{ id?: string }>();
-  const { shipments, fetchPackageDetail } = useLockerStore();
+  const {
+    shipments,
+    fetchPackageDetail,
+  } = useLockerStore(
+    useShallow((state) => ({
+      shipments: state.shipments,
+      fetchPackageDetail: state.fetchPackageDetail,
+    })),
+  );
   const { policy } = usePricingPolicy();
   const [copied, setCopied] = useState(false);
   const [show3DModal, setShow3DModal] = useState(false);

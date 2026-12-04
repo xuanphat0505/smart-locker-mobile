@@ -39,6 +39,17 @@ export interface Locker {
   updatedAt?: string;
 }
 
+// Tình trạng kết nối phần cứng của trạm tủ; error chỉ có khi ứng dụng không kiểm tra được và tự coi trạm là OFFLINE
+export interface LockerHealth {
+  code: string;
+  name: string;
+  status: LockerStatus;
+  isOnline: boolean;
+  lastHeartbeatAt?: string | null;
+  latencySeconds?: number | null;
+  error?: string;
+}
+
 // Cấu trúc thông tin ngăn tủ con vật lý
 export interface Box {
   _id: string;

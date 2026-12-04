@@ -13,7 +13,7 @@ import * as Haptics from "expo-haptics";
 import { safeNotification, safeImpact } from "@/utils/haptics";
 import { COLORS } from "@/constants/theme";
 import { userApi } from "@/apis/userApi";
-import { getServerMessage } from "@/apis/client";
+import { getErrorMessage } from "@/apis/client";
 import { useAuthStore } from "@/store/useAuthStore";
 import { showSuccessToast } from "@/config/toastConfig";
 
@@ -73,7 +73,7 @@ export function EditProfileForm({
       onClose();
     } catch (error) {
       setErrorMessage(
-        getServerMessage(error) || "Unable to update profile. Please try again.",
+        getErrorMessage(error, "Unable to update profile. Please try again."),
       );
       safeNotification(Haptics.NotificationFeedbackType.Error);
     } finally {
