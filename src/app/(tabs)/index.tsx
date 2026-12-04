@@ -34,7 +34,7 @@ import {
 export default function DashboardScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { user } = useAuthStore();
+  const user = useAuthStore((state) => state.user);
   const shipments = useLockerStore((state) => state.shipments);
   const fetchMyPackages = useLockerStore((state) => state.fetchMyPackages);
   const isLoading = useLockerStore((state) => state.isLoading);

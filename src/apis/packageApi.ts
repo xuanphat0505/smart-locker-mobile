@@ -9,7 +9,9 @@ import {
   QrTokenResponse,
   PickupOtpPayload,
   PickupQrPayload,
-  PickupResponse,
+  PickupResponse,
+  SendShipperOtpResponse,
+  VerifyShipperOtpResponse,
 } from '@/types';
 
 // Dịch vụ API xử lý toàn bộ các tác vụ gửi và nhận bưu kiện
@@ -85,7 +87,7 @@ export const packageApi = {
 
   // Gửi mã xác thực OTP 6 số tới số điện thoại của tài xế
   sendShipperOtp: async (phone: string) => {
-    const response = await apiClient.post(
+    const response = await apiClient.post<SendShipperOtpResponse>(
       ENDPOINTS.PACKAGES.SHIPPER_SEND_OTP,
       { phone },
     );
@@ -94,7 +96,7 @@ export const packageApi = {
 
   // Xác minh mã OTP 6 số và nhận token phiên giao hàng tin cậy của tài xế
   verifyShipperOtp: async (phone: string, otp: string, name: string) => {
-    const response = await apiClient.post(
+    const response = await apiClient.post<VerifyShipperOtpResponse>(
       ENDPOINTS.PACKAGES.SHIPPER_VERIFY_OTP,
       { phone, otp, name },
     );
@@ -103,7 +105,7 @@ export const packageApi = {
 
   // Xác minh idToken từ Google Firebase và nhận token phiên giao hàng tin cậy
   verifyFirebaseToken: async (idToken: string, name: string) => {
-    const response = await apiClient.post(
+    const response = await apiClient.post<VerifyShipperOtpResponse>(
       ENDPOINTS.PACKAGES.SHIPPER_VERIFY_FIREBASE_TOKEN,
       { idToken, name },
     );

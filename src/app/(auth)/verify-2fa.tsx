@@ -19,7 +19,7 @@ import { COLORS } from '@/constants/theme';
 import { authApi } from '@/apis/authApi';
 import { useAuthStore } from '@/store/useAuthStore';
 import { showSuccessToast, showErrorToast } from '@/config/toastConfig';
-import { getServerMessage } from "@/apis/client";
+import { getErrorMessage } from "@/apis/client";
 
 // Màn hình cổng bảo mật cấp 2 xác thực danh tính khi đăng nhập tài khoản
 export default function Verify2FaScreen() {
@@ -93,11 +93,9 @@ export default function Verify2FaScreen() {
       } else {
         router.replace('/(tabs)');
       }
-    } catch (err: any) {
+    } catch (err) {
       const msg =
-        getServerMessage(err) ||
-        err?.message ||
-        'Invalid or expired verification code';
+        getErrorMessage(err, 'Invalid or expired verification code');
       setErrorMessage(msg);
       safeNotification(Haptics.NotificationFeedbackType.Error);
       showErrorToast('Verification Failed', msg);

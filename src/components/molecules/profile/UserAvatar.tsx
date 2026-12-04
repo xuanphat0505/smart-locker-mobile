@@ -6,6 +6,7 @@ import Toast from "react-native-toast-message";
 import * as Haptics from "expo-haptics";
 import { safeImpact, safeNotification } from "@/utils/haptics";
 import { useAuthStore } from "@/store/useAuthStore";
+import { useShallow } from "zustand/react/shallow";
 import { userApi } from "@/apis/userApi";
 import { getErrorMessage } from "@/apis/client";
 import { DEFAULT_AVATAR_URL } from "@/constants";
@@ -23,7 +24,15 @@ export function UserAvatar({
   size = 80,
   showEditBadge = true,
 }: UserAvatarProps) {
-  const { user, updateAvatar } = useAuthStore();
+  const {
+    user,
+    updateAvatar,
+  } = useAuthStore(
+    useShallow((state) => ({
+      user: state.user,
+      updateAvatar: state.updateAvatar,
+    })),
+  );
   const [modalVisible, setModalVisible] = useState(false);
   const [isViewerVisible, setIsViewerVisible] = useState(false);
   const [isUploading, setIsUploading] = useState(false);

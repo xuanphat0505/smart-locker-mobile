@@ -47,7 +47,7 @@ export default function LockerPickupScreen() {
 
   const isScanningLockedRef = useRef<boolean>(false);
   const resetUnlockRef = useRef<() => void>(() => {});
-  const { shipments } = useLockerStore();
+  const shipments = useLockerStore((state) => state.shipments);
 
   const currentShipment = shipments.find((s) => s.id === params.id);
   const [resolvedPackageId, setResolvedPackageId] = useState<

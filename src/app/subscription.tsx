@@ -12,6 +12,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Haptics from "expo-haptics";
 import { safeImpact } from "@/utils/haptics";
 import { useAuthStore } from "@/store/useAuthStore";
+import { useShallow } from "zustand/react/shallow";
 import { isPassActive } from "@/utils/profile";
 import { formatCurrency } from "@/utils/format";
 import {
@@ -29,7 +30,15 @@ import { COLORS } from "@/constants/theme";
 export default function SubscriptionScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { user, fetchProfile } = useAuthStore();
+  const {
+    user,
+    fetchProfile,
+  } = useAuthStore(
+    useShallow((state) => ({
+      user: state.user,
+      fetchProfile: state.fetchProfile,
+    })),
+  );
   const { policy } = usePricingPolicy();
 
   const [refreshing, setRefreshing] = useState<boolean>(false);

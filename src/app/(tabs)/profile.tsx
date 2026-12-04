@@ -12,6 +12,7 @@ import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Haptics from "expo-haptics";
 import { useAuthStore } from "@/store/useAuthStore";
+import { useShallow } from "zustand/react/shallow";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { useProfileModals } from "@/hooks/profile/useProfileModals";
 import { COLORS } from "@/constants/theme";
@@ -51,7 +52,15 @@ import { StationStatusDot } from "@/components/molecules/common";
 export default function ProfileScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { user, fetchProfile } = useAuthStore();
+  const {
+    user,
+    fetchProfile,
+  } = useAuthStore(
+    useShallow((state) => ({
+      user: state.user,
+      fetchProfile: state.fetchProfile,
+    })),
+  );
   const { logout } = useAuth();
   const modals = useProfileModals();
   const [refreshing, setRefreshing] = useState(false);

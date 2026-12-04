@@ -69,6 +69,12 @@ export interface DepositStatusResponse {
   };
 }
 
+// Bưu kiện server trả về khi giữ chỗ ngăn, có thêm mã nhận hàng và tên tài xế khi cảm biến đã xác nhận
+export type DeliveredPackage = DropOffResponse["package"] & {
+  pinCode?: string;
+  shipperName?: string;
+};
+
 // Cấu trúc một bưu kiện trong danh sách hiển thị của cư dân
 export interface PackageItem {
   _id: string;
@@ -215,6 +221,7 @@ export interface SendShipperOtpResponse {
 export interface VerifyShipperOtpPayload {
   phone: string;
   otp: string;
+  name?: string;
 }
 
 // Kết quả phản hồi khi xác thực OTP thành công
@@ -223,5 +230,7 @@ export interface VerifyShipperOtpResponse {
   message: string;
   sessionToken: string;
   phone: string;
+  name: string;
+  nameStatus?: string;
   expiresAt: string;
 }

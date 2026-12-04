@@ -15,7 +15,7 @@ import { authApi } from '@/apis/authApi';
 import { useAuthStore } from '@/store/useAuthStore';
 import { showSuccessToast, showErrorToast } from '@/config/toastConfig';
 import { BottomSheetModal } from '@/components/molecules/common';
-import { getServerMessage } from "@/apis/client";
+import { getErrorMessage } from "@/apis/client";
 
 interface TwoFactorDisableModalProps {
   visible: boolean;
@@ -80,11 +80,9 @@ export function TwoFactorDisableModal({
       resetForm();
       onSuccess();
       onClose();
-    } catch (error: any) {
+    } catch (error) {
       const serverMessage =
-        getServerMessage(error) ||
-        error?.message ||
-        'Failed to disable 2FA. Please verify your password.';
+        getErrorMessage(error, 'Failed to disable 2FA. Please verify your password.');
       setErrorMessage(serverMessage);
       safeNotification(Haptics.NotificationFeedbackType.Error);
       showErrorToast('Disable 2FA Failed', serverMessage);

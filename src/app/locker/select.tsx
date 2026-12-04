@@ -12,6 +12,7 @@ import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useLockerStore, LockerSize } from "@/store/useLockerStore";
+import { useShallow } from "zustand/react/shallow";
 import { LockerGrid2D, ShipperAuthModal } from "@/components/organisms";
 import { TrackingScannerModal } from "@/components/organisms/TrackingScannerModal";
 import { PackageSizePicker } from "@/components/molecules";
@@ -20,7 +21,7 @@ import { COLORS, SHADOW } from "@/constants/theme";
 import { showSuccessToast, showErrorToast } from "@/config/toastConfig";
 import { CARRIER_REGISTRY } from "@/constants/carriers";
 import type { TrackingParseResult } from "@/utils/tracking";
-import { getServerMessage } from "@/apis/client";
+import { getErrorMessage } from "@/apis/client";
 import {
   SIZE_RANK,
   getPreferredBoxSize,
@@ -70,7 +71,23 @@ export default function SelectLockerScreen() {
     shipperPhone,
     isShipperVerified,
     initShipperSession,
-  } = useLockerStore();
+  } = useLockerStore(
+    useShallow((state) => ({
+      lockers: state.lockers,
+      currentLocker: state.currentLocker,
+      activeDraft: state.activeDraft,
+      selectLocker: state.selectLocker,
+      setPackageSize: state.setPackageSize,
+      updateDraft: state.updateDraft,
+      fetchLockerBoxes: state.fetchLockerBoxes,
+      lookupReceiverPhone: state.lookupReceiverPhone,
+      submitDropOff: state.submitDropOff,
+      isLoading: state.isLoading,
+      shipperPhone: state.shipperPhone,
+      isShipperVerified: state.isShipperVerified,
+      initShipperSession: state.initShipperSession,
+    })),
+  );
 
   const [authModalVisible, setAuthModalVisible] = useState(false);
   const [isLookingUp, setIsLookingUp] = useState(false);
@@ -252,12 +269,10 @@ export default function SelectLockerScreen() {
 
         router.push("/locker/interaction");
       }
-    } catch (err: any) {
+    } catch (err) {
       setIsSubmitting(false);
       const msg =
-        getServerMessage(err) ||
-        err?.message ||
-        "Failed to drop off parcel. Please try again.";
+        getErrorMessage(err, "Failed to drop off parcel. Please try again.");
       showErrorToast("Drop-off Failed", msg);
     }
   };
