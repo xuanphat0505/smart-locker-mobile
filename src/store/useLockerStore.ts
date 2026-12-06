@@ -29,8 +29,7 @@ export const useLockerStore = create<LockerStoreState>()((...args) => ({
   ...createShipmentSlice(...args),
 }));
 
-// Xóa phiên tài xế đã lưu và đưa store tủ khóa về trạng thái ban đầu, dùng khi đăng xuất để người dùng sau không thấy dữ liệu của người trước
+// Đưa store tủ khóa về trạng thái ban đầu khi đăng xuất để người dùng sau không thấy dữ liệu của người trước; phiên tài xế gắn với thiết bị chứ không gắn với tài khoản nên vẫn giữ trong bộ nhớ an toàn và được khôi phục khi vào lại màn gửi hàng
 export const resetLockerStore = (): void => {
-  useLockerStore.getState().clearShipperSession();
   useLockerStore.setState(useLockerStore.getInitialState(), true);
 };
