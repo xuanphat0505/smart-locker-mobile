@@ -44,6 +44,7 @@ type SharedPackageFields = Pick<
   | "expiredAt"
   | "pickedUpAt"
   | "returnedAt"
+  | "note"
 >;
 
 // Chuyển đổi Box từ API Backend sang LockerItem hiển thị trên giao diện 2D
@@ -88,6 +89,7 @@ const buildSharedShipmentFields = (pkg: SharedPackageFields) => {
     shipperName: pkg.shipperName,
     dimensions: specs.dimensions,
     weight: specs.weight,
+    note: pkg.note?.trim() || undefined,
   };
 };
 

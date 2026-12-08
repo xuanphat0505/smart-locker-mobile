@@ -43,6 +43,7 @@ export interface ShipmentItem {
   weight?: string;
   dimensions?: string;
   qrCodeToken?: string;
+  note?: string;
 }
 
 export interface ActiveDeliveryDraft {

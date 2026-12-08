@@ -165,7 +165,7 @@ export const createDropOffSlice: LockerSliceCreator<DropOffSlice> = (set, get) =
         boxSize: BOX_SIZE_MAP[draft.packageSize],
         trackingNumber: draft.trackingId.trim(),
         sessionToken: shipperSessionToken || undefined,
-        note: draft.note,
+        note: draft.note?.trim() || undefined,
       });
 
       // Chỉ giữ chỗ và mở cửa; ngăn chỉ được coi là có hàng sau khi server xác nhận bằng cảm biến
