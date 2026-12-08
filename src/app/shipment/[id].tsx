@@ -410,42 +410,59 @@ export default function ShipmentDetailScreen() {
             Order details
           </Text>
           <View
-            className="bg-white rounded-[22px] p-4 border border-slate-100 flex-row items-center justify-between"
+            className="bg-white rounded-[22px] p-4 border border-slate-100"
             style={SHADOW.card}
           >
-            <View className="flex-row items-center flex-1 mr-2">
-              <View className="w-11 h-11 rounded-2xl bg-amber-50 items-center justify-center mr-3 border border-amber-100">
-                <Ionicons name="bus" size={20} color="#D97706" />
+            <View className="flex-row items-center justify-between">
+              <View className="flex-row items-center flex-1 mr-2">
+                <View className="w-11 h-11 rounded-2xl bg-amber-50 items-center justify-center mr-3 border border-amber-100">
+                  <Ionicons name="bus" size={20} color="#D97706" />
+                </View>
+                <View className="flex-1">
+                  <Text className="text-[14px] font-hanken-extrabold text-slate-900">
+                    {shipment.carrier}
+                  </Text>
+                  <Text className="text-[11px] font-geist text-slate-400">
+                    {shipment.shipperName
+                      ? `Delivered by ${shipment.shipperName}`
+                      : "Delivered by courier"}
+                  </Text>
+                </View>
               </View>
-              <View className="flex-1">
-                <Text className="text-[14px] font-hanken-extrabold text-slate-900">
-                  {shipment.carrier}
-                </Text>
-                <Text className="text-[11px] font-geist text-slate-400">
-                  {shipment.shipperName
-                    ? `Delivered by ${shipment.shipperName}`
-                    : "Delivered by courier"}
-                </Text>
+
+              {/* Hai phím gọi điện và nhắn tin liên hệ tài xế */}
+              <View className="flex-row gap-2">
+                <TouchableOpacity
+                  activeOpacity={0.8}
+                  onPress={handleCallShipper}
+                  className="w-9 h-9 rounded-full bg-slate-50 border border-slate-200 items-center justify-center"
+                >
+                  <Ionicons name="call-outline" size={15} color="#334155" />
+                </TouchableOpacity>
+                <TouchableOpacity
+                  activeOpacity={0.8}
+                  onPress={handleSmsShipper}
+                  className="w-9 h-9 rounded-full bg-slate-50 border border-slate-200 items-center justify-center"
+                >
+                  <Ionicons name="chatbubble-outline" size={15} color="#334155" />
+                </TouchableOpacity>
               </View>
             </View>
 
-            {/* Hai phím gọi điện và nhắn tin liên hệ tài xế */}
-            <View className="flex-row gap-2">
-              <TouchableOpacity
-                activeOpacity={0.8}
-                onPress={handleCallShipper}
-                className="w-9 h-9 rounded-full bg-slate-50 border border-slate-200 items-center justify-center"
-              >
-                <Ionicons name="call-outline" size={15} color="#334155" />
-              </TouchableOpacity>
-              <TouchableOpacity
-                activeOpacity={0.8}
-                onPress={handleSmsShipper}
-                className="w-9 h-9 rounded-full bg-slate-50 border border-slate-200 items-center justify-center"
-              >
-                <Ionicons name="chatbubble-outline" size={15} color="#334155" />
-              </TouchableOpacity>
-            </View>
+            {/* Ghi chú tài xế để lại cho cư dân, nằm chung thẻ với tài xế và chỉ hiện khi có nội dung */}
+            {!!shipment.note && (
+              <View className="flex-row items-start border-t border-slate-100 mt-3 pt-3">
+                <Ionicons name="document-text-outline" size={16} color="#64748B" />
+                <View className="flex-1 ml-2">
+                  <Text className="text-[10px] font-geist text-slate-400 uppercase">
+                    Courier Note
+                  </Text>
+                  <Text className="text-[12px] font-hanken text-slate-700 mt-0.5">
+                    {shipment.note}
+                  </Text>
+                </View>
+              </View>
+            )}
           </View>
         </View>
       </ScrollView>

@@ -15,7 +15,7 @@ import { useLockerStore, LockerSize } from "@/store/useLockerStore";
 import { useShallow } from "zustand/react/shallow";
 import { LockerGrid2D, ShipperAuthModal } from "@/components/organisms";
 import { TrackingScannerModal } from "@/components/organisms/TrackingScannerModal";
-import { PackageSizePicker } from "@/components/molecules";
+import { PackageSizePicker, ParcelNoteInput } from "@/components/molecules";
 import { GlowButton } from "@/components/atoms/GlowButton";
 import { COLORS, SHADOW } from "@/constants/theme";
 import { showSuccessToast, showErrorToast } from "@/config/toastConfig";
@@ -302,6 +302,8 @@ export default function SelectLockerScreen() {
 
       <ScrollView
         showsVerticalScrollIndicator={false}
+        automaticallyAdjustKeyboardInsets
+        keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 110 }}
         refreshControl={
           <RefreshControl
@@ -505,6 +507,13 @@ export default function SelectLockerScreen() {
               </TouchableOpacity>
             ))}
           </ScrollView>
+
+          {/* Ghi chú tùy chọn gửi kèm kiện hàng cho cư dân */}
+          <ParcelNoteInput
+            value={activeDraft.note ?? ""}
+            onChangeText={(text) => updateDraft({ note: text })}
+            className="mt-3"
+          />
         </View>
 
         {/* Bộ chọn kích thước gói hàng */}
