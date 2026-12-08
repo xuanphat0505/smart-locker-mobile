@@ -64,7 +64,7 @@ class BleProximityService {
         const granted = await PermissionsAndroid.requestMultiple([
           PermissionsAndroid.PERMISSIONS.BLUETOOTH_SCAN,
           PermissionsAndroid.PERMISSIONS.BLUETOOTH_CONNECT,
-          PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
+          // PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
         ]);
 
         return (
@@ -132,8 +132,9 @@ class BleProximityService {
     this.isScanning = true;
 
     try {
+      // Lớp 1: hệ điều hành chỉ báo về thiết bị phát đúng Service UUID của Smart Locker
       this.bleManagerInstance.startDeviceScan(
-        null,
+        [LOCKER_SERVICE_UUID],
         { allowDuplicates: true },
         (error: any, device: any) => {
           if (error) {
@@ -143,9 +144,11 @@ class BleProximityService {
 
           if (!device) return;
 
-          const deviceName = device.name || device.localName || "";
+          // Lớp 2: tên quảng bá phải trùng chính xác mã trạm để phân biệt các tủ với nhau
+          const deviceName = device.localName || device.name || "";
           const isMatchedCode =
-            deviceName.toUpperCase().includes(targetStationCode.toUpperCase());
+            deviceName.trim().toUpperCase() ===
+            targetStationCode.trim().toUpperCase();
 
           if (isMatchedCode && typeof device.rssi === "number") {
             const smoothedRssi = this.smoothRssi(device.rssi);
