@@ -21,6 +21,8 @@ import {
   ApprovalActions,
 } from "@/components/molecules/auth";
 import { CARRIER_REGISTRY } from "@/constants/carriers";
+import { DropOffConfirmSheet } from "@/components/molecules/locker/dropoff";
+import type { ActiveDeliveryDraft } from "@/types/shipment.interface";
 
 interface PreviewScenario {
   label: string;
@@ -79,6 +81,25 @@ const openShipmentWithCarrier = (router: ReturnType<typeof useRouter>, carrier: 
     params: { id: "preview-ready-shipment" },
   });
 };
+
+// Tạo bản nháp gửi hàng mẫu đã điền đủ thông tin để xem hộp thoại xác nhận trước khi mở ngăn
+const buildConfirmDraft = (note = ""): ActiveDeliveryDraft => ({
+  lockerCode: "LK-DEMO-01",
+  trackingId: "SPX-VN2605437189",
+  receiverName: "Nguyen Van A",
+  receiverPhone: "0901234567",
+  apartment: "A-24",
+  carrier: "Shopee Xpress",
+  weight: "",
+  dimensions: "",
+  packageSize: "M",
+  selectedLockerCode: "04",
+  hardwareStep: 1,
+  isDoorOpen: false,
+  isPackageDetected: false,
+  isReceiverVerified: true,
+  note,
+});
 
 // Gán dữ liệu mẫu vào store, chỉ dùng setState có sẵn nên không thêm action nào vào store
 const seedStore = (
@@ -170,6 +191,7 @@ export default function DevPreviewScreen() {
     status: ApprovalStatus;
     isApproved: boolean;
   } | null>(null);
+  const [confirmDraft, setConfirmDraft] = useState<ActiveDeliveryDraft | null>(null);
 
   // Bản phát hành không có màn này, chuyển thẳng về trang chủ
   if (!__DEV__) {
@@ -239,6 +261,19 @@ export default function DevPreviewScreen() {
         run: () => openShipmentWithCarrier(router, carrierName),
       }),
     ),
+    {
+      label: "Drop-off confirm: without note",
+      run: () => setConfirmDraft(buildConfirmDraft()),
+    },
+    {
+      label: "Drop-off confirm: with long note",
+      run: () =>
+        setConfirmDraft(
+          buildConfirmDraft(
+            "Fragile glassware inside, please keep upright. Call the resident if the box looks damaged.",
+          ),
+        ),
+    },
     {
       label: "Success: courier, box 04",
       run: () => {
@@ -356,6 +391,16 @@ export default function DevPreviewScreen() {
           </TouchableOpacity>
         ))}
       </ScrollView>
+
+      {/* Hộp thoại xác nhận gửi hàng mẫu, bấm nút nào cũng chỉ đóng hộp thoại mà không gọi API */}
+      {confirmDraft && (
+        <DropOffConfirmSheet
+          visible
+          draft={confirmDraft}
+          onClose={() => setConfirmDraft(null)}
+          onConfirm={() => setConfirmDraft(null)}
+        />
+      )}
     </View>
   );
 }

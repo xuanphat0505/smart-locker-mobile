@@ -12,3 +12,6 @@ export { StationDetectorBadge } from "./StationDetectorBadge";
 // Tái xuất toàn bộ các component chuyên biệt của luồng nhận hàng
 export * from "./pickup";
 
+// Tái xuất toàn bộ các component chuyên biệt của luồng gửi hàng
+export * from "./dropoff";
+

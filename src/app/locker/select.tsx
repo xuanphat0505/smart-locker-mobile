@@ -15,7 +15,11 @@ import { useLockerStore, LockerSize } from "@/store/useLockerStore";
 import { useShallow } from "zustand/react/shallow";
 import { LockerGrid2D, ShipperAuthModal } from "@/components/organisms";
 import { TrackingScannerModal } from "@/components/organisms/TrackingScannerModal";
-import { PackageSizePicker, ParcelNoteInput } from "@/components/molecules";
+import {
+  PackageSizePicker,
+  ParcelNoteInput,
+  DropOffConfirmSheet,
+} from "@/components/molecules";
 import { GlowButton } from "@/components/atoms/GlowButton";
 import { COLORS, SHADOW } from "@/constants/theme";
 import { showSuccessToast, showErrorToast } from "@/config/toastConfig";
@@ -95,6 +99,7 @@ export default function SelectLockerScreen() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [scannerVisible, setScannerVisible] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  const [confirmVisible, setConfirmVisible] = useState(false);
 
   // Khôi phục phiên làm việc của tài xế khi mở màn hình
   useEffect(() => {
@@ -200,8 +205,8 @@ export default function SelectLockerScreen() {
     [updateDraft],
   );
 
-  // Xác nhận gửi hàng và mở chốt khóa ngăn tủ
-  const handleConfirmDropOff = async () => {
+  // Kiểm tra đủ thông tin gửi hàng rồi mở hộp thoại để tài xế xác nhận lần cuối trước khi mở ngăn
+  const handleConfirmDropOff = () => {
     if (!activeDraft.selectedLockerCode) {
       showErrorToast(
         "No Locker Selected",
@@ -256,6 +261,12 @@ export default function SelectLockerScreen() {
       return;
     }
 
+    setConfirmVisible(true);
+  };
+
+  // Tài xế đã đối chiếu thông tin trong hộp thoại xác nhận: gọi API gửi hàng và mở chốt khóa ngăn tủ
+  const handleSubmitDropOff = async () => {
+    setConfirmVisible(false);
     setIsSubmitting(true);
     try {
       const res = await submitDropOff();
@@ -584,6 +595,14 @@ export default function SelectLockerScreen() {
         visible={scannerVisible}
         onClose={() => setScannerVisible(false)}
         onResult={handleTrackingScanned}
+      />
+
+      {/* Hộp thoại đối chiếu thông tin trước khi mở ngăn đặt hàng */}
+      <DropOffConfirmSheet
+        visible={confirmVisible}
+        draft={activeDraft}
+        onClose={() => setConfirmVisible(false)}
+        onConfirm={handleSubmitDropOff}
       />
 
       {/* Modal xác thực tài xế giao hàng */}
