@@ -23,6 +23,7 @@ import {
 import { CARRIER_REGISTRY } from "@/constants/carriers";
 import { DropOffConfirmSheet } from "@/components/molecules/locker/dropoff";
 import type { ActiveDeliveryDraft } from "@/types/shipment.interface";
+import { AnimatedSplash } from "@/components/organisms/AnimatedSplash";
 
 interface PreviewScenario {
   label: string;
@@ -192,6 +193,7 @@ export default function DevPreviewScreen() {
     isApproved: boolean;
   } | null>(null);
   const [confirmDraft, setConfirmDraft] = useState<ActiveDeliveryDraft | null>(null);
+  const [splashPreview, setSplashPreview] = useState(false);
 
   // Bản phát hành không có màn này, chuyển thẳng về trang chủ
   if (!__DEV__) {
@@ -221,6 +223,10 @@ export default function DevPreviewScreen() {
   }
 
   const scenarios: PreviewScenario[] = [
+    {
+      label: "Launch: animated splash",
+      run: () => setSplashPreview(true),
+    },
     {
       label: "Approval: pending (red X loops)",
       run: () => setApprovalPreview({ status: "PENDING", isApproved: false }),
@@ -400,6 +406,11 @@ export default function DevPreviewScreen() {
           onClose={() => setConfirmDraft(null)}
           onConfirm={() => setConfirmDraft(null)}
         />
+      )}
+
+      {/* Phát lại màn mở ứng dụng với phiên đã sẵn sàng, tự đóng khi hoạt ảnh kết thúc */}
+      {splashPreview && (
+        <AnimatedSplash isReady onFinish={() => setSplashPreview(false)} />
       )}
     </View>
   );

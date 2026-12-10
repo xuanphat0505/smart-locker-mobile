@@ -6,3 +6,4 @@ export { default as ShipperAuthModal } from "./ShipperAuthModal";
 export { default as NotificationBottomSheet } from "./NotificationBottomSheet";
 export { FacePoseScanner, type FacePoseScannerProps } from "./FacePoseScanner";
 
+export { AnimatedSplash } from "./AnimatedSplash";
