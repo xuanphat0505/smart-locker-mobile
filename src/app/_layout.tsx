@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { Stack, useRouter, type ErrorBoundaryProps } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -23,6 +23,7 @@ import { useAccountSuspendedSocket } from "@/hooks/realtime/useAccountSuspendedS
 import { useNotificationSync } from "@/hooks/realtime/useNotificationSync";
 import { AppErrorFallback } from "@/components/organisms/AppErrorFallback";
 import { OfflineScreen } from "@/components/organisms/OfflineScreen";
+import { AnimatedSplash } from "@/components/organisms/AnimatedSplash";
 import { useNetworkStatus } from "@/hooks/app/useNetworkStatus";
 import { isSafeActionUrl } from "@/utils/safeRoute";
 import "@/global.css";
@@ -46,6 +47,8 @@ export default function RootLayout() {
   );
 
   const { isOffline, recheck } = useNetworkStatus();
+  const [isSessionRestored, setIsSessionRestored] = useState(false);
+  const [isSplashVisible, setIsSplashVisible] = useState(true);
 
   useAccountSuspendedSocket();
   useNotificationSync();
@@ -65,11 +68,19 @@ export default function RootLayout() {
       useAuthStore
         .getState()
         .restoreSession()
-        .finally(() => {
-          SplashScreen.hideAsync().catch(() => {});
-        });
+        .finally(() => setIsSessionRestored(true));
     }
   }, [fontsLoaded]);
+
+  // Ẩn splash gốc ngay khi màn chờ động đã vẽ xong khung đầu tiên để hai màn nối tiếp nhau không bị nháy
+  const handleSplashShown = useCallback(() => {
+    SplashScreen.hideAsync().catch(() => {});
+  }, []);
+
+  // Gỡ màn chờ động khỏi cây giao diện sau khi hiệu ứng mờ dần kết thúc
+  const handleSplashFinish = useCallback(() => {
+    setIsSplashVisible(false);
+  }, []);
 
   // Đồng bộ mã push token thiết bị lên máy chủ khi phiên đăng nhập hoạt động
   useEffect(() => {
@@ -172,6 +183,13 @@ export default function RootLayout() {
         </Stack>
         {isOffline ? <OfflineScreen onRetry={recheck} /> : null}
         <Toast config={toastConfig} position="bottom" />
+        {isSplashVisible ? (
+          <AnimatedSplash
+            isReady={isSessionRestored}
+            onShown={handleSplashShown}
+            onFinish={handleSplashFinish}
+          />
+        ) : null}
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );
