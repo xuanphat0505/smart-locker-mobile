@@ -12,15 +12,15 @@ import type { LockerSliceCreator, ShipmentSlice } from "./lockerStore.types";
 // Số bưu kiện tải mỗi lần khi phân trang danh sách
 const SHIPMENTS_PAGE_SIZE = 20;
 
-// Dựng bưu kiện đã nhận khi kiện không có sẵn trong danh sách cục bộ của cư dân
+// Dựng bưu kiện vừa được mở tủ khi kiện không có sẵn trong danh sách cục bộ; trạng thái lấy từ máy chủ vì chỉ khi cảm biến xác nhận đã lấy hàng thì máy chủ mới chuyển sang đã nhận
 const buildPickedUpFallback = (
-  pkg: { _id: string; trackingNumber: string; pickedUpAt?: string },
+  pkg: { _id: string; trackingNumber: string; status?: string; pickedUpAt?: string },
   boxNumber: number | undefined,
   otp: string,
 ): ShipmentItem => ({
   id: pkg._id,
   trackingCode: pkg.trackingNumber,
-  title: "Parcel picked up",
+  title: "Parcel unlocked",
   senderName: "Smart Locker",
   receiverName: "Resident",
   receiverPhone: "",
@@ -29,9 +29,9 @@ const buildPickedUpFallback = (
   lockerCode: String(boxNumber).padStart(2, "0"),
   lockerSize: "M",
   otpCode: otp,
-  status: "PICKED_UP",
+  status: (pkg.status || "WAITING_FOR_PICKUP") as PackageStatus,
   createdAt: new Date().toISOString(),
-  pickedUpAt: pkg.pickedUpAt || new Date().toISOString(),
+  pickedUpAt: pkg.pickedUpAt,
   expiresInMinutes: 0,
   carrier: "Carrier",
 });
@@ -156,21 +156,16 @@ export const createShipmentSlice: LockerSliceCreator<ShipmentSlice> = (set, get)
 
       const pickedPkg = res?.package;
       if (pickedPkg) {
-        // Cập nhật danh sách kiện hàng cục bộ
+        // Chỉ đồng bộ trạng thái máy chủ trả về; trạng thái đã nhận và ngăn trống sẽ được cập nhật khi tải lại sau khi cảm biến xác nhận
         set((state) => ({
           shipments: state.shipments.map((s) =>
             s.id === pickedPkg._id
               ? {
                   ...s,
-                  status: (pickedPkg.status || "PICKED_UP") as PackageStatus,
-                  pickedUpAt: pickedPkg.pickedUpAt || new Date().toISOString(),
+                  status: (pickedPkg.status || s.status) as PackageStatus,
+                  pickedUpAt: pickedPkg.pickedUpAt,
                 }
               : s,
-          ),
-          lockers: state.lockers.map((l) =>
-            parseInt(l.code, 10) === res.boxNumber
-              ? { ...l, status: "EMPTY", hasPackage: false }
-              : l,
           ),
         }));
 
